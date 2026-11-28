@@ -7,7 +7,7 @@ Short vertical **2160 × 3840 (4K), 60 fps, ~148 s, H.264 + AAC**. É o mesmo pr
 
 **Vídeos finais (narração do ElevenLabs, voz "Will", 144,9 s):**
 - `adaptacao-mahoraga.mp4`: 2160×3840 (4K), 60 fps, H.264 High nível 5.2. **É o vídeo principal** (YouTube).
-- `adaptacao-mahoraga-celular.mp4`: 1080×1920, 60 fps, H.264 nível 4.2. Reserva para celulares antigos.
+- `adaptacao-mahoraga-2k.mp4`: 1440×2560 (2K), 60 fps, H.264 High nível 5.1.
 
 Áudio AAC 48 kHz normalizado em −14 LUFS.
 
@@ -105,6 +105,6 @@ node charvis.js                                       # folha de personagens e p
 Arquivos: `main.js` (os 49 planos), `engine.js` (montagem do quadro: câmera 3D, camadas, efeitos), `rig.js`
 (personagens e poses), `wheel.js` (a roda), `sets.js` (cenários), `lib.js` (matemática, geometria e shaders),
 `sfxlist.js` (efeitos e deixas), `audio.py` (síntese, trilha e mixagem), `caps.py` (legendas), `render.js`
-(quadros em 4 processos), `exportar.sh` (os dois MP4).
+(quadros em 4 processos), `exportar.sh` (os dois MP4: 4K e 2K).
 Requisitos: Node.js com Playwright e Chromium; Python 3 com numpy; ffmpeg com libx264 e libass; espeak-ng e mbrola-br3
 (só para a voz provisória).
