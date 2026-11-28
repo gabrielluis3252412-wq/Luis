@@ -83,7 +83,7 @@ window.F=async gt=>{GT=gt;const sh=SH.find(s=>gt>=s.t0&&gt<s.t1)||SH[SH.length-1
  // resolucao do cenario (menor = desfoque de profundidade de campo)
  const k3=FX.res||sh.res||G3S;setRes(k3);
  if(!GA){GA=mkGL($('G3A'));GB=mkGL($('G3B'))}
- const fg=FX.fg||sh.fg||null,o3={T:gt,crowd:FX.crowd??sh.crowd??.3,fg,beam:FX.beam,L:FX.L,ka:FX.ka,kb:FX.kb,sunc:FX.sunc,fogd:FX.fogd};
+ const fg=FX.fg||sh.fg||null,o3={T:gt,crowd:FX.crowd??sh.crowd??.3,fg,beam:FX.beam,L:FX.L,ka:FX.ka,kb:FX.kb,sunc:FX.sunc,fogd:FX.fogd,skip:FX.skip||sh.skip};
  drawSet(GA,S,sh.set,VPm,cm.eye,o3);
  if(sh.set=='rin'&&FX.beams==null&&!sh.nobeam)FX.beams=RING.lamps.map(([x,y,z])=>[[x,y,z],[x*.12,RING.P,z*.12],.25,1.9,'255,240,215',.07*(FX.beam??1)]);
  if(sh.set=='sala'&&FX.beams==null)FX.beams=[-2.5,.2,2.9].map(z=>[[-4.6,2.3,z],[-1.2,0,z+.9],.8,1.0,'255,225,160',.07]);

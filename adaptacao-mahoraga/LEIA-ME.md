@@ -42,6 +42,16 @@ de cima vê-se o tampo). Fica idêntica em todas as cenas e o giro é contínuo 
   funciona de frente, de perfil, de 3/4 ou de costas. Os pés encostam sempre no chão (pulo só quando a pose pede).
 - Membros em cápsulas com sombra e luz próprias e luz de recorte da cena (sem filtros de camada inteira). O contorno
   é mais fino que nos shorts anteriores, para não parecer história em quadrinhos.
+- **A cabeça é uma esfera 3D.** Olhos, sobrancelhas, boca, bochechas, orelhas, óculos e barba têm um lugar fixo na
+  esfera e são projetados conforme a cabeça gira e acena. De 3/4 os dois olhos aparecem (o de trás mais estreito,
+  perto da borda); de perfil o olho de trás some atrás da cabeça; de costas o rosto some.
+- **Cabelo e capuz também são regiões da esfera:** a "linha do cabelo" define o que é cabelo, e só a parte virada
+  para a câmera é desenhada (contorno da cabeça + linha do cabelo). Assim o cabelo fica sempre no lugar, de qualquer
+  ângulo. O espetado e o crespo têm o contorno recortado; o moicano é uma crista de espetos; o rabo de cavalo, o coque,
+  a aba do boné, as orelhas e o focinho do capuz do Cibito são peças 3D com profundidade própria.
+- Sombra própria do tronco, da cabeça e do cabelo **recortada pela própria forma** (não vaza para fora do corpo) e
+  contorno desenhado por cima. Braço e antebraço são ordenados separadamente na profundidade (mão atrás da cabeça
+  fica atrás da cabeça).
 - **Cibito** com o capuz original, em quatro figurinos: escola, corrida (regata e número 8), luta (shorts e
   luvas pretas com dourado) e casual.
 - Elenco original: professor, 10 alunos, 6 corredores (regatas, números de peito, tênis) e 8 lutadores (luvas,
