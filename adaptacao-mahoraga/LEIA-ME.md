@@ -6,10 +6,13 @@ Short vertical **2160 × 3840 (4K), 60 fps, ~148 s, H.264 + AAC**. É o mesmo pr
 órbitas em volta dos lutadores), e os personagens são **articulados** (braços e pernas com cotovelo e joelho).
 
 **Vídeos finais (narração do ElevenLabs, voz "Will", 144,9 s):**
-- `adaptacao-mahoraga.mp4`: 2160×3840 (4K), 60 fps, H.264 High nível 5.2. **É o vídeo principal** (YouTube).
-- `adaptacao-mahoraga-2k.mp4`: 1440×2560 (2K), 60 fps, H.264 High nível 5.1.
+- `adaptacao-mahoraga.mp4`: 2160×3840 (4K), 60 fps, H.264 High nível 5.2, ~5,2 Mbit/s, 98,5 MB. **É o vídeo principal** (YouTube).
+- `adaptacao-mahoraga-2k.mp4`: 1440×2560 (2K), 60 fps, H.264 High nível 5.1, ~5,2 Mbit/s, 98,0 MB.
 
-Áudio AAC 48 kHz normalizado em −14 LUFS.
+Os dois usam duas passadas com `-preset slower -tune animation` (próprio para desenho animado), cor em BT.709 (os
+quadros JPEG vêm em BT.601 de faixa cheia e são convertidos com precisão) e ficam abaixo de 100 MB, o limite de arquivo
+do GitHub. Os 8.876 quadros em 4K levaram 2 h 50 min para renderizar (4 processos, ~1,15 s por quadro) e a exportação
+dos dois vídeos levou 1 h 47 min. Áudio AAC 48 kHz, 160 kbit/s, normalizado em −14 LUFS.
 
 > **Duração:** o prompt pedia ~95 s, mas a narração enviada tem 2 min 25 s de fala (sem silêncio no começo),
 > então o vídeo acompanha a narração: ~148 s. O YouTube aceita Shorts de até 3 minutos. Nada da história foi cortado.
