@@ -101,6 +101,10 @@ const cpath=(c,r)=>`M${f1(c[0]+r)} ${f1(c[1])}A${f1(r)} ${f1(r)} 0 1 1 ${f1(c[0]
 const hull=q=>{q=q.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
  for(const p of q){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
  for(let i=q.length-1;i>=0;i--){const p=q[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}lo.pop();up.pop();return lo.concat(up)};
+// poligono convexo alargado d px para fora (cantos em esquadria, limitados)
+const hoff=(H,d)=>{const n=H.length;if(n<3)return H;let ar=0;for(let i=0;i<n;i++){const a=H[i],b=H[(i+1)%n];ar+=a[0]*b[1]-b[0]*a[1]}const sg=ar>0?1:-1;
+ const N=i=>{const a=H[i],b=H[(i+1)%n],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;return[sg*dy/L,-sg*dx/L]};
+ return H.map((p,i)=>{const n1=N((i-1+n)%n),n2=N(i),k=Math.max(.3,1+n1[0]*n2[0]+n1[1]*n2[1]);return[p[0]+(n1[0]+n2[0])*d/k,p[1]+(n1[1]+n2[1])*d/k]})};
 // parte visivel de uma regiao da esfera de raio R: bnd(u) -> [th,ph] da borda (laco fechado, u em 0..1), ins(th,ph) -> dentro?
 // devolve contornos (listas de pontos de tela {x,y,lim,a,u}): trechos visiveis da borda + arcos do contorno da esfera (lim=1)
 function hregP(bnd,ins,R=1,N=96){const r=HV.r*R,c=HV.c,P=[];for(let i=0;i<N;i++){const b=bnd(i/N);P.push(hcam(hdir(b[0],b[1])))}
@@ -129,7 +133,13 @@ function hdeform(S,kind,r,ph){const sp=kind=='spiky';return S.map(L=>L.map(p=>{i
 // linhas do cabelo com franja espetada / em cachos (a borda e a mesma funcao usada para saber o que e cabelo)
 const HLSP=t=>HLD(t)-8*(1-tri((t+180)/360*26)),HLCU=t=>HLD(t)-2-6*Math.abs(Math.sin((t+180)/360*30*Math.PI));
 const hlf=(a,b,c)=>t=>{const u=t*D2R;return a+b*Math.cos(u)+c*Math.cos(2*u)};
-const HLD=hlf(-9.75,43.5,-1.75),HLB=hlf(-1.25,37.5,-1.25),HLH=hlf(-5.75,40.5,-13.75); // cabelo comum, raspado, capuz do Cibito
+const HLD=hlf(-9.75,43.5,-1.75),HLB=hlf(-1.25,37.5,-1.25); // cabelo comum, raspado
+// capuz do Cibito: cobre a cabeca inteira menos a abertura do rosto (superelipse em azimute x elevacao, em graus)
+// assim, de lado e de costas, nao sobra pele descoberta na parte de baixo da cabeca
+const HOA=78,HOC=-28,HOT=49,HOB=55,HON=4;
+const hoTop=t=>HOC+HOT*Math.pow(1-Math.pow(Math.min(1,Math.abs(t)/HOA),HON),1/HON);
+const hoIn=(t,p)=>Math.pow(Math.abs(t)/HOA,HON)+Math.pow(p>HOC?(p-HOC)/HOT:(HOC-p)/HOB,HON)<1;
+const hoLoop=u=>{const s=u*2*Math.PI,c=Math.cos(s),si=Math.sin(s),k=2/HON;return[HOA*Math.sign(c)*Math.pow(Math.abs(c),k),HOC+(si>0?HOT:HOB)*Math.sign(si)*Math.pow(Math.abs(si),k)]};
 // direcao da luz na tela para a sombra "cel" (sempre com um pouco de lado, para a sombra nao sumir com luz de cima)
 const celDir=()=>{let [x,y]=LITE.ld;if(Math.abs(x)<.5)x=(x<0||x==0?-1:1)*.5;const L=Math.hypot(x,y)||1;return[x/L,y/L]};
 // preenchimento com sombra propria (lado oposto a luz), luz de recorte e contorno; tudo recortado pela propria forma
@@ -146,7 +156,7 @@ function hfeat(a0,a1,ph,R=1){let x0=1e9,x1=-1e9,ys=0,n=0,zc=-2;for(let i=0;i<=8;
  if(n<2||x1-x0<HV.r*.015)return null;return{x0,x1,x:(x0+x1)/2,w:(x1-x0)/2,y:ys/n,z:zc}}
 const hfv=(az,ph)=>{const a=hcam(hdir(az,ph+8)),b=hcam(hdir(az,ph-8));return Math.max(.3,Math.min(1.05,(a[1]-b[1])/(2*Math.sin(8*D2R))))};
 // rosto: e (olhos: n w c h a s x d g l), m (boca: s g o t f l k w gr), b (sobrancelha: n u a w), lx/ly (olhar), talk (0..1)
-function head(d,c,r,yaw,f,nod=0){hset(c,r,yaw,nod);const sk=d.sk,hc=d.hc,HS=d.hs;let B='',M='',T='',BR='';
+function head(d,c,r,yaw,f,nod=0){hset(c,r,yaw,nod);const sk=d.sk,hc=d.hc,HS=d.hs;let B='',M='',T='',BR='',EA='';
  const front=[],behind=[]; // pecas soltas (rabo de cavalo, coque, espetos...) com profundidade
  // ===== cabelo / capuz: pecas de tras =====
  if(HS=='cibito'){ // capuz marrom: caimento sobre os ombros + cachos em volta do rosto
@@ -162,15 +172,18 @@ function head(d,c,r,yaw,f,nod=0){hset(c,r,yaw,nod);const sk=d.sk,hc=d.hc,HS=d.hs
  // ===== orelhas humanas =====
  if(HS!='cibito')[-1,1].forEach(sd=>{const V=hcam(hdir(sd*100,-4,.97)),p=hs(V);if(V[2]<-.8)return;let e=V[2]>.3?`<ellipse cx="${f1(p[0])}" cy="${f1(p[1])}" rx="${f1(r*.16)}" ry="${f1(r*.22)}" fill="${lit(sk)}" stroke="${INK}" stroke-width="${OW}"/>`:circ(p,r*.2,sk);
   if(V[2]>.3){const fc=hs(hcam(hdir(0,0))),dr=Math.sign(fc[0]-p[0])||1;e+=`<path d="M${f1(p[0]+dr*r*.03)} ${f1(p[1]-r*.09)}Q${f1(p[0]-dr*r*.1)} ${f1(p[1])} ${f1(p[0]+dr*r*.03)} ${f1(p[1]+r*.09)}" fill="none" stroke="${shade(lit(sk),.7)}" stroke-width="2.5" stroke-linecap="round"/>`}
-  if(V[2]<.3)B+=e;else M+=e});
+  // com cabelo raspado/moicano a orelha fica por cima do cabelo (antes aparecia atraves dele, como um anel pintado)
+  if(V[2]<.3)B+=e;else if(HS=='buzz'||HS=='mohawk')EA+=e;else M+=e});
  // ===== rosto =====
+ // (olhos, boca e bochechas guardam a extensao: se algo passar da borda da cabeca, o rosto e recortado no circulo dela)
+ const M0=M;M='';const EX=[],ex=(x,y,m=0)=>EX.push([x,y,m]);
  const e=f.e||'n';
- [-1,1].forEach(sd=>{const F=hfeat(sd>0?28:-56,sd>0?56:-28,-18.6);if(F)M+=`<ellipse cx="${f1(F.x)}" cy="${f1(F.y)}" rx="${f1(F.w)}" ry="${f1(r*.1)}" fill="#ff6b8b" opacity=".35"/>`;
+ [-1,1].forEach(sd=>{const F=hfeat(sd>0?28:-56,sd>0?56:-28,-18.6);if(F){ex(F.x0,F.y);ex(F.x1,F.y);ex(F.x,F.y-r*.1);ex(F.x,F.y+r*.1)}if(F)M+=`<ellipse cx="${f1(F.x)}" cy="${f1(F.y)}" rx="${f1(F.w)}" ry="${f1(r*.1)}" fill="#ff6b8b" opacity=".35"/>`;
   if(F&&f.blush)M+=`<path d="M${f1(F.x-r*.12)} ${f1(F.y-r*.1)}l8 -8m4 8l8 -8" stroke="#e0405a" stroke-width="3"/>`});
  if(d.beard){const C=hdir(0,-72),up=[0,1,0],e1=norm(cross(up,C)),e2=cross(C,e1),cr=Math.cos(40*D2R),sr=Math.sin(40*D2R);
   const bd=hreg(u=>{const a=u*2*Math.PI;return thph([0,1,2].map(i=>C[i]*cr+(e1[i]*Math.cos(a)+e2[i]*Math.sin(a))*sr))},(t,p)=>{const v=hdir(t,p);return v[0]*C[0]+v[1]*C[1]+v[2]*C[2]>cr},1.03);
   if(bd)M+=cel(bd,d.beard,r*.12,{op:d.boxer?.8:1})}
- [-1,1].forEach(sd=>{const F=hfeat(sd*25-20,sd*25+20,2.3);if(!F)return;const x=F.x,rx=F.w,fv=hfv(sd*25,2.3),ry=r*.38*fv,ey=F.y+(f.ny||0);
+ [-1,1].forEach(sd=>{const F=hfeat(sd*25-20,sd*25+20,2.3);if(!F)return;const x=F.x,rx=F.w,fv=hfv(sd*25,2.3),ry=r*.38*fv,ey=F.y+(f.ny||0);ex(x-rx,ey,OW*.5);ex(x+rx,ey,OW*.5);ex(x,ey-ry,OW*.5);ex(x,ey+ry,OW*.5);
   if(e=='c'||e=='h'){M+=`<path d="M${f1(x-rx)} ${f1(ey+(e=='h'?4:0))}Q${f1(x)} ${f1(ey+(e=='h'?-ry*.7:ry*.5))} ${f1(x+rx)} ${f1(ey+(e=='h'?4:0))}" fill="none" stroke="${INK}" stroke-width="${f1(OW*1.6)}" stroke-linecap="round"/>`;return}
   if(e=='s'){let sp='';const m=Math.min(rx,ry)*.85;for(let j=0;j<=36;j++){const a=j*.5+GT*9*sd,rr=j/36;sp+=(j?'L':'M')+f1(x+Math.cos(a)*rr*m*rx/Math.min(rx,ry))+' '+f1(ey+Math.sin(a)*rr*m)}M+=`<ellipse cx="${f1(x)}" cy="${f1(ey)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="#fff" stroke="${INK}" stroke-width="${OW}"/><path d="${sp}" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>`;return}
   if(e=='x'){M+=`<path d="M${f1(x-rx*.6)} ${f1(ey-ry*.5)}L${f1(x+rx*.6)} ${f1(ey+ry*.5)}M${f1(x+rx*.6)} ${f1(ey-ry*.5)}L${f1(x-rx*.6)} ${f1(ey+ry*.5)}" stroke="${INK}" stroke-width="${f1(OW*1.5)}" stroke-linecap="round"/>`;return}
@@ -186,7 +199,7 @@ function head(d,c,r,yaw,f,nod=0){hset(c,r,yaw,nod);const sk=d.sk,hc=d.hc,HS=d.hs
    const P=[];for(let a=sd*49;Math.abs(a)<=96;a+=sd*6){const V=hcam(hdir(a,8,1.01));if(V[2]<0)break;P.push(hs(V))}if(P.length>1)M+=`<path d="M${P.map(P2).join('L')}" fill="none" stroke="#2a2a33" stroke-width="3"/>`});
   if(L.length==2){const a=L[0][1],b=L[1][1];M+=`<path d="M${f1(a.x1+r*.02)} ${f1(a.y-r*.1)}L${f1(b.x0-r*.02)} ${f1(b.y-r*.1)}" stroke="#2a2a33" stroke-width="3"/>`}}
  // boca
- const MF=hfeat(-17,17,-27);if(MF){const m=f.m||'s',mx=MF.x,my=MF.y,mw=Math.max(MF.w,r*.06),tk=f.talk||0,fv=hfv(0,-27);
+ const MF=hfeat(-17,17,-27);if(MF){const m=f.m||'s',mx=MF.x,my=MF.y,mw=Math.max(MF.w,r*.06),tk=f.talk||0,fv=hfv(0,-27);ex(mx-mw,my,OW);ex(mx+mw,my,OW);ex(mx,my+r*.3*fv,OW);
   if(tk>.02||m=='t'){const oh=r*(.05+.22*tk)*fv;M+=`<path d="M${f1(mx-mw)} ${f1(my-2)}Q${f1(mx)} ${f1(my-6)} ${f1(mx+mw)} ${f1(my-2)}Q${f1(mx+mw*.8)} ${f1(my+oh)} ${f1(mx)} ${f1(my+oh+3)}Q${f1(mx-mw*.8)} ${f1(my+oh)} ${f1(mx-mw)} ${f1(my-2)}Z" fill="#7a1a30" stroke="${INK}" stroke-width="${OW}"/>${oh>8?`<ellipse cx="${f1(mx)}" cy="${f1(my+oh*.6)}" rx="${f1(mw*.45)}" ry="${f1(oh*.3)}" fill="#ff7a8a"/>`:''}`}
   else if(m=='s')M+=`<path d="M${f1(mx-mw)} ${f1(my-4)}Q${f1(mx)} ${f1(my+r*.32*fv)} ${f1(mx+mw)} ${f1(my-4)}Z" fill="#7a1a30" stroke="${INK}" stroke-width="${OW}"/><path d="M${f1(mx-mw*.45)} ${f1(my+r*.12*fv)}Q${f1(mx)} ${f1(my+r*.05*fv)} ${f1(mx+mw*.45)} ${f1(my+r*.12*fv)}" stroke="#ff7a8a" stroke-width="5" fill="none"/>`;
   else if(m=='g'||m=='gr')M+=`<rect x="${f1(mx-mw*1.1)}" y="${f1(my-r*.08)}" width="${f1(mw*2.2)}" height="${f1(r*.2)}" rx="5" fill="#fff" stroke="${INK}" stroke-width="${OW}"/><path d="M${f1(mx-mw*1.1)} ${f1(my+r*.02)}H${f1(mx+mw*1.1)}${[-.5,0,.5].map(k=>`M${f1(mx+mw*k*1.1)} ${f1(my-r*.08)}V${f1(my+r*.12)}`).join('')}" stroke="${INK}" stroke-width="2"/>`;
@@ -195,25 +208,35 @@ function head(d,c,r,yaw,f,nod=0){hset(c,r,yaw,nod);const sk=d.sk,hc=d.hc,HS=d.hs
   else if(m=='w')M+=`<path d="M${f1(mx-mw)} ${f1(my)}q${f1(mw/4)} -6 ${f1(mw/2)} 0t${f1(mw/2)} 0t${f1(mw/2)} 0t${f1(mw/2)} 0" fill="none" stroke="${INK}" stroke-width="${f1(OW*1.2)}" stroke-linecap="round"/>`;
   else if(m=='k')M+=`<path d="M${f1(mx-mw*.7)} ${f1(my+2)}Q${f1(mx+mw*.1)} ${f1(my+8)} ${f1(mx+mw*.9)} ${f1(my-6)}" fill="none" stroke="${INK}" stroke-width="${f1(OW*1.3)}" stroke-linecap="round"/>`;
   else M+=`<path d="M${f1(mx-mw*.6)} ${f1(my+2)}H${f1(mx+mw*.6)}" stroke="${INK}" stroke-width="${f1(OW*1.3)}" stroke-linecap="round"/>`}
+ if(EX.some(([x,y,m])=>Math.hypot(x-c[0],y-c[1])+m>r-OW*.5)){const id=nid();M=`<clipPath id="${id}"><path d="${cpath(c,r-OW*.5)}"/></clipPath><g clip-path="url(#${id})">${M}</g>`}
+ M=M0+M;
  // ===== cabelo / capuz: por cima =====
  if(HS=='cibito'){
   const ear=sd=>{const m=v=>[v[0]*sd,v[1],v[2]],b1=m([.45,.75,.632]),b2=m([.92,.55,.129]),tp=m([.98,1.55,.38]);let n=norm(cross(sub(b2,b1),sub(tp,b1)));if(n[2]<0)n=scl(n,-1);
-   const cen=[0,1,2].map(i=>(b1[i]+b2[i]+tp[i])/3),pts=[b1,tp,b2].concat([b1,tp,b2].map(v=>add(v,scl(n,-.08)))).map(v=>hs(hcam(v))),nz=hcam(n)[2];
+   // orelha com espessura que afina ate a ponta (de perfil vira um triangulo, nao um palito)
+   const cen=[0,1,2].map(i=>(b1[i]+b2[i]+tp[i])/3),pts=[b1,tp,b2].concat([b1,b2].map(v=>add(v,scl(n,-.1))),[add(tp,scl(n,-.03)),add(scl(add(b1,b2),.5),scl(n,-.24))]).map(v=>hs(hcam(v))),nz=hcam(n)[2];
    let s=`<path d="M${hull(pts).map(P2).join('L')}Z" fill="${lit('#a8602a')}" stroke="${INK}" stroke-width="${OW}" stroke-linejoin="round"/>`;
    if(nz>.1){const inn=[b1,tp,b2].map(v=>hs(hcam(add(cen,scl(sub(v,cen),.6)))));s+=`<path d="M${inn.map(P2).join('L')}Z" fill="${lit('#f0a98a')}" opacity="${cl((nz-.1)*5).toFixed(2)}"/>`}
    return[hcam(cen)[2],s]};
   T+=[ear(-1),ear(1)].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
   const C=hdir(0,60,.9),nn=norm([0,.2,.98]),a1=[.56,0,0],a2=scl(norm(cross(nn,[1,0,0])),-.27),ln=.36,F=add(C,scl(nn,ln)),ring=(O,k=1)=>{const o=[];for(let q=0;q<24;q++){const t=q/24*2*Math.PI;o.push(hs(hcam(add(O,add(scl(a1,k*Math.cos(t)),scl(a2,k*Math.sin(t)))))))}return o};
-  const nz=hcam(nn)[2],sz=hcam(C)[2],RS=[[0,.92],[.3,1],[.65,.98],[1,.9]].map(([u,k])=>ring(add(C,scl(nn,ln*u)),k)).flat();let snS=`<path d="M${hull(RS).map(P2).join('L')}Z" fill="${lit(shade('#f6c8a0',.86))}" stroke="${INK}" stroke-width="${OW}" stroke-linejoin="round"/>`;
+  const RV=[[0,.92],[.3,1],[.65,.98],[1,.9]].map(([u,k])=>{const O=add(C,scl(nn,ln*u)),o=[];for(let q=0;q<24;q++){const t=q/24*2*Math.PI;o.push(hcam(add(O,add(scl(a1,k*Math.cos(t)),scl(a2,k*Math.sin(t))))))}return o});
+  const nz=hcam(nn)[2],sz=hcam(C)[2],RS=RV.flat().map(hs);let snS=`<path d="M${hull(RS).map(P2).join('L')}Z" fill="${lit(shade('#f6c8a0',.86))}" stroke="${INK}" stroke-width="${OW}" stroke-linejoin="round"/>`;
   if(nz>0){snS+=`<path d="M${ring(F,.9).map(P2).join('L')}Z" fill="${lit('#f6c8a0')}" stroke="${INK}" stroke-width="${OW}" stroke-linejoin="round"/>`;if(nz>.12)[-1,1].forEach(sd=>{snS+=ell3(add(F,[.19*sd,0,0]),[[.07,0,0],scl(a2,.36),scl(nn,.02)],INK,{nos:1}).s})}
   const tb=hcam(hdir(0,84,1.07)),tt=hcam(hdir(0,84,1.8)),tbs=hs(tb),tts=hs(tt),tw=r*.2,dx=tts[0]-tbs[0],dy=tts[1]-tbs[1],dl=Math.hypot(dx,dy)||1,ux=dx/dl,uy=dy/dl,vx=-uy,vy=ux;
   const TP=(s,t)=>[tbs[0]+ux*dl*s+vx*tw*t,tbs[1]+uy*dl*s+vy*tw*t],tuft=`<path d="M${[TP(0,-1),TP(.92,-.8),TP(.62,-.3),TP(1,.05),TP(.66,.45),TP(.9,.9),TP(0,1)].map(P2).join('L')}Z" fill="${lit(hc)}" stroke="${INK}" stroke-width="${f1(OW*.8)}" stroke-linejoin="round"/>`;
-  const sn={z:sz},fo=cl((sz+.12)/.1);if(fo<1)snS=fo>0?`<g opacity="${fo.toFixed(2)}">${snS}</g>`:'';
-  if(sn.z<-.05)T+=tuft+snS;
-  const HP=hcapP(HLH,1.08),lin=HP.map(L=>{let d='',on=false;L.forEach(p=>{if(!p.lim){d+=(on?'L':'M')+f1(p.x)+' '+f1(p.y);on=true}else on=false});return d}).join('');
+  // focinho sempre opaco e desenhado por cima, mas recortado: some o que fica escondido pelo capuz (atras da superficie da
+  // esfera, dentro do disco), a menos que a parte visivel do proprio focinho cubra o lugar. Muda aos poucos ao girar (sem
+  // pulo nem "fantasma"); os recortes sao alargados pela espessura do traco para nao sobrar contorno solto
+  const vis=V=>V[2]-.5*Math.sqrt(Math.max(0,1.1664-V[0]*V[0]-V[1]*V[1])),NP=[],FP=[];
+  RV.forEach((Rg,j)=>Rg.forEach((V,q)=>{const g=vis(V);(g>=0?NP:FP).push(V);[Rg[(q+1)%24]].concat(j<3?[RV[j+1][q]]:[]).forEach(W=>{const h=vis(W);if((g>=0)!=(h>=0)){const k=g/(g-h),X=[0,1,2].map(i=>V[i]+(W[i]-V[i])*k);NP.push(X);FP.push(X)}})}));
+  let snF=snS;if(FP.length>2){const id=nid(),big=`M${f1(c[0]-4*r)} ${f1(c[1]-4*r)}h${f1(8*r)}v${f1(8*r)}h${f1(-8*r)}Z`,hp=P=>'M'+hoff(hull(P.map(hs)),OW*.6).map(P2).join('L')+'Z';
+   snF=`<clipPath id="${id}"><path d="${big}${cpath(c,r*1.08+OW*.5)}" clip-rule="evenodd"/><path d="${big}${hp(FP)}" clip-rule="evenodd"/>${NP.length>2?`<path d="${hp(NP)}"/>`:''}</clipPath><g clip-path="url(#${id})">${snS}</g>`}
+  if(tb[2]<0)T+=tuft;
+  const HP=hregP(hoLoop,(t,p)=>!hoIn(t,p),1.08,120),lin=HP.map(L=>{let d='',on=false;L.forEach(p=>{if(!p.lim){d+=(on?'L':'M')+f1(p.x)+' '+f1(p.y);on=true}else on=false});return d}).join('');
   T+=cel(ptsD(HP),'#a8602a',r*.2,{rim:r*.05,inner:lin?`<path d="${lin}" fill="none" stroke="${lit('#c98447')}" stroke-width="${f1(r*.2)}" stroke-linejoin="round"/>`:''});
-  const fc=[];for(let i=0;i<5;i++){const th=(i-2)*24,V=hcam(hdir(th,HLH(th)+8-(i%2)*3,1.04));if(V[2]>.05)fc.push(V)}fc.sort((a,b)=>a[2]-b[2]).forEach(V=>T+=circ(hs(V),r*.2,hc));
-  if(sn.z>=-.05)T+=tuft+snS}
+  const fc=[];for(let i=0;i<5;i++){const th=(i-2)*24,V=hcam(hdir(th,hoTop(th)+8-(i%2)*3,1.04));if(V[2]>.05)fc.push(V)}fc.sort((a,b)=>a[2]-b[2]).forEach(V=>T+=circ(hs(V),r*.2,hc));
+  if(sz<0)T+=snF;if(tb[2]>=0)T+=tuft;if(sz>=0)T+=snF}
  else if(HS=='buzz')T+=cel(hcap(HLB,1.01),hc,r*.18,{op:.93});
  else if(HS=='mohawk'){T+=cel(hcap(HLB,1.0),hc,r*.16,{op:.45,nost:1});const m=be=>[0,Math.sin(be*D2R),Math.cos(be*D2R)],X1=hcam([1,0,0]),t=Math.max(2,2*.2*r*Math.hypot(X1[0],X1[1]));
   // a crista e dividida: a parte que fica atras da cabeca e desenhada antes do rosto (escondida por ele)
@@ -230,12 +253,15 @@ function head(d,c,r,yaw,f,nod=0){hset(c,r,yaw,nod);const sk=d.sk,hc=d.hc,HS=d.hs
  else if(HS=='spiky')T+=cel(ptsD(hdeform(hcapP(HLSP,1.05,240),'spiky',r,-yaw/90)),hc,r*.2,{rim:r*.04});
  else if(HS=='side')T+=cel(hcap(t=>HLD(t)+9*Math.sin(t*D2R),1.07),hc,r*.2,{rim:r*.04});
  else if(HS=='pony'||HS=='bun')T+=cel(hcap(HLD,1.05),hc,r*.2,{rim:r*.04});
- T+=front.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
+ T+=EA+front.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
  if(d.headband){let dd='',on=false;for(let i=0;i<=60;i++){const th=-180+360*i/60,V=hcam(hdir(th,24+8*Math.cos(th*D2R),1.07));if(V[2]>=-.03){dd+=(on?'L':'M')+P2(hs(V));on=true}else on=false}
   if(dd)T+=`<path d="${dd}" fill="none" stroke="${lit(d.headband)}" stroke-width="${f1(r*.18)}" stroke-linecap="butt" stroke-linejoin="round"/>`}
  // sobrancelhas (por cima da franja)
  if(HS!='cibito'){const b=f.b||'n';[-1,1].forEach(sd=>{const F=hfeat(sd*28-20,sd*28+20,31);if(!F)return;const y=F.y+(f.by||0);const [y1,y2]=b=='u'?[-10,-10]:b=='a'?[sd>0?-4:8,sd>0?8:-4]:b=='w'?[sd>0?6:-6,sd>0?-6:6]:[0,0];
-  BR+=`<path d="M${f1(F.x0)} ${f1(y+(sd<0?y1:y2))}L${f1(F.x1)} ${f1(y+(sd<0?y2:y1))}" stroke="${shade(hc,hx(hc).reduce((s,v)=>s+v,0)>330?.55:.9)}" stroke-width="${f1(r*.11)}" stroke-linecap="round"/>`})}
+  let s=`<path d="M${f1(F.x0)} ${f1(y+(sd<0?y1:y2))}L${f1(F.x1)} ${f1(y+(sd<0?y2:y1))}" stroke="${shade(hc,hx(hc).reduce((s,v)=>s+v,0)>330?.55:.9)}" stroke-width="${f1(r*.11)}" stroke-linecap="round"/>`;
+  // perto do contorno a ponta redonda saia para fora da cabeca: recorta no circulo da cabeca so quando isso acontece
+  const out=[[F.x0,y+(sd<0?y1:y2)],[F.x1,y+(sd<0?y2:y1)]].some(p=>Math.hypot(p[0]-c[0],p[1]-c[1])+r*.055>r);
+  if(out){const id=nid();s=`<clipPath id="${id}"><path d="${cpath(c,r)}"/></clipPath><g clip-path="url(#${id})">${s}</g>`}BR+=s})}
  let X='';if(f.sweat)[1,-1].slice(0,f.sweat).forEach((sd,i)=>{const V=hcam(hdir(sd*64,20,1.02));if(V[2]<.08)return;const p=hs(V),dx=p[0]-c[0],dy=p[1]-c[1],dl=Math.hypot(dx,dy)||1;
   X+=`<path transform="translate(${f1(p[0]+dx/dl*r*.14)} ${f1(p[1]+dy/dl*r*.06+((GT*1.5+i*.5)%1)*r*.5)})" d="M0-12Q9 3 0 9Q-9 3 0-12Z" fill="#9ad6ff" stroke="${INK}" stroke-width="2.5" opacity="${cl((V[2]-.08)*6).toFixed(2)}"/>`});
  return B+cel(cpath(c,r),sk,r*.22,{rim:r*.05})+M+(HS=='cap'?BR+T:T+BR)+X}

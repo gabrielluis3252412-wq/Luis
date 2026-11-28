@@ -49,6 +49,12 @@ de cima vê-se o tampo). Fica idêntica em todas as cenas e o giro é contínuo 
   para a câmera é desenhada (contorno da cabeça + linha do cabelo). Assim o cabelo fica sempre no lugar, de qualquer
   ângulo. O espetado e o crespo têm o contorno recortado; o moicano é uma crista de espetos; o rabo de cavalo, o coque,
   a aba do boné, as orelhas e o focinho do capuz do Cibito são peças 3D com profundidade própria.
+- **O capuz do Cibito cobre a cabeça inteira**, menos a abertura do rosto (uma superelipse na esfera). De lado e de
+  costas não sobra pele descoberta. O focinho fica sempre opaco: a parte que vai para trás da cabeça é recortada aos
+  poucos enquanto ele gira, sem transparência e sem pulo. As orelhas do capuz têm espessura, então de perfil viram
+  triângulos e não palitos.
+- Olhos, boca e bochechas perto da borda são recortados no círculo da cabeça, sem sair para fora do contorno. As
+  sobrancelhas também. Com cabelo raspado ou moicano a orelha fica por cima do cabelo (antes aparecia através dele).
 - Sombra própria do tronco, da cabeça e do cabelo **recortada pela própria forma** (não vaza para fora do corpo) e
   contorno desenhado por cima. Braço e antebraço são ordenados separadamente na profundidade (mão atrás da cabeça
   fica atrás da cabeça).
