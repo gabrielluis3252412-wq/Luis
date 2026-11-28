@@ -1,7 +1,7 @@
 # Luis — Shorts animados (projeto "Histórias IA")
 
-Shorts verticais para YouTube (**1080 × 1920, 24 fps, H.264 + AAC**; o do Jotaro em **1440 × 2560 (2K), 60 fps**) com personagens 2D de contorno preto
-grosso sobre cenários 3D estilo cartoon. Tudo é gerado por código: HTML + JavaScript + WebGL, renderizado
+Shorts verticais para YouTube (**1080 × 1920, 24 fps, H.264 + AAC**; o do Jotaro em **1440 × 2560 (2K), 60 fps**; o do Mahoraga em
+**2160 × 3840 (4K), 60 fps**) com personagens 2D de contorno preto sobre cenários 3D estilo cartoon. Tudo é gerado por código: HTML + JavaScript + WebGL, renderizado
 quadro a quadro no Chromium e montado com ffmpeg. Não há modelos 3D nem texturas separadas: os cenários
 são desenhados por código (`sets.js`) e já estão prontos como PNG em `plates/`.
 
@@ -13,9 +13,11 @@ são desenhados por código (`sets.js`) e já estão prontos como PNG em `plates
 | [`seis-olhos-gojo/`](seis-olhos-gojo/) | E se você tivesse os Seis Olhos? | ~105 s | `seis-olhos-gojo.mp4` | [LEIA-ME](seis-olhos-gojo/LEIA-ME.md) |
 | [`saiyajin/`](saiyajin/) | E se você fosse um Saiyajin? | ~121 s | `saiyajin.mp4` | [LEIA-ME](saiyajin/LEIA-ME.md) |
 | [`poderes-do-jotaro/`](poderes-do-jotaro/) | E se você despertasse os poderes do Jotaro? | ~102 s, **2K 60 fps** | `poderes-do-jotaro.mp4` | [LEIA-ME](poderes-do-jotaro/LEIA-ME.md) |
+| [`adaptacao-mahoraga/`](adaptacao-mahoraga/) | E se você tivesse o poder de adaptação do Mahoraga na vida real? | ~148 s, **4K 60 fps** | `adaptacao-mahoraga.mp4` | [LEIA-ME](adaptacao-mahoraga/LEIA-ME.md) |
 
-Todos usam o mesmo motor. O **Cibito** é o protagonista (o "você" das histórias). Personagens de outras
-obras (Gojo, Jotaro, personagens de Dragon Ball) **não são desenhados**: só aparecem citados na narração ou como
+Os quatro primeiros usam o mesmo motor. O do Mahoraga usa um motor novo: cenários 3D renderizados a cada quadro
+(câmera 3D de verdade), personagens articulados e a roda de adaptação em 3D (detalhes no LEIA-ME da pasta). O **Cibito** é o protagonista (o "você" das histórias). Personagens de outras
+obras (Gojo, Jotaro, Mahoraga, personagens de Dragon Ball) **não são desenhados**: só aparecem citados na narração ou como
 variações e personagens originais. No short do Jotaro, os dois Stands seguem as imagens de referência enviadas,
 redesenhados no traço do projeto.
 

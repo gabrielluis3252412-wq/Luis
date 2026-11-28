@@ -1,0 +1,124 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
+Style: Cap,Poppins Black,76,&H00FFFFFF,&H00FFFFFF,&H00241018,&H96000000,0,0,0,0,100,100,0,0,1,9,4,2,90,90,330,1
+
+[Events]
+Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
+Dialogue: 0,0:00:00.05,0:00:01.05,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}E se você tivesse
+Dialogue: 0,0:00:01.05,0:00:02.17,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}o poder de {\c&H2AB8FF&}adaptação{\c&HFFFFFF&}
+Dialogue: 0,0:00:02.17,0:00:03.40,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}do {\c&H2AB8FF&}Mahoraga{\c&HFFFFFF&} na vida
+Dialogue: 0,0:00:03.40,0:00:03.82,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}real?
+Dialogue: 0,0:00:04.13,0:00:05.90,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Tudo começou quando você
+Dialogue: 0,0:00:05.90,0:00:07.28,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}percebeu que seu {\c&HFFF69F&}corpo{\c&HFFFFFF&}
+Dialogue: 0,0:00:07.28,0:00:08.18,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}e sua {\c&HFFF69F&}mente{\c&HFFFFFF&} podiam
+Dialogue: 0,0:00:08.18,0:00:09.95,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}se {\c&H2AB8FF&}adaptar{\c&HFFFFFF&} a absolutamente
+Dialogue: 0,0:00:09.95,0:00:11.06,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H3FD2FF&}qualquer{\c&HFFFFFF&} {\c&H3FD2FF&}coisa.{\c&HFFFFFF&}
+Dialogue: 0,0:00:11.59,0:00:12.43,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Na escola,
+Dialogue: 0,0:00:12.43,0:00:15.15,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}você sempre teve {\c&H6D4DFF&}dificuldade{\c&HFFFFFF&}
+Dialogue: 0,0:00:15.15,0:00:16.20,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}para aprender.
+Dialogue: 0,0:00:16.52,0:00:18.82,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Mas, durante uma {\c&H3FD2FF&}prova{\c&HFFFFFF&}
+Dialogue: 0,0:00:18.82,0:00:20.23,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}extremamente {\c&H6D4DFF&}difícil,{\c&HFFFFFF&}
+Dialogue: 0,0:00:20.23,0:00:21.68,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}a {\c&H2AB8FF&}roda{\c&HFFFFFF&} acima da
+Dialogue: 0,0:00:21.68,0:00:23.02,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}sua cabeça começou a
+Dialogue: 0,0:00:23.02,0:00:23.48,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H2AB8FF&}girar.{\c&HFFFFFF&}
+Dialogue: 0,0:00:23.71,0:00:25.82,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Seu {\c&HFFF69F&}cérebro{\c&HFFFFFF&} passou a
+Dialogue: 0,0:00:25.82,0:00:27.15,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}analisar cada fórmula e
+Dialogue: 0,0:00:27.15,0:00:28.03,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}cada questão.
+Dialogue: 0,0:00:28.20,0:00:29.35,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Em poucos minutos,
+Dialogue: 0,0:00:29.35,0:00:30.40,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}aquilo que parecia impossível
+Dialogue: 0,0:00:30.40,0:00:31.13,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}se tornou {\c&HFFF69F&}fácil.{\c&HFFFFFF&}
+Dialogue: 0,0:00:31.37,0:00:32.48,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Quando as notas saíram,
+Dialogue: 0,0:00:32.48,0:00:33.92,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}você havia tirado a
+Dialogue: 0,0:00:33.92,0:00:35.37,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H3FD2FF&}maior{\c&HFFFFFF&} {\c&H3FD2FF&}nota{\c&HFFFFFF&} da turma.
+Dialogue: 0,0:00:35.64,0:00:36.48,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Mas essa era apenas
+Dialogue: 0,0:00:36.48,0:00:37.58,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}a {\c&H2AB8FF&}primeira{\c&HFFFFFF&} {\c&H2AB8FF&}adaptação.{\c&HFFFFFF&}
+Dialogue: 0,0:00:37.89,0:00:39.20,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Você decidiu testar seu
+Dialogue: 0,0:00:39.20,0:00:40.46,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}poder em uma {\c&H3FD2FF&}corrida.{\c&HFFFFFF&}
+Dialogue: 0,0:00:40.72,0:00:41.77,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Na {\c&H3FD2FF&}largada,{\c&HFFFFFF&}
+Dialogue: 0,0:00:41.77,0:00:43.10,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}todos dispararam na sua
+Dialogue: 0,0:00:43.10,0:00:43.58,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}frente.
+Dialogue: 0,0:00:43.81,0:00:45.60,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Porém, a cada segundo,
+Dialogue: 0,0:00:45.60,0:00:47.08,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}seu {\c&HFFF69F&}corpo{\c&HFFFFFF&} {\c&HFFF69F&}analisava{\c&HFFFFFF&} a
+Dialogue: 0,0:00:47.08,0:00:48.40,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}velocidade dos adversários e
+Dialogue: 0,0:00:48.40,0:00:49.69,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&HFFF69F&}aperfeiçoava{\c&HFFFFFF&} seus movimentos.
+Dialogue: 0,0:00:49.86,0:00:50.98,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Na {\c&H6D4DFF&}última{\c&HFFFFFF&} {\c&H6D4DFF&}volta,{\c&HFFFFFF&}
+Dialogue: 0,0:00:50.98,0:00:52.91,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}você {\c&H3FD2FF&}ultrapassou{\c&HFFFFFF&} todos.
+Dialogue: 0,0:00:53.20,0:00:55.42,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Os atletas ficaram {\c&H6D4DFF&}inconformados{\c&HFFFFFF&}
+Dialogue: 0,0:00:55.42,0:00:57.17,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}e começaram a tentar
+Dialogue: 0,0:00:57.17,0:00:58.12,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}de tudo para vencer
+Dialogue: 0,0:00:58.12,0:00:58.63,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}você.
+Dialogue: 0,0:00:58.84,0:00:59.61,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Um deles começou a
+Dialogue: 0,0:00:59.61,0:01:01.57,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}correr dando passos {\c&HFF6BC8&}gigantes.{\c&HFFFFFF&}
+Dialogue: 0,0:01:01.72,0:01:02.96,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Outro tentou correr de
+Dialogue: 0,0:01:02.96,0:01:03.63,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&HFF6BC8&}costas.{\c&HFFFFFF&}
+Dialogue: 0,0:01:03.78,0:01:04.72,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Um terceiro começou a
+Dialogue: 0,0:01:04.72,0:01:06.08,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}fazer movimentos exagerados com
+Dialogue: 0,0:01:06.08,0:01:06.78,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}os {\c&HFF6BC8&}braços,{\c&HFFFFFF&}
+Dialogue: 0,0:01:06.78,0:01:08.28,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}achando que conseguiria confundir
+Dialogue: 0,0:01:08.28,0:01:09.00,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}sua {\c&H2AB8FF&}adaptação.{\c&HFFFFFF&}
+Dialogue: 0,0:01:09.30,0:01:10.05,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Teve até um que
+Dialogue: 0,0:01:10.05,0:01:11.00,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}começou a correr em
+Dialogue: 0,0:01:11.00,0:01:12.58,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&HFF6BC8&}zigue-zague,{\c&HFFFFFF&} acreditando que você
+Dialogue: 0,0:01:12.58,0:01:13.92,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}não conseguiria acompanhar sua
+Dialogue: 0,0:01:13.92,0:01:14.73,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}trajetória.
+Dialogue: 0,0:01:14.93,0:01:15.59,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Mas não {\c&H6D4DFF&}adiantava.{\c&HFFFFFF&}
+Dialogue: 0,0:01:15.58,0:01:17.00,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}A {\c&H2AB8FF&}roda{\c&HFFFFFF&} continuava {\c&H2AB8FF&}girando,{\c&HFFFFFF&}
+Dialogue: 0,0:01:17.00,0:01:17.75,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}e seu {\c&HFFF69F&}corpo{\c&HFFFFFF&} se
+Dialogue: 0,0:01:17.75,0:01:18.95,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H2AB8FF&}adaptava{\c&HFFFFFF&} até às estratégias
+Dialogue: 0,0:01:18.95,0:01:19.67,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}mais {\c&HFF6BC8&}ridículas.{\c&HFFFFFF&}
+Dialogue: 0,0:01:19.65,0:01:20.72,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Então chegou o desafio
+Dialogue: 0,0:01:20.72,0:01:21.35,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}das {\c&H6D4DFF&}lutas.{\c&HFFFFFF&}
+Dialogue: 0,0:01:21.57,0:01:22.72,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Você entrou no {\c&H3FD2FF&}ringue{\c&HFFFFFF&}
+Dialogue: 0,0:01:22.72,0:01:24.14,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}sem nenhuma {\c&H6D4DFF&}experiência.{\c&HFFFFFF&}
+Dialogue: 0,0:01:24.27,0:01:26.00,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}No primeiro {\c&H6D4DFF&}combate,{\c&HFFFFFF&}
+Dialogue: 0,0:01:26.00,0:01:27.62,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}mal conseguia acompanhar os
+Dialogue: 0,0:01:27.62,0:01:29.04,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}movimentos do adversário.
+Dialogue: 0,0:01:29.24,0:01:30.67,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Mas a {\c&H2AB8FF&}roda{\c&HFFFFFF&} começou
+Dialogue: 0,0:01:30.67,0:01:31.34,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}a {\c&H2AB8FF&}girar.{\c&HFFFFFF&}
+Dialogue: 0,0:01:31.78,0:01:33.60,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}No segundo confronto,
+Dialogue: 0,0:01:33.60,0:01:34.67,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}você já {\c&HFFF69F&}desviava{\c&HFFFFFF&} de
+Dialogue: 0,0:01:34.67,0:01:36.05,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}golpes que {\c&H2AB8FF&}nunca{\c&HFFFFFF&} tinha
+Dialogue: 0,0:01:36.05,0:01:36.53,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}visto.
+Dialogue: 0,0:01:36.70,0:01:37.60,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}No terceiro,
+Dialogue: 0,0:01:37.60,0:01:39.12,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}seus movimentos pareciam os
+Dialogue: 0,0:01:39.12,0:01:40.92,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}de um lutador {\c&H3FD2FF&}profissional.{\c&HFFFFFF&}
+Dialogue: 0,0:01:41.21,0:01:43.22,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Os adversários começaram a
+Dialogue: 0,0:01:43.22,0:01:45.00,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}ficar {\c&H6D4DFF&}desesperados{\c&HFFFFFF&} e tentaram
+Dialogue: 0,0:01:45.00,0:01:46.53,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}de tudo para superar
+Dialogue: 0,0:01:46.53,0:01:47.27,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}você.
+Dialogue: 0,0:01:47.45,0:01:48.47,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Um deles começou a
+Dialogue: 0,0:01:48.47,0:01:49.44,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}lutar pulando em uma
+Dialogue: 0,0:01:49.44,0:01:50.19,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&HFF6BC8&}perna{\c&HFFFFFF&} {\c&HFF6BC8&}só.{\c&HFFFFFF&}
+Dialogue: 0,0:01:50.35,0:01:52.03,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Outro atacava de olhos
+Dialogue: 0,0:01:52.03,0:01:52.73,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&HFF6BC8&}fechados.{\c&HFFFFFF&}
+Dialogue: 0,0:01:52.85,0:01:54.55,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Um terceiro fingia {\c&HFF6BC8&}tropeçar{\c&HFFFFFF&}
+Dialogue: 0,0:01:54.55,0:01:55.78,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}para tentar confundir seus
+Dialogue: 0,0:01:55.78,0:01:55.99,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}movimentos.
+Dialogue: 0,0:01:56.16,0:01:57.15,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Teve até um que
+Dialogue: 0,0:01:57.15,0:01:58.42,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}começou a {\c&H2AB8FF&}girar{\c&HFFFFFF&} antes
+Dialogue: 0,0:01:58.42,0:01:59.33,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}de atacar,
+Dialogue: 0,0:01:59.33,0:02:01.00,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}achando que conseguiria deixá-lo
+Dialogue: 0,0:02:01.00,0:02:01.76,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&HFF6BC8&}tonto.{\c&HFFFFFF&}
+Dialogue: 0,0:02:01.91,0:02:03.43,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Mas não {\c&H6D4DFF&}adiantava.{\c&HFFFFFF&}
+Dialogue: 0,0:02:03.57,0:02:05.72,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}A {\c&H2AB8FF&}roda{\c&HFFFFFF&} continuava {\c&H2AB8FF&}girando,{\c&HFFFFFF&}
+Dialogue: 0,0:02:05.72,0:02:06.78,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}e você se {\c&H2AB8FF&}adaptava{\c&HFFFFFF&}
+Dialogue: 0,0:02:06.78,0:02:08.35,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}até às estratégias mais
+Dialogue: 0,0:02:08.35,0:02:09.31,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&HFF6BC8&}absurdas.{\c&HFFFFFF&}
+Dialogue: 0,0:02:09.50,0:02:10.18,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Até que,
+Dialogue: 0,0:02:10.18,0:02:11.47,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}no {\c&H6D4DFF&}último{\c&HFFFFFF&} {\c&H6D4DFF&}combate,{\c&HFFFFFF&}
+Dialogue: 0,0:02:11.47,0:02:13.14,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}seu oponente perguntou:
+Dialogue: 0,0:02:13.40,0:02:14.72,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}“Como podemos derrotar alguém
+Dialogue: 0,0:02:14.72,0:02:16.17,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}que {\c&HFFF69F&}aprende{\c&HFFFFFF&} com {\c&H3FD2FF&}tudo?”{\c&HFFFFFF&}
+Dialogue: 0,0:02:16.46,0:02:17.55,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}E você respondeu:
+Dialogue: 0,0:02:17.82,0:02:19.20,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}“Vocês não estão enfrentando
+Dialogue: 0,0:02:19.20,0:02:20.30,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}alguém que já sabe
+Dialogue: 0,0:02:20.30,0:02:21.04,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}fazer tudo…
+Dialogue: 0,0:02:21.29,0:02:23.22,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}Estão enfrentando alguém que
+Dialogue: 0,0:02:23.22,0:02:24.28,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H2AB8FF&}nunca{\c&HFFFFFF&} para de se
+Dialogue: 0,0:02:24.28,0:02:24.86,Cap,,0,0,0,,{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H2AB8FF&}adaptar.”{\c&HFFFFFF&}
