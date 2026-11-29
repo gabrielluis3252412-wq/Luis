@@ -12,7 +12,7 @@ Short vertical **2160 × 3840 (4K), 60 fps, ~148 s, H.264 + AAC**. É o mesmo pr
 Os dois usam duas passadas com `-preset slower -tune animation` (próprio para desenho animado), cor em BT.709 (os
 quadros JPEG vêm em BT.601 de faixa cheia e são convertidos com precisão) e ficam abaixo de 100 MB, o limite de arquivo
 do GitHub. Os 8.876 quadros em 4K levam cerca de 2 h 33 min para renderizar do zero (4 processos, ~1,03 s por quadro)
-e a exportação dos dois vídeos levou 1 h 39 min. Áudio AAC 48 kHz, 160 kbit/s, normalizado em −14 LUFS.
+e a exportação dos dois vídeos levou 1 h 35 min. Áudio AAC 48 kHz, 160 kbit/s, normalizado em −14 LUFS.
 
 > **Duração:** o prompt pedia ~95 s, mas a narração enviada tem 2 min 25 s de fala (sem silêncio no começo),
 > então o vídeo acompanha a narração: ~148 s. O YouTube aceita Shorts de até 3 minutos. Nada da história foi cortado.
