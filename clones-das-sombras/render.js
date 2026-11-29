@@ -26,5 +26,5 @@ async function work(w){let i=I0+w;while(i<N){const b=await chromium.launch({args
  await b.close();const el=(Date.now()-T0)/1000;console.log(`processo ${w} ate ${i} | ${done} quadros em ${el.toFixed(0)} s (${(el/Math.max(1,done)).toFixed(2)} s/quadro)`)}}
 (async()=>{const b=await chromium.launch();const pg=await b.newPage();await pg.goto('file://'+__dirname+'/story.html');const [T,SHS]=await pg.evaluate(()=>[TOTAL,SH.map(s=>[s.t0,s.t1])]);await b.close();
  N=Math.round(T*FPS);if(A!=null)I0=+A;if(B!=null)N=Math.min(N,+B);console.log('duracao',T,'s ->',Math.round(T*FPS),'quadros a',FPS,'fps; renderizando',I0,'a',N-1);
- LUZ=await preLuz(SHS);console.log('luz decidida para',Object.keys(LUZ).length,'personagens/planos em',((Date.now()-T0)/1000).toFixed(0),'s');
+ LUZ={};  // personagens articulados recebem a luz na propria cor (sem filtro): nao precisa do pre-passo de luz
  await Promise.all([...Array(NW).keys()].map(work));console.log('OK',(Date.now()-T0)/1000,'s')})();

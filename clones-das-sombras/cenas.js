@@ -31,7 +31,7 @@ const ACT={
  shrug:(t,i=0)=>({m:'blank',pose:AP(ST0(t,i),{shf:[30,30],sab:[50,50],el:[110,110],ain:[-30,-30],tilt:6})}),
  hands:(t,i=0)=>({m:'awe',pose:AP(ST0(t,i),{shf:[50,50],sab:[10,10],el:[80,80],ain:[-6,-6],hnod:14}),look:[0,9]}),
  magnify:(t,i=0)=>({m:'focus',pose:AP(ST0(t,i),{shf:[8,80],el:[12,70],ain:[0,20]}),pr:Q=>MAGR(Q)}),
- card:(t,i=0,txt='word',col)=>({m:'focus',pose:AP(ST0(t,i),{shf:[8,70],el:[12,60],ain:[0,14]}),pr:Q=>CARDR(Q,txt,col||'#ffd23f')}),
+ card:(t,i=0,txt='word',col)=>({m:'focus',pose:AP(ST0(t,i),{shf:[8,40],el:[12,50],ain:[0,24]}),pr:Q=>CARDR(Q,txt,col||'#ffd23f'),look:[2,6]}),
  board:(t,i=0)=>({m:'focus',pose:AP(ST0(t,i),{shf:[8,120+14*sn(t*4)],sab:[9,24],el:[12,30]}),look:[-6,-4]}),
 };
 const SIT=(o,t,i=0)=>({...o,pose:{...(o.pose||{}),...SI0(t,i),...['shf','sab','el','ain','hnod','tilt'].reduce((a,k)=>{if(o.pose&&o.pose[k]!=null)a[k]=o.pose[k];return a},{})}});
