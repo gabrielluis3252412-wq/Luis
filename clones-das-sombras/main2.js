@@ -100,7 +100,7 @@ shot('salT',pr4,(t,u)=>{camK('K2',.35,1.3);seat('K2',2,ACT.type(GT,2));if(GT>pr4
 // organizar corretamente
 const org=St('Você percebe que, se organizar');sfx(org+.5,'marker',.7);
 const PLANGRID=k=>{let s='';const D=['SEG','TER','QUA','QUI','SEX'];D.forEach((d,i)=>s+=TXT(d,-300+i*150,-150,30,'#fff',{fw:800}));for(let i=0;i<5;i++)for(let j=0;j<3;j++){const on=cl(k*15-(i*3+j));s+=`<rect x="${-360+i*150}" y="${-120+j*90}" width="120" height="70" rx="10" fill="${['#ffd23f','#9ff6ff','#ff9ec0','#9dffb0'][(i+j)%4]}" stroke="${INK}" stroke-width="5" opacity="${R2(on,2)}" transform="translate(0 ${R2((1-on)*-30)})"/>`}return s};
-shot('salQ',org,(t,u)=>{camF(900,560,.12);put('CIB',-2.0,0,-2.9,{...ACT.board(GT),look:[8,-4]});ui(`<g transform="translate(1260 520)">`+PANEL(0,0,820,460,fade(org))+PLANGRID(cl((GT-org)/5))+'</g>');ui(CLOCKF(1700,170,70,9+(GT-org)*.8,fade(org+.5)))},'dip');
+shot('salQ',org,(t,u)=>{camF(900,560,.12);put('CIB',-2.0,0,-2.9,{...ACT.board(GT),look:[8,-4]});ui(`<g transform="translate(1260 520)">`+PANEL(0,0,820,460,fade(org))+PLANGRID(cl((GT-org)/5))+'</g>');ui(CLOCKF(1700,170,70,9+(GT-org)*.8,fade(org+.5)))},'dip',{ax:560});
 // a limitacao: quanto mais clones, mais esforco
 mus(St('Mas também descobre uma limitação'),'tensao');sfx(St('Mas também descobre uma limitação'),'low_boom',.8);
 shot('qtoM',St('Mas também descobre uma limitação'),(t,u)=>{camK('CIB',.3,1.3);put('CIB',-1.9,0,-1.75,{...SEAT,m:'worry',...ACT.think(GT),m:'worry'})},'zoom');
@@ -133,7 +133,7 @@ shot('salS',so,(t,u)=>{camF(960,560,.12);put('K0',.2,.05,-2.6,{m:'blank',sit:30,
  fw(`<circle cx="${R2(p[0]+cs(GT*4)*30)}" cy="${R2(p[1]-420*p[2]+sn(GT*8)*60)}" r="${R2(22*p[2]*2)}" fill="#ff5d5d" stroke="${INK}" stroke-width="5"/>`);(FX.pf=FX.pf||[]).push([p[0],p[1]-150*p[2],200*p[2],30,'120,210,255',.8,'out',1.5]);
  ui(CHAKRA(80,90,lp(.7,.4,cl((GT-so)/5)))+BIG('SEM OBJETIVO = ENERGIA GASTA',960,980,56,'#fff',so+1,E('pode gastar energia sem')+.4))},'wr',{lit:'sal'});
 const fe=St('E agora, você começa a tratar');sfx(fe+.5,'pencil',.7);
-shot('qtoMN',fe,(t,u)=>{camKA('CIB',[[fe,.15,0,2],[E('como uma ferramenta de verdade'),.3,0,1.5]]);put('CIB',-1.9,0,-1.75,{...ACT.write(GT,0),...SEAT,m:'cool'});
+shot('qtoMN',fe,(t,u)=>{FX.ax=640;camKA('CIB',[[fe,.15,0,2],[E('como uma ferramenta de verdade'),.3,0,1.5]]);put('CIB',-1.9,0,-1.75,{...ACT.write(GT,0),...SEAT,m:'cool'});
  ui(`<g transform="translate(1500 300) rotate(4)">`+PANEL(0,0,520,330,fade(fe+.4),'#fffdf4')+TXT('REGRAS DO CLONE',0,-110,38,INK,{nost:1,op:fade(fe+.4)})+['1. um objetivo por clone','2. só os necessários','3. descansar entre sessões'].map((l,i)=>TXT(l,-220,-40+i*60,30,'#2a3a8a',{anchor:'start',nost:1,fw:800,op:fade(fe+.8+i*.6)})).join('')+'</g>')},'dip',{lit:'qtoN'});
 
 // ===================== DIA 5 =====================
@@ -158,7 +158,7 @@ shot('salT',ia5,(t,u)=>{camK('K4',.3,1.3);if(GT<ct5){CLN('K4',0,0,-.45,ia5+.1,nu
  if(GT<ct5)ui(TAG(960,980,'FERRAMENTAS DE IA','#c9b8ff',ia5+.2))},'wr',{lit:'sal'});
 const oi=St('Enquanto isso, você organiza as ideias'),mr=T('e decide quais projetos realmente','merecem',0);sfx(oi+.4,'paper',.7);sfx(mr,'ding',.8);
 shot('salQ',oi,(t,u)=>{camF(900,560,.12);put('CIB',-2.0,0,-2.9,{...ACT.board(GT),m:GT>mr?'happy':'think',look:[-8,-4]});const notes=['canal','app','jogo','loja','curso','blog'];
- ui(`<g transform="translate(1290 520)">`+PANEL(0,0,760,520,fade(oi))+notes.map((n,i)=>{const x=-240+(i%3)*240,y=-110+Math.floor(i/3)*200,sel=i==0||i==2;return`<g transform="translate(${x} ${y}) rotate(${(i%2?3:-3)})" opacity="${R2(GT>mr&&!sel?.35:1,2)}"><rect x="-90" y="-70" width="180" height="140" fill="${['#ffd23f','#ff9ec0','#9ff6ff','#9dffb0','#ffb347','#c9b8ff'][i]}" stroke="${INK}" stroke-width="6"/>`+TXT(n,0,12,40,INK,{nost:1})+(GT>mr&&sel?TXT('★',70,-50,60,'#ff4d6d',{sc:pop(GT,mr)}):'')+'</g>'}).join('')+'</g>')},'dip');
+ ui(`<g transform="translate(1290 520)">`+PANEL(0,0,760,520,fade(oi))+notes.map((n,i)=>{const x=-240+(i%3)*240,y=-110+Math.floor(i/3)*200,sel=i==0||i==2;return`<g transform="translate(${x} ${y}) rotate(${(i%2?3:-3)})" opacity="${R2(GT>mr&&!sel?.35:1,2)}"><rect x="-90" y="-70" width="180" height="140" fill="${['#ffd23f','#ff9ec0','#9ff6ff','#9dffb0','#ffb347','#c9b8ff'][i]}" stroke="${INK}" stroke-width="6"/>`+TXT(n,0,12,40,INK,{nost:1})+(GT>mr&&sel?TXT('★',70,-50,60,'#ff4d6d',{sc:pop(GT,mr)}):'')+'</g>'}).join('')+'</g>')},'dip',{ax:560});
 // recebe as experiencias e analisa possibilidades
 const ds5=T('Quando os clones desaparecem','desaparecem',0),ds5t=STAGO(ds5,6,.1,.85);sfx(ds5+.3,'mem_flow',.9);sfx(ds5+1.7,'mem_arrive',.9);
 const PS6=[TBL[0],TBL[1],TBL[2],[-2.6,-1.8],[0,-.45],[.4,-2.6]];
@@ -166,7 +166,7 @@ shot('sal',St('Quando os clones desaparecem',PI('Você quer desenvolver projetos
  [[...TBL[0],1],[...TBL[1],1],[...TBL[2],1],[-2.6,-1.8,0],[.8,-2.6,0]].forEach(([x,z,s],i)=>{CLN('K'+i,x,0,z,null,ds5t[i],s?{...ACT.type(GT,i),...SEAT}:{m:'happy'},i);if(GT>ds5t[i]){const p=P3(x,s?.6:0,z);MEM(p[0],p[1]-120*p[2],h[0],h[1]+40,ds5t[i]+.05,1.3,CHS.CIB.sp[2]*1.4,[['film'],['film'],['code'],['code'],['ai']][i],i+40)}})},'dip');
 const an5=St('Agora consegue analisar');
 shot('salQ',an5,(t,u)=>{camF(900,560,.12);put('CIB',-2.0,0,-2.9,{...ACT.think(GT),m:'cool'});const N=[[0,0,'IDEIA'],[-250,-150,'vídeo'],[250,-150,'código'],[-250,150,'IA'],[250,150,'conteúdo']];
- ui(`<g transform="translate(1290 520)">`+PANEL(0,0,760,520,fade(an5))+N.slice(1).map(([x,y],i)=>`<path d="M0 0L${x} ${y}" stroke="#9ff6ff" stroke-width="6" stroke-dasharray="${R2(400*cl((GT-an5-.3-i*.2)/.5))} 400"/>`).join('')+N.map(([x,y,l],i)=>`<g transform="translate(${x} ${y}) scale(${R2(ob(GT,an5+i*.2,.4),3)})"><circle r="${i?70:90}" fill="${i?'#24305e':'#ffd23f'}" stroke="${INK}" stroke-width="6"/>`+TXT(l,0,10,i?28:34,i?'#fff':INK,{nost:1})+'</g>').join('')+'</g>')},'wl');
+ ui(`<g transform="translate(1290 520)">`+PANEL(0,0,760,520,fade(an5))+N.slice(1).map(([x,y],i)=>`<path d="M0 0L${x} ${y}" stroke="#9ff6ff" stroke-width="6" stroke-dasharray="${R2(400*cl((GT-an5-.3-i*.2)/.5))} 400"/>`).join('')+N.map(([x,y,l],i)=>`<g transform="translate(${x} ${y}) scale(${R2(ob(GT,an5+i*.2,.4),3)})"><circle r="${i?70:90}" fill="${i?'#24305e':'#ffd23f'}" stroke="${INK}" stroke-width="6"/>`+TXT(l,0,10,i?28:34,i?'#fff':INK,{nost:1})+'</g>').join('')+'</g>')},'wl',{ax:560});
 // o que os clones NAO fazem
 mus(St('Mas existe uma coisa que você aprende'),'pausa');
 const di=T('Os clones não criam dinheiro','dinheiro',0),su=T('Eles não garantem sucesso','sucesso',0),au5=T('E também não fazem um projeto','automaticamente',0);[di,su,au5].forEach(t=>sfx(t+.35,'buzz',.8));
@@ -179,7 +179,7 @@ const ov5=St('O que eles oferecem'),m1=T('Mais tempo de aprendizado','tempo',0),
 shot('salE',ov5,(t,u)=>{cam([[ov5,.0,0,0],[E('mais experiências e mais')+.3,.08,0,0]]);FX.dark=.35;FX.dof=4;put('CIB',0,0,-.9,{m:'hope'});ui(BIG('ALGO MAIS VALIOSO',960,170,80,OR,ov5+.3,E('mais experiências e mais')+.4));
  [[m1,'MAIS TEMPO DE APRENDIZADO','book',-560],[m2,'MAIS EXPERIÊNCIAS','heart',0],[m3,'MAIS CHANCES DE UMA BOA IDEIA','idea',560]].forEach(([t0,l,ic,dx])=>{const k=ob(GT,t0,.4);if(k>0)ui(`<g transform="translate(${960+dx} 780) scale(${R2(k,3)})">`+PANEL(0,0,500,250,1)+TXT('+',-180,-30,90,'#9dffb0')+`<g transform="translate(20 -30)">${IC[ic](1.8)}</g>`+TXT(l,0,80,28,'#fff')+'</g>')})},'dip',{lit:'salE'});
 const av5=St('E, pela primeira vez');
-shot('salE',av5,(t,u)=>{cam([[av5,.1,0,20],[E('sem abandonar completamente nenhuma')+.4,.2,-40,40]]);BEAM(260,180,.85,.3,1600,'255,190,120',.22);DUST(600,450,600,50,'255,210,160');put('CIB',-.5,0,-1.2,{m:'calm',...ACT.drink(GT)});
+shot('salE',av5,(t,u)=>{FX.ax=640;cam([[av5,.1,0,20],[E('sem abandonar completamente nenhuma')+.4,.2,-40,40]]);BEAM(260,180,.85,.3,1600,'255,190,120',.22);DUST(600,450,600,50,'255,210,160');put('CIB',-.5,0,-1.2,{m:'calm',...ACT.drink(GT)});
  const k=cl((GT-av5-.5)/5);['Vídeo','Programação','IA','Conteúdo'].forEach((s,i)=>ui(BAR(1180,300+i*110,560,.25+.4*ez(k)+.05*i,s,['#ff9ec0','#9dffb0','#c9b8ff','#ffd23f'][i],fade(av5+.3+i*.15))))},'dip');
 
 // ===================== DIA 6 =====================
@@ -206,7 +206,7 @@ shot('salE',St('Quando os clones desaparecem',PI('Durante várias horas',PI('No 
 // vocabulario aumenta: palavras desconhecidas ficam claras
 const vb=St('Seu vocabulário aumenta'),rc=T('Você começa a reconhecer palavras','reconhecer',0);sfx(vb+.3,'counter',.8);
 const SCR=(w,k,seed)=>{const ch='#@%&?*';return w.split('').map((c,i)=>k*w.length*1.4>i+rnd(i,seed)*w.length*.4?c:ch[Math.floor(rnd(i+Math.floor(GT*12),seed)*6)]).join('')};
-shot('qto',vb,(t,u)=>{camKA('CIB',[[vb,.12,0,3],[E('e consegue compreender algumas frases'),.2,0,2.5]]);put('CIB',.9,0,-.6,{...ACT.read(GT,1),m:GT>rc+1?'awe':'read'});
+shot('qto',vb,(t,u)=>{FX.ax=760;camKA('CIB',[[vb,.12,0,3],[E('e consegue compreender algumas frases'),.2,0,2.5]]);put('CIB',.9,0,-.6,{...ACT.read(GT,1),m:GT>rc+1?'awe':'read'});
  const n=Math.round(lp(120,480,ez((GT-vb)/2)));ui(`<g transform="translate(1620 160)">`+PANEL(0,0,460,140,fade(vb))+TXT('VOCABULÁRIO',0,-14,30,'#9ff6ff',{fw:800,op:fade(vb)})+TXT(String(n),0,48,64,'#fff',{op:fade(vb)})+'</g>');
  ['because','although','meanwhile','knowledge','however','through'].forEach((w,i)=>{const t0=rc+i*.5;if(GT<t0)return;const k=cl((GT-t0-.3)/1.2),x=360+(i%3)*300,y=330+Math.floor(i/3)*130+10*sn(GT+i);ui(`<g transform="translate(${x} ${y})">`+PANEL(0,0,270,80,cl((GT-t0)/.3),k>=1?'#fff':'#3a3a5a')+TXT(SCR(w,k,i+1),0,12,34,k>=1?INK:'#bbb',{nost:1})+'</g>')})},'dip');
 // ainda precisa praticar
@@ -215,7 +215,7 @@ shot('qtoE',pt6,(t,u)=>{camK('CIB',.25,2);put('CIB',1.35,0,-1.3,{m:GT<pt6+1?'tal
  fw(`<g transform="translate(${R2(h[0]+300)} ${R2(h[1]-30)})">`+PANEL(0,0,420,100,1,'#fff')+TXT(GT<pt6+1?'I... uh...':'Hmm...?',0,14,44,INK,{nost:1})+'</g>');ui(MIRRORUI(.9));
  if(GT>St('porque aprender um idioma'))ui(BIG('MEMORIZAR ≠ CONVERSAR',960,980,64,'#fff',St('porque aprender um idioma')+.5,E('porque aprender um idioma')+.4))},'wl');
 const cv=St('Você precisa desenvolver sua própria');sfx(cv+.4,'call',.7);
-shot('qtoM',cv,(t,u)=>{camK('CIB',.22,2);put('CIB',-1.9,0,-1.75,{...SEAT,m:'talk',talk:.6+.4*vox(GT),gest:1});
+shot('qtoM',cv,(t,u)=>{FX.ax=700;camK('CIB',.22,2);put('CIB',-1.9,0,-1.75,{...SEAT,m:'talk',talk:.6+.4*vox(GT),gest:1});
  ui(`<g transform="translate(1500 330)">`+PANEL(0,0,560,380,fade(cv+.3),'#1b2240')+`<g transform="translate(0 175) scale(.62)">${RIG.charSVG('AMG',{pose:RIG.PO.stand(GT,3),yaw:0,face:{e:'n',m:GT%3<1.5?'t':'s',talk:.5*ab(sn(GT*11))}})}</g>`+'</g>');
  const L=[['How was your day?',0],['It was great, thanks!',1],['What did you learn?',0]];L.forEach(([s,me],i)=>{const t0=cv+.8+i*1.6;if(GT>t0)ui(`<g transform="translate(${me?720:1500} ${600+i*0}) translate(0 ${i*110})">`+PANEL(0,0,s.length*22+60,84,cl((GT-t0)/.3),me?'#3d6ad6':'#fff')+TXT(s,0,12,34,me?'#fff':INK,{nost:1})+'</g>')})},'wr');
 // estudos separados -> em paralelo

@@ -756,6 +756,20 @@ const zpS=(x,y)=>{const X=(x-CX)*XF.s,Y=(y-CY)*XF.s;return[CX+XF.dx+X*XF.cr-Y*XF
 const load=(im,src)=>new Promise(r=>{if(im.getAttribute('src')==src)return r();im.onload=()=>{im.dataset.ok=1;r()};im.onerror=()=>{im.dataset.ok='';r()};im.src=src});
 const setOp=(id,a)=>{const e=$(id);if(a<=.002||!e.dataset.ok){e.style.display='none';return}e.style.display='block';e.style.opacity=R2(Math.min(1,a),3)};
 const LITM=new Map();
+// ---------- CAMERA AUTOMATICA: personagens grandes na tela (como no Mahoraga) ----------
+// Para cada plano com cenario, amostra o plano 5 vezes por segundo, mede a caixa dos personagens visiveis e calcula
+// zoom e centro para que eles ocupem ~3/4 da altura do quadro. Os valores sao suavizados no tempo (gaussiana de 0,5 s):
+// a camera acompanha quem anda e abre aos poucos quando um clone aparece. Closes ja definidos no plano sao mantidos.
+const AFR=.74,AMAXS=2.7,AUTO=new Map();
+const bbox=()=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,n=0;FR.forEach(C=>{if(C.k=='C'||!C.hd||!C.sp||(+C.g.style.opacity)<.3)return;const h=C.hd;const top=h[1]-h[2]*1.35,bot=C.sit?h[1]+h[2]*4.2:C.sp[1]+h[2]*.2;x0=Math.min(x0,h[0]-h[2]*2.3);x1=Math.max(x1,h[0]+h[2]*2.3);y0=Math.min(y0,top);y1=Math.max(y1,bot);n++});return n?[x0,y0,x1,y1]:null};
+const autoSample=sh=>{const dur=Math.min(sh.t1,TOTAL)-sh.t0,n=Math.max(2,Math.ceil(dur*5)),S=[];
+ for(let i=0;i<=n;i++){const t=sh.t0+dur*i/n;GT=t;FX={};FR=[];SHD=[];try{sh.f(t-sh.t0,cl((t-sh.t0)/(sh.t1-sh.t0)))}catch(e){}const b=bbox();if(!b){S.push(null);continue}
+  const bh=Math.max(60,b[3]-b[1]),bw=Math.max(60,b[2]-b[0]);let s=Math.min(AFR*H/bh,.9*W/bw);s=Math.max(1,Math.min(AMAXS,s));S.push([t,(s-1)/1.06,(b[0]+b[2])/2,(b[1]+b[3])/2])}
+ return S};
+const autoAt=(sh,t)=>{let S=AUTO.get(sh);if(!S){S=autoSample(sh);AUTO.set(sh,S)}let w=0,z=0,x=0,y=0;S.forEach(s=>{if(!s)return;const k=Math.exp(-((s[0]-t)**2)/(2*.5*.5));w+=k;z+=k*s[1];x+=k*s[2];y+=k*s[3]});return w>1e-3?[z/w,x/w,y/w]:null};
+const applyAuto=(sh,gt,u)=>{if(!sh.plate||sh.wide||FX.noauto)return;const A=autoAt(sh,gt);if(!A)return;const zs=FX.cz||0;let z=A[0]*(1+.05*u);if(z<=zs+.02)return;
+ const ax=FX.ax!=null?FX.ax:sh.ax!=null?sh.ax:CX,ay=CY+12,S=1+z*1.06;const px=-(A[1]-CX)*S+(ax-CX),py=-(A[2]-CY)*S+(ay-CY);const mx=Math.max(0,CX*z-12),my=Math.max(0,CY*z-12);
+ FX.cz=z;FX.cpn=[Math.max(-mx,Math.min(mx,px+6*sn(gt*.4))),Math.max(-my,Math.min(my,py))]};
 window.F=async gt=>{GT=gt;const sh=SH.find(s=>gt>=s.t0&&gt<s.t1)||SH[SH.length-1];
  if(sh!=CSH){CSH=sh;sh.pl=sh.plate?getPl(sh.plate):{VP:getPl('qto').VP,tf:Math.tan(.31),cam:{}};
   if(sh.plate){const P=`${PDIR}/${sh.plate}`,al=sh.alt;const L=[];for(const y of 'AB'){L.push(load($('i'+y),`${P}_${y}.png`),load($('i'+y+'b'),`${P}_${y}b.webp`));
@@ -764,7 +778,7 @@ window.F=async gt=>{GT=gt;const sh=SH.find(s=>gt>=s.t0&&gt<s.t1)||SH[SH.length-1
  const pre=()=>{const zb=FX.cz||0,pn=FX.cpn||[0,0],Tn=trans(gt,sh),sk=FX.shake||0,z0=(1+zb+(FX.punch||0))*Tn.s-1,
   dx=sk*sn(gt*71)+sk*.5*sn(gt*143+2)+pn[0]+Tn.dx+(FX.still?0:4*sn(gt*.31)+2.5*sn(gt*.77)),dy=sk*sn(gt*59+1)+sk*.5*sn(gt*131)+pn[1]+Tn.dy+(FX.still?0:3*sn(gt*.27+2)),rl=(FX.roll||0)+Tn.r+(FX.still?0:.2*sn(gt*.5));return{zb,Tn,z0,dx,dy,rl}};
  const t=gt-sh.t0,u=cl(t/(sh.t1-sh.t0));
- RIG.setLite(RIGLIT(litOf(sh.lit||sh.plate||'cos')));for(let pass=0;pass<3;pass++){FX={};FR=[];SHD=[];for(const k in CHS)CHS[k].g.style.display='none';sh.f(t,u);const q=pre(),ra=q.rl*Math.PI/180;XF={s:1+q.z0*1.06,dx:q.dx,dy:q.dy,cr:cs(ra),sr:sn(ra)}}
+ RIG.setLite(RIGLIT(litOf(sh.lit||sh.plate||'cos')));if(sh.plate&&!sh.wide&&!AUTO.has(sh)){AUTO.set(sh,autoSample(sh));GT=gt}for(let pass=0;pass<3;pass++){FX={};FR=[];SHD=[];for(const k in CHS)CHS[k].g.style.display='none';sh.f(t,u);applyAuto(sh,gt,u);const q=pre(),ra=q.rl*Math.PI/180;XF={s:1+q.z0*1.06,dx:q.dx,dy:q.dy,cr:cs(ra),sr:sn(ra)}}
  const {zb,Tn,z0,dx,dy,rl}=pre();
  FR.sort((a,b)=>b.z-a.z).forEach(c=>(c.top?cw2:cw).appendChild(c.g));
  const LI=FX.lit||litOf(sh.lit||sh.plate||'cos');setLit(LI);const sdx=-LI.d[0]*.5;
@@ -781,7 +795,7 @@ window.F=async gt=>{GT=gt;const sh=SH.find(s=>gt>=s.t0&&gt<s.t1)||SH[SH.length-1
  $('LA').style.transform=`translate(${ox}) scale(${R2(1+z0,5)}) rotate(${R2(rl,3)}deg)`;$('SV').style.transform=$('SV2').style.transform=`translate(${ox}) scale(${R2(1+z0*1.06,5)}) rotate(${R2(rl,3)}deg)`;$('LB').style.transform=`translate(${ox}) scale(${R2(1+z0*1.16,5)}) rotate(${R2(rl,3)}deg)`;
  $('BG').style.transform=FX.bgfix?'none':`translate(${R2(dx*.5,2)}px,${R2(dy*.5,2)}px) scale(${R2(1+z0*.5,4)}) rotate(${R2(rl*.5,3)}deg)`;
  // cenario: profundidade de campo e variante (outra luz do mesmo lugar) trocadas por opacidade
- const dof=FX.dof!=null?FX.dof:(sh.plate?Math.min(6,Math.max(0,(zb-.22)*10)):0),db=cl(dof/6),xv=sh.alt?cl(FX.alt??0):0,b3=Math.min(1,db*3);
+ const dof=FX.dof!=null?FX.dof:(sh.plate?Math.min(3.5,Math.max(0,(zb-.55)*5)):0),db=cl(dof/6),xv=sh.alt?cl(FX.alt??0):0,b3=Math.min(1,db*3);
  for(const y of 'AB'){const full=xv>.999;setOp('i'+y+'b',full?0:b3);setOp('i'+y,full?0:1-db);setOp('i'+y+'xb',xv*b3);setOp('i'+y+'x',xv*(1-db))}
  const bri=FX.dark?`brightness(${R2(1-FX.dark,3)})`:'';
  $('LA').style.filter=bri||'none';$('LB').style.filter=bri||'none';$('SV').style.filter=FX.darkC?`brightness(${R2(1-FX.darkC,3)})`:'none';
@@ -1093,7 +1107,7 @@ const RMOOD=['wow','grin','happy','smirk','awe','cool','happy','wow','grin','awe
 // ===================== ABERTURA (sem narracao) =====================
 mus(0,'misterio');sfx(0,'wind_night',1);
 const oS=2.4,oE=3.4,oB=4.05,oL=7.0,oP=8.1,oT=OFF1;
-shot(null,0,(t,u)=>{orbit(-.15+.05*t,lp(9.5,7,eio(t/2.4)),lp(2.6,1.7,eio(t/2.4)),[0,1.0,0]);ROOFSET(0);LB(1);FX.black=1-ez(t/.9);
+shot(null,0,(t,u)=>{orbit(-.15+.05*t,lp(8,4.2,eio(t/2.4)),lp(2.4,1.5,eio(t/2.4)),[0,1.0,0]);ROOFSET(0);LB(1);FX.black=1-ez(t/.9);
  put('CIB',0,0,0,{m:'calm',still:0,aR:4,aL:-4});(FX.gls=FX.gls||[]).push([CX,CY+200,500,'110,150,255',.12])},null,{lit:'ter'});
 sfx(oS+.32,'seal',1);sfx(oS+.05,'cloth',.6);
 shot(null,oS,(t,u)=>{setCam([0,1.0,lp(2.1,1.8,u)],[0,.9,0],.5);ROOFSET(0);LB(1);const k=ez((GT-oS-.05)/.3);
@@ -1103,7 +1117,7 @@ shot(null,oE,(t,u)=>{setCam([0,1.3,lp(1.35,1.15,u)],[0,1.28,0],.42);ROOFSET(0);L
  put('CIB',0,0,0,{...ACT.seal(GT,0,1,1),m:op?'focus':'closed',brow:op?4:0,still:1});AURA('CIB',1);if(op){const e=eyeP('CIB'),p=CHS.CIB.sp;(FX.gls=FX.gls||[]).push([e[0]-25*p[2],e[1],60*p[2],'150,230,255',.5],[e[0]+25*p[2],e[1],60*p[2],'150,230,255',.5])}},null,{lit:'ter'});
 // a explosao de fumaca e as dezenas de clones
 sfx(oB,'poof_mega',1);sfx(oB+.05,'poof_multi',1);for(let i=0;i<26;i++)sfx(oB+.04+rnd(i,3.3)*.25,'poof_in',.35,(rnd(i,1.1)-.5)*1.4);
-shot(null,oB,(t,u)=>{const a=lp(.2,1.9,eio((GT-oB)/(oL-oB)));orbit(a,lp(5.2,6.6,u),lp(1.5,2.0,u),[0,.95,0],.66);ROOFSET(0,{pa:.5});LB(1);
+shot(null,oB,(t,u)=>{const a=lp(.2,1.9,eio((GT-oB)/(oL-oB)));orbit(a,lp(3.4,5.2,u),lp(1.4,1.8,u),[0,1.0,0],.66);ROOFSET(0,{pa:.5});LB(1);
  const cov=GT<oB+.45?1-ez((GT-oB-.1)/.35):0;
  put('CIB',0,0,0,{m:'shock',aR:-20,aL:20,still:0});
  RING.forEach(([x,z,i])=>{if(GT>oB+.3)put('K'+i,x,0,z,{m:RMOOD[i%10],aR:i%4==0?-120+15*sn(GT*9+i):undefined,look:[-x*3,0]})});
@@ -1406,7 +1420,7 @@ shot('salT',pr4,(t,u)=>{camK('K2',.35,1.3);seat('K2',2,ACT.type(GT,2));if(GT>pr4
 // organizar corretamente
 const org=St('Você percebe que, se organizar');sfx(org+.5,'marker',.7);
 const PLANGRID=k=>{let s='';const D=['SEG','TER','QUA','QUI','SEX'];D.forEach((d,i)=>s+=TXT(d,-300+i*150,-150,30,'#fff',{fw:800}));for(let i=0;i<5;i++)for(let j=0;j<3;j++){const on=cl(k*15-(i*3+j));s+=`<rect x="${-360+i*150}" y="${-120+j*90}" width="120" height="70" rx="10" fill="${['#ffd23f','#9ff6ff','#ff9ec0','#9dffb0'][(i+j)%4]}" stroke="${INK}" stroke-width="5" opacity="${R2(on,2)}" transform="translate(0 ${R2((1-on)*-30)})"/>`}return s};
-shot('salQ',org,(t,u)=>{camF(900,560,.12);put('CIB',-2.0,0,-2.9,{...ACT.board(GT),look:[8,-4]});ui(`<g transform="translate(1260 520)">`+PANEL(0,0,820,460,fade(org))+PLANGRID(cl((GT-org)/5))+'</g>');ui(CLOCKF(1700,170,70,9+(GT-org)*.8,fade(org+.5)))},'dip');
+shot('salQ',org,(t,u)=>{camF(900,560,.12);put('CIB',-2.0,0,-2.9,{...ACT.board(GT),look:[8,-4]});ui(`<g transform="translate(1260 520)">`+PANEL(0,0,820,460,fade(org))+PLANGRID(cl((GT-org)/5))+'</g>');ui(CLOCKF(1700,170,70,9+(GT-org)*.8,fade(org+.5)))},'dip',{ax:560});
 // a limitacao: quanto mais clones, mais esforco
 mus(St('Mas também descobre uma limitação'),'tensao');sfx(St('Mas também descobre uma limitação'),'low_boom',.8);
 shot('qtoM',St('Mas também descobre uma limitação'),(t,u)=>{camK('CIB',.3,1.3);put('CIB',-1.9,0,-1.75,{...SEAT,m:'worry',...ACT.think(GT),m:'worry'})},'zoom');
@@ -1439,7 +1453,7 @@ shot('salS',so,(t,u)=>{camF(960,560,.12);put('K0',.2,.05,-2.6,{m:'blank',sit:30,
  fw(`<circle cx="${R2(p[0]+cs(GT*4)*30)}" cy="${R2(p[1]-420*p[2]+sn(GT*8)*60)}" r="${R2(22*p[2]*2)}" fill="#ff5d5d" stroke="${INK}" stroke-width="5"/>`);(FX.pf=FX.pf||[]).push([p[0],p[1]-150*p[2],200*p[2],30,'120,210,255',.8,'out',1.5]);
  ui(CHAKRA(80,90,lp(.7,.4,cl((GT-so)/5)))+BIG('SEM OBJETIVO = ENERGIA GASTA',960,980,56,'#fff',so+1,E('pode gastar energia sem')+.4))},'wr',{lit:'sal'});
 const fe=St('E agora, você começa a tratar');sfx(fe+.5,'pencil',.7);
-shot('qtoMN',fe,(t,u)=>{camKA('CIB',[[fe,.15,0,2],[E('como uma ferramenta de verdade'),.3,0,1.5]]);put('CIB',-1.9,0,-1.75,{...ACT.write(GT,0),...SEAT,m:'cool'});
+shot('qtoMN',fe,(t,u)=>{FX.ax=640;camKA('CIB',[[fe,.15,0,2],[E('como uma ferramenta de verdade'),.3,0,1.5]]);put('CIB',-1.9,0,-1.75,{...ACT.write(GT,0),...SEAT,m:'cool'});
  ui(`<g transform="translate(1500 300) rotate(4)">`+PANEL(0,0,520,330,fade(fe+.4),'#fffdf4')+TXT('REGRAS DO CLONE',0,-110,38,INK,{nost:1,op:fade(fe+.4)})+['1. um objetivo por clone','2. só os necessários','3. descansar entre sessões'].map((l,i)=>TXT(l,-220,-40+i*60,30,'#2a3a8a',{anchor:'start',nost:1,fw:800,op:fade(fe+.8+i*.6)})).join('')+'</g>')},'dip',{lit:'qtoN'});
 
 // ===================== DIA 5 =====================
@@ -1464,7 +1478,7 @@ shot('salT',ia5,(t,u)=>{camK('K4',.3,1.3);if(GT<ct5){CLN('K4',0,0,-.45,ia5+.1,nu
  if(GT<ct5)ui(TAG(960,980,'FERRAMENTAS DE IA','#c9b8ff',ia5+.2))},'wr',{lit:'sal'});
 const oi=St('Enquanto isso, você organiza as ideias'),mr=T('e decide quais projetos realmente','merecem',0);sfx(oi+.4,'paper',.7);sfx(mr,'ding',.8);
 shot('salQ',oi,(t,u)=>{camF(900,560,.12);put('CIB',-2.0,0,-2.9,{...ACT.board(GT),m:GT>mr?'happy':'think',look:[-8,-4]});const notes=['canal','app','jogo','loja','curso','blog'];
- ui(`<g transform="translate(1290 520)">`+PANEL(0,0,760,520,fade(oi))+notes.map((n,i)=>{const x=-240+(i%3)*240,y=-110+Math.floor(i/3)*200,sel=i==0||i==2;return`<g transform="translate(${x} ${y}) rotate(${(i%2?3:-3)})" opacity="${R2(GT>mr&&!sel?.35:1,2)}"><rect x="-90" y="-70" width="180" height="140" fill="${['#ffd23f','#ff9ec0','#9ff6ff','#9dffb0','#ffb347','#c9b8ff'][i]}" stroke="${INK}" stroke-width="6"/>`+TXT(n,0,12,40,INK,{nost:1})+(GT>mr&&sel?TXT('★',70,-50,60,'#ff4d6d',{sc:pop(GT,mr)}):'')+'</g>'}).join('')+'</g>')},'dip');
+ ui(`<g transform="translate(1290 520)">`+PANEL(0,0,760,520,fade(oi))+notes.map((n,i)=>{const x=-240+(i%3)*240,y=-110+Math.floor(i/3)*200,sel=i==0||i==2;return`<g transform="translate(${x} ${y}) rotate(${(i%2?3:-3)})" opacity="${R2(GT>mr&&!sel?.35:1,2)}"><rect x="-90" y="-70" width="180" height="140" fill="${['#ffd23f','#ff9ec0','#9ff6ff','#9dffb0','#ffb347','#c9b8ff'][i]}" stroke="${INK}" stroke-width="6"/>`+TXT(n,0,12,40,INK,{nost:1})+(GT>mr&&sel?TXT('★',70,-50,60,'#ff4d6d',{sc:pop(GT,mr)}):'')+'</g>'}).join('')+'</g>')},'dip',{ax:560});
 // recebe as experiencias e analisa possibilidades
 const ds5=T('Quando os clones desaparecem','desaparecem',0),ds5t=STAGO(ds5,6,.1,.85);sfx(ds5+.3,'mem_flow',.9);sfx(ds5+1.7,'mem_arrive',.9);
 const PS6=[TBL[0],TBL[1],TBL[2],[-2.6,-1.8],[0,-.45],[.4,-2.6]];
@@ -1472,7 +1486,7 @@ shot('sal',St('Quando os clones desaparecem',PI('Você quer desenvolver projetos
  [[...TBL[0],1],[...TBL[1],1],[...TBL[2],1],[-2.6,-1.8,0],[.8,-2.6,0]].forEach(([x,z,s],i)=>{CLN('K'+i,x,0,z,null,ds5t[i],s?{...ACT.type(GT,i),...SEAT}:{m:'happy'},i);if(GT>ds5t[i]){const p=P3(x,s?.6:0,z);MEM(p[0],p[1]-120*p[2],h[0],h[1]+40,ds5t[i]+.05,1.3,CHS.CIB.sp[2]*1.4,[['film'],['film'],['code'],['code'],['ai']][i],i+40)}})},'dip');
 const an5=St('Agora consegue analisar');
 shot('salQ',an5,(t,u)=>{camF(900,560,.12);put('CIB',-2.0,0,-2.9,{...ACT.think(GT),m:'cool'});const N=[[0,0,'IDEIA'],[-250,-150,'vídeo'],[250,-150,'código'],[-250,150,'IA'],[250,150,'conteúdo']];
- ui(`<g transform="translate(1290 520)">`+PANEL(0,0,760,520,fade(an5))+N.slice(1).map(([x,y],i)=>`<path d="M0 0L${x} ${y}" stroke="#9ff6ff" stroke-width="6" stroke-dasharray="${R2(400*cl((GT-an5-.3-i*.2)/.5))} 400"/>`).join('')+N.map(([x,y,l],i)=>`<g transform="translate(${x} ${y}) scale(${R2(ob(GT,an5+i*.2,.4),3)})"><circle r="${i?70:90}" fill="${i?'#24305e':'#ffd23f'}" stroke="${INK}" stroke-width="6"/>`+TXT(l,0,10,i?28:34,i?'#fff':INK,{nost:1})+'</g>').join('')+'</g>')},'wl');
+ ui(`<g transform="translate(1290 520)">`+PANEL(0,0,760,520,fade(an5))+N.slice(1).map(([x,y],i)=>`<path d="M0 0L${x} ${y}" stroke="#9ff6ff" stroke-width="6" stroke-dasharray="${R2(400*cl((GT-an5-.3-i*.2)/.5))} 400"/>`).join('')+N.map(([x,y,l],i)=>`<g transform="translate(${x} ${y}) scale(${R2(ob(GT,an5+i*.2,.4),3)})"><circle r="${i?70:90}" fill="${i?'#24305e':'#ffd23f'}" stroke="${INK}" stroke-width="6"/>`+TXT(l,0,10,i?28:34,i?'#fff':INK,{nost:1})+'</g>').join('')+'</g>')},'wl',{ax:560});
 // o que os clones NAO fazem
 mus(St('Mas existe uma coisa que você aprende'),'pausa');
 const di=T('Os clones não criam dinheiro','dinheiro',0),su=T('Eles não garantem sucesso','sucesso',0),au5=T('E também não fazem um projeto','automaticamente',0);[di,su,au5].forEach(t=>sfx(t+.35,'buzz',.8));
@@ -1485,7 +1499,7 @@ const ov5=St('O que eles oferecem'),m1=T('Mais tempo de aprendizado','tempo',0),
 shot('salE',ov5,(t,u)=>{cam([[ov5,.0,0,0],[E('mais experiências e mais')+.3,.08,0,0]]);FX.dark=.35;FX.dof=4;put('CIB',0,0,-.9,{m:'hope'});ui(BIG('ALGO MAIS VALIOSO',960,170,80,OR,ov5+.3,E('mais experiências e mais')+.4));
  [[m1,'MAIS TEMPO DE APRENDIZADO','book',-560],[m2,'MAIS EXPERIÊNCIAS','heart',0],[m3,'MAIS CHANCES DE UMA BOA IDEIA','idea',560]].forEach(([t0,l,ic,dx])=>{const k=ob(GT,t0,.4);if(k>0)ui(`<g transform="translate(${960+dx} 780) scale(${R2(k,3)})">`+PANEL(0,0,500,250,1)+TXT('+',-180,-30,90,'#9dffb0')+`<g transform="translate(20 -30)">${IC[ic](1.8)}</g>`+TXT(l,0,80,28,'#fff')+'</g>')})},'dip',{lit:'salE'});
 const av5=St('E, pela primeira vez');
-shot('salE',av5,(t,u)=>{cam([[av5,.1,0,20],[E('sem abandonar completamente nenhuma')+.4,.2,-40,40]]);BEAM(260,180,.85,.3,1600,'255,190,120',.22);DUST(600,450,600,50,'255,210,160');put('CIB',-.5,0,-1.2,{m:'calm',...ACT.drink(GT)});
+shot('salE',av5,(t,u)=>{FX.ax=640;cam([[av5,.1,0,20],[E('sem abandonar completamente nenhuma')+.4,.2,-40,40]]);BEAM(260,180,.85,.3,1600,'255,190,120',.22);DUST(600,450,600,50,'255,210,160');put('CIB',-.5,0,-1.2,{m:'calm',...ACT.drink(GT)});
  const k=cl((GT-av5-.5)/5);['Vídeo','Programação','IA','Conteúdo'].forEach((s,i)=>ui(BAR(1180,300+i*110,560,.25+.4*ez(k)+.05*i,s,['#ff9ec0','#9dffb0','#c9b8ff','#ffd23f'][i],fade(av5+.3+i*.15))))},'dip');
 
 // ===================== DIA 6 =====================
@@ -1512,7 +1526,7 @@ shot('salE',St('Quando os clones desaparecem',PI('Durante várias horas',PI('No 
 // vocabulario aumenta: palavras desconhecidas ficam claras
 const vb=St('Seu vocabulário aumenta'),rc=T('Você começa a reconhecer palavras','reconhecer',0);sfx(vb+.3,'counter',.8);
 const SCR=(w,k,seed)=>{const ch='#@%&?*';return w.split('').map((c,i)=>k*w.length*1.4>i+rnd(i,seed)*w.length*.4?c:ch[Math.floor(rnd(i+Math.floor(GT*12),seed)*6)]).join('')};
-shot('qto',vb,(t,u)=>{camKA('CIB',[[vb,.12,0,3],[E('e consegue compreender algumas frases'),.2,0,2.5]]);put('CIB',.9,0,-.6,{...ACT.read(GT,1),m:GT>rc+1?'awe':'read'});
+shot('qto',vb,(t,u)=>{FX.ax=760;camKA('CIB',[[vb,.12,0,3],[E('e consegue compreender algumas frases'),.2,0,2.5]]);put('CIB',.9,0,-.6,{...ACT.read(GT,1),m:GT>rc+1?'awe':'read'});
  const n=Math.round(lp(120,480,ez((GT-vb)/2)));ui(`<g transform="translate(1620 160)">`+PANEL(0,0,460,140,fade(vb))+TXT('VOCABULÁRIO',0,-14,30,'#9ff6ff',{fw:800,op:fade(vb)})+TXT(String(n),0,48,64,'#fff',{op:fade(vb)})+'</g>');
  ['because','although','meanwhile','knowledge','however','through'].forEach((w,i)=>{const t0=rc+i*.5;if(GT<t0)return;const k=cl((GT-t0-.3)/1.2),x=360+(i%3)*300,y=330+Math.floor(i/3)*130+10*sn(GT+i);ui(`<g transform="translate(${x} ${y})">`+PANEL(0,0,270,80,cl((GT-t0)/.3),k>=1?'#fff':'#3a3a5a')+TXT(SCR(w,k,i+1),0,12,34,k>=1?INK:'#bbb',{nost:1})+'</g>')})},'dip');
 // ainda precisa praticar
@@ -1521,7 +1535,7 @@ shot('qtoE',pt6,(t,u)=>{camK('CIB',.25,2);put('CIB',1.35,0,-1.3,{m:GT<pt6+1?'tal
  fw(`<g transform="translate(${R2(h[0]+300)} ${R2(h[1]-30)})">`+PANEL(0,0,420,100,1,'#fff')+TXT(GT<pt6+1?'I... uh...':'Hmm...?',0,14,44,INK,{nost:1})+'</g>');ui(MIRRORUI(.9));
  if(GT>St('porque aprender um idioma'))ui(BIG('MEMORIZAR ≠ CONVERSAR',960,980,64,'#fff',St('porque aprender um idioma')+.5,E('porque aprender um idioma')+.4))},'wl');
 const cv=St('Você precisa desenvolver sua própria');sfx(cv+.4,'call',.7);
-shot('qtoM',cv,(t,u)=>{camK('CIB',.22,2);put('CIB',-1.9,0,-1.75,{...SEAT,m:'talk',talk:.6+.4*vox(GT),gest:1});
+shot('qtoM',cv,(t,u)=>{FX.ax=700;camK('CIB',.22,2);put('CIB',-1.9,0,-1.75,{...SEAT,m:'talk',talk:.6+.4*vox(GT),gest:1});
  ui(`<g transform="translate(1500 330)">`+PANEL(0,0,560,380,fade(cv+.3),'#1b2240')+`<g transform="translate(0 175) scale(.62)">${RIG.charSVG('AMG',{pose:RIG.PO.stand(GT,3),yaw:0,face:{e:'n',m:GT%3<1.5?'t':'s',talk:.5*ab(sn(GT*11))}})}</g>`+'</g>');
  const L=[['How was your day?',0],['It was great, thanks!',1],['What did you learn?',0]];L.forEach(([s,me],i)=>{const t0=cv+.8+i*1.6;if(GT>t0)ui(`<g transform="translate(${me?720:1500} ${600+i*0}) translate(0 ${i*110})">`+PANEL(0,0,s.length*22+60,84,cl((GT-t0)/.3),me?'#3d6ad6':'#fff')+TXT(s,0,12,34,me?'#fff':INK,{nost:1})+'</g>')})},'wr');
 // estudos separados -> em paralelo
@@ -1584,7 +1598,7 @@ const d8=DAYC(8);mus(d8.t0,'estrategia');sfx(d8.t0,'day_whoosh',1);sfx(d8.t0+.3,
 shot('sal',d8.t0,(t,u)=>{cam([[d8.t0,.12,0,20],[St('No oitavo dia'),.04,0,0]]);const k=eio((GT-d8.t0)/3.5);d8.draw();ui(CLOCKF(1700,190,80,lp(20,32,k),fade(d8.t0)*fadeO(St('No oitavo dia'))));FX.alt=1-k},'dip',{alt:'salN'});
 const s8=St('No oitavo dia'),es8=T('você decide testar uma estratégia','estratégia',0);sfx(es8,'marker',.8);
 const GROUPS=k=>`<g transform="translate(1290 520)">`+PANEL(0,0,760,480,1)+[[-230,'#ffd23f','ESTUDO'],[0,'#9dffb0','PROJETOS'],[230,'#9ff6ff','ROTINA']].map(([x,c,l],i)=>{const kk=cl(k*3-i);return`<g opacity="${R2(kk,2)}"><circle cx="${x}" cy="-30" r="${R2(90*kk)}" fill="none" stroke="${c}" stroke-width="10" stroke-dasharray="${R2(570*kk)} 600"/>`+TXT('2',x,0,80,c)+TXT(l,x,120,32,'#fff')+'</g>'}).join('')+'</g>';
-shot('salQ',s8,(t,u)=>{camF(900,560,.12);put('CIB',-2.0,0,-2.9,ACT.board(GT));ui(GROUPS(cl((GT-es8)/2)))},'dip');
+shot('salQ',s8,(t,u)=>{camF(900,560,.12);put('CIB',-2.0,0,-2.9,ACT.board(GT));ui(GROUPS(cl((GT-es8)/2)))},'dip',{ax:560});
 const gp=T('você organiza pequenos grupos','grupos',0),gpt=[gp-.4,gp-.25,gp+.35,gp+.5,gp+1.1,gp+1.25];gpt.forEach((t,i)=>PIN(t,.8,(i-2.5)*.3));sfx(St('Em vez de criar muitos clones'),'whoosh',.5);
 const G8=[[TBL[0],1],[TBL[1],1],[[-2.6,-1.8],0],[[-1.65,-3.0],0],[TBL[2],1],[[.9,-2.75],2]];
 shot('sal',St('Em vez de criar muitos clones'),(t,u)=>{cam([[St('Em vez de criar muitos clones'),.06,0,20],[E('você organiza pequenos grupos'),.1,0,30]]);
@@ -1633,7 +1647,7 @@ const s9=St('No nono dia'),eq9=T('uma maneira mais equilibrada','equilibrada',0)
 shot('qto',s9,(t,u)=>{cam([[s9,.06,0,10],[E('No nono dia'),.16,-80,40]]);BEAM(330,180,.75,.3,1400,'255,240,200',.2);DUST(500,300,500,40);put('CIB',1.0,0,-.6,GT<eq9?ACT.stretch(GT):{m:'calm'});
  if(GT>eq9){const p=headP('CIB');ui(SCALE(1500,300,4*sn(GT*1.5),fade(eq9)).replace('translate(1500 300)','translate(1500 300) scale(.6)'))}},'dip');
 const ob9=T('você define um objetivo','objetivo',0);sfx(ob9,'pencil',.8);
-shot('qtoM',St('Agora, antes de criar qualquer um'),(t,u)=>{camK('CIB',.2,2.5);put('CIB',-1.9,0,-1.75,{...ACT.write(GT,0),...SEAT});
+shot('qtoM',St('Agora, antes de criar qualquer um'),(t,u)=>{FX.ax=640;camK('CIB',.2,2.5);put('CIB',-1.9,0,-1.75,{...ACT.write(GT,0),...SEAT});
  if(GT>ob9-.4)ui(`<g transform="translate(1450 330) rotate(4) scale(${R2(ob(GT,ob9-.4,.4),3)})"><rect x="-230" y="-150" width="460" height="300" fill="#ffd23f" stroke="${INK}" stroke-width="8"/>`+TXT('OBJETIVO:',0,-60,46,INK,{nost:1})+TXT('revisar matemática',0,20,40,'#2a3a8a',{nost:1,op:cl((GT-ob9)/.8)})+TXT('→ 1 clone',0,90,40,'#c4213d',{nost:1,op:cl((GT-ob9-1)/.5)})+'</g>')},'wl');
 const ne9=T('apenas os clones necessários','necessários',0);PIN(ne9,1,.2);
 shot('qtoM',St('Se precisa estudar'),(t,u)=>{camK('CIB',.12,2.5,2);put('CIB',-1.2,0,-1.0,{m:'focus',...(GT<ne9?ACT.seal(GT,0,ez((GT-ne9+.6)/.3),.8):{})});
@@ -1726,7 +1740,7 @@ shot('casaE',d11.t0,(t,u)=>{CASA(.6,.55,d11.t0,St('No décimo primeiro dia')+.3,
 const s11=St('No décimo primeiro dia');
 shot('salES',s11,(t,u)=>{camK('CIB',.14,2);BEAM(300,150,.9,.3,1400,'255,190,120',.24);DUST(700,500,600,50,'255,210,160',.6);put('CIB',.2,.05,-2.6,{m:'think',sit:1,look:[-8,-3],pose:{...RIG.PO.sit(GT,1),shf:[12,70],el:[20,140],ain:[0,40]}})},'dip',{lit:'salE'});
 const rc11=[T('Você aprendeu mais','aprendeu',0),T('Você aprendeu mais','organizou',0),T('Você aprendeu mais','melhorou',0),T('e conseguiu aproveitar melhor parte','tempo',0)];rc11.forEach(t=>sfx(t,'photo',.6));
-shot('salEQ',St('Você aprendeu mais'),(t,u)=>{camF(900,560,.1);put('CIB',-2.1,0,-2.8,{m:'calm',yaw:40,look:[8,-4]});
+shot('salEQ',St('Você aprendeu mais'),(t,u)=>{FX.ax=560;camF(900,560,.1);put('CIB',-2.1,0,-2.8,{m:'calm',yaw:40,look:[8,-4]});
  [['book','APRENDEU MAIS'],['org','PROJETOS ORGANIZADOS'],['chart','HABILIDADES MELHORES'],['plan','TEMPO MELHOR USADO']].forEach(([ic,l],i)=>{const t0=rc11[i];if(GT<t0-.1)return;const a=ob(GT,t0,.4),x=1080+(i%2)*380,y=330+Math.floor(i/2)*330;ui(`<g transform="translate(${x} ${y}) rotate(${[-4,3,2,-3][i]}) scale(${R2(a*.9,3)})"><rect x="-170" y="-140" width="340" height="270" fill="#f4efe6" stroke="${INK}" stroke-width="7"/><rect x="-150" y="-120" width="300" height="190" fill="#2e3566"/><g transform="translate(0 -26)">${IC[ic](2.2)}</g>`+TXT(l,0,110,24,INK,{nost:1})+`<circle cy="-140" r="12" fill="#ff4d6d" stroke="${INK}" stroke-width="4"/></g>`)})},'wl',{lit:'salE'});
 const pn11=St('Mas também percebeu que não pode viver');
 shot('salE',pn11,(t,u)=>{cam([[pn11,.06,0,20],[E('Existe algo que nenhuma cópia pode'),.14,-200,40]]);
@@ -1738,7 +1752,7 @@ shot('salE',pr11,(t,u)=>{camK('CIB',.55,1.6);put('CIB',1.7,0,-1.6,{m:'calm',pose
 // decisoes: placas de caminhos
 const dt11=[T('Você pode dividir tarefas, pode acelerar','dividir',0),T('Você pode dividir tarefas, pode acelerar','acelerar',0),T('pode experimentar diferentes atividades','experimentar',0)],dc11=T('mas ainda precisa tomar as decisões','decisões',0),es11=T('Ainda precisa escolher','escolher',0);dt11.forEach(t=>sfx(t,'pop',.6));sfx(dc11,'ding',.8);
 const SIGNS=(k,sel)=>{let s=`<path d="M0 0V-420" stroke="#6b4428" stroke-width="22"/>`;[['ESTUDOS',-1,-380,'#ffd23f'],['PROJETOS',1,-300,'#9dffb0'],['FAMÍLIA',-1,-220,'#ff9ec0'],['DESCANSO',1,-140,'#9ff6ff']].forEach(([l,d,y,c],i)=>{const a=cl(k*4-i);s+=`<g opacity="${R2(a,2)}" transform="translate(0 ${y}) rotate(${d*3})"><path d="M0-30H${d*240}L${d*280} 0L${d*240} 30H0Z" fill="${sel==i?c:'#e8dcc8'}" stroke="${INK}" stroke-width="7"/>`+TXT(l,d*130,13,34,INK,{nost:1})+'</g>'});return s};
-shot('salE',St('Você pode dividir tarefas, pode acelerar'),(t,u)=>{camK('CIB',.16,2,-3);put('CIB',1.4,0,-1.6,{m:GT>es11?'focus':'think',...(GT>es11?ACT.pointF(GT):ACT.think(GT)),yaw:-20});
+shot('salE',St('Você pode dividir tarefas, pode acelerar'),(t,u)=>{FX.ax=1380;camK('CIB',.16,2,-3);put('CIB',1.4,0,-1.6,{m:GT>es11?'focus':'think',...(GT>es11?ACT.pointF(GT):ACT.think(GT)),yaw:-20});
  [['DIVIDIR TAREFAS',dt11[0],'#9ff6ff'],['ACELERAR O APRENDIZADO',dt11[1],'#ffd23f'],['EXPERIMENTAR',dt11[2],'#9dffb0']].forEach(([l,t0,c],i)=>ui(TAG(400,200+i*80,l+' ✓',c,t0,fadeO(dc11),1)));
  if(GT>dc11-.2)ui(`<g transform="translate(560 900) scale(1.1)">${SIGNS(cl((GT-dc11+.2)/1.4),GT>es11+.8?Math.floor((GT*.8)%4):-1)}</g>`+BIG('VOCÊ DECIDE',560,200,80,OR,dc11+.2,E('Ainda precisa escolher')+.5))},'dip',{lit:'salE'});
 const mm11=St('E ainda precisa aproveitar os momentos');
@@ -1766,26 +1780,26 @@ shot('salE',St('Você percebe que até mesmo um poder'),(t,u)=>{FX.dof=6;FX.dark
 const d12=DAYC(12);mus(d12.t0,'final');sfx(d12.t0,'day_whoosh',1);sfx(d12.t0+.4,'wind_day',.7);
 shot(null,d12.t0,(t,u)=>{const k=eio((GT-d12.t0)/3.3);orbit(lp(2.6,3.1,k),9,lp(4,2.2,k),[0,1.6,0],.62);ROOFSET(.5,{saz:2.9,sel:.06,pool:'255,190,130',pa:.25});d12.draw()},'dip',{lit:'terE'});
 const s12=St('No décimo segundo dia'),ta12=T('você olha para trás','trás',0);
-shot(null,s12,(t,u)=>{const a=lp(2.8,3.35,u);orbit(a,4.2,1.45,[0,1.15,-1.2],.58);ROOFSET(.5,{saz:2.9,sel:.06,pool:'255,190,130',pa:.25});put('CIB',0,0,-1.5,{m:'calm',yaw:GT>ta12?150:180,look:[0,-2]})},'dip',{lit:'terE'});
+shot(null,s12,(t,u)=>{const a=lp(2.8,3.35,u);orbit(a,2.9,1.4,[0,1.2,-1.4],.58);ROOFSET(.5,{saz:2.9,sel:.06,pool:'255,190,130',pa:.25});put('CIB',0,0,-1.5,{m:'calm',yaw:GT>ta12?150:180,look:[0,-2]})},'dip',{lit:'terE'});
 // nao ficou perfeito
 const np12=[T('Você não se tornou perfeito','perfeito',0),T('não aprendeu tudo instantaneamente','instantaneamente',0),T('e também não conseguiu eliminar','problemas',0)];np12.forEach(t=>sfx(t,'soft_tick',.6));
-shot(null,St('Você não se tornou perfeito'),(t,u)=>{orbit(lp(3.6,3.9,u),5,1.4,[0,1.2,-.5],.6);ROOFSET(.5,{saz:2.9,sel:.06,pool:'255,190,130',pa:.25});put('CIB',0,0,-.5,{m:'calm',yaw:-150});
+shot(null,St('Você não se tornou perfeito'),(t,u)=>{orbit(lp(3.6,3.9,u),3.2,1.4,[0,1.15,-.5],.6);ROOFSET(.5,{saz:2.9,sel:.06,pool:'255,190,130',pa:.25});put('CIB',0,0,-.5,{m:'calm',yaw:-150});
  ['PERFEITO','SABER TUDO NA HORA','ZERO PROBLEMAS'].forEach((l,i)=>{const t0=np12[i];if(GT<t0-.3)return;const a=cl((GT-t0+.3)/.4),y=260+i*130;ui(`<g opacity="${R2(a*.95,2)}">`+TXT(l,1400,y,50,'#fff',{fw:800})+`<path d="M${R2(1400-l.length*16)} ${y-16}H${R2(1400-l.length*16+l.length*32*cl((GT-t0-.1)/.4))}" stroke="${RD}" stroke-width="10" stroke-linecap="round"/></g>`)})},'dip',{lit:'terE'});
 // a habilidade extraordinaria
 const hb12=T('Mas agora, possui uma habilidade','extraordinária',0),hb12t=STAG(hb12+.3,3,.14,.8),es12=T('Uma habilidade que permite estudar','estudar',0),pj12=T('Uma habilidade que permite estudar','projetos',0),pt12=T('praticar diferentes atividades','praticar',0),op12=T('e aproveitar melhor as oportunidades','oportunidades',0);SEALS(hb12,.8);
 const R3=[[-1.6,-.4],[1.6,-.4],[0,-1.9]];
-shot(null,St('Mas agora, possui uma habilidade'),(t,u)=>{orbit(lp(-.5,.5,u),5.8,1.6,[0,1.0,0],.62);ROOFSET(.5,{saz:2.9,sel:.06,pool:'255,190,130',pa:.3});
+shot(null,St('Mas agora, possui uma habilidade'),(t,u)=>{orbit(lp(-.5,.5,u),4.6,1.5,[0,.95,-.4],.62);ROOFSET(.5,{saz:2.9,sel:.06,pool:'255,190,130',pa:.3});
  put('CIB',0,0,0,GT<hb12+.4?ACT.seal(GT,0,ez((GT-hb12+.3)/.3),1):{m:'happy'});
  R3.forEach(([x,z],i)=>CLN('K'+i,x,0,z,hb12t[i],null,[ACT.read(GT,0),{...ACT.clip(GT,1)},ACT.tablet(GT,2,'#2b3a8f')][i],i));
  [['ESTUDAR',es12,'#ffd23f'],['ORGANIZAR PROJETOS',pj12,'#9dffb0'],['PRATICAR',pt12,'#9ff6ff'],['APROVEITAR OPORTUNIDADES',op12,'#ff9ec0']].forEach(([l,t0,c],i)=>ui(TAG(1580,180+i*80,l,c,t0,1,1)))},'dip',{lit:'terE'});
 // multiplicar experiencias
 const mx12=T('é uma forma de multiplicar experiências','multiplicar',0);sfx(mx12,'shine',1);
-shot(null,St('Você entende que o Kage Bunshin não é'),(t,u)=>{orbit(lp(.5,1.2,u),5.2,1.5,[0,1.1,0],.62);ROOFSET(.52,{saz:2.9,sel:.05,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{m:GT>mx12?'awe':'calm'});R3.forEach(([x,z],i)=>put('K'+i,x,0,z,{m:'happy',yaw:x*-20}));
+shot(null,St('Você entende que o Kage Bunshin não é'),(t,u)=>{orbit(lp(.5,1.2,u),4.0,1.45,[0,1.0,-.4],.62);ROOFSET(.52,{saz:2.9,sel:.05,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{m:GT>mx12?'awe':'calm'});R3.forEach(([x,z],i)=>put('K'+i,x,0,z,{m:'happy',yaw:x*-20}));
  if(GT>mx12-.4){const h=eyeP('CIB');R3.forEach(([x,z],i)=>{const q=eyeP('K'+i),k=cl((GT-mx12+.4-i*.15)/.6);fw(`<path d="M${R2(q[0])} ${R2(q[1])}Q${R2((q[0]+h[0])/2)} ${R2(Math.min(q[1],h[1])-120)} ${R2(h[0])} ${R2(h[1])}" stroke="#ffe1a0" stroke-width="6" fill="none" stroke-dasharray="${R2(900*k)} 1200" opacity=".85"/>`)});(FX.gls=FX.gls||[]).push([h[0],h[1],260,'255,220,150',.4*fade(mx12)])}
  if(GT>mx12)ui(BIG('×  EXPERIÊNCIAS',960,170,96,'#ffd23f',mx12,E('é uma forma de multiplicar experiências')+.6))},'dip',{lit:'terE'});
 // voce continua decidindo
 const ul12=St('Mas existe uma última descoberta'),rs12=T('você continua sendo a pessoa responsável','responsável',0);sfx(ul12,'low_boom',.6);
-shot(null,ul12,(t,u)=>{orbit(lp(1.2,1.6,u),3.6,1.35,[0,1.25,0],.58);ROOFSET(.52,{saz:2.9,sel:.05,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{m:GT>rs12?'cool':'focus'});R3.forEach(([x,z],i)=>put('K'+i,x,0,z,{m:'calm',yaw:x>0?-70:x<0?70:0,look:[x>0?-8:x<0?8:0,0]}));
+shot(null,ul12,(t,u)=>{orbit(lp(1.2,1.6,u),2.6,1.35,[0,1.2,0],.58);ROOFSET(.52,{saz:2.9,sel:.05,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{m:GT>rs12?'cool':'focus'});R3.forEach(([x,z],i)=>put('K'+i,x,0,z,{m:'calm',yaw:x>0?-70:x<0?70:0,look:[x>0?-8:x<0?8:0,0]}));
  if(GT>rs12)ui(BIG('QUEM DECIDE É VOCÊ',960,980,70,'#fff',rs12,E('por decidir o que fazer com tudo')+.4))},'dip',{lit:'terE'});
 // 10 versoes sem direcao -> todos na mesma direcao
 const dz12=St('Porque não adianta ter 10 versões'),dz12t=STAG(dz12+.1,7,.08,.7),pi12=T('se nenhuma sabe para onde está indo','indo',0);sfx(pi12+.3,'whistle',.6);
@@ -1798,24 +1812,24 @@ shot(null,dz12,(t,u)=>{orbit(lp(1.9,2.3,u),7.5,2.6,[0,.8,-.4],.62);ROOFSET(.53,{
  if(al)ui(`<g transform="translate(1560 200) scale(${R2(pop(GT,pi12+.4),3)})">`+PANEL(0,0,360,150,1)+`<path d="M-110 0H90M50-40L100 0L50 40" stroke="#ffd23f" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`)},'dip',{lit:'terE'});
 // aprender, crescer, construir
 const ap12=[T('seria ter mais oportunidades de aprender','aprender',0),T('seria ter mais oportunidades de aprender','crescer',0),T('seria ter mais oportunidades de aprender','construir',0)],fm12=St('No final, o maior benefício'),fm12t=STAGO(fm12+1.2,3,.4,.6);ap12.forEach(t=>sfx(t,'ding',.8));
-shot(null,fm12,(t,u)=>{orbit(lp(2.6,3.3,u),5.5,1.5,[0,1.2,0],.6);ROOFSET(lp(.53,.48,u),{saz:2.9,sel:lp(.05,.02,u),pool:'255,190,130',pa:.3});put('CIB',0,0,0,{m:GT>ap12[0]?'hope':'calm'});
+shot(null,fm12,(t,u)=>{orbit(lp(2.6,3.3,u),3.8,1.45,[0,1.1,-.3],.6);ROOFSET(lp(.53,.48,u),{saz:2.9,sel:lp(.05,.02,u),pool:'255,190,130',pa:.3});put('CIB',0,0,0,{m:GT>ap12[0]?'hope':'calm'});
  R3.forEach(([x,z],i)=>{CLN('K'+i,x,0,z,null,fm12t[i],{m:'happy',...ACT.wave(GT,i)},i);if(GT>fm12t[i]){const p=P3(x,0,z),h=headP('CIB');MEM(p[0],p[1]-150*p[2],h[0],h[1]+40,fm12t[i]+.05,1.2,CHS.CIB.sp[2]*1.3,['heart'],i+120,'255,220,150')}});
  const W=['APRENDER','CRESCER','CONSTRUIR'];W.forEach((w,i)=>{if(GT>ap12[i])ui(TXT(w,520+i*440,190,74,['#ffd23f','#9dffb0','#ff9ec0'][i],{sc:pop(GT,ap12[i])})+(i<2?TXT('•',740+i*440,190,60,'#fff',{op:fade(ap12[i+1]||0)}):''))});
  if(GT>St('seria ter mais oportunidades')+3.4)ui(BIG('O FUTURO QUE VOCÊ DESEJA',960,980,64,'#fff',St('seria ter mais oportunidades')+3.4,E('seria ter mais oportunidades')+.4))},'dip',{lit:'terE'});
 // a pergunta para voce
 mus(St('E agora fica a pergunta'),'pergunta');sfx(St('E agora fica a pergunta'),'sting_soft',.8);
 const pq=St('E agora fica a pergunta'),hx12=T('o que faria com todas essas horas extras','horas',0);
-shot(null,pq,(t,u)=>{orbit(lp(3.3,3.15,u),lp(4,2.6,eio(u)),1.35,[0,1.28,0],.55);ROOFSET(.47,{saz:2.9,sel:.02,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{m:'happy',yaw:0,look:[0,0]});
+shot(null,pq,(t,u)=>{orbit(lp(3.3,3.15,u),lp(3,1.9,eio(u)),1.35,[0,1.25,0],.55);ROOFSET(.47,{saz:2.9,sel:.02,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{m:'happy',yaw:0,look:[0,0]});
  ui(BIG('E VOCÊ?',960,170,110,'#ffd23f',pq+.2,St('Estudaria')));if(GT>hx12)ui(CLOCKF(1680,220,80,10+(GT-hx12)*6,fade(hx12)*fadeO(St('Estudaria'))))},'dip',{lit:'terE'});
 const op1=St('Estudaria'),op2=St('Trabalharia em vários projetos'),op3=St('Ou simplesmente aproveitaria');[op1,op2,op3].forEach(t=>PIN(t,.8));
 const OPT=(x,y,ic,l,c,t0)=>{const a=ob(GT,t0,.4);if(a<=0)return'';return`<g transform="translate(${x} ${y}) scale(${R2(a,3)})">`+PANEL(0,0,420,300,1)+`<circle cy="-50" r="74" fill="${c}" stroke="${INK}" stroke-width="7"/><g transform="translate(0 -50)">${IC[ic](2)}</g>`+TXT(l,0,90,40,'#fff')+'</g>'};
-shot(null,op1,(t,u)=>{orbit(3.14+.25*sn(GT*.3),6.2,1.7,[0,1.0,0],.62);ROOFSET(.46,{saz:2.9,sel:.015,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{m:'happy'});
+shot(null,op1,(t,u)=>{orbit(3.14+.25*sn(GT*.3),5.0,1.5,[0,.85,-.6],.62);ROOFSET(.46,{saz:2.9,sel:.015,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{m:'happy'});
  [[op1,-1.8,ACT.read],[op2,0,ACT.tablet],[op3,1.8,ACT.drink]].forEach(([t0,x,a],i)=>CLN('K'+i,x,0,-1.2,t0,null,{...a(GT,i),m:'happy',yaw:0},i));
  ui(OPT(420,215,'book','ESTUDAR','#ffd23f',op1)+OPT(960,215,'code','PROJETOS','#9dffb0',op2)+OPT(1500,215,'heart','TEMPO LIVRE','#ff9ec0',op3))},'dip',{lit:'terE'});
 // comenta aqui embaixo
 const cm=St('Comenta aqui embaixo'),fz=E('Quero saber como você usaria');sfx(cm+.2,'pop',.9);sfx(fz+.4,'poof_multi',.8);
 const CMT=(a)=>`<g opacity="${R2(a,2)}" transform="translate(960 900)">`+PANEL(0,0,900,170,1)+`<g transform="translate(-340 0)"><path d="M-50-40H50Q64-40 64-26V20Q64 34 50 34H-6L-30 58V34H-50Q-64 34-64 20V-26Q-64-40-50-40Z" fill="#fff" stroke="${INK}" stroke-width="6"/><circle cx="-24" cy="-4" r="7" fill="${INK}"/><circle cx="0" cy="-4" r="7" fill="${INK}"/><circle cx="24" cy="-4" r="7" fill="${INK}"/></g>`+TXT('COMENTA O QUE VOCÊ FARIA!',60,18,50,'#fff')+'</g>';
-shot(null,cm,(t,u)=>{orbit(3.14+lp(-.2,.2,u),lp(6.2,8,u),lp(1.7,2.8,u),[0,1.0,0],.62);ROOFSET(lp(.46,.3,u),{saz:2.9,sel:.01,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{...ACT.wave(GT,0)});
+shot(null,cm,(t,u)=>{orbit(3.14+lp(-.2,.2,u),lp(4.8,7.5,u),lp(1.5,2.6,u),[0,.9,-.6],.62);ROOFSET(lp(.46,.3,u),{saz:2.9,sel:.01,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{...ACT.wave(GT,0)});
  R3.forEach(([x,z],i)=>CLN('K'+i,[-1.8,0,1.8][i],0,-1.2,null,fz+.4+i*.08,{...ACT.wave(GT,i+1)},i));ui(CMT(fade(cm+.2)*fadeO(TOTAL-1.5,1)))},'dip',{lit:'terE'});
 // final: o titulo de novo, sobe a camera, escurece
 const fim=fz+1.2;sfx(fim,'boom_title',.8);

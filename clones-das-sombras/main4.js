@@ -62,7 +62,7 @@ shot('casaE',d11.t0,(t,u)=>{CASA(.6,.55,d11.t0,St('No décimo primeiro dia')+.3,
 const s11=St('No décimo primeiro dia');
 shot('salES',s11,(t,u)=>{camK('CIB',.14,2);BEAM(300,150,.9,.3,1400,'255,190,120',.24);DUST(700,500,600,50,'255,210,160',.6);put('CIB',.2,.05,-2.6,{m:'think',sit:1,look:[-8,-3],pose:{...RIG.PO.sit(GT,1),shf:[12,70],el:[20,140],ain:[0,40]}})},'dip',{lit:'salE'});
 const rc11=[T('Você aprendeu mais','aprendeu',0),T('Você aprendeu mais','organizou',0),T('Você aprendeu mais','melhorou',0),T('e conseguiu aproveitar melhor parte','tempo',0)];rc11.forEach(t=>sfx(t,'photo',.6));
-shot('salEQ',St('Você aprendeu mais'),(t,u)=>{camF(900,560,.1);put('CIB',-2.1,0,-2.8,{m:'calm',yaw:40,look:[8,-4]});
+shot('salEQ',St('Você aprendeu mais'),(t,u)=>{FX.ax=560;camF(900,560,.1);put('CIB',-2.1,0,-2.8,{m:'calm',yaw:40,look:[8,-4]});
  [['book','APRENDEU MAIS'],['org','PROJETOS ORGANIZADOS'],['chart','HABILIDADES MELHORES'],['plan','TEMPO MELHOR USADO']].forEach(([ic,l],i)=>{const t0=rc11[i];if(GT<t0-.1)return;const a=ob(GT,t0,.4),x=1080+(i%2)*380,y=330+Math.floor(i/2)*330;ui(`<g transform="translate(${x} ${y}) rotate(${[-4,3,2,-3][i]}) scale(${R2(a*.9,3)})"><rect x="-170" y="-140" width="340" height="270" fill="#f4efe6" stroke="${INK}" stroke-width="7"/><rect x="-150" y="-120" width="300" height="190" fill="#2e3566"/><g transform="translate(0 -26)">${IC[ic](2.2)}</g>`+TXT(l,0,110,24,INK,{nost:1})+`<circle cy="-140" r="12" fill="#ff4d6d" stroke="${INK}" stroke-width="4"/></g>`)})},'wl',{lit:'salE'});
 const pn11=St('Mas também percebeu que não pode viver');
 shot('salE',pn11,(t,u)=>{cam([[pn11,.06,0,20],[E('Existe algo que nenhuma cópia pode'),.14,-200,40]]);
@@ -74,7 +74,7 @@ shot('salE',pr11,(t,u)=>{camK('CIB',.55,1.6);put('CIB',1.7,0,-1.6,{m:'calm',pose
 // decisoes: placas de caminhos
 const dt11=[T('Você pode dividir tarefas, pode acelerar','dividir',0),T('Você pode dividir tarefas, pode acelerar','acelerar',0),T('pode experimentar diferentes atividades','experimentar',0)],dc11=T('mas ainda precisa tomar as decisões','decisões',0),es11=T('Ainda precisa escolher','escolher',0);dt11.forEach(t=>sfx(t,'pop',.6));sfx(dc11,'ding',.8);
 const SIGNS=(k,sel)=>{let s=`<path d="M0 0V-420" stroke="#6b4428" stroke-width="22"/>`;[['ESTUDOS',-1,-380,'#ffd23f'],['PROJETOS',1,-300,'#9dffb0'],['FAMÍLIA',-1,-220,'#ff9ec0'],['DESCANSO',1,-140,'#9ff6ff']].forEach(([l,d,y,c],i)=>{const a=cl(k*4-i);s+=`<g opacity="${R2(a,2)}" transform="translate(0 ${y}) rotate(${d*3})"><path d="M0-30H${d*240}L${d*280} 0L${d*240} 30H0Z" fill="${sel==i?c:'#e8dcc8'}" stroke="${INK}" stroke-width="7"/>`+TXT(l,d*130,13,34,INK,{nost:1})+'</g>'});return s};
-shot('salE',St('Você pode dividir tarefas, pode acelerar'),(t,u)=>{camK('CIB',.16,2,-3);put('CIB',1.4,0,-1.6,{m:GT>es11?'focus':'think',...(GT>es11?ACT.pointF(GT):ACT.think(GT)),yaw:-20});
+shot('salE',St('Você pode dividir tarefas, pode acelerar'),(t,u)=>{FX.ax=1380;camK('CIB',.16,2,-3);put('CIB',1.4,0,-1.6,{m:GT>es11?'focus':'think',...(GT>es11?ACT.pointF(GT):ACT.think(GT)),yaw:-20});
  [['DIVIDIR TAREFAS',dt11[0],'#9ff6ff'],['ACELERAR O APRENDIZADO',dt11[1],'#ffd23f'],['EXPERIMENTAR',dt11[2],'#9dffb0']].forEach(([l,t0,c],i)=>ui(TAG(400,200+i*80,l+' ✓',c,t0,fadeO(dc11),1)));
  if(GT>dc11-.2)ui(`<g transform="translate(560 900) scale(1.1)">${SIGNS(cl((GT-dc11+.2)/1.4),GT>es11+.8?Math.floor((GT*.8)%4):-1)}</g>`+BIG('VOCÊ DECIDE',560,200,80,OR,dc11+.2,E('Ainda precisa escolher')+.5))},'dip',{lit:'salE'});
 const mm11=St('E ainda precisa aproveitar os momentos');
@@ -102,26 +102,26 @@ shot('salE',St('Você percebe que até mesmo um poder'),(t,u)=>{FX.dof=6;FX.dark
 const d12=DAYC(12);mus(d12.t0,'final');sfx(d12.t0,'day_whoosh',1);sfx(d12.t0+.4,'wind_day',.7);
 shot(null,d12.t0,(t,u)=>{const k=eio((GT-d12.t0)/3.3);orbit(lp(2.6,3.1,k),9,lp(4,2.2,k),[0,1.6,0],.62);ROOFSET(.5,{saz:2.9,sel:.06,pool:'255,190,130',pa:.25});d12.draw()},'dip',{lit:'terE'});
 const s12=St('No décimo segundo dia'),ta12=T('você olha para trás','trás',0);
-shot(null,s12,(t,u)=>{const a=lp(2.8,3.35,u);orbit(a,4.2,1.45,[0,1.15,-1.2],.58);ROOFSET(.5,{saz:2.9,sel:.06,pool:'255,190,130',pa:.25});put('CIB',0,0,-1.5,{m:'calm',yaw:GT>ta12?150:180,look:[0,-2]})},'dip',{lit:'terE'});
+shot(null,s12,(t,u)=>{const a=lp(2.8,3.35,u);orbit(a,2.9,1.4,[0,1.2,-1.4],.58);ROOFSET(.5,{saz:2.9,sel:.06,pool:'255,190,130',pa:.25});put('CIB',0,0,-1.5,{m:'calm',yaw:GT>ta12?150:180,look:[0,-2]})},'dip',{lit:'terE'});
 // nao ficou perfeito
 const np12=[T('Você não se tornou perfeito','perfeito',0),T('não aprendeu tudo instantaneamente','instantaneamente',0),T('e também não conseguiu eliminar','problemas',0)];np12.forEach(t=>sfx(t,'soft_tick',.6));
-shot(null,St('Você não se tornou perfeito'),(t,u)=>{orbit(lp(3.6,3.9,u),5,1.4,[0,1.2,-.5],.6);ROOFSET(.5,{saz:2.9,sel:.06,pool:'255,190,130',pa:.25});put('CIB',0,0,-.5,{m:'calm',yaw:-150});
+shot(null,St('Você não se tornou perfeito'),(t,u)=>{orbit(lp(3.6,3.9,u),3.2,1.4,[0,1.15,-.5],.6);ROOFSET(.5,{saz:2.9,sel:.06,pool:'255,190,130',pa:.25});put('CIB',0,0,-.5,{m:'calm',yaw:-150});
  ['PERFEITO','SABER TUDO NA HORA','ZERO PROBLEMAS'].forEach((l,i)=>{const t0=np12[i];if(GT<t0-.3)return;const a=cl((GT-t0+.3)/.4),y=260+i*130;ui(`<g opacity="${R2(a*.95,2)}">`+TXT(l,1400,y,50,'#fff',{fw:800})+`<path d="M${R2(1400-l.length*16)} ${y-16}H${R2(1400-l.length*16+l.length*32*cl((GT-t0-.1)/.4))}" stroke="${RD}" stroke-width="10" stroke-linecap="round"/></g>`)})},'dip',{lit:'terE'});
 // a habilidade extraordinaria
 const hb12=T('Mas agora, possui uma habilidade','extraordinária',0),hb12t=STAG(hb12+.3,3,.14,.8),es12=T('Uma habilidade que permite estudar','estudar',0),pj12=T('Uma habilidade que permite estudar','projetos',0),pt12=T('praticar diferentes atividades','praticar',0),op12=T('e aproveitar melhor as oportunidades','oportunidades',0);SEALS(hb12,.8);
 const R3=[[-1.6,-.4],[1.6,-.4],[0,-1.9]];
-shot(null,St('Mas agora, possui uma habilidade'),(t,u)=>{orbit(lp(-.5,.5,u),5.8,1.6,[0,1.0,0],.62);ROOFSET(.5,{saz:2.9,sel:.06,pool:'255,190,130',pa:.3});
+shot(null,St('Mas agora, possui uma habilidade'),(t,u)=>{orbit(lp(-.5,.5,u),4.6,1.5,[0,.95,-.4],.62);ROOFSET(.5,{saz:2.9,sel:.06,pool:'255,190,130',pa:.3});
  put('CIB',0,0,0,GT<hb12+.4?ACT.seal(GT,0,ez((GT-hb12+.3)/.3),1):{m:'happy'});
  R3.forEach(([x,z],i)=>CLN('K'+i,x,0,z,hb12t[i],null,[ACT.read(GT,0),{...ACT.clip(GT,1)},ACT.tablet(GT,2,'#2b3a8f')][i],i));
  [['ESTUDAR',es12,'#ffd23f'],['ORGANIZAR PROJETOS',pj12,'#9dffb0'],['PRATICAR',pt12,'#9ff6ff'],['APROVEITAR OPORTUNIDADES',op12,'#ff9ec0']].forEach(([l,t0,c],i)=>ui(TAG(1580,180+i*80,l,c,t0,1,1)))},'dip',{lit:'terE'});
 // multiplicar experiencias
 const mx12=T('é uma forma de multiplicar experiências','multiplicar',0);sfx(mx12,'shine',1);
-shot(null,St('Você entende que o Kage Bunshin não é'),(t,u)=>{orbit(lp(.5,1.2,u),5.2,1.5,[0,1.1,0],.62);ROOFSET(.52,{saz:2.9,sel:.05,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{m:GT>mx12?'awe':'calm'});R3.forEach(([x,z],i)=>put('K'+i,x,0,z,{m:'happy',yaw:x*-20}));
+shot(null,St('Você entende que o Kage Bunshin não é'),(t,u)=>{orbit(lp(.5,1.2,u),4.0,1.45,[0,1.0,-.4],.62);ROOFSET(.52,{saz:2.9,sel:.05,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{m:GT>mx12?'awe':'calm'});R3.forEach(([x,z],i)=>put('K'+i,x,0,z,{m:'happy',yaw:x*-20}));
  if(GT>mx12-.4){const h=eyeP('CIB');R3.forEach(([x,z],i)=>{const q=eyeP('K'+i),k=cl((GT-mx12+.4-i*.15)/.6);fw(`<path d="M${R2(q[0])} ${R2(q[1])}Q${R2((q[0]+h[0])/2)} ${R2(Math.min(q[1],h[1])-120)} ${R2(h[0])} ${R2(h[1])}" stroke="#ffe1a0" stroke-width="6" fill="none" stroke-dasharray="${R2(900*k)} 1200" opacity=".85"/>`)});(FX.gls=FX.gls||[]).push([h[0],h[1],260,'255,220,150',.4*fade(mx12)])}
  if(GT>mx12)ui(BIG('×  EXPERIÊNCIAS',960,170,96,'#ffd23f',mx12,E('é uma forma de multiplicar experiências')+.6))},'dip',{lit:'terE'});
 // voce continua decidindo
 const ul12=St('Mas existe uma última descoberta'),rs12=T('você continua sendo a pessoa responsável','responsável',0);sfx(ul12,'low_boom',.6);
-shot(null,ul12,(t,u)=>{orbit(lp(1.2,1.6,u),3.6,1.35,[0,1.25,0],.58);ROOFSET(.52,{saz:2.9,sel:.05,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{m:GT>rs12?'cool':'focus'});R3.forEach(([x,z],i)=>put('K'+i,x,0,z,{m:'calm',yaw:x>0?-70:x<0?70:0,look:[x>0?-8:x<0?8:0,0]}));
+shot(null,ul12,(t,u)=>{orbit(lp(1.2,1.6,u),2.6,1.35,[0,1.2,0],.58);ROOFSET(.52,{saz:2.9,sel:.05,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{m:GT>rs12?'cool':'focus'});R3.forEach(([x,z],i)=>put('K'+i,x,0,z,{m:'calm',yaw:x>0?-70:x<0?70:0,look:[x>0?-8:x<0?8:0,0]}));
  if(GT>rs12)ui(BIG('QUEM DECIDE É VOCÊ',960,980,70,'#fff',rs12,E('por decidir o que fazer com tudo')+.4))},'dip',{lit:'terE'});
 // 10 versoes sem direcao -> todos na mesma direcao
 const dz12=St('Porque não adianta ter 10 versões'),dz12t=STAG(dz12+.1,7,.08,.7),pi12=T('se nenhuma sabe para onde está indo','indo',0);sfx(pi12+.3,'whistle',.6);
@@ -134,24 +134,24 @@ shot(null,dz12,(t,u)=>{orbit(lp(1.9,2.3,u),7.5,2.6,[0,.8,-.4],.62);ROOFSET(.53,{
  if(al)ui(`<g transform="translate(1560 200) scale(${R2(pop(GT,pi12+.4),3)})">`+PANEL(0,0,360,150,1)+`<path d="M-110 0H90M50-40L100 0L50 40" stroke="#ffd23f" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`)},'dip',{lit:'terE'});
 // aprender, crescer, construir
 const ap12=[T('seria ter mais oportunidades de aprender','aprender',0),T('seria ter mais oportunidades de aprender','crescer',0),T('seria ter mais oportunidades de aprender','construir',0)],fm12=St('No final, o maior benefício'),fm12t=STAGO(fm12+1.2,3,.4,.6);ap12.forEach(t=>sfx(t,'ding',.8));
-shot(null,fm12,(t,u)=>{orbit(lp(2.6,3.3,u),5.5,1.5,[0,1.2,0],.6);ROOFSET(lp(.53,.48,u),{saz:2.9,sel:lp(.05,.02,u),pool:'255,190,130',pa:.3});put('CIB',0,0,0,{m:GT>ap12[0]?'hope':'calm'});
+shot(null,fm12,(t,u)=>{orbit(lp(2.6,3.3,u),3.8,1.45,[0,1.1,-.3],.6);ROOFSET(lp(.53,.48,u),{saz:2.9,sel:lp(.05,.02,u),pool:'255,190,130',pa:.3});put('CIB',0,0,0,{m:GT>ap12[0]?'hope':'calm'});
  R3.forEach(([x,z],i)=>{CLN('K'+i,x,0,z,null,fm12t[i],{m:'happy',...ACT.wave(GT,i)},i);if(GT>fm12t[i]){const p=P3(x,0,z),h=headP('CIB');MEM(p[0],p[1]-150*p[2],h[0],h[1]+40,fm12t[i]+.05,1.2,CHS.CIB.sp[2]*1.3,['heart'],i+120,'255,220,150')}});
  const W=['APRENDER','CRESCER','CONSTRUIR'];W.forEach((w,i)=>{if(GT>ap12[i])ui(TXT(w,520+i*440,190,74,['#ffd23f','#9dffb0','#ff9ec0'][i],{sc:pop(GT,ap12[i])})+(i<2?TXT('•',740+i*440,190,60,'#fff',{op:fade(ap12[i+1]||0)}):''))});
  if(GT>St('seria ter mais oportunidades')+3.4)ui(BIG('O FUTURO QUE VOCÊ DESEJA',960,980,64,'#fff',St('seria ter mais oportunidades')+3.4,E('seria ter mais oportunidades')+.4))},'dip',{lit:'terE'});
 // a pergunta para voce
 mus(St('E agora fica a pergunta'),'pergunta');sfx(St('E agora fica a pergunta'),'sting_soft',.8);
 const pq=St('E agora fica a pergunta'),hx12=T('o que faria com todas essas horas extras','horas',0);
-shot(null,pq,(t,u)=>{orbit(lp(3.3,3.15,u),lp(4,2.6,eio(u)),1.35,[0,1.28,0],.55);ROOFSET(.47,{saz:2.9,sel:.02,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{m:'happy',yaw:0,look:[0,0]});
+shot(null,pq,(t,u)=>{orbit(lp(3.3,3.15,u),lp(3,1.9,eio(u)),1.35,[0,1.25,0],.55);ROOFSET(.47,{saz:2.9,sel:.02,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{m:'happy',yaw:0,look:[0,0]});
  ui(BIG('E VOCÊ?',960,170,110,'#ffd23f',pq+.2,St('Estudaria')));if(GT>hx12)ui(CLOCKF(1680,220,80,10+(GT-hx12)*6,fade(hx12)*fadeO(St('Estudaria'))))},'dip',{lit:'terE'});
 const op1=St('Estudaria'),op2=St('Trabalharia em vários projetos'),op3=St('Ou simplesmente aproveitaria');[op1,op2,op3].forEach(t=>PIN(t,.8));
 const OPT=(x,y,ic,l,c,t0)=>{const a=ob(GT,t0,.4);if(a<=0)return'';return`<g transform="translate(${x} ${y}) scale(${R2(a,3)})">`+PANEL(0,0,420,300,1)+`<circle cy="-50" r="74" fill="${c}" stroke="${INK}" stroke-width="7"/><g transform="translate(0 -50)">${IC[ic](2)}</g>`+TXT(l,0,90,40,'#fff')+'</g>'};
-shot(null,op1,(t,u)=>{orbit(3.14+.25*sn(GT*.3),6.2,1.7,[0,1.0,0],.62);ROOFSET(.46,{saz:2.9,sel:.015,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{m:'happy'});
+shot(null,op1,(t,u)=>{orbit(3.14+.25*sn(GT*.3),5.0,1.5,[0,.85,-.6],.62);ROOFSET(.46,{saz:2.9,sel:.015,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{m:'happy'});
  [[op1,-1.8,ACT.read],[op2,0,ACT.tablet],[op3,1.8,ACT.drink]].forEach(([t0,x,a],i)=>CLN('K'+i,x,0,-1.2,t0,null,{...a(GT,i),m:'happy',yaw:0},i));
  ui(OPT(420,215,'book','ESTUDAR','#ffd23f',op1)+OPT(960,215,'code','PROJETOS','#9dffb0',op2)+OPT(1500,215,'heart','TEMPO LIVRE','#ff9ec0',op3))},'dip',{lit:'terE'});
 // comenta aqui embaixo
 const cm=St('Comenta aqui embaixo'),fz=E('Quero saber como você usaria');sfx(cm+.2,'pop',.9);sfx(fz+.4,'poof_multi',.8);
 const CMT=(a)=>`<g opacity="${R2(a,2)}" transform="translate(960 900)">`+PANEL(0,0,900,170,1)+`<g transform="translate(-340 0)"><path d="M-50-40H50Q64-40 64-26V20Q64 34 50 34H-6L-30 58V34H-50Q-64 34-64 20V-26Q-64-40-50-40Z" fill="#fff" stroke="${INK}" stroke-width="6"/><circle cx="-24" cy="-4" r="7" fill="${INK}"/><circle cx="0" cy="-4" r="7" fill="${INK}"/><circle cx="24" cy="-4" r="7" fill="${INK}"/></g>`+TXT('COMENTA O QUE VOCÊ FARIA!',60,18,50,'#fff')+'</g>';
-shot(null,cm,(t,u)=>{orbit(3.14+lp(-.2,.2,u),lp(6.2,8,u),lp(1.7,2.8,u),[0,1.0,0],.62);ROOFSET(lp(.46,.3,u),{saz:2.9,sel:.01,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{...ACT.wave(GT,0)});
+shot(null,cm,(t,u)=>{orbit(3.14+lp(-.2,.2,u),lp(4.8,7.5,u),lp(1.5,2.6,u),[0,.9,-.6],.62);ROOFSET(lp(.46,.3,u),{saz:2.9,sel:.01,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{...ACT.wave(GT,0)});
  R3.forEach(([x,z],i)=>CLN('K'+i,[-1.8,0,1.8][i],0,-1.2,null,fz+.4+i*.08,{...ACT.wave(GT,i+1)},i));ui(CMT(fade(cm+.2)*fadeO(TOTAL-1.5,1)))},'dip',{lit:'terE'});
 // final: o titulo de novo, sobe a camera, escurece
 const fim=fz+1.2;sfx(fim,'boom_title',.8);

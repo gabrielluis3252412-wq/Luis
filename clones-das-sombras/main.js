@@ -13,7 +13,7 @@ const RMOOD=['wow','grin','happy','smirk','awe','cool','happy','wow','grin','awe
 // ===================== ABERTURA (sem narracao) =====================
 mus(0,'misterio');sfx(0,'wind_night',1);
 const oS=2.4,oE=3.4,oB=4.05,oL=7.0,oP=8.1,oT=OFF1;
-shot(null,0,(t,u)=>{orbit(-.15+.05*t,lp(9.5,7,eio(t/2.4)),lp(2.6,1.7,eio(t/2.4)),[0,1.0,0]);ROOFSET(0);LB(1);FX.black=1-ez(t/.9);
+shot(null,0,(t,u)=>{orbit(-.15+.05*t,lp(8,4.2,eio(t/2.4)),lp(2.4,1.5,eio(t/2.4)),[0,1.0,0]);ROOFSET(0);LB(1);FX.black=1-ez(t/.9);
  put('CIB',0,0,0,{m:'calm',still:0,aR:4,aL:-4});(FX.gls=FX.gls||[]).push([CX,CY+200,500,'110,150,255',.12])},null,{lit:'ter'});
 sfx(oS+.32,'seal',1);sfx(oS+.05,'cloth',.6);
 shot(null,oS,(t,u)=>{setCam([0,1.0,lp(2.1,1.8,u)],[0,.9,0],.5);ROOFSET(0);LB(1);const k=ez((GT-oS-.05)/.3);
@@ -23,7 +23,7 @@ shot(null,oE,(t,u)=>{setCam([0,1.3,lp(1.35,1.15,u)],[0,1.28,0],.42);ROOFSET(0);L
  put('CIB',0,0,0,{...ACT.seal(GT,0,1,1),m:op?'focus':'closed',brow:op?4:0,still:1});AURA('CIB',1);if(op){const e=eyeP('CIB'),p=CHS.CIB.sp;(FX.gls=FX.gls||[]).push([e[0]-25*p[2],e[1],60*p[2],'150,230,255',.5],[e[0]+25*p[2],e[1],60*p[2],'150,230,255',.5])}},null,{lit:'ter'});
 // a explosao de fumaca e as dezenas de clones
 sfx(oB,'poof_mega',1);sfx(oB+.05,'poof_multi',1);for(let i=0;i<26;i++)sfx(oB+.04+rnd(i,3.3)*.25,'poof_in',.35,(rnd(i,1.1)-.5)*1.4);
-shot(null,oB,(t,u)=>{const a=lp(.2,1.9,eio((GT-oB)/(oL-oB)));orbit(a,lp(5.2,6.6,u),lp(1.5,2.0,u),[0,.95,0],.66);ROOFSET(0,{pa:.5});LB(1);
+shot(null,oB,(t,u)=>{const a=lp(.2,1.9,eio((GT-oB)/(oL-oB)));orbit(a,lp(3.4,5.2,u),lp(1.4,1.8,u),[0,1.0,0],.66);ROOFSET(0,{pa:.5});LB(1);
  const cov=GT<oB+.45?1-ez((GT-oB-.1)/.35):0;
  put('CIB',0,0,0,{m:'shock',aR:-20,aL:20,still:0});
  RING.forEach(([x,z,i])=>{if(GT>oB+.3)put('K'+i,x,0,z,{m:RMOOD[i%10],aR:i%4==0?-120+15*sn(GT*9+i):undefined,look:[-x*3,0]})});

@@ -48,7 +48,7 @@ const d8=DAYC(8);mus(d8.t0,'estrategia');sfx(d8.t0,'day_whoosh',1);sfx(d8.t0+.3,
 shot('sal',d8.t0,(t,u)=>{cam([[d8.t0,.12,0,20],[St('No oitavo dia'),.04,0,0]]);const k=eio((GT-d8.t0)/3.5);d8.draw();ui(CLOCKF(1700,190,80,lp(20,32,k),fade(d8.t0)*fadeO(St('No oitavo dia'))));FX.alt=1-k},'dip',{alt:'salN'});
 const s8=St('No oitavo dia'),es8=T('você decide testar uma estratégia','estratégia',0);sfx(es8,'marker',.8);
 const GROUPS=k=>`<g transform="translate(1290 520)">`+PANEL(0,0,760,480,1)+[[-230,'#ffd23f','ESTUDO'],[0,'#9dffb0','PROJETOS'],[230,'#9ff6ff','ROTINA']].map(([x,c,l],i)=>{const kk=cl(k*3-i);return`<g opacity="${R2(kk,2)}"><circle cx="${x}" cy="-30" r="${R2(90*kk)}" fill="none" stroke="${c}" stroke-width="10" stroke-dasharray="${R2(570*kk)} 600"/>`+TXT('2',x,0,80,c)+TXT(l,x,120,32,'#fff')+'</g>'}).join('')+'</g>';
-shot('salQ',s8,(t,u)=>{camF(900,560,.12);put('CIB',-2.0,0,-2.9,ACT.board(GT));ui(GROUPS(cl((GT-es8)/2)))},'dip');
+shot('salQ',s8,(t,u)=>{camF(900,560,.12);put('CIB',-2.0,0,-2.9,ACT.board(GT));ui(GROUPS(cl((GT-es8)/2)))},'dip',{ax:560});
 const gp=T('você organiza pequenos grupos','grupos',0),gpt=[gp-.4,gp-.25,gp+.35,gp+.5,gp+1.1,gp+1.25];gpt.forEach((t,i)=>PIN(t,.8,(i-2.5)*.3));sfx(St('Em vez de criar muitos clones'),'whoosh',.5);
 const G8=[[TBL[0],1],[TBL[1],1],[[-2.6,-1.8],0],[[-1.65,-3.0],0],[TBL[2],1],[[.9,-2.75],2]];
 shot('sal',St('Em vez de criar muitos clones'),(t,u)=>{cam([[St('Em vez de criar muitos clones'),.06,0,20],[E('você organiza pequenos grupos'),.1,0,30]]);
@@ -97,7 +97,7 @@ const s9=St('No nono dia'),eq9=T('uma maneira mais equilibrada','equilibrada',0)
 shot('qto',s9,(t,u)=>{cam([[s9,.06,0,10],[E('No nono dia'),.16,-80,40]]);BEAM(330,180,.75,.3,1400,'255,240,200',.2);DUST(500,300,500,40);put('CIB',1.0,0,-.6,GT<eq9?ACT.stretch(GT):{m:'calm'});
  if(GT>eq9){const p=headP('CIB');ui(SCALE(1500,300,4*sn(GT*1.5),fade(eq9)).replace('translate(1500 300)','translate(1500 300) scale(.6)'))}},'dip');
 const ob9=T('você define um objetivo','objetivo',0);sfx(ob9,'pencil',.8);
-shot('qtoM',St('Agora, antes de criar qualquer um'),(t,u)=>{camK('CIB',.2,2.5);put('CIB',-1.9,0,-1.75,{...ACT.write(GT,0),...SEAT});
+shot('qtoM',St('Agora, antes de criar qualquer um'),(t,u)=>{FX.ax=640;camK('CIB',.2,2.5);put('CIB',-1.9,0,-1.75,{...ACT.write(GT,0),...SEAT});
  if(GT>ob9-.4)ui(`<g transform="translate(1450 330) rotate(4) scale(${R2(ob(GT,ob9-.4,.4),3)})"><rect x="-230" y="-150" width="460" height="300" fill="#ffd23f" stroke="${INK}" stroke-width="8"/>`+TXT('OBJETIVO:',0,-60,46,INK,{nost:1})+TXT('revisar matemática',0,20,40,'#2a3a8a',{nost:1,op:cl((GT-ob9)/.8)})+TXT('→ 1 clone',0,90,40,'#c4213d',{nost:1,op:cl((GT-ob9-1)/.5)})+'</g>')},'wl');
 const ne9=T('apenas os clones necessários','necessários',0);PIN(ne9,1,.2);
 shot('qtoM',St('Se precisa estudar'),(t,u)=>{camK('CIB',.12,2.5,2);put('CIB',-1.2,0,-1.0,{m:'focus',...(GT<ne9?ACT.seal(GT,0,ez((GT-ne9+.6)/.3),.8):{})});

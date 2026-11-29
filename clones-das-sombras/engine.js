@@ -142,6 +142,20 @@ const zpS=(x,y)=>{const X=(x-CX)*XF.s,Y=(y-CY)*XF.s;return[CX+XF.dx+X*XF.cr-Y*XF
 const load=(im,src)=>new Promise(r=>{if(im.getAttribute('src')==src)return r();im.onload=()=>{im.dataset.ok=1;r()};im.onerror=()=>{im.dataset.ok='';r()};im.src=src});
 const setOp=(id,a)=>{const e=$(id);if(a<=.002||!e.dataset.ok){e.style.display='none';return}e.style.display='block';e.style.opacity=R2(Math.min(1,a),3)};
 const LITM=new Map();
+// ---------- CAMERA AUTOMATICA: personagens grandes na tela (como no Mahoraga) ----------
+// Para cada plano com cenario, amostra o plano 5 vezes por segundo, mede a caixa dos personagens visiveis e calcula
+// zoom e centro para que eles ocupem ~3/4 da altura do quadro. Os valores sao suavizados no tempo (gaussiana de 0,5 s):
+// a camera acompanha quem anda e abre aos poucos quando um clone aparece. Closes ja definidos no plano sao mantidos.
+const AFR=.74,AMAXS=2.7,AUTO=new Map();
+const bbox=()=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,n=0;FR.forEach(C=>{if(C.k=='C'||!C.hd||!C.sp||(+C.g.style.opacity)<.3)return;const h=C.hd;const top=h[1]-h[2]*1.35,bot=C.sit?h[1]+h[2]*4.2:C.sp[1]+h[2]*.2;x0=Math.min(x0,h[0]-h[2]*2.3);x1=Math.max(x1,h[0]+h[2]*2.3);y0=Math.min(y0,top);y1=Math.max(y1,bot);n++});return n?[x0,y0,x1,y1]:null};
+const autoSample=sh=>{const dur=Math.min(sh.t1,TOTAL)-sh.t0,n=Math.max(2,Math.ceil(dur*5)),S=[];
+ for(let i=0;i<=n;i++){const t=sh.t0+dur*i/n;GT=t;FX={};FR=[];SHD=[];try{sh.f(t-sh.t0,cl((t-sh.t0)/(sh.t1-sh.t0)))}catch(e){}const b=bbox();if(!b){S.push(null);continue}
+  const bh=Math.max(60,b[3]-b[1]),bw=Math.max(60,b[2]-b[0]);let s=Math.min(AFR*H/bh,.9*W/bw);s=Math.max(1,Math.min(AMAXS,s));S.push([t,(s-1)/1.06,(b[0]+b[2])/2,(b[1]+b[3])/2])}
+ return S};
+const autoAt=(sh,t)=>{let S=AUTO.get(sh);if(!S){S=autoSample(sh);AUTO.set(sh,S)}let w=0,z=0,x=0,y=0;S.forEach(s=>{if(!s)return;const k=Math.exp(-((s[0]-t)**2)/(2*.5*.5));w+=k;z+=k*s[1];x+=k*s[2];y+=k*s[3]});return w>1e-3?[z/w,x/w,y/w]:null};
+const applyAuto=(sh,gt,u)=>{if(!sh.plate||sh.wide||FX.noauto)return;const A=autoAt(sh,gt);if(!A)return;const zs=FX.cz||0;let z=A[0]*(1+.05*u);if(z<=zs+.02)return;
+ const ax=FX.ax!=null?FX.ax:sh.ax!=null?sh.ax:CX,ay=CY+12,S=1+z*1.06;const px=-(A[1]-CX)*S+(ax-CX),py=-(A[2]-CY)*S+(ay-CY);const mx=Math.max(0,CX*z-12),my=Math.max(0,CY*z-12);
+ FX.cz=z;FX.cpn=[Math.max(-mx,Math.min(mx,px+6*sn(gt*.4))),Math.max(-my,Math.min(my,py))]};
 window.F=async gt=>{GT=gt;const sh=SH.find(s=>gt>=s.t0&&gt<s.t1)||SH[SH.length-1];
  if(sh!=CSH){CSH=sh;sh.pl=sh.plate?getPl(sh.plate):{VP:getPl('qto').VP,tf:Math.tan(.31),cam:{}};
   if(sh.plate){const P=`${PDIR}/${sh.plate}`,al=sh.alt;const L=[];for(const y of 'AB'){L.push(load($('i'+y),`${P}_${y}.png`),load($('i'+y+'b'),`${P}_${y}b.webp`));
@@ -150,7 +164,7 @@ window.F=async gt=>{GT=gt;const sh=SH.find(s=>gt>=s.t0&&gt<s.t1)||SH[SH.length-1
  const pre=()=>{const zb=FX.cz||0,pn=FX.cpn||[0,0],Tn=trans(gt,sh),sk=FX.shake||0,z0=(1+zb+(FX.punch||0))*Tn.s-1,
   dx=sk*sn(gt*71)+sk*.5*sn(gt*143+2)+pn[0]+Tn.dx+(FX.still?0:4*sn(gt*.31)+2.5*sn(gt*.77)),dy=sk*sn(gt*59+1)+sk*.5*sn(gt*131)+pn[1]+Tn.dy+(FX.still?0:3*sn(gt*.27+2)),rl=(FX.roll||0)+Tn.r+(FX.still?0:.2*sn(gt*.5));return{zb,Tn,z0,dx,dy,rl}};
  const t=gt-sh.t0,u=cl(t/(sh.t1-sh.t0));
- RIG.setLite(RIGLIT(litOf(sh.lit||sh.plate||'cos')));for(let pass=0;pass<3;pass++){FX={};FR=[];SHD=[];for(const k in CHS)CHS[k].g.style.display='none';sh.f(t,u);const q=pre(),ra=q.rl*Math.PI/180;XF={s:1+q.z0*1.06,dx:q.dx,dy:q.dy,cr:cs(ra),sr:sn(ra)}}
+ RIG.setLite(RIGLIT(litOf(sh.lit||sh.plate||'cos')));if(sh.plate&&!sh.wide&&!AUTO.has(sh)){AUTO.set(sh,autoSample(sh));GT=gt}for(let pass=0;pass<3;pass++){FX={};FR=[];SHD=[];for(const k in CHS)CHS[k].g.style.display='none';sh.f(t,u);applyAuto(sh,gt,u);const q=pre(),ra=q.rl*Math.PI/180;XF={s:1+q.z0*1.06,dx:q.dx,dy:q.dy,cr:cs(ra),sr:sn(ra)}}
  const {zb,Tn,z0,dx,dy,rl}=pre();
  FR.sort((a,b)=>b.z-a.z).forEach(c=>(c.top?cw2:cw).appendChild(c.g));
  const LI=FX.lit||litOf(sh.lit||sh.plate||'cos');setLit(LI);const sdx=-LI.d[0]*.5;
@@ -167,7 +181,7 @@ window.F=async gt=>{GT=gt;const sh=SH.find(s=>gt>=s.t0&&gt<s.t1)||SH[SH.length-1
  $('LA').style.transform=`translate(${ox}) scale(${R2(1+z0,5)}) rotate(${R2(rl,3)}deg)`;$('SV').style.transform=$('SV2').style.transform=`translate(${ox}) scale(${R2(1+z0*1.06,5)}) rotate(${R2(rl,3)}deg)`;$('LB').style.transform=`translate(${ox}) scale(${R2(1+z0*1.16,5)}) rotate(${R2(rl,3)}deg)`;
  $('BG').style.transform=FX.bgfix?'none':`translate(${R2(dx*.5,2)}px,${R2(dy*.5,2)}px) scale(${R2(1+z0*.5,4)}) rotate(${R2(rl*.5,3)}deg)`;
  // cenario: profundidade de campo e variante (outra luz do mesmo lugar) trocadas por opacidade
- const dof=FX.dof!=null?FX.dof:(sh.plate?Math.min(6,Math.max(0,(zb-.22)*10)):0),db=cl(dof/6),xv=sh.alt?cl(FX.alt??0):0,b3=Math.min(1,db*3);
+ const dof=FX.dof!=null?FX.dof:(sh.plate?Math.min(3.5,Math.max(0,(zb-.55)*5)):0),db=cl(dof/6),xv=sh.alt?cl(FX.alt??0):0,b3=Math.min(1,db*3);
  for(const y of 'AB'){const full=xv>.999;setOp('i'+y+'b',full?0:b3);setOp('i'+y,full?0:1-db);setOp('i'+y+'xb',xv*b3);setOp('i'+y+'x',xv*(1-db))}
  const bri=FX.dark?`brightness(${R2(1-FX.dark,3)})`:'';
  $('LA').style.filter=bri||'none';$('LB').style.filter=bri||'none';$('SV').style.filter=FX.darkC?`brightness(${R2(1-FX.darkC,3)})`:'none';

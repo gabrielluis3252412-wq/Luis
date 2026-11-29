@@ -4,7 +4,7 @@
 import os, sys, glob, numpy as np
 from PIL import Image, ImageFilter
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-BLUR = 9.0  # pixels na imagem 4224x2376
+BLUR = 13.0  # pixels na imagem 6336x3564
 def blur(im):  # alfa pre-multiplicado (sem halo escuro nas bordas do primeiro plano)
     a = np.asarray(im).astype(np.float32) / 255; al = a[..., 3:4]
     pm = np.concatenate([a[..., :3] * al, al], -1)
