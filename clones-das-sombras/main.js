@@ -69,7 +69,7 @@ shot('qtoE',St('Você junta as mãos'),(t,u)=>{camKA('CIB',[[St('Você junta as 
 const kb=T('e tenta executar o famoso','Kage',0);sfx(kb,'shout_fx',1);sfx(kb-.1,'whoosh_up',.8);
 shot('qto',St('e tenta executar o famoso'),(t,u)=>{camKA('CIB',[[St('e tenta executar o famoso'),.18,0,1.5],[kb,.32,0,1.2],[kb+.15,.42,0,1.1]]);FX.punch=GT>kb?.06*Math.exp(-(GT-kb)*5):0;
  put('CIB',1.2,0,-.6,{...ACT.seal(GT,0,1,GT>kb?1:.5),m:GT>kb?'angry':'focus',mry:GT>kb&&GT<kb+1.6?14+4*sn(GT*20):undefined});AURA('CIB',GT>kb?1:.5);
- if(GT>kb-.05){const sc=pop(GT,kb);ui(`<g transform="translate(960 190) rotate(-4)">`+TXT('KAGE BUNSHIN',0,0,120,OR,{sc})+TXT('NO JUTSU!',0,110,92,'#fff',{sc:pop(GT,kb+.35)})+'</g>')}},'flashB');
+ if(GT>kb-.05){const sc=pop(GT,kb);ui(`<g transform="translate(960 850) rotate(-4)">`+TXT('KAGE BUNSHIN',0,0,120,OR,{sc})+TXT('NO JUTSU!',0,110,92,'#fff',{sc:pop(GT,kb+.35)})+'</g>')}},'flashB');
 // nada acontece
 const nd=T('Por alguns segundos','nada',0);sfx(St('Por alguns segundos'),'crickets',.9);
 shot('qto',St('Por alguns segundos'),(t,u)=>{FX.still=1;camF(1150,600,.14);const pk=GT>nd+.3;
@@ -110,7 +110,7 @@ const tf=T('Você acabou de criar uma cópia','física',0);sfx(tf,'clap',1);
 shot('qto',St('Você acabou de criar uma cópia'),(t,u)=>{camM(['CIB','K0'],lp(.2,.34,eio(u)),1.8);const k=ez((GT-tf+.4)/.35);
  put('CIB',1.0,0,-.6,{m:GT>tf?'happy':'grin',pose:AP(ST0(GT,0),{sab:[9,lp(10,128,k)],shf:[6,lp(6,24,k)],el:[12,lp(10,34,k)]})});put('K0',1.7,0,-.6,{m:GT>tf?'happy':'grin',pose:AP(ST0(GT,1),{sab:[lp(10,128,k),9],shf:[lp(6,24,k),6],el:[lp(10,34,k),12]})});
  if(GT>tf&&GT<tf+.4){const A=CHS.CIB.hd,B=CHS.K0.hd,a=A&&B?[(A[0]+B[0])/2,(A[1]+B[1])/2+A[2]*2.4]:P3(1.35,1.0,-.6);fw(`<g transform="translate(${R2(a[0])} ${R2(a[1])}) scale(${R2(pop(GT,tf),3)})">`+TXT('PLAFT!',0,0,70,YL)+'</g>');FX.punch=.04}
- ui(BIG('CÓPIA FÍSICA',960,160,90,OR,tf+.2,E('Você acabou de criar uma cópia')+.3))},'wr');
+ ui(BIG('CÓPIA FÍSICA',960,975,90,OR,tf+.2,E('Você acabou de criar uma cópia')+.3))},'wr');
 // pensar, falar, andar, tarefas
 const pP=T('E o mais impressionante','pensar',0),pF=T('falar, andar e realizar','falar',0),pA=T('falar, andar e realizar','andar',0),pT=T('falar, andar e realizar','tarefas',0);
 STEPS(pA,pA+1.6,9,.45,-.2);sfx(pT+.3,'book_take',.7);
@@ -118,8 +118,8 @@ shot('qto',St('E o mais impressionante'),(t,u)=>{cam([[St('E o mais impressionan
  const wk=GT>pA&&GT<pA+1.6,x=GT<pA?1.7:lp(1.7,-.55,eio((GT-pA)/1.6));
  let o={m:'happy'};if(GT>pP&&GT<pF)o={...ACT.think(GT),m:'think'};if(GT>pF&&GT<pA)o={m:'talk',talk:1,gest:1};if(wk)o={...walk(GT,9),m:'happy',flip:-1};if(GT>pA+1.6)o=GT>pT+.3?{...ACT.read(GT,0),m:'read'}:{m:'happy',aR:-100};
  put('K0',x,0,GT<pA?-.6:lp(-.6,-2.5,eio((GT-pA)/1.6)),o);put('CIB',2.1,0,-.3,{m:'awe',look:[-8,0]});
- const h=headP('K0');if(GT>pP&&GT<pF+.2)fw(THOUGHT(h[0],h[1],CHS.K0.sp[2]*1.6,'idea',pP));if(GT>pF&&GT<pA)fw(`<g transform="translate(${R2(h[0]+90*CHS.K0.sp[2])} ${R2(h[1]-20)})">`+TXT('blá blá',0,0,40,'#fff')+'</g>');
- [['PENSAR',pP],['FALAR',pF],['ANDAR',pA],['FAZER TAREFAS',pT]].forEach(([s,t0],i)=>ui(TAG(240,170+i*80,s,'#9ff6ff',t0,1,1)))},'wl');
+ const h=headP('K0');if(GT>pP&&GT<pF+.2)fw(THOUGHTK('K0',CHS.K0.sp[2]*1.6,'idea',pP));if(GT>pF&&GT<pA)fw(`<g transform="translate(${R2(h[0]+90*CHS.K0.sp[2])} ${R2(h[1]-20)})">`+TXT('blá blá',0,0,40,'#fff')+'</g>');
+ [['PENSAR',pP],['FALAR',pF],['ANDAR',pA],['FAZER TAREFAS',pT]].forEach(([s,t0],i)=>ui(TAG(880,170+i*80,s,'#9ff6ff',t0,1,1)))},'wl');
 // a regra: o clone e voce (espaco da mente)
 mus(St('Mas existe uma regra importante'),'regra');sfx(St('Mas existe uma regra importante'),'low_boom',.9);
 const MINDSET=(o={})=>{FX.bg=c=>MIND(c,GT,o);FX.bgfix=1};
@@ -145,7 +145,7 @@ const dt=T('você pode dividir suas tarefas','dividir',0),dc=T('você pode divid
 shot('qto',St('Isso significa que, pela primeira'),(t,u)=>{camF(940,560,.18);FX.dark=.25;
  FX.ax=640;put('CIB',.6,0,-.6,{m:GT>dc?'awe':'focus'});const p=P3(.6,0,-.6),h=headP('CIB'),hs=SC(CHS.CIB.hd||[960,400,60]),ss=(CHS.CIB.hd?CHS.CIB.hd[2]:60)*XF.s/62,sx=1360,sy=hs[1]+320*ss;
  ui(SIL(sx,sy,ss,'#5fd0ff',.85*cl((GT-dt)/.5),0));
- const TK=['Estudar','Arrumar','Pesquisar','Treinar'],k=ez((GT-dt)/.6);TK.forEach((s,i)=>{const x0=560+i*270,y0=200,tx=i%2?Math.min(sx+300,1690):Math.max(hs[0]-300,190),ty=hs[1]-40+(i>>1)*72;ui(TAG(lp(x0,tx,k),lp(y0,ty,k),s,['#ffd23f','#9ff6ff','#ff9ec0','#9dffb0'][i],St('Isso significa que, pela primeira')+.2+i*.15,1,1))});
+ const TK=['Estudar','Arrumar','Pesquisar','Treinar'],k=ez((GT-dt)/.6);TK.forEach((s,i)=>{const x0=560+i*270,y0=975,tx=i%2?Math.min(sx+300,1690):Math.max(hs[0]-300,190),ty=hs[1]-40+(i>>1)*72;ui(TAG(lp(x0,tx,k),lp(y0,ty,k),s,['#ffd23f','#9ff6ff','#ff9ec0','#9dffb0'][i],St('Isso significa que, pela primeira')+.2+i*.15,1,1))});
  if(GT>dc){const h2=SC(h);const g=.5+.5*sn(GT*4);ui(`<circle cx="${R2(h2[0])}" cy="${R2(h2[1]-60)}" r="${R2(46+6*g)}" fill="#bff4ff" stroke="${INK}" stroke-width="7"/><circle cx="${R2(h2[0])}" cy="${R2(h2[1]-60)}" r="22" fill="#fff"/>`+TXT('UMA SÓ CONSCIÊNCIA',h2[0],h2[1]-140,40,'#fff',{sc:pop(GT,dc)}));(FX.gl=FX.gl||[]).push([h[0],h[1]-60,200,'160,230,255',.5])}},'wl');
 // a descoberta muda a rotina
 shot('qto',St('E essa descoberta mudaria'),(t,u)=>{camKA('CIB',[[St('E essa descoberta mudaria'),.5,0,2],[E('E essa descoberta mudaria')+.6,.05,0,0]]);
@@ -184,7 +184,7 @@ shot('coz',St('No início, tudo parece perfeito'),(t,u)=>{KCH();camK('K0',lp(.95
 const vt=T('Você está fazendo uma tarefa','tarefa',0),ov=T('enquanto outra versão sua','outra',0);
 shot('coz',St('Você está fazendo uma tarefa'),(t,u)=>{KCH();{const A=HDK('CIB'),B=HDK('K0');if(A&&B){const k=eio(cl((GT-ov+.2)/.8));camF(lp(A[0],B[0],k),lp(A[1]+1.4*A[2],B[1]+1.6*B[2],k),1.1)}}
  put('CIB',-1.4,ILH,-1.6,{...ACT.cook(GT),m:'happy'});put('K0',2.0,0,-1.35,{...ACT.read(GT,1),...SEAT});
- const a=headP('CIB'),b=headP('K0');const kk=eio(cl((GT-ov+.2)/.8));fw(TAGW(a[0],a[1]-60,'VOCÊ: CAFÉ','#ffd23f',vt,1-cl(kk*2.5))+TAGW(b[0],b[1]-60,'CLONE: ESTUDO','#9ff6ff',ov,cl(kk*2.5-1.5)))},'wl');
+ const a=headP('CIB'),b=headP('K0');const kk=eio(cl((GT-ov+.2)/.8));fw(TAGW(a[0],a[1]-85,'VOCÊ: CAFÉ','#ffd23f',vt,1-cl(kk*2.5))+TAGW(b[0],b[1]-85,'CLONE: ESTUDO','#9ff6ff',ov,cl(kk*2.5-1.5)))},'wl');
 // percebe uma coisa importante
 shot('cozI',St('Mas logo percebe'),(t,u)=>{camK('CIB',.3,1.2);put('CIB',-1.3,ILH,-1.6,{...ACT.think(GT),m:'think',look:[10,-2]})},'zoom');
 // o conhecimento nao aparece magicamente
@@ -196,13 +196,13 @@ shot('cozI',St('O clone não faz o conhecimento'),(t,u)=>{camK('CIB',.3,1.2);put
 const sE=T('Ele precisa estudar','estudar',0),sR=T('errar','errar',0),sP=T('pesquisar e entender','pesquisar',0),sN=T('pesquisar e entender','entender',0);sfx(sR+.05,'wrong',.9);sfx(sP,'click',.6);sfx(sN,'ding',.9);
 shot('cozM',St('Ele precisa estudar'),(t,u)=>{KCH();camK('K0',.26,1.4);let o={...ACT.read(GT,0)};if(GT>sR)o={m:'angry',aR:-130,aL:130,extra:SWEAT(70,-290)};if(GT>sP)o=ACT.phone(GT);if(GT>sN)o=ACT.eureka(GT);
  put('K0',2.0,0,-1.35,{...o,...SEAT});const h=headP('K0'),s=CHS.K0.sp[2]*1.7;
- if(GT>sR&&GT<sP)fw(THOUGHT(h[0],h[1],s,'x',sR));if(GT>sP&&GT<sN)fw(THOUGHT(h[0],h[1],s,'search',sP));if(GT>sN)fw(THOUGHT(h[0],h[1],s,'idea',sN));
+ if(GT>sR&&GT<sP)fw(THOUGHTK('K0',s,'x',sR));if(GT>sP&&GT<sN)fw(THOUGHTK('K0',s,'search',sP));if(GT>sN)fw(THOUGHTK('K0',s,'idea',sN));
  [['ESTUDAR',sE],['ERRAR',sR],['PESQUISAR',sP],['ENTENDER',sN]].forEach(([w,t0],i)=>ui(TAG(220,200+i*70,w,['#9ff6ff','#ff9ea8','#ffd23f','#9dffb0'][i],t0,1,1.1)))},'wr');
 // enquanto voce faz suas atividades, ele aprende
 const ap2=T('ele também está aprendendo','aprendendo',0);
 shot('coz',St('A diferença é que, enquanto'),(t,u)=>{KCH();{const A=HDK('CIB'),B=HDK('K0');if(A&&B){const k=eio(cl((GT-St('A diferença é que, enquanto')-1.2)/1.6));camF(lp(A[0],B[0],k),lp(A[1]+1.4*A[2],B[1]+1.6*B[2],k),1.05)}}
  put('CIB',-1.4,ILH,-1.6,ACT.drink(GT));put('K0',2.0,0,-1.35,{...ACT.write(GT,2),...SEAT});const b=headP('K0');
- fw(BAR(b[0]-150,b[1]-90,300,cl((GT-St('A diferença é que, enquanto'))/5.5),'APRENDENDO','#5bd17a',fade(St('A diferença é que, enquanto')+.3)))},'wl');
+ {const hd=CHS.K0.hd;if(hd)fw(BAR(hd[0]-hd[2]*1.3-300,hd[1]-hd[2]*.1,300,cl((GT-St('A diferença é que, enquanto'))/5.5),'APRENDENDO','#5bd17a',fade(St('A diferença é que, enquanto')+.3)))}},'wl');
 // desfaz o clone: experiencias voltam
 const dzf=T('E quando decide desfazê-lo','desfazê',.2);SEALS(dzf-.4,.8);POUT(dzf,1,.4);sfx(dzf+.15,'mem_flow',.9);sfx(dzf+1.4,'mem_arrive',1);
 shot('coz',St('E quando decide desfazê-lo'),(t,u)=>{KCH();cam([[St('E quando decide desfazê-lo'),.12,0,30],[E('todas as experiências daquele'),.28,300,80]]);

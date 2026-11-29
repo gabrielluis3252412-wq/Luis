@@ -69,6 +69,13 @@ const IC={
 const THOUGHT=(x,y,s0,type,t0,a=1,o={})=>{const s=Math.min(s0,1.25),k=ob(GT,t0,.35);if(k<=.01||a<=.01)return'';const fl=sn(GT*2.2+x*.01)*5*s,bx=x+(o.dx??60)*s,by=y-(95)*s+fl;
  return`<g opacity="${R2(a*cl(k*1.4),2)}"><circle cx="${R2(x+18*s)}" cy="${R2(y-18*s)}" r="${R2(8*s*k)}" fill="#fff" ${S4}/><circle cx="${R2(x+36*s)}" cy="${R2(y-44*s)}" r="${R2(13*s*k)}" fill="#fff" ${S4}/>
 <g transform="translate(${R2(bx)} ${R2(by)}) scale(${R2(k,3)})"><ellipse rx="${R2(62*s)}" ry="${R2(48*s)}" fill="${o.bg||'#24305e'}" stroke="${INK}" stroke-width="${R2(8*s)}"/><ellipse rx="${R2(62*s)}" ry="${R2(48*s)}" fill="none" stroke="#fff" stroke-width="${R2(3*s)}" opacity=".5"/>${IC[type]?IC[type](s):''}</g></g>`};
+const THOUGHTK=(ck,s0,type,t0,a=1,o={})=>{const C=CHS[ck];if(!C||!C.hd)return'';const hd=C.hd,s=Math.min(s0,1.25),k=ob(GT,t0,.35);if(k<=.01||a<=.01)return'';
+ const hx=hd[0],hy=hd[1],r=hd[2],top=hy-r*1.05;if(zpS(hx+60*s,top-151*s)[1]>=24)return THOUGHT(hx,top,s0,type,t0,a,o);
+ const dir=zpS(hx,hy)[0]>W*.55?-1:1,bx=hx+dir*(r*1.2+70*s);let by=hy-r*.7;const tp=zpS(bx,by-56*s)[1];if(tp<24)by+=(24-tp)/XF.s;by+=sn(GT*2.2+hx*.01)*5*s;
+ const dx=bx-hx,dy=by-hy,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,p0=[hx+ux*r*1.08,hy+uy*r*1.08],p1=[bx-ux*58*s,by-uy*44*s];
+ const c1=[lp(p0[0],p1[0],.3),lp(p0[1],p1[1],.3)],c2=[lp(p0[0],p1[0],.75),lp(p0[1],p1[1],.75)];
+ return`<g opacity="${R2(a*cl(k*1.4),2)}"><circle cx="${R2(c1[0])}" cy="${R2(c1[1])}" r="${R2(8*s*k)}" fill="#fff" ${S4}/><circle cx="${R2(c2[0])}" cy="${R2(c2[1])}" r="${R2(13*s*k)}" fill="#fff" ${S4}/>
+<g transform="translate(${R2(bx)} ${R2(by)}) scale(${R2(k,3)})"><ellipse rx="${R2(62*s)}" ry="${R2(48*s)}" fill="${o.bg||'#24305e'}" stroke="${INK}" stroke-width="${R2(8*s)}"/><ellipse rx="${R2(62*s)}" ry="${R2(48*s)}" fill="none" stroke="#fff" stroke-width="${R2(3*s)}" opacity=".5"/>${IC[type]?IC[type](s):''}</g></g>`};
 // rotulo flutuante (o que cada clone esta fazendo)
 // etiquetas nao se sobrepoem: cada uma sobe o necessario para sair de cima das ja desenhadas no quadro
 // (o deslocamento cresce junto com a sobreposicao horizontal, sem saltos quando os personagens se mexem)
@@ -76,7 +83,7 @@ const TAG=(x,y,txt,col,t0,a=1,s0=1)=>{const s=s0*1.4;const k=ob(GT,t0,.35);if(k<
  {const B=FX.tgb=FX.tgb||[],hw=w*k/2+8,hh=24*s*k+5;for(let it=0;it<2;it++)for(const b of B){const ox=Math.min(x+hw,b[0]+b[2])-Math.max(x-hw,b[0]-b[2]);if(ox<=0)continue;if(b[3]+hh-Math.abs(y-b[1])<.8*hh)continue;const ny=b[1]-b[3]-hh;if(y>ny&&y<b[1]+b[3]+hh)y=lp(y,ny,cl(ox/50))}B.push([x,y,hw,hh])}
  return`<g opacity="${R2(a*cl(k*1.5),2)}" transform="translate(${R2(x)} ${R2(y)}) scale(${R2(k,3)})"><rect x="${R2(-w/2)}" y="${R2(-24*s)}" width="${R2(w)}" height="${R2(48*s)}" rx="${R2(24*s)}" fill="${col}" stroke="${INK}" stroke-width="${R2(6*s)}"/><text y="${R2(10*s)}" font-size="${R2(28*s)}" text-anchor="middle" font-family="Poppins" font-weight="900" fill="${INK}">${txt}</text></g>`};
 // etiqueta presa a um personagem (camada que acompanha a camera): nunca sai pela borda do quadro
-const TAGW=(x,y,txt,col,t0,a=1,s0=1)=>{const s=s0*1.4,w=(txt.length*17+44)*s*XF.s,h=48*s*XF.s,p=zpS(x,y),cx=Math.min(Math.max(p[0],w/2+18),W-w/2-18),cy=Math.max(p[1],h/2+12);
+const TAGW=(x,y,txt,col,t0,a=1,s0=1,m=0)=>{const s=s0*1.4,w=(txt.length*17+44)*s*XF.s,h=48*s*XF.s,p=zpS(x,y),cx=Math.min(Math.max(p[0],w/2+18+m),W-w/2-18-m),cy=Math.max(p[1],h/2+12);
  if(ab(cx-p[0])>.5||ab(cy-p[1])>.5){const X=cx-CX-XF.dx,Y=cy-CY-XF.dy;x=CX+(X*XF.cr+Y*XF.sr)/XF.s;y=CY+(-X*XF.sr+Y*XF.cr)/XF.s}return TAG(x,y,txt,col,t0,a,s0)};
 // ---------- TRANSFERENCIA DE EXPERIENCIAS (do clone que sumiu para a cabeca do original) ----------
 const MEM=(fx,fy,tx,ty,t0,dur=1.1,s=1,icons=['book'],seed=0,col='159,246,255')=>{const d=GT-t0;if(d<0||d>dur+.6)return;let o='';
@@ -103,8 +110,8 @@ const DAYCARD=(n,title,t0,t1,o={})=>{if(GT<t0-.05||GT>t1+.05)return'';const a=eo
  for(let i=1;i<=12;i++){const px=(i-6.5)*30,cur=i==n,k=cur?.5+.5*sn(GT*5):1;s+=`<circle cx="${R2(px)}" cy="190" r="${cur?10:7}" fill="${i<n?OR:cur?'#fff':'rgba(255,255,255,.2)'}" stroke="${INK}" stroke-width="3" opacity="${R2(cl((GT-t0-.5-i*.03)/.2)*(cur?k:1),2)}"/>`}
  return s+'</g>'};
 // ---------- TITULO DO VIDEO ----------
-const TITLE=(t0,t1)=>{if(GT<t0||GT>t1)return'';const a=ez((GT-t0)/.6),o=1-ez((GT-t1+.5)/.5);const L1='E SE VOCÊ TIVESSE',L2='OS CLONES DAS SOMBRAS',L3='NA VIDA REAL?';
- return`<g opacity="${R2(o,2)}">`+TXT(L1,CX,CY-120,64,'#fff',{sc:lp(.9,1,a),op:a,ls:6})+TXT(L2,CX,CY+10,124,OR,{sc:pop(GT,t0+.25)})+TXT(L3,CX,CY+120,74,'#fff',{sc:pop(GT,t0+.5)})+'</g>'};
+const TITLE=(t0,t1,dy=0)=>{if(GT<t0||GT>t1)return'';const a=ez((GT-t0)/.6),o=1-ez((GT-t1+.5)/.5);const L1='E SE VOCÊ TIVESSE',L2='OS CLONES DAS SOMBRAS',L3='NA VIDA REAL?';
+ return`<g opacity="${R2(o,2)}">`+TXT(L1,CX,CY-120+dy,64,'#fff',{sc:lp(.9,1,a),op:a,ls:6})+TXT(L2,CX,CY+10+dy,124,OR,{sc:pop(GT,t0+.25)})+TXT(L3,CX,CY+120+dy,74,'#fff',{sc:pop(GT,t0+.5)})+'</g>'};
 // ---------- ESPELHO (objeto 2D com reflexo) ----------
 // x,y = base do espelho na tela, s = escala; refl = svg do reflexo (mesmo personagem espelhado)
 const MIRROR=(x,y,s,refl='',o={})=>{const w=230*s,h=560*s;const id='mc'+(o.id||0);

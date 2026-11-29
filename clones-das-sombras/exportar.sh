@@ -4,7 +4,8 @@
 #   partes/                    -> o mesmo video em pedacos de ~90 MB (limite de 100 MB por arquivo do GitHub);
 #                                 ./juntar.sh refaz o arquivo inteiro a partir deles, sem perder qualidade
 cd "$(dirname "$0")"
-ls chunks/*.mp4 | sed "s/^/file '/; s/$/'/" > chunks/lista.txt
+ls chunks/[0-9][0-9][0-9].mp4 | sed "s/^/file '/; s/$/'/" > chunks/lista.txt
+n=$(wc -l < chunks/lista.txt); [ "$n" = 31 ] || { echo "faltam trechos: $n de 31"; exit 1; }
 ffmpeg -v error -y -f concat -safe 0 -i chunks/lista.txt -i audio/mix_final.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -ar 48000 \
   -shortest -movflags +faststart clones-das-sombras-2k.mp4
 ffprobe -v error -show_entries format=duration,size,bit_rate -of default=nw=1 clones-das-sombras-2k.mp4
