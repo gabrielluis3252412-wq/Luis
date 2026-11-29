@@ -43,7 +43,7 @@ const h3=St('Durante algumas horas');sfx(h3,'timelapse',.8);
 shot('sal',h3,(t,u)=>{cam([[h3,.0,0,0],[E('cinco versões suas estão trabalhando')+.4,.06,0,0]]);const k=eio(u);FX.alt=k;
  BUSY({},-2.75);BEAM(lp(300,500,k),140,lp(.8,1.3,k),.3,1500,lp(0,1,k)>.5?'255,190,120':'255,236,190',.2);
  ui(CLOCKF(1800,110,62,lp(9,17,k),1)+TXT('×8',1690,128,40,'#fff',{op:.85}));const tg=[['MATEMÁTICA','#ffd23f'],['INGLÊS','#9ff6ff'],['VÍDEO','#ff9ec0'],['ORGANIZAÇÃO','#9dffb0'],['PESQUISA','#ffd23f']];
- ['K0','K1','K2','K3','K4'].forEach((kk,i)=>{const h=headP(kk);if(h)fw(TAG(h[0],h[1]-50,tg[i][0],tg[i][1],h3+.2+i*.1,1,.75))})},'dip',{alt:'salE'});
+ ['K0','K1','K2','K3','K4'].forEach((kk,i)=>{const h=headP(kk);if(h)fw(TAGW(h[0],h[1]-50,tg[i][0],tg[i][1],h3+.2+i*.1,1,.75))})},'dip',{alt:'salE'});
 // desfaz os cinco: experiencias voltam
 const dz3=T('Quando chega o momento de desfazê','desfazê',.3),dz3t=STAGO(dz3,5,.14,.9);SEALS(dz3-.45,.9);sfx(dz3+.3,'mem_flow',1);sfx(dz3+1.6,'mem_arrive',1);
 shot('salE',St('Quando chega o momento de desfazê'),(t,u)=>{cam([[St('Quando chega o momento de desfazê'),.06,0,10],[E('as experiências retornam'),.14,0,40]]);
@@ -86,7 +86,7 @@ shot('qtoM',q4,(t,u)=>{cam([[q4,.08,0,0],[E('você começa a perceber o verdadei
 const s4=[T('Você cria clones para estudar programação','programação',0),T('desenho, inteligência','desenho',0),T('desenho, inteligência','inteligência',0),T('desenho, inteligência','idiomas',0)];s4.forEach((t,i)=>PIN(t,.95,(i-1.5)*.4));
 const POS4=[[-2.6,-1.6],[-1.0,-1.3],[1.0,-1.3],[2.6,-1.6]],L4=[['PROGRAMAÇÃO','#9dffb0','code'],['DESENHO','#ff9ec0','draw'],['INTELIGÊNCIA ARTIFICIAL','#c9b8ff','ai'],['IDIOMAS','#ffd23f','lang']];
 shot('sal',St('Você cria clones para estudar programação'),(t,u)=>{{const A=HDK('CIB');if(A){const k=eio(cl((GT-s4[0]+.3)/.9));const G=P3(.1,1.05,-1.5);camF(lp(A[0],G[0],k),lp(A[1]+1.6*A[2],G[1],k),lp(1.25,.13,k)+.03*k*u)}}
- put('CIB',0,0,-2.3,{m:'focus',...ACT.seal(GT,0,1,.6)});POS4.forEach(([x,z],i)=>{CLN('K'+i,x,0,z,s4[i],null,{m:'happy',aR:-120+10*sn(GT*8+i)},i);const h=CHS['K'+i].sp;if(h&&GT>s4[i]+.1){const hh=headP('K'+i);fw(TAG(hh[0],hh[1]-50,L4[i][0],L4[i][1],s4[i]+.15,1,.85))}})},'wr',{wide:1});
+ put('CIB',0,0,-2.3,{m:'focus',...ACT.seal(GT,0,1,.6)});POS4.forEach(([x,z],i)=>{CLN('K'+i,x,0,z,s4[i],null,{m:'happy',aR:-120+10*sn(GT*8+i)},i);const h=CHS['K'+i].sp;if(h&&GT>s4[i]+.1){const hh=headP('K'+i);fw(TAGW(hh[0],hh[1]-50,L4[i][0],L4[i][1],s4[i]+.15,1,.85))}})},'wr',{wide:1});
 // cada um segue uma atividade (travelling na mesa)
 const cad=St('Cada um segue uma atividade');
 shot('salT',cad,(t,u)=>{cam([[cad,.3,520,30],[E('Cada um segue uma atividade'),.3,-520,30]]);seat('K0',0,ACT.type(GT,0));seat('K1',1,{...ACT.tablet(GT,1,'#fff'),...SEAT});seat('K2',2,ACT.type(GT,2));
@@ -149,7 +149,7 @@ shot('qtoM',St('Você quer desenvolver projetos'),(t,u)=>{camK('CIB',.2,2.5);put
 const pv=T('Então, cria algumas cópias','cópias',0),pv2=STAG(pv,2,.12,.9);const pp5=STAG(T('Outras ficam responsáveis','Outras',0),2,.12,.8);
 shot('sal',St('Então, cria algumas cópias'),(t,u)=>{{const G=P3(-.5,1.0,-.9);camF(G[0],G[1],.3+.06*u)}
  CLN('K0',TBL[0][0],0,TBL[0][1],pv2[0],null,{...ACT.type(GT,0),...SEAT},1);CLN('K1',TBL[1][0],0,TBL[1][1],pv2[1],null,{...ACT.type(GT,1),...SEAT},2);CLN('K2',TBL[2][0],0,TBL[2][1],pp5[0],null,{...ACT.type(GT,2),...SEAT},3);CLN('K3',-2.6,0,-1.8,pp5[1],null,{...ACT.tablet(GT,3,'#1e2233')},4);
- ['K0','K1','K2','K3'].forEach((k,i)=>{if(CHS[k].sp&&FR.includes(CHS[k])){const h=headP(k);fw(TAG(h[0],h[1]-50,['VÍDEO','VÍDEO','PROGRAMAÇÃO','PROGRAMAÇÃO'][i],['#ff9ec0','#ff9ec0','#9dffb0','#9dffb0'][i],[pv2[0],pv2[1],pp5[0],pp5[1]][i]+.2,1,.8))}});
+ ['K0','K1','K2','K3'].forEach((k,i)=>{if(CHS[k].sp&&FR.includes(CHS[k])){const h=headP(k);fw(TAGW(h[0],h[1]-50,['VÍDEO','VÍDEO','PROGRAMAÇÃO','PROGRAMAÇÃO'][i],['#ff9ec0','#ff9ec0','#9dffb0','#9dffb0'][i],[pv2[0],pv2[1],pp5[0],pp5[1]][i]+.2,1,.8))}});
  const iv=St('Outras ficam responsáveis');if(GT>iv-.9&&GT<iv+.4)INS(SCR_VIDEO(cl((GT-iv+.9)/1.3)),ez((GT-iv+.9)/.25)*(1-ez((GT-iv+.1)/.3)))},'dip',{wide:1});
 const ia5=St('Uma pesquisa ferramentas'),ct5=St('E outra tenta entender');PIN(ia5+.1,.8);PIN(ct5+.1,.8);
 shot('salT',ia5,(t,u)=>{camK('K4',.3,1.3);if(GT<ct5){CLN('K4',0,0,-.45,ia5+.1,null,{...ACT.type(GT,4),...SEAT},5);if(GT>ia5+.8)INS(SCR_AI(cl((GT-ia5-.8)/2.2)),ez((GT-ia5-.8)/.3)*(1-ez((GT-ct5+.3)/.3)))}
@@ -191,7 +191,7 @@ shot('qto',q6,(t,u)=>{camKA('CIB',[[q6,.08,0,3],[E('Aprender um idioma'),.22,0,2
 const v6=[T('Você cria clones para estudar vocabulário','vocabulário',0),T('gramática, pronúncia','gramática',0),T('gramática, pronúncia','pronúncia',0),T('gramática, pronúncia','compreensão',0)];v6.forEach((t,i)=>PIN(t,.9,(i-1.5)*.4));
 const L6=[['VOCABULÁRIO','#9ff6ff','vocab'],['GRAMÁTICA','#ffd23f','gram'],['PRONÚNCIA','#ff9ec0','pron'],['COMPREENSÃO','#9dffb0','eng']];
 shot('sal',St('Você cria clones para estudar vocabulário'),(t,u)=>{cam([[St('Você cria clones para estudar vocabulário'),.08,0,20],[E('gramática, pronúncia'),.12,0,30]]);put('CIB',0,0,-2.3,{m:'focus',...ACT.seal(GT,0,1,.6)});
- POS4.forEach(([x,z],i)=>{CLN('K'+i,x,0,z,v6[i],null,{m:'happy',aR:-120+10*sn(GT*8+i)},i);if(GT>v6[i]+.1){const hh=headP('K'+i);fw(TAG(hh[0],hh[1]-50,L6[i][0],L6[i][1],v6[i]+.15,1,.85))}})},'wr');
+ POS4.forEach(([x,z],i)=>{CLN('K'+i,x,0,z,v6[i],null,{m:'happy',aR:-120+10*sn(GT*8+i)},i);if(GT>v6[i]+.1){const hh=headP('K'+i);fw(TAGW(hh[0],hh[1]-50,L6[i][0],L6[i][1],v6[i]+.15,1,.85))}})},'wr');
 const f1=St('Um pratica frases'),f2=T('outro acompanha vídeos','outro',0),f3=St('um terceiro tenta traduzir'),f4=St('e outro revisa tudo');
 shot('qtoE',f1,(t,u)=>{camK('K0',.25,2);put('K0',1.35,0,-1.3,{m:'talk',talk:.9,gest:1});const h=headP('K0');fw(`<g transform="translate(${R2(h[0]+260)} ${R2(h[1]-20)})">`+PANEL(0,0,380,90,1,'#fff')+TXT('How are you?',0,14,42,INK,{nost:1,sc:pop(GT,f1+.3)})+'</g>');ui(MIRRORUI(.9))},'wr');
 shot('salT',f2,(t,u)=>{camK('K1',.32,1.3);seat('K1',0,{...ACT.listen(GT,1),m:'focus'});if(GT>f2+.6)INS(WINBAR('Vídeo em inglês — legendas','#c0392b')+`<rect y="56" width="1400" height="804" fill="#111"/><circle cx="700" cy="380" r="${R2(160+10*sn(GT*2))}" fill="#3d6ad6"/>`+SIL(700,640,1,'#ffb347')+`<rect x="300" y="700" width="800" height="80" rx="10" fill="rgba(0,0,0,.7)"/>`+TXT('"Practice makes perfect."',700,755,42,'#fff',{nost:1}),ez((GT-f2-.6)/.3))},'wr');

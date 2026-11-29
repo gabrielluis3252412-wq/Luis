@@ -28,7 +28,7 @@ shot('por',tr10,(t,u)=>{cam([[tr10,.05,0,0],[E('Mas, durante uma tarde'),.14,-60
 const oc10=St('Um clone está organizando algumas');STEPS(oc10+.3,oc10+3,7,.35,.4);
 shot('por',oc10,(t,u)=>{const k=(GT-oc10)/4.4;camM(['CIB','K0'],.12,2);LB(1);const x=lp(1.6,.6,ez(k*1.6)),wk=k<.6;
  put('K0',x,0,-1.8,{...ACT.carry(GT,0),...(wk?{pose:{...RIG.PO.walk(GT*7,.7),shf:[48,48],sab:[12,12],el:[64,64],ain:[8,8]},yaw:-60}:{})});put('CIB',-1.4,0,-1.3,{...ACT.read(GT,0),sit:1});
- const a=headP('CIB'),b=headP('K0');fw(TAG(b[0],b[1]-40,'CLONE: ORGANIZANDO','#9ff6ff',oc10+.3,1,.8)+TAG(a[0],a[1]-40,'VOCÊ: LENDO','#ffd23f',oc10+.8,1,.8))},'wl',{lit:'por'});
+ const a=headP('CIB'),b=headP('K0');fw(TAGW(b[0],b[1]-40,'CLONE: ORGANIZANDO','#9ff6ff',oc10+.3,1,.8)+TAGW(a[0],a[1]-40,'VOCÊ: LENDO','#ffd23f',oc10+.8,1,.8))},'wl',{lit:'por'});
 // alguem chega perto da porta
 const ap10=T('De repente, alguém chega perto','porta',0);sfx(St('De repente, alguém chega perto'),'steps_out',1);sfx(ap10+.3,'knob',.9);
 const FEET=(a,x)=>`<g opacity="${R2(a,2)}"><ellipse cx="${R2(x-40)}" cy="0" rx="34" ry="10" fill="#000"/><ellipse cx="${R2(x+40)}" cy="0" rx="34" ry="10" fill="#000"/></g>`;

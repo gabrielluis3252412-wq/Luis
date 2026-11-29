@@ -57,7 +57,7 @@ shot('sal',St('Em vez de criar muitos clones'),(t,u)=>{cam([[St('Em vez de criar
 const al=T('Alguns estudam','estudam',0),ot=T('outros trabalham em projetos','projetos',0),ar=T('e alguns ajudam a planejar','rotina',0);
 shot('sal',St('Alguns estudam'),(t,u)=>{const fo=GT<ot?[-1.25,-.45]:GT<ar?[1.25,-.45]:[-1.65,-3.0];cam([[St('Alguns estudam'),.1,0,20]]);
  seat('K0',0,ACT.write(GT,0));seat('K1',1,ACT.read(GT,1));seat('K4',2,ACT.type(GT,4));put('K5',.9,.05,-2.75,{...ACT.tablet(GT,5,'#1e2233'),sit:1});put('K2',-2.6,0,-1.8,{...ACT.clip(GT,2)});put('K3',-1.65,0,-3.0,ACT.board(GT,3));
- [['ESTUDO','#ffd23f',al,['K0','K1']],['PROJETOS','#9dffb0',ot,['K4','K5']],['ROTINA','#9ff6ff',ar,['K2','K3']]].forEach(([l,c,t0,ks])=>ks.forEach(k=>{const h=headP(k);fw(TAG(h[0],h[1]-40,l,c,t0,1,.7))}))},'dip');
+ [['ESTUDO','#ffd23f',al,['K0','K1']],['PROJETOS','#9dffb0',ot,['K4','K5']],['ROTINA','#9ff6ff',ar,['K2','K3']]].forEach(([l,c,t0,ks])=>ks.forEach(k=>{const h=headP(k);fw(TAGW(h[0],h[1]-40,l,c,t0,1,.7))}))},'dip');
 // acompanha tudo em casa, sem revelar o segredo
 const cs8=St('Como todos estão em casa'),sg8=T('sem correr o risco de revelar','segredo',0);sfx(cs8+.2,'curtain',.8);sfx(sg8,'lock',.8);
 shot('sal',cs8,(t,u)=>{const k=eio((GT-cs8)/5),x=lp(-3.6,2.8,k);cam([[cs8,.28,600,20],[cs8+6.5,.28,-600,20]]);const pn=FX.cpn;
@@ -104,7 +104,7 @@ shot('qtoM',St('Se precisa estudar'),(t,u)=>{camK('CIB',.12,2.5,2);put('CIB',-1.
  CLN('K0',-1.9,0,-1.75,ne9,null,{...ACT.write(GT,0),...SEAT},3);if(GT>ne9+.4)ui(TAG(960,150,'1 OBJETIVO = 1 CLONE','#9dffb0',ne9+.4,1,1.2))},'wr',{lit:'qto'});
 const et9=T('Se quer desenvolver um projeto','etapas',0),et9t=STAG(et9,3,.18,.8);
 shot('sal',St('Se quer desenvolver um projeto'),(t,u)=>{cam([[St('Se quer desenvolver um projeto'),.06,0,20]]);put('CIB',-2.6,0,-1.8,{...ACT.clip(GT,0)});TBL.forEach(([x,z],i)=>CLN('K'+i,x,0,z,et9t[i],null,{...ACT.type(GT,i),...SEAT},i));
- TBL.forEach((_,i)=>{const h=headP('K'+i);if(GT>et9t[i]+.1)fw(TAG(h[0],h[1]-40,['1. PLANEJAR','2. CRIAR','3. REVISAR'][i],['#ffd23f','#9dffb0','#9ff6ff'][i],et9t[i]+.1,1,.8))});
+ TBL.forEach((_,i)=>{const h=headP('K'+i);if(GT>et9t[i]+.1)fw(TAGW(h[0],h[1]-40,['1. PLANEJAR','2. CRIAR','3. REVISAR'][i],['#ffd23f','#9dffb0','#9ff6ff'][i],et9t[i]+.1,1,.8))});
  const k=cl((GT-St('Se quer desenvolver um projeto'))/2.5);ui(`<g transform="translate(960 110)"><rect x="-420" y="-26" width="840" height="52" rx="26" fill="rgba(10,14,40,.8)" stroke="${INK}" stroke-width="6"/>${[0,1,2].map(i=>`<rect x="${-410+i*276}" y="-16" width="${R2(266*cl(k*3-i))}" height="32" rx="16" fill="${['#ffd23f','#9dffb0','#9ff6ff'][i]}"/>`).join('')}</g>`)},'wl');
 const cs9=T('E, se está cansado','cansado',0),np9=T('simplesmente não usa o poder','não',0);sfx(np9+.3,'flop',.8);
 shot('qto',St('E, se está cansado'),(t,u)=>{camK('CIB',.18,2.5);const k=ez((GT-cs9+.3)/.4)*(1-ez((GT-np9-.1)/.4));

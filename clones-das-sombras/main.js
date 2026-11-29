@@ -184,7 +184,7 @@ shot('coz',St('No início, tudo parece perfeito'),(t,u)=>{KCH();camK('K0',lp(.95
 const vt=T('Você está fazendo uma tarefa','tarefa',0),ov=T('enquanto outra versão sua','outra',0);
 shot('coz',St('Você está fazendo uma tarefa'),(t,u)=>{KCH();{const A=HDK('CIB'),B=HDK('K0');if(A&&B){const k=eio(cl((GT-ov+.2)/.8));camF(lp(A[0],B[0],k),lp(A[1]+1.4*A[2],B[1]+1.6*B[2],k),1.1)}}
  put('CIB',-1.4,ILH,-1.6,{...ACT.cook(GT),m:'happy'});put('K0',2.0,0,-1.35,{...ACT.read(GT,1),...SEAT});
- const a=headP('CIB'),b=headP('K0');const kk=eio(cl((GT-ov+.2)/.8));fw(TAG(a[0],a[1]-60,'VOCÊ: CAFÉ','#ffd23f',vt,1-cl(kk*2.5))+TAG(b[0],b[1]-60,'CLONE: ESTUDO','#9ff6ff',ov,cl(kk*2.5-1.5)))},'wl');
+ const a=headP('CIB'),b=headP('K0');const kk=eio(cl((GT-ov+.2)/.8));fw(TAGW(a[0],a[1]-60,'VOCÊ: CAFÉ','#ffd23f',vt,1-cl(kk*2.5))+TAGW(b[0],b[1]-60,'CLONE: ESTUDO','#9ff6ff',ov,cl(kk*2.5-1.5)))},'wl');
 // percebe uma coisa importante
 shot('cozI',St('Mas logo percebe'),(t,u)=>{camK('CIB',.3,1.2);put('CIB',-1.3,ILH,-1.6,{...ACT.think(GT),m:'think',look:[10,-2]})},'zoom');
 // o conhecimento nao aparece magicamente
