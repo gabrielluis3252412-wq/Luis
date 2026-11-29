@@ -223,7 +223,7 @@ function hregP(bnd,ins,R=1,N=96){const r=HV.r*R,c=HV.c,P=[];for(let i=0;i<N;i++)
 const ptsD=S=>S.map(L=>'M'+L.map(p=>f1(p.x)+' '+f1(p.y)).join('L')+'Z').join('');
 const hreg=(bnd,ins,R=1,N=96)=>ptsD(hregP(bnd,ins,R,N));
 // regiao acima de uma "linha do cabelo" ph = fn(th)
-const hcapP=(fn,R,N=96)=>hregP(u=>{const t=-180+360*u;return[t,fn(t)]},(t,p)=>p>fn(t),R,N),hcap=(fn,R)=>ptsD(hcapP(fn,R));
+const hcapP=(fn,R,N=96)=>hregP(u=>{const t=-180+360*u;return[t,fn(t)]},(t,p)=>p>fn(t),R,N),hcap=(fn,R,N)=>ptsD(hcapP(fn,R,N));
 // contorno do cabelo deformado: espetos (spiky) ou cachos (curly) no contorno da cabeca e na franja
 const tri=x=>{x=((x%1)+1)%1;return x<.5?x*2:2-x*2};
 function hdeform(S,kind,r,ph){const sp=kind=='spiky';return S.map(L=>L.map(p=>{if(!p.lim)return p;const a=p.a,s=a*(sp?11:13)/(2*Math.PI)+ph,k=(sp?tri(s)*.36:Math.abs(Math.sin(s*Math.PI))*.17)*r*(.35+.65*Math.max(0,-Math.sin(a)));return{...p,x:p.x+Math.cos(a)*k,y:p.y+Math.sin(a)*k}}))}
@@ -231,6 +231,10 @@ function hdeform(S,kind,r,ph){const sp=kind=='spiky';return S.map(L=>L.map(p=>{i
 const HLSP=t=>HLD(t)-8*(1-tri((t+180)/360*26)),HLCU=t=>HLD(t)-2-6*Math.abs(Math.sin((t+180)/360*30*Math.PI));
 const hlf=(a,b,c)=>t=>{const u=t*D2R;return a+b*Math.cos(u)+c*Math.cos(2*u)};
 const HLD=hlf(-9.75,43.5,-1.75),HLB=hlf(-1.25,37.5,-1.25); // cabelo comum, raspado
+// recorte do cabelo em volta da orelha (azimute ~100): costeleta na frente, cabelo por cima e atras dela.
+// Sem isso a linha do cabelo passava no meio da orelha e, de lado, a metade de baixo parecia um olho fechado.
+// (um "calombo" suave somado a linha: sobe ate 14 graus em cima da orelha, mais curto na frente e mais longo atras, sem quinas)
+const HEAR=fn=>t=>{const a=Math.abs(t),d=a-101,W=d<0?20:30;if(Math.abs(d)>=W)return fn(t);const w=Math.cos(Math.PI/2*d/W);return fn(t)+Math.max(0,14-fn(Math.sign(t)*101))*w*w};
 // capuz do Cibito: cobre a cabeca inteira menos a abertura do rosto (superelipse em azimute x elevacao, em graus)
 // assim, de lado e de costas, nao sobra pele descoberta na parte de baixo da cabeca
 const HOA=78,HOC=-28,HOT=49,HOB=55,HON=4;
@@ -268,9 +272,11 @@ function head(d,c,r,yaw,f,nod=0){hset(c,r,yaw,nod);const sk=d.sk,hc=d.hc,HS=d.hs
  behind.sort((a,b)=>a[0]-b[0]).forEach(x=>{if(x[0]<.2)B+=x[1];else front.push(x)});
  // ===== orelhas humanas =====
  if(HS!='cibito')[-1,1].forEach(sd=>{const V=hcam(hdir(sd*100,-4,.97)),p=hs(V);if(V[2]<-.8)return;let e=V[2]>.3?`<ellipse cx="${f1(p[0])}" cy="${f1(p[1])}" rx="${f1(r*.16)}" ry="${f1(r*.22)}" fill="${lit(sk)}" stroke="${INK}" stroke-width="${OW}"/>`:circ(p,r*.2,sk);
-  if(V[2]>.3){const fc=hs(hcam(hdir(0,0))),dr=Math.sign(fc[0]-p[0])||1;e+=`<path d="M${f1(p[0]+dr*r*.03)} ${f1(p[1]-r*.09)}Q${f1(p[0]-dr*r*.1)} ${f1(p[1])} ${f1(p[0]+dr*r*.03)} ${f1(p[1]+r*.09)}" fill="none" stroke="${shade(lit(sk),.7)}" stroke-width="2.5" stroke-linecap="round"/>`}
-  // com cabelo raspado/moicano a orelha fica por cima do cabelo (antes aparecia atraves dele, como um anel pintado)
-  if(V[2]<.3)B+=e;else if(HS=='buzz'||HS=='mohawk')EA+=e;else M+=e});
+  // a dobra interna so aparece quando a abertura da orelha (virada um pouco para a frente) olha para a camera; de costas ve-se o verso liso
+  if(V[2]>.3&&hcam(hdir(sd*65,-4))[2]>.5){const fc=hs(hcam(hdir(0,0))),dr=Math.sign(fc[0]-p[0])||1;e+=`<path d="M${f1(p[0]+dr*r*.03)} ${f1(p[1]-r*.09)}Q${f1(p[0]-dr*r*.1)} ${f1(p[1])} ${f1(p[0]+dr*r*.03)} ${f1(p[1]+r*.09)}" fill="none" stroke="${shade(lit(sk),.7)}" stroke-width="2.5" stroke-linecap="round"/>`}
+  // a orelha fica por cima do cabelo (ela sai da cabeca; o cabelo e recortado em volta dela). So o cabelo volumoso
+  // (cacheado/espetado) cobre a orelha inteira, e ai ela fica por baixo.
+  if(V[2]<.3)B+=e;else if(HS=='curly'||HS=='spiky')M+=e;else EA+=e});
  // ===== rosto =====
  // (olhos, boca e bochechas guardam a extensao: se algo passar da borda da cabeca, o rosto e recortado no circulo dela)
  const M0=M;M='';const EX=[],ex=(x,y,m=0)=>EX.push([x,y,m]);
@@ -342,14 +348,14 @@ function head(d,c,r,yaw,f,nod=0){hset(c,r,yaw,nod);const sk=d.sk,hc=d.hc,HS=d.hs
   let bk=null;for(let be=56;be<=165;be+=1){const z=hcam(m(be))[2]<-.15;if(bk==null)bk=[z,be];else if(z!=bk[0]){bk.push(be);break}}
   const sp=bk&&bk.length==3?bk[2]:null,front0=hcam(m(56))[2]>=-.15;
   if(sp==null){if(front0)T+=crest(56,165);else B+=crest(56,165)}else{const A=crest(56,sp+4),Bc=crest(sp-4,165);if(front0){B+=Bc;T+=A}else{B+=A;T+=Bc}}}
- else if(HS=='cap'){const cc=d.top||'#c33',fn=t=>20+6*Math.cos(t*D2R);T+=cel(hcap(HLB,1.02),hc,r*.15);
+ else if(HS=='cap'){const cc=d.top||'#c33',fn=t=>20+6*Math.cos(t*D2R);T+=cel(hcap(HEAR(HLB),1.02,160),hc,r*.15);
   const inn=[],out=[],ob=[];for(let i=0;i<=12;i++){const th=-72+144*i/12,p=hdir(th,fn(th),1.1),L=.66*Math.cos(th*D2R*1.2),o=[p[0]*(1+.15*L),p[1]-.16*L,p[2]+L];inn.push(hs(hcam(p)));out.push(hs(hcam(o)));ob.push(hs(hcam([o[0],o[1]-.07,o[2]])))}
   const brim=`<path d="M${hull(inn.concat(out,ob)).map(P2).join('L')}Z" fill="${lit(shade(cc,.7))}" stroke="${INK}" stroke-width="${OW}" stroke-linejoin="round"/><path d="M${inn.concat(out.slice().reverse()).map(P2).join('L')}Z" fill="${lit(shade(cc,.88))}" stroke="${INK}" stroke-width="${f1(OW*.8)}" stroke-linejoin="round"/>`,bz=hcam(hdir(0,0,1))[2];
   if(bz<-.2)T+=brim;T+=cel(hcap(fn,1.1),cc,r*.2,{rim:r*.05});const tb=hcam(hdir(0,90,1.1));T+=`<circle cx="${f1(hs(tb)[0])}" cy="${f1(hs(tb)[1])}" r="${f1(r*.08)}" fill="${lit(cc)}" stroke="${INK}" stroke-width="2.5"/>`;if(bz>=-.2)T+=brim}
  else if(HS=='curly')T+=cel(ptsD(hdeform(hcapP(HLCU,1.1,240),'curly',r,-yaw/90)),hc,r*.2,{rim:r*.04});
  else if(HS=='spiky')T+=cel(ptsD(hdeform(hcapP(HLSP,1.05,240),'spiky',r,-yaw/90)),hc,r*.2,{rim:r*.04});
- else if(HS=='side')T+=cel(hcap(t=>HLD(t)+9*Math.sin(t*D2R),1.07),hc,r*.2,{rim:r*.04});
- else if(HS=='pony'||HS=='bun')T+=cel(hcap(HLD,1.05),hc,r*.2,{rim:r*.04});
+ else if(HS=='side')T+=cel(hcap(HEAR(t=>HLD(t)+9*Math.sin(t*D2R)),1.07,160),hc,r*.2,{rim:r*.04});
+ else if(HS=='pony'||HS=='bun')T+=cel(hcap(HEAR(HLD),1.05,160),hc,r*.2,{rim:r*.04});
  T+=EA+front.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
  if(d.headband){let dd='',on=false;for(let i=0;i<=60;i++){const th=-180+360*i/60,V=hcam(hdir(th,24+8*Math.cos(th*D2R),1.07));if(V[2]>=-.03){dd+=(on?'L':'M')+P2(hs(V));on=true}else on=false}
   if(dd)T+=`<path d="${dd}" fill="none" stroke="${lit(d.headband)}" stroke-width="${f1(r*.18)}" stroke-linecap="butt" stroke-linejoin="round"/>`}

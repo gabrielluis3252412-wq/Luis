@@ -55,6 +55,11 @@ de cima vê-se o tampo). Fica idêntica em todas as cenas e o giro é contínuo 
   triângulos e não palitos.
 - Olhos, boca e bochechas perto da borda são recortados no círculo da cabeça, sem sair para fora do contorno. As
   sobrancelhas também. Com cabelo raspado ou moicano a orelha fica por cima do cabelo (antes aparecia através dele).
+- **O cabelo contorna a orelha.** No cabelo de lado, rabo de cavalo, coque e boné, a linha do cabelo sobe num arco
+  suave em cima da orelha (costeleta na frente, cabelo descendo atrás dela até a nuca). Antes ela passava no meio
+  da orelha e, de perfil, a metade de baixo parecia um olho fechado no meio da cabeça. A orelha fica por cima do
+  cabelo (só o crespo e o espetado, que são volumosos, cobrem a orelha inteira). A dobra interna da orelha só
+  aparece quando a abertura dela está virada para a câmera; de costas vê-se o verso liso.
 - Sombra própria do tronco, da cabeça e do cabelo **recortada pela própria forma** (não vaza para fora do corpo) e
   contorno desenhado por cima. Braço e antebraço são ordenados separadamente na profundidade (mão atrás da cabeça
   fica atrás da cabeça).
