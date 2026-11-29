@@ -80,6 +80,23 @@ girando, janela do quarto clareando, nascer e pôr do sol no terraço.
   título épico, manhã leve, curiosidade, concentração nas cenas de estudo, tensão (chakra, Dia 10), cansaço,
   equilíbrio, calma no Dia 11 e final emocional e inspirador. Abaixa sob a voz; mixagem em −14 LUFS.
 
+## Revisão de qualidade (antes do render final)
+Cada trecho do filme foi conferido em quadros 2K e corrigido onde precisava:
+- **Rosto sempre visível:** com a cabeça grande do boneco, braço erguido "para a frente" passava na frente do
+  rosto. Gestos de levantar o braço (acenar, espreguiçar, toca-aqui, "entendi!", apontar o mural, clones que
+  surgem acenando) agora sobem **para o lado**; celular, tablet, livro e caneca ficam mais baixos.
+- **Cozinha (Dia 2):** o personagem aparece acima do balcão (antes só a cabeça), o clone ganhou uma cadeira
+  (estava sentado no ar) e os planos ficaram mais fechados, com travelling de um para o outro.
+- **Textos e etiquetas:** etiquetas não se sobrepõem nem saem pela borda; anotações presas ao personagem
+  (chapéu de "especialista", X, silhuetas, pensamentos) acompanham o zoom da câmera; títulos e cartões não
+  cobrem mais rostos (Dias 4, 5 e 6).
+- **Aparição dos clones (Dias 4 e 5):** a câmera começa no selo das mãos e abre para mostrar todos.
+- **Sincronia:** frases repetidas na narração ("Quando os clones desaparecem", Dias 5 e 6) agora são achadas na
+  ocorrência certa; o plano do Dia 6 estava aparecendo no Dia 5.
+- **Velocidade:** a versão desfocada dos cenários (profundidade de campo) é gerada em 1/4 da resolução: na
+  troca de luz do Dia 3 o navegador redecodificava 8 imagens de 22 megapixels por quadro (~45 s por quadro);
+  agora ~0,5 s.
+
 ## Como refazer
 ```
 python3 transcrever.py audio/narracao-parte1.mp3 MODELO audio/parte1.json   # (e parte2) tempos das palavras

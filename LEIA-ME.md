@@ -1,6 +1,7 @@
-# Luis — Shorts animados (projeto "Histórias IA")
+# Luis — Animações (projeto "Histórias IA")
 
-Shorts verticais para YouTube (**1080 × 1920, 24 fps, H.264 + AAC**; o do Jotaro em **1440 × 2560 (2K), 60 fps**) com personagens 2D de contorno preto
+Shorts verticais para YouTube (**1080 × 1920, 24 fps, H.264 + AAC**; o do Jotaro em **1440 × 2560 (2K), 60 fps**) e um vídeo
+horizontal longo (**Clones das Sombras: 2560 × 1440 (2K), 60 fps, ~15 min**) com personagens 2D de contorno preto
 grosso sobre cenários 3D estilo cartoon. Tudo é gerado por código: HTML + JavaScript + WebGL, renderizado
 quadro a quadro no Chromium e montado com ffmpeg. Não há modelos 3D nem texturas separadas: os cenários
 são desenhados por código (`sets.js`) e já estão prontos como PNG em `plates/`.
@@ -13,9 +14,11 @@ são desenhados por código (`sets.js`) e já estão prontos como PNG em `plates
 | [`seis-olhos-gojo/`](seis-olhos-gojo/) | E se você tivesse os Seis Olhos? | ~105 s | `seis-olhos-gojo.mp4` | [LEIA-ME](seis-olhos-gojo/LEIA-ME.md) |
 | [`saiyajin/`](saiyajin/) | E se você fosse um Saiyajin? | ~121 s | `saiyajin.mp4` | [LEIA-ME](saiyajin/LEIA-ME.md) |
 | [`poderes-do-jotaro/`](poderes-do-jotaro/) | E se você despertasse os poderes do Jotaro? | ~102 s, **2K 60 fps** | `poderes-do-jotaro.mp4` | [LEIA-ME](poderes-do-jotaro/LEIA-ME.md) |
+| [`clones-das-sombras/`](clones-das-sombras/) | E se você tivesse os Clones das Sombras na vida real? (horizontal, 16:9, 12 dias) | ~15 min 13 s, **2K 60 fps** | `clones-das-sombras-2k.mp4` (no git em `partes/`, juntar com `juntar.sh`) | [LEIA-ME](clones-das-sombras/LEIA-ME.md) |
 
-Todos usam o mesmo motor. O **Cibito** é o protagonista (o "você" das histórias). Personagens de outras
-obras (Gojo, Jotaro, personagens de Dragon Ball) **não são desenhados**: só aparecem citados na narração ou como
+Todos usam o mesmo motor. O **Cibito** é o protagonista (o "você" das histórias); no Clones das Sombras ele usa o
+boneco articulado do `rig.js` (projeto Mahoraga). Personagens de outras
+obras (Gojo, Jotaro, personagens de Dragon Ball, Naruto) **não são desenhados**: só aparecem citados na narração ou como
 variações e personagens originais. No short do Jotaro, os dois Stands seguem as imagens de referência enviadas,
 redesenhados no traço do projeto.
 
