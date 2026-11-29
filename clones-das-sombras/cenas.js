@@ -25,7 +25,7 @@ const ACT={
  seal:(t,i=0,k=1,g=1)=>({m:'focus',pose:AP(ST0(t,i),{shf:[lp(4,46,ez(k)),lp(4,46,ez(k))],sab:[lp(9,6,k),lp(9,6,k)],el:[lp(12,70,ez(k)),lp(12,70,ez(k))],ain:[lp(0,26,ez(k)),lp(0,26,ez(k))]}),pr:Q=>SEALR(Q,k,g)}),
  wave:(t,i=0)=>({m:'happy',pose:AP(ST0(t,i),{shf:[6,150],sab:[9,30+18*sn(t*10+i)],el:[12,30]})}),
  cheer:(t,i=0)=>({m:'happy',pose:AP(ST0(t,i),{shf:[160+6*sn(t*12+i),160+6*sn(t*12+i+1)],sab:[26,26],el:[10,10]})}),
- stretch:(t,i=0)=>({m:'sleepy',pose:AP(ST0(t,i),{shf:[168,168],sab:[12,12],el:[8,8],lean:-6})}),
+ stretch:(t,i=0)=>({m:'sleepy',pose:AP(ST0(t,i),{shf:[150,150],sab:[42,42],el:[22,22],lean:-6})}),
  point:(t,i=0,dir=1)=>({m:'focus',pose:AP(ST0(t,i),dir>0?{sab:[9,85],shf:[4,6],el:[12,4]}:{sab:[85,9],shf:[6,4],el:[4,12]})}),
  pointF:(t,i=0)=>({m:'focus',pose:AP(ST0(t,i),{shf:[6,86],el:[12,4]})}),
  shrug:(t,i=0)=>({m:'blank',pose:AP(ST0(t,i),{shf:[30,30],sab:[50,50],el:[110,110],ain:[-30,-30],tilt:6})}),
