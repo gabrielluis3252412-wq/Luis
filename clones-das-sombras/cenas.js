@@ -17,7 +17,7 @@ const ACT={
  speak:(t,i=0)=>({m:'talk',talk:.8,pr:(Q,R)=>HEADPHR(R,'#5fd0ff'),pose:AP(ST0(t,i),{shf:[20,30+10*sn(t*4)],el:[40,60],sab:[14,20]})}),
  clip:(t,i=0,k)=>({m:'focus',pose:AP(ST0(t,i),{shf:[44,44],sab:[8,8],el:[96,96],ain:[22,22],hnod:6}),pr:Q=>CLIPR(Q,k??((t*.25)%1.2))}),
  cook:(t,i=0)=>({m:'happy',pose:AP(ST0(t,i),{shf:[30,62+5*sn(t*5)],el:[60,40],ain:[20,10],sab:[9,14]}),pr:Q=>PANR(Q,t*5),look:[3,7]}),
- drink:(t,i=0)=>({m:'calm',pose:AP(ST0(t,i),{shf:[8,60],el:[14,118],ain:[0,24]}),pr:Q=>MUGR(Q)}),
+ drink:(t,i=0)=>({m:'calm',pose:AP(ST0(t,i),{shf:[8,40],el:[14,96],ain:[0,30]}),pr:Q=>MUGR(Q)}),
  carry:(t,i=0)=>({m:'focus',pose:AP(ST0(t,i),{shf:[48,48],sab:[12,12],el:[64,64],ain:[8,8]}),pr:Q=>BOXR(Q)}),
  basket:(t,i=0)=>({m:'happy',pose:AP(ST0(t,i),{shf:[40,40],sab:[14,14],el:[60,60],ain:[6,6]}),pr:Q=>BASKETR(Q)}),
  think:(t,i=0)=>({m:'think',pose:AP(ST0(t,i),{shf:[12,70],el:[20,140],ain:[0,40]}),look:[6,-6]}),
@@ -33,7 +33,7 @@ const ACT={
  hands:(t,i=0)=>({m:'awe',pose:AP(ST0(t,i),{shf:[50,50],sab:[10,10],el:[80,80],ain:[-6,-6],hnod:14}),look:[0,9]}),
  magnify:(t,i=0)=>({m:'focus',pose:AP(ST0(t,i),{shf:[8,80],el:[12,70],ain:[0,20]}),pr:Q=>MAGR(Q)}),
  card:(t,i=0,txt='word',col)=>({m:'focus',pose:AP(ST0(t,i),{shf:[8,40],el:[12,50],ain:[0,24]}),pr:Q=>CARDR(Q,txt,col||'#ffd23f'),look:[2,6]}),
- board:(t,i=0)=>({m:'focus',pose:AP(ST0(t,i),{shf:[8,120+14*sn(t*4)],sab:[9,24],el:[12,30]}),look:[-6,-4]}),
+ board:(t,i=0)=>({m:'focus',pose:AP(ST0(t,i),{shf:[8,26+10*sn(t*4)],sab:[9,92+6*sn(t*2.3)],el:[12,22]}),look:[6,-4]}),
 };
 const SIT=(o,t,i=0)=>({...o,pose:{...(o.pose||{}),...SI0(t,i),...['shf','sab','el','ain','hnod','tilt'].reduce((a,k)=>{if(o.pose&&o.pose[k]!=null)a[k]=o.pose[k];return a},{})}});
 const SEAT={sit:1,noshd:1};

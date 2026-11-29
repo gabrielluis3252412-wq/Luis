@@ -12,7 +12,8 @@ const eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},eo=x=>1-Math.p
 const nrm=x=>x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
 const PN=PHR.map(p=>nrm(p[0]));
 const PI=(s,from=0)=>{const q=' '+nrm(s);for(let i=from;i<PN.length;i++)if((' '+PN[i]).includes(q))return i;console.error('FRASE NAO ACHADA: '+s);return 0};
-const ps=s=>PHR[typeof s=='number'?s:PI(s)][1],pe=s=>PHR[typeof s=='number'?s:PI(s)][2];
+// f = procurar a frase a partir deste indice (frases repetidas na narracao, ex.: 'Quando os clones desaparecem' nos Dias 5 e 6)
+const ps=(s,f=0)=>PHR[typeof s=='number'?s:PI(s,f)][1],pe=(s,f=0)=>PHR[typeof s=='number'?s:PI(s,f)][2];
 // tempo de uma palavra dentro de uma frase: wt('Cara, o que','acabou',0) -> inicio da palavra
 const wt=(s,w,f=.5,n=0)=>{const i=typeof s=='number'?s:PI(s),q=nrm(w);let k=0;for(const x of PWD[i]){if(nrm(x[0]).startsWith(q)){if(k==n)return x[1]+(x[2]-x[1])*f;k++}}console.error('PALAVRA NAO ACHADA: '+w+' em '+PHR[i][0]);return ps(i)};
 const TOTAL=Math.round(TOTAL_AUDIO*60)/60;window.TOTAL=TOTAL;
