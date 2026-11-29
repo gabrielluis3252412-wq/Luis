@@ -664,7 +664,7 @@ const MOODF={happy:{e:'n',m:'s'},shock:{e:'w',m:'o',b:'u'},wow:{e:'w',m:'o',b:'u
  talk:{e:'n',m:'t'},talkd:{e:'w',m:'t',b:'w'},talka:{e:'a',m:'t',b:'a'},sad:{e:'d',m:'f',b:'w'},dizzy:{e:'s',m:'w'},love:{e:'h',m:'s'},scared:{e:'w',m:'o',b:'w'},chew:{e:'n',m:'t'}};
 const KUR=.0031;
 // bracos no estilo antigo (graus: negativo = levantado para fora; positivo = para dentro/frente)
-const armOld=(a,side)=>{if(a==null)return null;const v=side?a:-a;if(v<-40){const k=cl((-v-40)/120);return{shf:lp(10,165,k),sab:lp(70,25,k),el:15,ain:0}}if(v>25)return{shf:Math.min(95,v*.75),sab:6,el:Math.min(120,35+v*.6),ain:25};return null};
+const armOld=(a,side)=>{if(a==null)return null;const v=side?a:-a;if(v<-40){const k=cl((-v-40)/120);return{shf:lp(12,26,k),sab:lp(72,150,k),el:lp(14,34,k),ain:0}}/* braco erguido para o lado: para a frente ele cruzava o rosto (cabeca grande) */if(v>25)return{shf:Math.min(95,v*.75),sab:6,el:Math.min(120,35+v*.6),ain:25};return null};
 const RIGLIT=L=>({amb:L.amb,rim:'#'+L.rim.map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''),ri:L.ri,ld:(()=>{const n=Math.hypot(L.d[0],L.d[1])||1;return[L.d[0]/n,L.d[1]/n]})()});
 function put(k,x,y,z,o={}){const C=CHS[k],P=CSH.pl,t=GT,id=C.id,p=o.px?[o.px[0],o.px[1],o.px[2]||1]:pj(P.VP,x,y+(o.sit?.22:0),z);if(!o.px&&p[2]<.2)return;
  const ku=(o.ku?o.ku*.98:KUR*(H/2)/(P.tf*p[2])*(PLS[CSH.plate]||1.15))*(o.sc||1);
