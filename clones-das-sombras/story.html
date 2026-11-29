@@ -1040,7 +1040,7 @@ const ACT={
  write:(t,i=0)=>({m:'focus',pose:AP(ST0(t,i),{shf:[42,44+3*sn(t*9+i)],sab:[8,8],el:[90,92],ain:[30,34],hnod:10}),pr:Q=>NOTER(Q,(t*.22+i*.3)%1),look:[0,8]}),
  read:(t,i=0,col)=>({m:'read',pose:AP(ST0(t,i),{shf:[34,34],sab:[8,8],el:[90,90],ain:[22,22],hnod:10}),pr:Q=>BOOKR(Q,((t*.18+i*.37)%1)>.85?((t*.18+i*.37)%1-.85)/.15:0,col||['#3d6ad6','#d6453d','#2bb36a','#ffb347'][i%4])}),
  phone:(t,i=0)=>({m:'focus',pose:AP(ST0(t,i),{shf:[8,18],el:[14,70],ain:[0,34],hnod:16}),pr:Q=>PHONER(Q),look:[2,3]}),
- tablet:(t,i=0,scr)=>({m:'focus',pose:AP(ST0(t,i),{shf:[44,44],sab:[8,8],el:[92,92],ain:[22,22],hnod:8}),pr:Q=>TABLETR(Q,scr||'#2b3a8f'),look:[0,7]}),
+ tablet:(t,i=0,scr)=>({m:'focus',pose:AP(ST0(t,i),{shf:[30,30],sab:[8,8],el:[84,84],ain:[22,22],hnod:12}),pr:Q=>TABLETR(Q,scr||'#2b3a8f'),look:[0,7]}),
  listen:(t,i=0)=>({m:'calm',pr:(Q,R)=>HEADPHR(R),tilt:3*sn(t*3.2+i),nod:ab(sn(t*3.2+i))}),
  speak:(t,i=0)=>({m:'talk',talk:.8,pr:(Q,R)=>HEADPHR(R,'#5fd0ff'),pose:AP(ST0(t,i),{shf:[20,30+10*sn(t*4)],el:[40,60],sab:[14,20]})}),
  clip:(t,i=0,k)=>({m:'focus',pose:AP(ST0(t,i),{shf:[44,44],sab:[8,8],el:[96,96],ain:[22,22],hnod:6}),pr:Q=>CLIPR(Q,k??((t*.25)%1.2))}),
@@ -1051,7 +1051,7 @@ const ACT={
  think:(t,i=0)=>({m:'think',pose:AP(ST0(t,i),{shf:[12,70],el:[20,140],ain:[0,40]}),look:[6,-6]}),
  tired:(t,i=0)=>({m:'tired',pose:AP(ST0(t,i),{lean:6,shf:[0,0],sab:[4,4],el:[6,6],tilt:5*sn(t*.8),hnod:10})}),
  seal:(t,i=0,k=1,g=1)=>({m:'focus',pose:AP(ST0(t,i),{shf:[lp(4,46,ez(k)),lp(4,46,ez(k))],sab:[lp(9,6,k),lp(9,6,k)],el:[lp(12,70,ez(k)),lp(12,70,ez(k))],ain:[lp(0,26,ez(k)),lp(0,26,ez(k))]}),pr:Q=>SEALR(Q,k,g)}),
- wave:(t,i=0)=>({m:'happy',pose:AP(ST0(t,i),{shf:[6,150],sab:[9,30+18*sn(t*10+i)],el:[12,30]})}),
+ wave:(t,i=0)=>({m:'happy',pose:AP(ST0(t,i),{shf:[6,22],sab:[9,118+14*sn(t*10+i)],el:[12,40+22*sn(t*10+i+.8)]})}),
  cheer:(t,i=0)=>({m:'happy',pose:AP(ST0(t,i),{shf:[160+6*sn(t*12+i),160+6*sn(t*12+i+1)],sab:[26,26],el:[10,10]})}),
  stretch:(t,i=0)=>({m:'sleepy',pose:AP(ST0(t,i),{shf:[150,150],sab:[42,42],el:[22,22],lean:-6})}),
  point:(t,i=0,dir=1)=>({m:'focus',pose:AP(ST0(t,i),dir>0?{sab:[9,85],shf:[4,6],el:[12,4]}:{sab:[85,9],shf:[6,4],el:[4,12]})}),
@@ -1846,11 +1846,11 @@ shot(null,pq,(t,u)=>{orbit(lp(3.3,3.15,u),lp(3,1.9,eio(u)),1.35,[0,1.25,0],.55);
 const op1=St('Estudaria'),op2=St('Trabalharia em vários projetos'),op3=St('Ou simplesmente aproveitaria');[op1,op2,op3].forEach(t=>PIN(t,.8));
 const OPT=(x,y,ic,l,c,t0)=>{const a=ob(GT,t0,.4);if(a<=0)return'';return`<g transform="translate(${x} ${y}) scale(${R2(a,3)})">`+PANEL(0,0,420,300,1)+`<circle cy="-50" r="74" fill="${c}" stroke="${INK}" stroke-width="7"/><g transform="translate(0 -50)">${IC[ic](2)}</g>`+TXT(l,0,90,40,'#fff')+'</g>'};
 shot(null,op1,(t,u)=>{orbit(3.14+.25*sn(GT*.3),5.0,1.5,[0,.85,-.6],.62);ROOFSET(.46,{saz:2.9,sel:.015,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{m:'happy'});
- [[op1,-1.8,ACT.read],[op2,0,ACT.tablet],[op3,1.8,ACT.drink]].forEach(([t0,x,a],i)=>CLN('K'+i,x,0,-1.2,t0,null,{...a(GT,i),m:'happy',yaw:0},i));
+ [[op1,1.8,ACT.read],[op2,0,ACT.tablet],[op3,-1.8,ACT.drink]].forEach(([t0,x,a],i)=>CLN('K'+i,x,0,-1.2,t0,null,{...a(GT,i),m:'happy',yaw:0},i));
  ui(OPT(420,215,'book','ESTUDAR','#ffd23f',op1)+OPT(960,215,'code','PROJETOS','#9dffb0',op2)+OPT(1500,215,'heart','TEMPO LIVRE','#ff9ec0',op3))},'dip',{lit:'terE'});
 // comenta aqui embaixo
 const cm=St('Comenta aqui embaixo'),fz=E('Quero saber como você usaria');sfx(cm+.2,'pop',.9);sfx(fz+.4,'poof_multi',.8);
-const CMT=(a)=>`<g opacity="${R2(a,2)}" transform="translate(960 900)">`+PANEL(0,0,900,170,1)+`<g transform="translate(-340 0)"><path d="M-50-40H50Q64-40 64-26V20Q64 34 50 34H-6L-30 58V34H-50Q-64 34-64 20V-26Q-64-40-50-40Z" fill="#fff" stroke="${INK}" stroke-width="6"/><circle cx="-24" cy="-4" r="7" fill="${INK}"/><circle cx="0" cy="-4" r="7" fill="${INK}"/><circle cx="24" cy="-4" r="7" fill="${INK}"/></g>`+TXT('COMENTA O QUE VOCÊ FARIA!',60,18,50,'#fff')+'</g>';
+const CMT=(a)=>`<g opacity="${R2(a,2)}" transform="translate(960 900)">`+PANEL(0,0,1040,170,1)+`<g transform="translate(-410 0)"><path d="M-50-40H50Q64-40 64-26V20Q64 34 50 34H-6L-30 58V34H-50Q-64 34-64 20V-26Q-64-40-50-40Z" fill="#fff" stroke="${INK}" stroke-width="6"/><circle cx="-24" cy="-4" r="7" fill="${INK}"/><circle cx="0" cy="-4" r="7" fill="${INK}"/><circle cx="24" cy="-4" r="7" fill="${INK}"/></g>`+TXT('COMENTA O QUE VOCÊ FARIA!',75,17,48,'#fff')+'</g>';
 shot(null,cm,(t,u)=>{orbit(3.14+lp(-.2,.2,u),lp(4.8,7.5,u),lp(1.5,2.6,u),[0,.9,-.6],.62);ROOFSET(lp(.46,.3,u),{saz:2.9,sel:.01,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{...ACT.wave(GT,0)});
  R3.forEach(([x,z],i)=>CLN('K'+i,[-1.8,0,1.8][i],0,-1.2,null,fz+.4+i*.08,{...ACT.wave(GT,i+1)},i));ui(CMT(fade(cm+.2)*fadeO(TOTAL-1.5,1)))},'dip',{lit:'terE'});
 // final: o titulo de novo, sobe a camera, escurece

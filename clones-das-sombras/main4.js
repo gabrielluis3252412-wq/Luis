@@ -146,11 +146,11 @@ shot(null,pq,(t,u)=>{orbit(lp(3.3,3.15,u),lp(3,1.9,eio(u)),1.35,[0,1.25,0],.55);
 const op1=St('Estudaria'),op2=St('Trabalharia em vários projetos'),op3=St('Ou simplesmente aproveitaria');[op1,op2,op3].forEach(t=>PIN(t,.8));
 const OPT=(x,y,ic,l,c,t0)=>{const a=ob(GT,t0,.4);if(a<=0)return'';return`<g transform="translate(${x} ${y}) scale(${R2(a,3)})">`+PANEL(0,0,420,300,1)+`<circle cy="-50" r="74" fill="${c}" stroke="${INK}" stroke-width="7"/><g transform="translate(0 -50)">${IC[ic](2)}</g>`+TXT(l,0,90,40,'#fff')+'</g>'};
 shot(null,op1,(t,u)=>{orbit(3.14+.25*sn(GT*.3),5.0,1.5,[0,.85,-.6],.62);ROOFSET(.46,{saz:2.9,sel:.015,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{m:'happy'});
- [[op1,-1.8,ACT.read],[op2,0,ACT.tablet],[op3,1.8,ACT.drink]].forEach(([t0,x,a],i)=>CLN('K'+i,x,0,-1.2,t0,null,{...a(GT,i),m:'happy',yaw:0},i));
+ [[op1,1.8,ACT.read],[op2,0,ACT.tablet],[op3,-1.8,ACT.drink]].forEach(([t0,x,a],i)=>CLN('K'+i,x,0,-1.2,t0,null,{...a(GT,i),m:'happy',yaw:0},i));
  ui(OPT(420,215,'book','ESTUDAR','#ffd23f',op1)+OPT(960,215,'code','PROJETOS','#9dffb0',op2)+OPT(1500,215,'heart','TEMPO LIVRE','#ff9ec0',op3))},'dip',{lit:'terE'});
 // comenta aqui embaixo
 const cm=St('Comenta aqui embaixo'),fz=E('Quero saber como você usaria');sfx(cm+.2,'pop',.9);sfx(fz+.4,'poof_multi',.8);
-const CMT=(a)=>`<g opacity="${R2(a,2)}" transform="translate(960 900)">`+PANEL(0,0,900,170,1)+`<g transform="translate(-340 0)"><path d="M-50-40H50Q64-40 64-26V20Q64 34 50 34H-6L-30 58V34H-50Q-64 34-64 20V-26Q-64-40-50-40Z" fill="#fff" stroke="${INK}" stroke-width="6"/><circle cx="-24" cy="-4" r="7" fill="${INK}"/><circle cx="0" cy="-4" r="7" fill="${INK}"/><circle cx="24" cy="-4" r="7" fill="${INK}"/></g>`+TXT('COMENTA O QUE VOCÊ FARIA!',60,18,50,'#fff')+'</g>';
+const CMT=(a)=>`<g opacity="${R2(a,2)}" transform="translate(960 900)">`+PANEL(0,0,1040,170,1)+`<g transform="translate(-410 0)"><path d="M-50-40H50Q64-40 64-26V20Q64 34 50 34H-6L-30 58V34H-50Q-64 34-64 20V-26Q-64-40-50-40Z" fill="#fff" stroke="${INK}" stroke-width="6"/><circle cx="-24" cy="-4" r="7" fill="${INK}"/><circle cx="0" cy="-4" r="7" fill="${INK}"/><circle cx="24" cy="-4" r="7" fill="${INK}"/></g>`+TXT('COMENTA O QUE VOCÊ FARIA!',75,17,48,'#fff')+'</g>';
 shot(null,cm,(t,u)=>{orbit(3.14+lp(-.2,.2,u),lp(4.8,7.5,u),lp(1.5,2.6,u),[0,.9,-.6],.62);ROOFSET(lp(.46,.3,u),{saz:2.9,sel:.01,pool:'255,190,130',pa:.3});put('CIB',0,0,0,{...ACT.wave(GT,0)});
  R3.forEach(([x,z],i)=>CLN('K'+i,[-1.8,0,1.8][i],0,-1.2,null,fz+.4+i*.08,{...ACT.wave(GT,i+1)},i));ui(CMT(fade(cm+.2)*fadeO(TOTAL-1.5,1)))},'dip',{lit:'terE'});
 // final: o titulo de novo, sobe a camera, escurece
