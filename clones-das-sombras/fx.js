@@ -70,7 +70,11 @@ const THOUGHT=(x,y,s0,type,t0,a=1,o={})=>{const s=Math.min(s0,1.25),k=ob(GT,t0,.
  return`<g opacity="${R2(a*cl(k*1.4),2)}"><circle cx="${R2(x+18*s)}" cy="${R2(y-18*s)}" r="${R2(8*s*k)}" fill="#fff" ${S4}/><circle cx="${R2(x+36*s)}" cy="${R2(y-44*s)}" r="${R2(13*s*k)}" fill="#fff" ${S4}/>
 <g transform="translate(${R2(bx)} ${R2(by)}) scale(${R2(k,3)})"><ellipse rx="${R2(62*s)}" ry="${R2(48*s)}" fill="${o.bg||'#24305e'}" stroke="${INK}" stroke-width="${R2(8*s)}"/><ellipse rx="${R2(62*s)}" ry="${R2(48*s)}" fill="none" stroke="#fff" stroke-width="${R2(3*s)}" opacity=".5"/>${IC[type]?IC[type](s):''}</g></g>`};
 // rotulo flutuante (o que cada clone esta fazendo)
-const TAG=(x,y,txt,col,t0,a=1,s0=1)=>{const s=s0*1.4;const k=ob(GT,t0,.35);if(k<=.01||a<=.01)return'';const w=(txt.length*17+44)*s;return`<g opacity="${R2(a*cl(k*1.5),2)}" transform="translate(${R2(x)} ${R2(y)}) scale(${R2(k,3)})"><rect x="${R2(-w/2)}" y="${R2(-24*s)}" width="${R2(w)}" height="${R2(48*s)}" rx="${R2(24*s)}" fill="${col}" stroke="${INK}" stroke-width="${R2(6*s)}"/><text y="${R2(10*s)}" font-size="${R2(28*s)}" text-anchor="middle" font-family="Poppins" font-weight="900" fill="${INK}">${txt}</text></g>`};
+// etiquetas nao se sobrepoem: cada uma sobe o necessario para sair de cima das ja desenhadas no quadro
+// (o deslocamento cresce junto com a sobreposicao horizontal, sem saltos quando os personagens se mexem)
+const TAG=(x,y,txt,col,t0,a=1,s0=1)=>{const s=s0*1.4;const k=ob(GT,t0,.35);if(k<=.01||a<=.01)return'';const w=(txt.length*17+44)*s;
+ {const B=FX.tgb=FX.tgb||[],hw=w*k/2+8,hh=24*s*k+5;for(let it=0;it<2;it++)for(const b of B){const ox=Math.min(x+hw,b[0]+b[2])-Math.max(x-hw,b[0]-b[2]);if(ox<=0)continue;const ny=b[1]-b[3]-hh;if(y>ny&&y<b[1]+b[3]+hh)y=lp(y,ny,cl(ox/50))}B.push([x,y,hw,hh])}
+ return`<g opacity="${R2(a*cl(k*1.5),2)}" transform="translate(${R2(x)} ${R2(y)}) scale(${R2(k,3)})"><rect x="${R2(-w/2)}" y="${R2(-24*s)}" width="${R2(w)}" height="${R2(48*s)}" rx="${R2(24*s)}" fill="${col}" stroke="${INK}" stroke-width="${R2(6*s)}"/><text y="${R2(10*s)}" font-size="${R2(28*s)}" text-anchor="middle" font-family="Poppins" font-weight="900" fill="${INK}">${txt}</text></g>`};
 // ---------- TRANSFERENCIA DE EXPERIENCIAS (do clone que sumiu para a cabeca do original) ----------
 const MEM=(fx,fy,tx,ty,t0,dur=1.1,s=1,icons=['book'],seed=0,col='159,246,255')=>{const d=GT-t0;if(d<0||d>dur+.6)return;let o='';
  const mx=(fx+tx)/2+(rnd(seed,3.1)-.5)*300*s,my=Math.min(fy,ty)-(180+120*rnd(seed,1.7))*s;

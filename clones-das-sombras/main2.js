@@ -34,15 +34,15 @@ shot('salS',a5,(t,u)=>{camF(960,560,.1);put('K4',.2,.05,-2.6,{...ACT.tablet(GT,4
  if(GT>a5+1.6)INS(SCR_SEARCH(cl((GT-a5-1.6)/2)),ez((GT-a5-1.6)/.3))},'wr');
 // enquanto isso, voce segue a sua rotina (travelling acompanhando)
 const r3=St('Enquanto isso, você continua cuidando');STEPS(r3+.3,r3+3.2,8,.4);sfx(r3+3.3,'water',.6);
-const BUSY=(o={})=>{seat('K0',0,{...ACT.write(GT,0),...o});seat('K1',1,{...ACT.listen(GT,1),...o});seat('K2',2,{...ACT.type(GT,2),...o});put('K3',-1.65,0,-3.0,{m:'focus',aR:-100+10*sn(GT*5),look:[-6,-4],...o});put('K4',.9,.05,-2.75,{...ACT.tablet(GT,4,'#2a50c8'),sit:30,...o})};
+const BUSY=(o={},x3=-1.65)=>{seat('K0',0,{...ACT.write(GT,0),...o});seat('K1',1,{...ACT.listen(GT,1),...o});seat('K2',2,{...ACT.type(GT,2),...o});put('K3',x3,0,-3.0,{m:'focus',aR:-100+10*sn(GT*5),look:[-6,-4],...o});put('K4',.9,.05,-2.75,{...ACT.tablet(GT,4,'#2a50c8'),sit:30,...o})};
 shot('sal',r3,(t,u)=>{const k=eio((GT-r3)/3.3),x=lp(-3.8,2.6,k);cam([[r3,.25,lp(600,-600,0),20],[r3+3.4,.25,-600,20],[E('Enquanto isso, você continua cuidando'),.22,-560,20]]);
  BUSY();put('CIB',x,0,-2.0,GT<r3+3.3?{...walk(GT,8),m:'happy',flip:1}:{...ACT.basket(GT,0)});
  const cx=CHS.CIB.sp;if(cx)FX.cpn=[lp(FX.cpn[0],-(cx[0]-CX)*1.25,.9),FX.cpn[1]]},'dip');
 // horas passando (timelapse com a luz mudando)
 const h3=St('Durante algumas horas');sfx(h3,'timelapse',.8);
 shot('sal',h3,(t,u)=>{cam([[h3,.0,0,0],[E('cinco versões suas estão trabalhando')+.4,.06,0,0]]);const k=eio(u);FX.alt=k;
- const tt=GT*4;BUSY({});['K0','K1','K2'].forEach(k2=>{});BEAM(lp(300,500,k),140,lp(.8,1.3,k),.3,1500,lp(0,1,k)>.5?'255,190,120':'255,236,190',.2);
- ui(CLOCKF(1720,180,80,lp(9,17,k),1)+TXT('×8',1720,320,44,'#fff',{op:.8}));const tg=[['MATEMÁTICA','#ffd23f'],['INGLÊS','#9ff6ff'],['VÍDEO','#ff9ec0'],['ORGANIZAÇÃO','#9dffb0'],['PESQUISA','#ffd23f']];
+ BUSY({},-2.75);BEAM(lp(300,500,k),140,lp(.8,1.3,k),.3,1500,lp(0,1,k)>.5?'255,190,120':'255,236,190',.2);
+ ui(CLOCKF(1800,110,62,lp(9,17,k),1)+TXT('×8',1690,128,40,'#fff',{op:.85}));const tg=[['MATEMÁTICA','#ffd23f'],['INGLÊS','#9ff6ff'],['VÍDEO','#ff9ec0'],['ORGANIZAÇÃO','#9dffb0'],['PESQUISA','#ffd23f']];
  ['K0','K1','K2','K3','K4'].forEach((kk,i)=>{const h=headP(kk);if(h)fw(TAG(h[0],h[1]-50,tg[i][0],tg[i][1],h3+.2+i*.1,1,.75))})},'dip',{alt:'salE'});
 // desfaz os cinco: experiencias voltam
 const dz3=T('Quando chega o momento de desfazê','desfazê',.3),dz3t=STAGO(dz3,5,.14,.9);SEALS(dz3-.45,.9);sfx(dz3+.3,'mem_flow',1);sfx(dz3+1.6,'mem_arrive',1);
