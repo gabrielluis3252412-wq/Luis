@@ -1035,7 +1035,7 @@ const ACT={
  idle:(t,i=0)=>({}),
  type:(t,i=0)=>({m:'focus',pose:AP(ST0(t,i),{shf:[46+5*sn(t*17+i),46+5*sn(t*19+i+1.7)],sab:[8,8],el:[72,72],ain:[6,6],hnod:6}),look:[0,6]}),
  write:(t,i=0)=>({m:'focus',pose:AP(ST0(t,i),{shf:[42,44+3*sn(t*9+i)],sab:[8,8],el:[90,92],ain:[30,34],hnod:10}),pr:Q=>NOTER(Q,(t*.22+i*.3)%1),look:[0,8]}),
- read:(t,i=0,col)=>({m:'read',pose:AP(ST0(t,i),{shf:[44,44],sab:[8,8],el:[96,96],ain:[22,22],hnod:6}),pr:Q=>BOOKR(Q,((t*.18+i*.37)%1)>.85?((t*.18+i*.37)%1-.85)/.15:0,col||['#3d6ad6','#d6453d','#2bb36a','#ffb347'][i%4])}),
+ read:(t,i=0,col)=>({m:'read',pose:AP(ST0(t,i),{shf:[34,34],sab:[8,8],el:[90,90],ain:[22,22],hnod:10}),pr:Q=>BOOKR(Q,((t*.18+i*.37)%1)>.85?((t*.18+i*.37)%1-.85)/.15:0,col||['#3d6ad6','#d6453d','#2bb36a','#ffb347'][i%4])}),
  phone:(t,i=0)=>({m:'focus',pose:AP(ST0(t,i),{shf:[8,18],el:[14,70],ain:[0,34],hnod:16}),pr:Q=>PHONER(Q),look:[2,3]}),
  tablet:(t,i=0,scr)=>({m:'focus',pose:AP(ST0(t,i),{shf:[44,44],sab:[8,8],el:[92,92],ain:[22,22],hnod:8}),pr:Q=>TABLETR(Q,scr||'#2b3a8f'),look:[0,7]}),
  listen:(t,i=0)=>({m:'calm',pr:(Q,R)=>HEADPHR(R),tilt:3*sn(t*3.2+i),nod:ab(sn(t*3.2+i))}),
@@ -1545,9 +1545,9 @@ shot('salE',St('Quando os clones desaparecem',PI('Durante várias horas',PI('No 
 // vocabulario aumenta: palavras desconhecidas ficam claras
 const vb=St('Seu vocabulário aumenta'),rc=T('Você começa a reconhecer palavras','reconhecer',0);sfx(vb+.3,'counter',.8);
 const SCR=(w,k,seed)=>{const ch='#@%&?*';return w.split('').map((c,i)=>k*w.length*1.4>i+rnd(i,seed)*w.length*.4?c:ch[Math.floor(rnd(i+Math.floor(GT*12),seed)*6)]).join('')};
-shot('qto',vb,(t,u)=>{FX.ax=760;camKA('CIB',[[vb,.12,0,3],[E('e consegue compreender algumas frases'),.2,0,2.5]]);put('CIB',.9,0,-.6,{...ACT.read(GT,1),m:GT>rc+1?'awe':'read'});
+shot('qto',vb,(t,u)=>{FX.ax=520;camKA('CIB',[[vb,.12,0,3],[E('e consegue compreender algumas frases'),.2,0,2.5]]);put('CIB',.9,0,-.6,{...ACT.read(GT,1),m:GT>rc+1?'awe':'read'});
  const n=Math.round(lp(120,480,ez((GT-vb)/2)));ui(`<g transform="translate(1620 160)">`+PANEL(0,0,460,140,fade(vb))+TXT('VOCABULÁRIO',0,-14,30,'#9ff6ff',{fw:800,op:fade(vb)})+TXT(String(n),0,48,64,'#fff',{op:fade(vb)})+'</g>');
- ['because','although','meanwhile','knowledge','however','through'].forEach((w,i)=>{const t0=rc+i*.5;if(GT<t0)return;const k=cl((GT-t0-.3)/1.2),x=360+(i%3)*300,y=330+Math.floor(i/3)*130+10*sn(GT+i);ui(`<g transform="translate(${x} ${y})">`+PANEL(0,0,270,80,cl((GT-t0)/.3),k>=1?'#fff':'#3a3a5a')+TXT(SCR(w,k,i+1),0,12,34,k>=1?INK:'#bbb',{nost:1})+'</g>')})},'dip');
+ ['because','although','meanwhile','knowledge','however','through'].forEach((w,i)=>{const t0=rc+i*.5;if(GT<t0)return;const k=cl((GT-t0-.3)/1.2),x=1010+(i%3)*295,y=420+Math.floor(i/3)*130+10*sn(GT+i);ui(`<g transform="translate(${x} ${y})">`+PANEL(0,0,270,80,cl((GT-t0)/.3),k>=1?'#fff':'#3a3a5a')+TXT(SCR(w,k,i+1),0,12,34,k>=1?INK:'#bbb',{nost:1})+'</g>')})},'dip');
 // ainda precisa praticar
 const pt6=St('Mas ainda precisa praticar');sfx(pt6+1,'uh',.6);
 shot('qtoE',pt6,(t,u)=>{camK('CIB',.25,2);put('CIB',1.35,0,-1.3,{m:GT<pt6+1?'talk':'worry',talk:GT<pt6+1?.8:0,extra:GT>pt6+1?SWEAT(74,-290,1):''});const h=headP('CIB');

@@ -10,7 +10,7 @@ const ACT={
  idle:(t,i=0)=>({}),
  type:(t,i=0)=>({m:'focus',pose:AP(ST0(t,i),{shf:[46+5*sn(t*17+i),46+5*sn(t*19+i+1.7)],sab:[8,8],el:[72,72],ain:[6,6],hnod:6}),look:[0,6]}),
  write:(t,i=0)=>({m:'focus',pose:AP(ST0(t,i),{shf:[42,44+3*sn(t*9+i)],sab:[8,8],el:[90,92],ain:[30,34],hnod:10}),pr:Q=>NOTER(Q,(t*.22+i*.3)%1),look:[0,8]}),
- read:(t,i=0,col)=>({m:'read',pose:AP(ST0(t,i),{shf:[44,44],sab:[8,8],el:[96,96],ain:[22,22],hnod:6}),pr:Q=>BOOKR(Q,((t*.18+i*.37)%1)>.85?((t*.18+i*.37)%1-.85)/.15:0,col||['#3d6ad6','#d6453d','#2bb36a','#ffb347'][i%4])}),
+ read:(t,i=0,col)=>({m:'read',pose:AP(ST0(t,i),{shf:[34,34],sab:[8,8],el:[90,90],ain:[22,22],hnod:10}),pr:Q=>BOOKR(Q,((t*.18+i*.37)%1)>.85?((t*.18+i*.37)%1-.85)/.15:0,col||['#3d6ad6','#d6453d','#2bb36a','#ffb347'][i%4])}),
  phone:(t,i=0)=>({m:'focus',pose:AP(ST0(t,i),{shf:[8,18],el:[14,70],ain:[0,34],hnod:16}),pr:Q=>PHONER(Q),look:[2,3]}),
  tablet:(t,i=0,scr)=>({m:'focus',pose:AP(ST0(t,i),{shf:[44,44],sab:[8,8],el:[92,92],ain:[22,22],hnod:8}),pr:Q=>TABLETR(Q,scr||'#2b3a8f'),look:[0,7]}),
  listen:(t,i=0)=>({m:'calm',pr:(Q,R)=>HEADPHR(R),tilt:3*sn(t*3.2+i),nod:ab(sn(t*3.2+i))}),
