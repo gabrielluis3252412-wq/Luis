@@ -1843,7 +1843,7 @@ shot(null,dz12,(t,u)=>{orbit(lp(1.9,2.3,u),7.5,2.6,[0,.8,-.4],.62);ROOFSET(.53,{
  put('CIB',0,0,-.4,al?{...ACT.point(GT,0,1),yaw:60}:{m:'worry'});
  R10P.forEach(([x,z],i)=>{const t0=i<3?null:dz12t[i-3],ang=al?90:(rnd(i,3.3)*360),wk=!al;const dd=(GT-dz12)*.5,xx=x+(al?0:cs(ang*Math.PI/180)*dd*.4),zz=z+(al?0:sn(ang*Math.PI/180)*dd*.4);
   CLN('K'+i,xx,0,zz,t0,null,{...(wk?{pose:RIG.PO.walk(GT*7+i,.8)}:{m:'happy'}),yaw:al?70:(ang>180?ang-360:ang),m:al?'happy':'blank'},i)});
- if(!al)R10P.slice(0,4).forEach((_,i)=>{const h=headP('K'+i);if(h)fw(THOUGHT(h[0],h[1],CHS['K'+i].sp[2]*1.2,'q',dz12+.5+i*.2))});
+ if(!al)R10P.slice(0,4).forEach((_,i)=>{const C=CHS['K'+i],h=headP('K'+i);if(h&&C.sp)fw(THOUGHT(h[0],h[1],C.sp[2]*1.2,'q',dz12+.5+i*.2))});
  if(al)ui(`<g transform="translate(1560 200) scale(${R2(pop(GT,pi12+.4),3)})">`+PANEL(0,0,360,150,1)+`<path d="M-110 0H90M50-40L100 0L50 40" stroke="#ffd23f" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`)},'dip',{lit:'terE'});
 // aprender, crescer, construir
 const ap12=[T('seria ter mais oportunidades de aprender','aprender',0),T('seria ter mais oportunidades de aprender','crescer',0),T('seria ter mais oportunidades de aprender','construir',0)],fm12=St('No final, o maior benefício'),fm12t=STAGO(fm12+1.2,3,.4,.6);ap12.forEach(t=>sfx(t,'ding',.8));
