@@ -97,6 +97,21 @@ Cada trecho do filme foi conferido em quadros 2K e corrigido onde precisava:
   troca de luz do Dia 3 o navegador redecodificava 8 imagens de 22 megapixels por quadro (~45 s por quadro);
   agora ~0,5 s.
 
+Segunda revisão (um quadro a cada 3 s, filme inteiro):
+- **Títulos fora do rosto:** "Kage Bunshin no Jutsu!", "Cópia física", "O seu futuro", "A sua própria
+  presença", o título final e os cartões do Dia 5 e das opções finais saíram de cima das cabeças (embaixo ou
+  ao lado).
+- **Balões de pensamento:** quando o balão sairia pelo topo do quadro (câmera fechada), ele vai para o lado da
+  cabeça (`THOUGHTK` em `fx.js`). Os balões de idiomas do Dia 6 ficam na tela, dos dois lados do rosto, e
+  entram na segunda vez que a narração diz "Aprender um idioma".
+- **Clones escondidos:** no Dia 3 e no Dia 12 um clone ficava atrás de você; agora todos aparecem lado a lado.
+  Na "última descoberta" saiu o clone colado na câmera (rosto gigante cortado na borda).
+- **Dia 8:** a prancheta cobria o rosto inteiro e o cartão ao lado ficava vazio até o corte; a prancheta
+  desceu e o cartão se preenche durante a frase.
+- **Render:** `fazer_trechos.sh` limita a 3 codificações ao mesmo tempo (cada uma usa ~1 GB; com 8 juntas o
+  Chromium ficou sem memória e o render parou), refaz o render que falhar e só codifica trecho completo;
+  `exportar.sh` confere se os 31 trechos estão lá antes de juntar.
+
 ## Como refazer
 ```
 python3 transcrever.py audio/narracao-parte1.mp3 MODELO audio/parte1.json   # (e parte2) tempos das palavras
