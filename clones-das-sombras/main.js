@@ -157,7 +157,7 @@ shot('casaN',d2.t0,(t,u)=>{CASA(0,.9,d2.t0,St('No segundo dia')+.3,{alt:1});cam(
  ui(CLOCKF(1700,190,80,lp(22,31,eio((GT-d2.t0)/3)),fade(d2.t0)*fadeO(St('No segundo dia'))))},'dip',{alt:'casaD',lit:'casa'});
 const k2=St('No segundo dia'),k2s=T('No segundo dia','testar',0),k2p=T('No segundo dia','simples',.2);STEPS(k2,k2+1.8,8,.45,-.3);SEALS(k2s+.3,.8);PIN(k2p,1,.4);
 shot('coz',k2,(t,u)=>{cam([[k2,.06,0,20],[E('No segundo dia'),.16,-60,40]]);const x=lp(-3.2,-.4,eio((GT-k2)/1.8)),wk=GT<k2+1.8;
- put('CIB',x,0,-.1,wk?{...walk(GT,8),m:'sleepy',flip:1}:GT>k2s+.2?{...ACT.seal(GT,0,ez((GT-k2s-.2)/.25),1),m:'focus'}:{m:'sleepy',aR:-150,aL:150});
+ put('CIB',x,0,-.1,{...(wk?{...walk(GT,8),m:'sleepy',flip:1}:GT>k2s+.2?{...ACT.seal(GT,0,ez((GT-k2s-.2)/.25),1),m:'focus'}:{...ACT.stretch(GT)}),top:1});
  CLN('K0',2.0,0,-1.35,k2p,null,{m:'happy',...SEAT,aR:-110})},'dip');
 // preparando o cafe enquanto o clone estuda (travelling lateral)
 const cf=St('Enquanto você prepara o café'),cfc=T('seu clone começa a estudar','clone',0);sfx(cf+.2,'sizzle',.9);

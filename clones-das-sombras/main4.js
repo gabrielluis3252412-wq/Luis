@@ -102,7 +102,7 @@ shot('salE',St('Você percebe que até mesmo um poder'),(t,u)=>{FX.dof=6;FX.dark
 const d12=DAYC(12);mus(d12.t0,'final');sfx(d12.t0,'day_whoosh',1);sfx(d12.t0+.4,'wind_day',.7);
 shot(null,d12.t0,(t,u)=>{const k=eio((GT-d12.t0)/3.3);orbit(lp(2.6,3.1,k),9,lp(4,2.2,k),[0,1.6,0],.62);ROOFSET(.5,{saz:2.9,sel:.06,pool:'255,190,130',pa:.25});d12.draw()},'dip',{lit:'terE'});
 const s12=St('No décimo segundo dia'),ta12=T('você olha para trás','trás',0);
-shot(null,s12,(t,u)=>{const a=lp(2.8,3.35,u);orbit(a,2.9,1.4,[0,1.2,-1.4],.58);ROOFSET(.5,{saz:2.9,sel:.06,pool:'255,190,130',pa:.25});put('CIB',0,0,-1.5,{m:'calm',yaw:GT>ta12?150:180,look:[0,-2]})},'dip',{lit:'terE'});
+shot(null,s12,(t,u)=>{const a=lp(2.8,3.35,u);orbit(a,3.7,1.45,[0,1.05,-1.4],.6);ROOFSET(.5,{saz:2.9,sel:.06,pool:'255,190,130',pa:.25});put('CIB',0,0,-1.5,{m:'calm',yaw:GT>ta12?150:180,look:[0,-2]})},'dip',{lit:'terE'});
 // nao ficou perfeito
 const np12=[T('Você não se tornou perfeito','perfeito',0),T('não aprendeu tudo instantaneamente','instantaneamente',0),T('e também não conseguiu eliminar','problemas',0)];np12.forEach(t=>sfx(t,'soft_tick',.6));
 shot(null,St('Você não se tornou perfeito'),(t,u)=>{orbit(lp(3.6,3.9,u),3.2,1.4,[0,1.15,-.5],.6);ROOFSET(.5,{saz:2.9,sel:.06,pool:'255,190,130',pa:.25});put('CIB',0,0,-.5,{m:'calm',yaw:-150});
