@@ -25,7 +25,7 @@ const ACT={
  seal:(t,i=0,k=1,g=1)=>({m:'focus',pose:AP(ST0(t,i),{shf:[lp(4,46,ez(k)),lp(4,46,ez(k))],sab:[lp(9,6,k),lp(9,6,k)],el:[lp(12,70,ez(k)),lp(12,70,ez(k))],ain:[lp(0,26,ez(k)),lp(0,26,ez(k))]}),pr:Q=>SEALR(Q,k,g)}),
  wave:(t,i=0)=>({m:'happy',pose:AP(ST0(t,i),{shf:[6,22],sab:[9,118+14*sn(t*10+i)],el:[12,40+22*sn(t*10+i+.8)]})}),
  cheer:(t,i=0)=>({m:'happy',pose:AP(ST0(t,i),{shf:[160+6*sn(t*12+i),160+6*sn(t*12+i+1)],sab:[26,26],el:[10,10]})}),
- stretch:(t,i=0)=>({m:'sleepy',pose:AP(ST0(t,i),{shf:[150,150],sab:[42,42],el:[22,22],lean:-6})}),
+ stretch:(t,i=0)=>({m:'sleepy',pose:AP(ST0(t,i),{sab:[146+6*sn(t*2),146+6*sn(t*2+1)],shf:[12,12],el:[28,28],lean:-4}),mry:10}),
  point:(t,i=0,dir=1)=>({m:'focus',pose:AP(ST0(t,i),dir>0?{sab:[9,85],shf:[4,6],el:[12,4]}:{sab:[85,9],shf:[6,4],el:[4,12]})}),
  eureka:(t,i=0)=>({m:'awe',pose:AP(ST0(t,i),{sab:[9,135],shf:[4,18],el:[12,40]}),look:[4,-6]}),
  pointF:(t,i=0)=>({m:'focus',pose:AP(ST0(t,i),{shf:[6,86],el:[12,4]})}),

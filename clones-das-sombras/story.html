@@ -1053,7 +1053,7 @@ const ACT={
  seal:(t,i=0,k=1,g=1)=>({m:'focus',pose:AP(ST0(t,i),{shf:[lp(4,46,ez(k)),lp(4,46,ez(k))],sab:[lp(9,6,k),lp(9,6,k)],el:[lp(12,70,ez(k)),lp(12,70,ez(k))],ain:[lp(0,26,ez(k)),lp(0,26,ez(k))]}),pr:Q=>SEALR(Q,k,g)}),
  wave:(t,i=0)=>({m:'happy',pose:AP(ST0(t,i),{shf:[6,22],sab:[9,118+14*sn(t*10+i)],el:[12,40+22*sn(t*10+i+.8)]})}),
  cheer:(t,i=0)=>({m:'happy',pose:AP(ST0(t,i),{shf:[160+6*sn(t*12+i),160+6*sn(t*12+i+1)],sab:[26,26],el:[10,10]})}),
- stretch:(t,i=0)=>({m:'sleepy',pose:AP(ST0(t,i),{shf:[150,150],sab:[42,42],el:[22,22],lean:-6})}),
+ stretch:(t,i=0)=>({m:'sleepy',pose:AP(ST0(t,i),{sab:[146+6*sn(t*2),146+6*sn(t*2+1)],shf:[12,12],el:[28,28],lean:-4}),mry:10}),
  point:(t,i=0,dir=1)=>({m:'focus',pose:AP(ST0(t,i),dir>0?{sab:[9,85],shf:[4,6],el:[12,4]}:{sab:[85,9],shf:[6,4],el:[4,12]})}),
  eureka:(t,i=0)=>({m:'awe',pose:AP(ST0(t,i),{sab:[9,135],shf:[4,18],el:[12,40]}),look:[4,-6]}),
  pointF:(t,i=0)=>({m:'focus',pose:AP(ST0(t,i),{shf:[6,86],el:[12,4]})}),
@@ -1156,12 +1156,12 @@ shot('casaN',d1.t0,(t,u)=>{CASA(.05,.85,d1.t0,St('Tudo começa')+.2,{alt:1});cam
 const w1=St('Tudo começa'),w1e=w1+2.3;STEPS(w1+.1,w1e,9,.45,.3);sfx(w1e+.3,'yawn',.8);
 shot('qto',w1,(t,u)=>{const k=cl((GT-w1)/2.3),x=lp(3.4,1.2,eio(k)),wk=GT<w1e?walk(GT,9):{};
  cam([[w1,.04,0,0],[w1e+1,.14,-40,10]]);
- put('CIB',x,0,-.5,{...wk,m:GT<w1e?'happy':'sleepy',flip:GT<w1e?-1:1,aR:GT>w1e+.2?-150:wk.aR,aL:GT>w1e+.2?150:wk.aL,mry:GT>w1e+.2&&GT<w1e+1.4?10:undefined});
+ put('CIB',x,0,-.5,GT>w1e+.2?{...ACT.stretch(GT),m:'sleepy',mry:GT<w1e+1.4?10:undefined}:{...wk,m:GT<w1e?'happy':'sleepy',flip:GT<w1e?-1:1});
  DUST(500,300,500,50);BEAM(330,180,.75,.3,1400,'255,240,200',.16)},'smoke');
 // olhando no espelho (a camera e o espelho)
 const MIRRORUI=(a=1)=>`<g opacity="${a}"><path fill-rule="evenodd" d="M0 0H1920V1080H0ZM210 60Q210 30 240 30H1680Q1710 30 1710 60V1020Q1710 1050 1680 1050H240Q210 1050 210 1020Z" fill="#6e4426"/><path fill-rule="evenodd" d="M0 0H1920V1080H0ZM236 70Q236 56 250 56H1670Q1684 56 1684 70V1010Q1684 1024 1670 1024H250Q236 1024 236 1010Z" fill="#8a5a34" opacity=".7"/><rect x="236" y="56" width="1448" height="968" fill="url(#glass)" opacity=".6"/><path d="M500 120L760 120L520 520Z" fill="#fff" opacity=".08"/><path d="M1380 700L1500 640L1500 1000L1180 1000Z" fill="#fff" opacity=".06"/></g>`;
 shot('qtoE',St('Você está em casa, olhando'),(t,u)=>{camK('CIB',.35+.05*u,1.5);const t0=St('Você está em casa, olhando');
- put('CIB',1.35,0,-1.3,{m:GT<t0+1.1?'calm':'smirk',aR:GT<t0+1.1?-140+10*sn(GT*6):undefined,tilt:GT>t0+1.1?-5:0,look:[0,-2]});ui(MIRRORUI())},'dip');
+ put('CIB',1.35,0,-1.3,{m:GT<t0+1.1?'calm':'smirk',tilt:GT>t0+1.1?-5:4*sn(GT*1.6),rot:GT<t0+1.1?3*sn(GT*1.1):0,look:[0,-2]});ui(MIRRORUI())},'dip');
 // o anime no celular, depois imitando os movimentos
 const an0=St('quando decide fazer'),an1=an0+1.25;sfx(an0,'phone_anim',.7);
 const ANIMEPH=k=>{let s=`<g transform="translate(960 540)"><rect x="-300" y="-460" width="600" height="920" rx="60" fill="#15161c" stroke="${INK}" stroke-width="10"/><rect x="-270" y="-410" width="540" height="820" rx="20" fill="#2a1d4a"/>`;
@@ -1216,8 +1216,8 @@ shot('qtoE',St('Naquele momento, você percebe'),(t,u)=>{camM(['CIB','K0'],.3,1.
 // copia fisica: toca aqui
 const tf=T('Você acabou de criar uma cópia','física',0);sfx(tf,'clap',1);
 shot('qto',St('Você acabou de criar uma cópia'),(t,u)=>{camM(['CIB','K0'],lp(.2,.34,eio(u)),1.8);const k=ez((GT-tf+.4)/.35);
- put('CIB',1.0,0,-.6,{m:GT>tf?'happy':'grin',aR:lp(4,-138,k),fr:'R'});put('K0',1.7,0,-.6,{m:GT>tf?'happy':'grin',aL:lp(-4,138,k),fr:'L'});
- if(GT>tf&&GT<tf+.4){const a=P3(1.35,1.55,-.6);fw(`<g transform="translate(${R2(a[0])} ${R2(a[1])}) scale(${R2(pop(GT,tf),3)})">`+TXT('PLAFT!',0,0,70,YL)+'</g>');FX.punch=.04}
+ put('CIB',1.0,0,-.6,{m:GT>tf?'happy':'grin',pose:AP(ST0(GT,0),{sab:[9,lp(10,128,k)],shf:[6,lp(6,24,k)],el:[12,lp(10,34,k)]})});put('K0',1.7,0,-.6,{m:GT>tf?'happy':'grin',pose:AP(ST0(GT,1),{sab:[lp(10,128,k),9],shf:[lp(6,24,k),6],el:[lp(10,34,k),12]})});
+ if(GT>tf&&GT<tf+.4){const A=CHS.CIB.hd,B=CHS.K0.hd,a=A&&B?[(A[0]+B[0])/2,(A[1]+B[1])/2+A[2]*2.4]:P3(1.35,1.0,-.6);fw(`<g transform="translate(${R2(a[0])} ${R2(a[1])}) scale(${R2(pop(GT,tf),3)})">`+TXT('PLAFT!',0,0,70,YL)+'</g>');FX.punch=.04}
  ui(BIG('CÓPIA FÍSICA',960,160,90,OR,tf+.2,E('Você acabou de criar uma cópia')+.3))},'wr');
 // pensar, falar, andar, tarefas
 const pP=T('E o mais impressionante','pensar',0),pF=T('falar, andar e realizar','falar',0),pA=T('falar, andar e realizar','andar',0),pT=T('falar, andar e realizar','tarefas',0);
@@ -1251,9 +1251,9 @@ shot('qto',St('E quando desaparece'),(t,u)=>{camM(['CIB'],lp(.16,.3,eio(u)),2,4)
 // dividir tarefas sem dividir a consciencia
 const dt=T('você pode dividir suas tarefas','dividir',0),dc=T('você pode dividir suas tarefas','consciência',0);sfx(dt,'split',.8);sfx(dc,'shine',.8);
 shot('qto',St('Isso significa que, pela primeira'),(t,u)=>{camF(940,560,.18);FX.dark=.25;
- put('CIB',.6,0,-.6,{m:GT>dc?'awe':'focus'});const p=P3(.6,0,-.6),h=headP('CIB');
- ui(SIL(1340,900,1.05,'#5fd0ff',.85*cl((GT-dt)/.5),0));
- const TK=['Estudar','Arrumar','Pesquisar','Treinar'],k=ez((GT-dt)/.6);TK.forEach((s,i)=>{const x0=560+i*270,y0=200,tx=i%2?1340:p[0],ty=i%2?380+i*22:300+i*20;ui(TAG(lp(x0,tx,k),lp(y0,ty,k),s,['#ffd23f','#9ff6ff','#ff9ec0','#9dffb0'][i],St('Isso significa que, pela primeira')+.2+i*.15,1,1))});
+ FX.ax=640;put('CIB',.6,0,-.6,{m:GT>dc?'awe':'focus'});const p=P3(.6,0,-.6),h=headP('CIB'),hs=SC(CHS.CIB.hd||[960,400,60]),ss=(CHS.CIB.hd?CHS.CIB.hd[2]:60)*XF.s/62,sx=1360,sy=hs[1]+320*ss;
+ ui(SIL(sx,sy,ss,'#5fd0ff',.85*cl((GT-dt)/.5),0));
+ const TK=['Estudar','Arrumar','Pesquisar','Treinar'],k=ez((GT-dt)/.6);TK.forEach((s,i)=>{const x0=560+i*270,y0=200,tx=i%2?Math.min(sx+300,1690):Math.max(hs[0]-300,190),ty=hs[1]-40+(i>>1)*72;ui(TAG(lp(x0,tx,k),lp(y0,ty,k),s,['#ffd23f','#9ff6ff','#ff9ec0','#9dffb0'][i],St('Isso significa que, pela primeira')+.2+i*.15,1,1))});
  if(GT>dc){const h2=SC(h);const g=.5+.5*sn(GT*4);ui(`<circle cx="${R2(h2[0])}" cy="${R2(h2[1]-60)}" r="${R2(46+6*g)}" fill="#bff4ff" stroke="${INK}" stroke-width="7"/><circle cx="${R2(h2[0])}" cy="${R2(h2[1]-60)}" r="22" fill="#fff"/>`+TXT('UMA SÓ CONSCIÊNCIA',h2[0],h2[1]-140,40,'#fff',{sc:pop(GT,dc)}));(FX.gl=FX.gl||[]).push([h[0],h[1]-60,200,'160,230,255',.5])}},'wl');
 // a descoberta muda a rotina
 shot('qto',St('E essa descoberta mudaria'),(t,u)=>{camKA('CIB',[[St('E essa descoberta mudaria'),.5,0,2],[E('E essa descoberta mudaria')+.6,.05,0,0]]);
