@@ -88,7 +88,7 @@ shot('qtoE',St('Mesma aparência'),(t,u)=>{camM(['CIB','K0'],.22,2);const sc=GT>
  const both=(k,x)=>{let o={m:'blank'};if(GT>mV&&GT<mV+1.2)o={m:'talk',talk:.8};if(GT>mL&&GT<mP)o={m:'think',...ACT.think(GT)};if(GT>mP)o={...ACT.think(GT),m:'grin',aR:110+8*sn(GT*14)};put(k,x,0,-1.3,o)};
  both('CIB',.85);both('K0',1.95);
  if(sc){const y=lp(140,940,(GT-mA));ui(`<rect x="420" y="${R2(y)}" width="1080" height="8" fill="#9ff6ff" opacity=".8"/><rect x="420" y="${R2(y-60)}" width="1080" height="60" fill="#9ff6ff" opacity=".12"/>`)}
- if(GT>mL&&GT<mP+.2){const a=eyeP('CIB'),b=eyeP('K0');ui(THOUGHT(a[0]+40,a[1]-120,1.2,'heart',mL)+THOUGHT(b[0]+40,b[1]-120,1.2,'heart',mL))}
+ if(GT>mL&&GT<mP+.2){const a=SC(eyeP('CIB')),b=SC(eyeP('K0'));ui(THOUGHT(a[0]+40,a[1]-120,1.2,'heart',mL)+THOUGHT(b[0]+40,b[1]-120,1.2,'heart',mL))}
  [['APARÊNCIA',mA],['VOZ',mV],['LEMBRANÇAS',mL],['PERSONALIDADE',mP]].forEach(([s,t0],i)=>ui(TAG(1700,180+i*72,s+' ✓','#5bd17a',t0,1,1.1)))},'wl');
 // paralisado
 shot('qtoE',St('Você fica completamente paralisado'),(t,u)=>{camKA('CIB',[[St('Você fica completamente paralisado'),.6,0,.7],[E('Você fica completamente paralisado'),.85,0,.5]]);FX.still=1;
@@ -133,7 +133,7 @@ shot(null,St('Mas existe uma regra importante'),(t,u)=>{MINDSET();LB(1);cam([[St
 // tudo o que sabe, ele tambem sabe
 const ts=St('Tudo o que sabe');
 shot(null,ts,(t,u)=>{MINDSET({c0:'#21307a'});cam([[ts,.0,0,0],[E('Tudo o que sabe'),.06,0,0]]);PX('CIB',620,900,1.5,{m:'calm'});PX('K0',1300,900,1.5,{m:'calm'});
- const a=eyeP('CIB'),b=eyeP('K0');const k=ez((GT-ts-.2)/.5);ui(`<path d="M${R2(a[0])} ${R2(a[1]-80)}Q960 ${R2(a[1]-330)} ${R2(b[0])} ${R2(b[1]-80)}" stroke="#9ff6ff" stroke-width="8" fill="none" stroke-dasharray="${R2(1400*k)} 2000" opacity=".8"/>`);
+ const a=SC(eyeP('CIB')),b=SC(eyeP('K0'));const k=ez((GT-ts-.2)/.5);ui(`<path d="M${R2(a[0])} ${R2(a[1]-80)}Q960 ${R2(a[1]-330)} ${R2(b[0])} ${R2(b[1]-80)}" stroke="#9ff6ff" stroke-width="8" fill="none" stroke-dasharray="${R2(1400*k)} 2000" opacity=".8"/>`);
  ['math','eng','heart'].forEach((ic,i)=>{const t0=ts+.3+i*.45;ui(THOUGHT(a[0]-30+i*0,a[1]-110-i*0,1.2,ic,t0,GT<t0+.45||i==2?1:0)+THOUGHT(b[0]-30,b[1]-110,1.2,ic,t0,GT<t0+.45||i==2?1:0))})},'wu',{lit:'mind'});
 // quando desaparece: experiencias voltam
 const dz=T('E quando desaparece','desaparece',0);POUT(dz,1,.3);sfx(dz+1.2,'mem_arrive',.9);sfx(dz+.1,'mem_flow',.8);
@@ -146,7 +146,7 @@ shot('qto',St('Isso significa que, pela primeira'),(t,u)=>{camF(940,560,.18);FX.
  put('CIB',.6,0,-.6,{m:GT>dc?'awe':'focus'});const p=P3(.6,0,-.6),h=headP('CIB');
  ui(SIL(1340,900,1.05,'#5fd0ff',.85*cl((GT-dt)/.5),0));
  const TK=['Estudar','Arrumar','Pesquisar','Treinar'],k=ez((GT-dt)/.6);TK.forEach((s,i)=>{const x0=560+i*270,y0=200,tx=i%2?1340:p[0],ty=i%2?380+i*22:300+i*20;ui(TAG(lp(x0,tx,k),lp(y0,ty,k),s,['#ffd23f','#9ff6ff','#ff9ec0','#9dffb0'][i],St('Isso significa que, pela primeira')+.2+i*.15,1,1))});
- if(GT>dc){const g=.5+.5*sn(GT*4);ui(`<circle cx="${R2(h[0])}" cy="${R2(h[1]-60)}" r="${R2(46+6*g)}" fill="#bff4ff" stroke="${INK}" stroke-width="7"/><circle cx="${R2(h[0])}" cy="${R2(h[1]-60)}" r="22" fill="#fff"/>`+TXT('UMA SÓ CONSCIÊNCIA',h[0],h[1]-140,40,'#fff',{sc:pop(GT,dc)}));(FX.gl=FX.gl||[]).push([h[0],h[1]-60,200,'160,230,255',.5])}},'wl');
+ if(GT>dc){const h2=SC(h);const g=.5+.5*sn(GT*4);ui(`<circle cx="${R2(h2[0])}" cy="${R2(h2[1]-60)}" r="${R2(46+6*g)}" fill="#bff4ff" stroke="${INK}" stroke-width="7"/><circle cx="${R2(h2[0])}" cy="${R2(h2[1]-60)}" r="22" fill="#fff"/>`+TXT('UMA SÓ CONSCIÊNCIA',h2[0],h2[1]-140,40,'#fff',{sc:pop(GT,dc)}));(FX.gl=FX.gl||[]).push([h[0],h[1]-60,200,'160,230,255',.5])}},'wl');
 // a descoberta muda a rotina
 shot('qto',St('E essa descoberta mudaria'),(t,u)=>{camKA('CIB',[[St('E essa descoberta mudaria'),.5,0,2],[E('E essa descoberta mudaria')+.6,.05,0,0]]);
  put('CIB',.9,0,-.6,{...ACT.hands(GT,0)});DUST(700,300,700,40);BEAM(330,180,.75,.3,1400,'255,240,200',.14)},'pull');
@@ -191,7 +191,7 @@ shot('cozI',St('Mas logo percebe'),(t,u)=>{camK('CIB',.3,1.2);put('CIB',-1.3,ILH
 const mg2=T('O clone não faz o conhecimento','magicamente',0),cb=T('O clone não faz o conhecimento','cabeça',0);sfx(mg2,'magic',.8);sfx(cb+.1,'buzz',.9);
 shot('cozI',St('O clone não faz o conhecimento'),(t,u)=>{camK('CIB',.3,1.2);put('CIB',-1.3,ILH,-1.6,{m:GT<cb?'awe':'blank',look:[0,-8]});const h=headP('CIB');
  if(GT>mg2-.3&&GT<cb+.3)for(let i=0;i<6;i++){const k=cl((GT-mg2+.3-i*.12)/.7);if(k>0&&k<1)fw(`<g transform="translate(${R2(lp(h[0]+(i-2.5)*220,h[0],eio(k)))} ${R2(lp(h[1]-300,h[1],eio(k)))}) scale(${R2(1.2*(1-k*.5),3)})"><circle r="34" fill="#16204a" stroke="#ffd23f" stroke-width="4"/>${IC[['math','book','eng','idea','code','chart'][i]]?IC[['math','eng','idea','code','chart','math'][i]](.8):''}</g>`)}
- if(GT>cb)ui(XMARK(h[0],h[1]-60,1.2,cb)+BIG('NÃO É MÁGICA',960,950,80,'#fff',cb+.15,E('O clone não faz o conhecimento')+.4))},'pull');
+ if(GT>cb)ui(XMARK(SC(h)[0],SC(h)[1]-60,1.2,cb)+BIG('NÃO É MÁGICA',960,950,80,'#fff',cb+.15,E('O clone não faz o conhecimento')+.4))},'pull');
 // estudar, errar, pesquisar, entender
 const sE=T('Ele precisa estudar','estudar',0),sR=T('errar','errar',0),sP=T('pesquisar e entender','pesquisar',0),sN=T('pesquisar e entender','entender',0);sfx(sR+.05,'wrong',.9);sfx(sP,'click',.6);sfx(sN,'ding',.9);
 shot('cozM',St('Ele precisa estudar'),(t,u)=>{KCH();camK('K0',.26,1.4);let o={...ACT.read(GT,0)};if(GT>sR)o={m:'angry',aR:-130,aL:130,extra:SWEAT(70,-290)};if(GT>sP)o=ACT.phone(GT);if(GT>sN)o=ACT.eureka(GT);

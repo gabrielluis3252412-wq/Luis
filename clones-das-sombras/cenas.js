@@ -71,6 +71,8 @@ const AURA=(k,a,col='120,210,255')=>{const p=CHS[k].sp;if(!p||a<=0)return;(FX.pf
 // ceu/fachada: hora do dia animada
 const CASA=(h0,h1,t0,t1,o={})=>{const k=eio((GT-t0)/(t1-t0)),hr=lp(h0,h1,k);FX.bg=c=>{SKY(c,CASAC,hr,{saz:o.saz??-.25,sel:o.sel,maz:.3,mel:.5,clouds:7})};FX.alt=o.alt?(o.altk?o.altk(hr):cl((hr-.25)/.4)):0;return hr};
 // camera presa ao personagem (enquadra a cabeca; dy/dx em raios da cabeca: dy 2 = peito)
+// ponto do cenario -> ponto na tela (com a camera do quadro): para desenhar na camada fixa (ui) sobre um personagem
+const SC=p=>zpS(p[0],p[1]);
 const HDK=k=>{const C=CHS[k];return C&&C.hd?C.hd:null};
 const camK=(k,z,dy=0,dx=0,r=0)=>{const h=HDK(k);if(!h)return;camF(h[0]+dx*h[2],h[1]+dy*h[2],z,r)};
 const camKA=(k,K)=>{const h=HDK(k);if(!h)return;camA(K.map(([t,z,dx=0,dy=0,r=0])=>{const f=foc(h[0]+dx*h[2],h[1]+dy*h[2],z);return[t,z,f[0],f[1],r]}))};

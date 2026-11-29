@@ -58,8 +58,8 @@ shot(null,St('Você consegue lembrar dos exercícios'),(t,u)=>{MINDSET();PX('CIB
 // nao vira especialista, mas e muito mais interessante
 const esp=T('Mas não se torna um especialista','especialista',0),it=St('O que acontece é muito mais interessante');sfx(esp+.3,'buzz',.8);sfx(it+.2,'ding',.7);
 shot('salE',St('Mas não se torna um especialista'),(t,u)=>{camK('CIB',.32,1.2);put('CIB',-.2,0,-1.0,{m:GT<it?'wow':'think',...(GT>it?ACT.think(GT):{})});const h=headP('CIB');
- const k=ez((GT-esp+.6)/.6);if(GT<it+.3)ui(`<g transform="translate(${R2(h[0])} ${R2(lp(h[1]-400,h[1]-60,k))})" opacity="${R2(fadeO(it+.3),2)}"><path d="M-90 0L0-40L90 0L0 40Z" fill="#1b1b2a" stroke="${INK}" stroke-width="6"/><rect x="-50" y="10" width="100" height="40" fill="#1b1b2a"/><path d="M70 6V60" stroke="#ffd23f" stroke-width="6"/>`+TXT('ESPECIALISTA',0,-70,40,'#fff')+'</g>');
- if(GT>esp+.3)ui(XMARK(h[0],h[1]-80,1.1,esp+.3));if(GT>it)fw(THOUGHT(h[0],h[1],CHS.CIB.sp[2]*1.6,'q',it))},'zoom');
+ const k=ez((GT-esp+.6)/.6);if(GT<it+.3)ui(`<g transform="translate(${R2(SC(h)[0])} ${R2(lp(SC(h)[1]-400,SC(h)[1]-60,k))})" opacity="${R2(fadeO(it+.3),2)}"><path d="M-90 0L0-40L90 0L0 40Z" fill="#1b1b2a" stroke="${INK}" stroke-width="6"/><rect x="-50" y="10" width="100" height="40" fill="#1b1b2a"/><path d="M70 6V60" stroke="#ffd23f" stroke-width="6"/>`+TXT('ESPECIALISTA',0,-70,40,'#fff')+'</g>');
+ if(GT>esp+.3)ui(XMARK(SC(h)[0],SC(h)[1]-80,1.1,esp+.3));if(GT>it)fw(THOUGHT(h[0],h[1],CHS.CIB.sp[2]*1.6,'q',it))},'zoom');
 // sessoes em paralelo x pessoa comum
 const sp3=St('Você teve várias sessões'),pc3=T('que nenhuma pessoa comum','pessoa',0);sfx(sp3+.2,'whoosh',.6);
 shot('salE',sp3,(t,u)=>{FX.dof=6;FX.dark=.5;const k=cl((GT-sp3-.4)/6);ui(PANEL(960,520,1300,700,fade(sp3)));
@@ -73,20 +73,20 @@ shot('salE',St('Só que, ao receber tantas'),(t,u)=>{camKA('CIB',[[St('Só que, 
  if(GT>ds+.5)fw(THOUGHT(h[0],h[1],CHS.CIB.sp[2]*1.4,'zzz',ds+.5))},'zoom');
 const fp=St('Porque, mesmo sendo clones');
 shot('salNS',fp,(t,u)=>{camF(960,600,.08);put('CIB',.2,.05,-2.6,{m:'calm',sit:30,aR:16,aL:-16});const p=CHS.CIB.sp;
- for(let i=0;i<5;i++){const k=ez((GT-fp-.4-i*.5)/1.4);if(k>0&&k<1)ui(SIL(lp(p[0]+(i-2)*260,p[0],k),p[1]+40,lp(1.1,.6,k),'#9ff6ff',(1-k)*.6,0))}(FX.gls=FX.gls||[]).push([p[0],p[1]-200,320,'160,230,255',.18])},'dip',{lit:'salN'});
+ for(let i=0;i<5;i++){const k=ez((GT-fp-.4-i*.5)/1.4);if(k>0&&k<1){const hd=CHS.CIB.hd,q=SC(hd),s=hd[2]*XF.s/62*lp(1.25,1,k);ui(SIL(lp(q[0]+(i-2)*300*XF.s,q[0],k),q[1]+320*s,s,'#9ff6ff',(1-k)*.6,0))}}(FX.gls=FX.gls||[]).push([p[0],p[1]-200,320,'160,230,255',.18])},'dip',{lit:'salN'});
 
 // ===================== DIA 4 =====================
 const d4=DAYC(4);mus(d4.t0,'manha2');sfx(d4.t0,'day_whoosh',1);sfx(d4.t0+.8,'alarm',.6);
 shot('qtoJ',d4.t0,(t,u)=>{cam([[d4.t0,.1,0,0],[St('No quarto dia'),.2,-60,0]]);const k=eio((GT-d4.t0)/3.6);FX.flash=k>.7?(k-.7)*1.2:0;FX.flcol='255,236,200';d4.draw();
- ui(CLOCKF(1700,190,80,lp(1,7,k),fade(d4.t0)*fadeO(St('No quarto dia'))))},'dip',{lit:'qtoN'});
+ ui(CLOCKF(1740,880,80,lp(1,7,k),fade(d4.t0)*fadeO(St('No quarto dia'))))},'dip',{lit:'qtoN'});
 const q4=St('No quarto dia');sfx(q4+.5,'pencil',.6);
 shot('qtoM',q4,(t,u)=>{cam([[q4,.08,0,0],[E('você começa a perceber o verdadeiro'),.24,0,60]]);put('CIB',-1.9,0,-1.75,{...ACT.write(GT,0),...SEAT,m:'focus',brow:4});
  const h=headP('CIB');fw(THOUGHT(h[0],h[1],CHS.CIB.sp[2]*1.4,'idea',T('você começa a perceber o verdadeiro','potencial',0)))},'dip');
 // clones de programacao, desenho, IA, idiomas
 const s4=[T('Você cria clones para estudar programação','programação',0),T('desenho, inteligência','desenho',0),T('desenho, inteligência','inteligência',0),T('desenho, inteligência','idiomas',0)];s4.forEach((t,i)=>PIN(t,.95,(i-1.5)*.4));
 const POS4=[[-2.6,-1.6],[-1.0,-1.3],[1.0,-1.3],[2.6,-1.6]],L4=[['PROGRAMAÇÃO','#9dffb0','code'],['DESENHO','#ff9ec0','draw'],['INTELIGÊNCIA ARTIFICIAL','#c9b8ff','ai'],['IDIOMAS','#ffd23f','lang']];
-shot('sal',St('Você cria clones para estudar programação'),(t,u)=>{cam([[St('Você cria clones para estudar programação'),.08,0,20],[E('desenho, inteligência'),.12,0,30]]);
- put('CIB',0,0,-2.3,{m:'focus',...ACT.seal(GT,0,1,.6)});POS4.forEach(([x,z],i)=>{CLN('K'+i,x,0,z,s4[i],null,{m:'happy',aR:-120+10*sn(GT*8+i)},i);const h=CHS['K'+i].sp;if(h&&GT>s4[i]+.1){const hh=headP('K'+i);fw(TAG(hh[0],hh[1]-50,L4[i][0],L4[i][1],s4[i]+.15,1,.85))}})},'wr');
+shot('sal',St('Você cria clones para estudar programação'),(t,u)=>{{const A=HDK('CIB');if(A){const k=eio(cl((GT-s4[0]+.3)/.9));const G=P3(.1,1.05,-1.5);camF(lp(A[0],G[0],k),lp(A[1]+1.6*A[2],G[1],k),lp(1.25,.13,k)+.03*k*u)}}
+ put('CIB',0,0,-2.3,{m:'focus',...ACT.seal(GT,0,1,.6)});POS4.forEach(([x,z],i)=>{CLN('K'+i,x,0,z,s4[i],null,{m:'happy',aR:-120+10*sn(GT*8+i)},i);const h=CHS['K'+i].sp;if(h&&GT>s4[i]+.1){const hh=headP('K'+i);fw(TAG(hh[0],hh[1]-50,L4[i][0],L4[i][1],s4[i]+.15,1,.85))}})},'wr',{wide:1});
 // cada um segue uma atividade (travelling na mesa)
 const cad=St('Cada um segue uma atividade');
 shot('salT',cad,(t,u)=>{cam([[cad,.3,520,30],[E('Cada um segue uma atividade'),.3,-520,30]]);seat('K0',0,ACT.type(GT,0));seat('K1',1,{...ACT.tablet(GT,1,'#fff'),...SEAT});seat('K2',2,ACT.type(GT,2));
