@@ -760,7 +760,7 @@ window.F=async gt=>{GT=gt;const sh=SH.find(s=>gt>=s.t0&&gt<s.t1)||SH[SH.length-1
   FX.WO=WO;const gw=WO.glow,a=WO.op;glow(cx,WO.cy,R*(1.7+.9*gw),'255,170,50',(.1+.32*gw)*a);glow(cx,WO.cy,R*(.9+.5*gw),'255,235,180',(.05+.3*gw)*a)}
  drawWheel($('WH'),WO);
  // efeitos
- $('FXS').innerHTML=armsTop+(FX.fxs||'');$('UI').innerHTML=FX.ui||'';
+ $('FXS').innerHTML=armsTop+(FX.fxs||'');$('UI').innerHTML=(FX.ui||'')+(window.LIKE?LIKE(gt):'');
  const c=OVC;c.clearRect(0,0,W,H);c.globalCompositeOperation='lighter';
  const gl=(x,y,r,col,al)=>{if(al<=0||r<=0)return;const q=c.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${col},${Math.min(1,al)})`);q.addColorStop(1,`rgba(${col},0)`);c.fillStyle=q;c.fillRect(x-r,y-r,2*r,2*r)};
  (FX.gl||[]).forEach(g=>gl(...g));
@@ -1150,6 +1150,63 @@ shot('rin',144.75,(t)=>{const K=[[0,[1.1,2.5,3.2],[-.2,RP+1.4,0],34],[3.2,[2.2,5
  WH({up:2.0,glow:.8});FX.lite=goldLite(1);FX.crowd=1;FX.beam=1.4;FX.pf=[[540,900,700,80,'255,200,90',.9,'out',.7]];
  const w=FX.wheel;fxs(SHOCK(540,1000,E_ADA+.05,1500,'#ffd36a',1.4,.35,26));if(t>2.5)FX.black=(t-2.5)/.6;RF()});
 finalize();
+// =====================================================================
+//  BOTAO DE LIKE — aparece faltando 10 s para o fim e fica 5 s na tela (camada UI, logo abaixo das legendas).
+//  Entra com um pulo, uma maozinha toca no polegar, o botao afunda, fica vermelho a partir do toque
+//  (com estouro de coracoes e brilhos), da um brilho de vidro e sai encolhendo.
+// =====================================================================
+const LK0=TOTAL-10,LKD=5,LKX=540,LKY=1712,LKI=[-142,0];   // inicio, duracao, centro do botao, centro do icone (local)
+const LK_TH='M32 50L44 44C50 40 54 30 53 20C52 10 58 5 64 7C72 10 72 22 69 32L67 40L86 40C95 40 96 52 87 53C95 54 95 65 86 66C93 67 93 77 85 78C91 80 89 91 81 91L40 91C35 91 32 88 32 84Z';
+const LK_THL='M70 53L86 53M70 66L85 66M68 78L84 78';
+const lkThumb=(fill,tr)=>`<g transform="${tr}"><rect x="4" y="46" width="24" height="48" rx="6" fill="${fill}" stroke="${INK}" stroke-width="6.5" stroke-linejoin="round"/><path d="${LK_TH}" fill="${fill}" stroke="${INK}" stroke-width="6.5" stroke-linejoin="round"/><path d="${LK_THL}" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" fill="none"/></g>`;
+// mao de luva apontando (ponta do dedo em 0,0)
+const LK_HS=`<rect x="-46" y="70" width="44" height="28" rx="14" transform="rotate(-28 -24 84)"/><rect x="-15" y="-2" width="30" height="92" rx="15"/><rect x="-22" y="52" width="92" height="86" rx="32"/><circle cx="29" cy="63" r="17"/><circle cx="51" cy="69" r="15"/><circle cx="67" cy="81" r="13"/>`;
+const lkHand=(x,y,s,rot,op)=>`<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(rot)}) scale(${s.toFixed(3)})" opacity="${op.toFixed(3)}">
+ <g fill="#000" opacity=".28" transform="translate(10 14)">${LK_HS}</g>
+ <g fill="${INK}" stroke="${INK}" stroke-width="13" stroke-linejoin="round">${LK_HS}<rect x="-16" y="126" width="88" height="38" rx="12"/></g>
+ <rect x="-16" y="126" width="88" height="38" rx="12" fill="#cfd5e2"/><g fill="#fff">${LK_HS}</g>
+ <path d="M-8 60Q0 66 8 60M20 78L20 96M42 84L42 100" stroke="${INK}" stroke-width="4" stroke-linecap="round" fill="none"/>
+ <path d="M58 104Q66 124 46 134" stroke="#dfe3ec" stroke-width="10" stroke-linecap="round" fill="none"/></g>`;
+const lkEO=x=>{x=cl(x);return 1-(1-x)*(1-x)*(1-x)};          // ease out cubic
+const lkInBack=x=>{x=cl(x);const c=1.7;return x*x*((c+1)*x-c)};
+window.LIKE=gt=>{const u=gt-LK0;if(!(u>0&&u<LKD))return'';
+ // entrada (pulo com sobra), respiracao, saida (encolhe com antecipacao)
+ let S=ob(u,0,.42),yo=(1-lkEO(u/.42))*110,op=cl(u/.12);
+ const vo=(u-(LKD-.42))/.42;if(vo>0){S*=1-lkInBack(vo);op*=cl((1-vo)/.35)}
+ // toque: afunda 1.30-1.38 s, volta ate 1.52 s
+ const TAP=1.30,pr=u<TAP?0:u<TAP+.08?ez((u-TAP)/.08):u<TAP+.22?1-ez((u-TAP-.08)/.14):0;
+ S*=(1+.012*sn(u*4.4))*(1-.045*pr);
+ const LKT=TAP+.06,lk=u<LKT?0:lkEO((u-LKT)/.34),R=470*lk;  // onda vermelha a partir do icone
+ const kb=(u-LKT)/.6,bump=kb>0&&kb<1?Math.sin(kb*Math.PI)*(1-.35*kb):0;
+ const th=(sc,rot)=>`translate(${LKI[0]} ${LKI[1]}) rotate(${f1(rot)}) scale(${sc.toFixed(3)}) translate(-50 -50)`;
+ const face=(grad,tc,lip,thr)=>`<rect x="-220" y="-50" width="440" height="124" rx="62" fill="${lip}" stroke="${INK}" stroke-width="6.5"/>
+  <g transform="translate(0 ${f1(8*pr)})"><rect x="-220" y="-62" width="440" height="124" rx="62" fill="url(#${grad})" stroke="${INK}" stroke-width="6.5"/>
+  <rect x="-186" y="-50" width="372" height="40" rx="20" fill="#fff" opacity="${grad=='lkR'?.22:.55}"/>
+  ${lkThumb('#fff',thr)}${TX('LIKE',52,25,70,tc,{fw:900})}</g>`;
+ let s=`<defs><linearGradient id="lkW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e8f1"/></linearGradient>
+  <linearGradient id="lkR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5d7e"/><stop offset="1" stop-color="#e3133f"/></linearGradient>
+  <radialGradient id="lkG"><stop offset="0" stop-color="#ff3d68" stop-opacity=".75"/><stop offset="1" stop-color="#ff3d68" stop-opacity="0"/></radialGradient>
+  <filter id="lkB" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="11"/></filter>
+  <clipPath id="lkP"><rect x="-220" y="${f1(-62+8*pr)}" width="440" height="124" rx="62"/></clipPath>
+  <clipPath id="lkC"><circle cx="${LKI[0]}" cy="${LKI[1]}" r="${f1(R)}"/></clipPath></defs>
+ <g transform="translate(${LKX} ${f1(LKY+yo)}) scale(${S.toFixed(4)})" opacity="${op.toFixed(3)}">`;
+ if(lk>0)s+=`<ellipse cx="0" cy="10" rx="330" ry="130" fill="url(#lkG)" opacity="${(lk*(.55+.2*sn(u*6))).toFixed(3)}"/>`;
+ s+=`<rect x="-214" y="-34" width="428" height="124" rx="62" fill="#000" opacity=".5" filter="url(#lkB)"/>`;
+ s+=face('lkW',INK,'#aeb5c6',th(1,0));
+ if(lk>0)s+=`<g clip-path="url(#lkC)">${face('lkR','#fff','#9c0e2c',th(1+.42*bump,-22*bump))}</g>`;
+ // brilho de vidro passando
+ for(const t0 of [.45,2.35,3.55]){const k=(u-t0)/.55;if(k>0&&k<1){const x=lp(-330,330,ez(k));s+=`<g clip-path="url(#lkP)"><rect x="${f1(x-34)}" y="-90" width="44" height="180" fill="#fff" opacity=".55" transform="skewX(-22)"/><rect x="${f1(x+22)}" y="-90" width="14" height="180" fill="#fff" opacity=".4" transform="skewX(-22)"/></g>`}}
+ // estouro: anel, coracoes, bolinhas douradas e brilhos
+ const k2=(u-LKT)/.45;if(k2>0&&k2<1)s+=`<circle cx="${LKI[0]}" cy="${LKI[1]}" r="${f1(46+150*lkEO(k2))}" fill="none" stroke="#ff4d73" stroke-width="${f1(12*(1-k2)+1)}" opacity="${(1-k2).toFixed(3)}"/><circle cx="${LKI[0]}" cy="${LKI[1]}" r="${f1(40+110*lkEO(k2))}" fill="none" stroke="#fff" stroke-width="${f1(6*(1-k2))}" opacity="${(.9*(1-k2)).toFixed(3)}"/>`;
+ const k3=(u-LKT)/.8;if(k3>0&&k3<1){for(let i=0;i<14;i++){const a=(i/14+.03*rnd(i,4.1))*6.283-1.2,d=60+(110+60*rnd(i,2.7))*lkEO(k3),x=LKI[0]+cs(a)*d,y=LKI[1]+sn(a)*d*.8+40*k3*k3,z=(1-k3)*(.8+.5*rnd(i,6.3));
+   const sh=i%3==0?`<path d="M0 8C-14-2-9-16 0-8C9-16 14-2 0 8Z" fill="#ff3b5c" stroke="${INK}" stroke-width="2.5"/>`:i%3==1?`<circle r="7" fill="#ffc23a" stroke="${INK}" stroke-width="2.5"/>`:`<path d="M0-13L3.5-3.5L13 0L3.5 3.5L0 13L-3.5 3.5L-13 0L-3.5-3.5Z" fill="#fff"/>`;
+   s+=`<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a*57+k3*90)}) scale(${z.toFixed(3)})">${sh}</g>`}}
+ s+='</g>';
+ // mao: entra pela direita de baixo, toca no polegar e sai
+ const hx0=LKX+360,hy0=LKY+380,hx1=LKX+(LKI[0]+12)*S,hy1=LKY+yo+(LKI[1]+14+8*pr)*S;
+ const pa=lkEO((u-.6)/.62),pl=ez((u-1.62)/.5);
+ if(u>.6&&pl<1){const p=pa*(1-pl);const hx=lp(hx0,hx1,p)+Math.sin(p*Math.PI)*50,hy=lp(hy0,hy1,p);s+=lkHand(hx,hy,1.05*(1-.1*pr),lp(-10,-18,p),cl((1-pl)/.3))}
+ return s};
 
 // ---------- EFEITOS SONOROS E DEIXAS DA TRILHA (presos aos mesmos tempos da imagem) ----------
 // a(t, tipo, volume). Tipos 'M_*' sao deixas da trilha (audio.py); 'amb_*' sao ambiencias (ate o proximo corte de ambiente).
@@ -1186,6 +1243,8 @@ window.getSFX=()=>{const L=[],a=(t,k,v=1)=>L.push([+Math.max(0,t).toFixed(3),k,v
  a(117.0,'spin',.7);a(F_ATA+.1,'whiff',.8);a(120.4,'dizzy',.6);a(121.6,'thud',.9);a(122.2,'crowd_ooh',.6);a(123.5,'crowd_roar',.8);
  // 5) final
  rep(129.6,136.2,.85,'heart',.55);a(131.5,'stomp',.6);a(E_ADA+.35,'crowd_roar',1);a(E_ADA+.1,'shimmer',.8);
+ // 6) botao de like (faltando 10 s): entra, toque, "curtiu", sai
+ a(LK0+.03,'pop',1.5);a(LK0+1.30,'ui_click',1);a(LK0+1.36,'like_ding',1);a(LK0+LKD-.4,'whoosh',.45);
  return L.sort((x,y)=>x[0]-y[0])};
 
 </script></body></html>

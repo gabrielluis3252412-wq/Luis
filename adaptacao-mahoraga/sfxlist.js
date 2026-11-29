@@ -33,4 +33,6 @@ window.getSFX=()=>{const L=[],a=(t,k,v=1)=>L.push([+Math.max(0,t).toFixed(3),k,v
  a(117.0,'spin',.7);a(F_ATA+.1,'whiff',.8);a(120.4,'dizzy',.6);a(121.6,'thud',.9);a(122.2,'crowd_ooh',.6);a(123.5,'crowd_roar',.8);
  // 5) final
  rep(129.6,136.2,.85,'heart',.55);a(131.5,'stomp',.6);a(E_ADA+.35,'crowd_roar',1);a(E_ADA+.1,'shimmer',.8);
+ // 6) botao de like (faltando 10 s): entra, toque, "curtiu", sai
+ a(LK0+.03,'pop',1.5);a(LK0+1.30,'ui_click',1);a(LK0+1.36,'like_ding',1);a(LK0+LKD-.4,'whoosh',.45);
  return L.sort((x,y)=>x[0]-y[0])};

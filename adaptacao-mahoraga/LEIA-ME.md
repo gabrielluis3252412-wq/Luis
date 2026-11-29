@@ -95,6 +95,14 @@ anteriores. A profundidade de campo dos closes é feita renderizando o cenário 
 | Lutas | os refletores acendem um a um · ele entra no ringue tremendo · 1º combate: apanha e vê estrelas · close: **a roda começa a girar** · 2º: desvia de tudo em câmera lenta · 3º: jab, jab, direto, uppercut · os adversários desesperados com o treinador · **uma perna só · olhos fechados (acerta o poste) · tropeço fingido (cai de verdade) · pião (fica tonto e cai)** · todos no chão · órbita heroica (3º cabo) | ginásio |
 | Final | o campeão entra · close: "Como podemos derrotar alguém que aprende com tudo?" · o Cibito responde (boca na voz) · no "adaptar", o último "ka-chunk": **os oito cabos acendem**, onda de choque pelo ginásio, o campeão recua, a câmera abre e escurece | ginásio |
 
+**Botão de like (últimos 10 s).** Faltando 10 s para o fim (137,9 s a 142,9 s), um botão de like aparece embaixo,
+centralizado logo abaixo das legendas, e fica 5 s na tela. Ele é desenhado em vetor na camada de interface
+(`LIKE` no fim de `main.js`), então sai nítido em 4K e não treme com a câmera. Ele entra com um pulo e um brilho de vidro.
+Uma mãozinha de luva entra por baixo e toca no polegar, e o botão afunda. Uma onda vermelha se espalha a partir do toque,
+o polegar dá um salto e estouram corações, bolinhas douradas e brilhos. Ele fica vermelho e pulsando e sai encolhendo.
+Os sons são um "pop" na entrada, um clique no toque, um "plim-plim" subindo e um sopro na saída. O clique e o
+"plim-plim" são gerados sem ruído aleatório, então o resto da mixagem continua idêntico.
+
 ## Áudio (`audio.py`, `sfxlist.js`)
 - **Trilha original**, sintetizada no próprio script (nenhuma música de terceiros), em três climas:
   - **Escola:** ré menor, 92 bpm, pizzicato e celesta, curiosa e misteriosa. Cresce em cordas quando a roda aparece,
@@ -107,7 +115,7 @@ anteriores. A profundidade de campo dos closes é feita renderizando o cenário 
   brilho; maior nos giros principais e enorme no final), giz, papel, relógio acelerado, lápis, carimbo, "ohhh" da
   turma, tiro de largada, sino da última volta, passadas, torcida, "boing" dos passos gigantes, apito de deslizar,
   hélice, zigue-zague, fita, refletores, sino do ringue, socos, esquivas, passarinhos de tontura, "bonk" no poste,
-  pião, quedas e batimentos.
+  pião, quedas e batimentos, e no fim o pop, o clique e o "plim-plim" do botão de like.
 - Ambiências: ginásio, estádio, sala (passarinhos lá fora) e espaço mental. Tudo abaixa sob a voz, e a mixagem final
   é normalizada em −14 LUFS.
 

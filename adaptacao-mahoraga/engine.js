@@ -114,7 +114,7 @@ window.F=async gt=>{GT=gt;const sh=SH.find(s=>gt>=s.t0&&gt<s.t1)||SH[SH.length-1
   FX.WO=WO;const gw=WO.glow,a=WO.op;glow(cx,WO.cy,R*(1.7+.9*gw),'255,170,50',(.1+.32*gw)*a);glow(cx,WO.cy,R*(.9+.5*gw),'255,235,180',(.05+.3*gw)*a)}
  drawWheel($('WH'),WO);
  // efeitos
- $('FXS').innerHTML=armsTop+(FX.fxs||'');$('UI').innerHTML=FX.ui||'';
+ $('FXS').innerHTML=armsTop+(FX.fxs||'');$('UI').innerHTML=(FX.ui||'')+(window.LIKE?LIKE(gt):'');
  const c=OVC;c.clearRect(0,0,W,H);c.globalCompositeOperation='lighter';
  const gl=(x,y,r,col,al)=>{if(al<=0||r<=0)return;const q=c.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${col},${Math.min(1,al)})`);q.addColorStop(1,`rgba(${col},0)`);c.fillStyle=q;c.fillRect(x-r,y-r,2*r,2*r)};
  (FX.gl||[]).forEach(g=>gl(...g));

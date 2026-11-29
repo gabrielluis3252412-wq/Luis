@@ -133,6 +133,16 @@ def tinnitus():
     d = 2.4; n = int(d * SR); return norm(osc(7040, d) * bell(n) ** .4 * .5, .3)
 def pop():
     d = .13; n = int(d * SR); return norm(osc(np.linspace(380, 1000, n), d) * dec(n, 9) + .3 * filt(noise(n), lo=3000) * dec(n, 60), .7)
+def ui_click():  # toque no botao de like: clique curto (sem ruido aleatorio, para nao mexer no resto da mixagem)
+    d = .09; t = T(d); n = len(t)
+    return norm(osc(np.linspace(2600, 1500, n), d) * np.exp(-t * 90) + .6 * osc(np.linspace(900, 480, n), d, 'tri') * np.exp(-t * 60), 1.0)
+def like_ding():  # "curtiu!": dois toques subindo (mi, si) com eco curto, deterministico
+    out = np.zeros(int(1.2 * SR))
+    for k, (f, g) in enumerate(((1318.5, .75), (1975.5, 1.0))):
+        d = .9; t = T(d); s = (osc(f, d) + .35 * osc(2 * f, d) + .12 * osc(3 * f, d)) * np.exp(-t * 5) * np.minimum(1, t / .003) * g
+        o = int(k * .085 * SR); out[o:o + len(s)] += s[:len(out) - o]
+    e = int(.13 * SR); y = out.copy(); y[e:] += .25 * out[:-e]
+    return norm(y, .9)
 def question():
     d = .4; n = int(d * SR); return norm(osc(np.linspace(500, 900, n), d, 'tri') * dec(n, 5), .45)
 def ding():
