@@ -1,8 +1,8 @@
-// Renderiza os quadros em frames/ (JPEG). Uso: node render.js [processos=4] [fps=60] [escala=2] [inicio] [fim]
-// escala 2 = 3840x2160 (4K); o desenho e vetorial, entao sai nitido na resolucao final.
+// Renderiza os quadros em frames/ (JPEG). Uso: node render.js [processos=4] [fps=60] [escala=4/3] [inicio] [fim]
+// escala 1.3333 = 2560x1440 (2K); escala 2 = 3840x2160 (4K). O desenho e vetorial: sai nitido na resolucao final.
 // OUT=pasta node render.js ...  grava em outra pasta.
 const {chromium}=require('playwright'),fs=require('fs');
-const NW=+(process.argv[2]||4),FPS=+(process.argv[3]||60),D=+(process.argv[4]||2),A=process.argv[5],B=process.argv[6];
+const NW=+(process.argv[2]||4),FPS=+(process.argv[3]||60),D=+(process.argv[4]||4/3),A=process.argv[5],B=process.argv[6];
 const OUT=process.env.OUT||__dirname+'/frames';fs.mkdirSync(OUT,{recursive:true});
 const ARGS=['--run-all-compositor-stages-before-draw'];
 const VW=1920,VH=1080;

@@ -1,6 +1,6 @@
 # E se você tivesse os clones das sombras na vida real? — Animação de 15 min (16:9)
 
-Vídeo horizontal para o YouTube tradicional: **3840 × 2160 (4K), 60 fps, ~15 min 13 s, H.264 + AAC**. É o
+Vídeo horizontal para o YouTube tradicional: **2560 × 1440 (2K), 60 fps, ~15 min 13 s, H.264 + AAC**. É o
 mesmo projeto "Histórias IA": o **Cibito** é o protagonista ("você"), e os clones são cópias idênticas dele.
 
 > **Duração:** o prompt pedia ~12 minutos, mas as duas narrações enviadas somam 14 min 55 s de fala
@@ -18,7 +18,7 @@ Cibito** com orelhas, focinho e franja no lugar em qualquer ângulo.
   cozinhar, beber café, celular, tablet, prancheta, caixa, cesto, lupa, cartões de vocabulário, apontar, acenar,
   comemorar, espreguiçar, andar (de perfil e de 3/4), sentar à mesa e no sofá. Os objetos ficam nas mãos (`fx.js`).
 - Os personagens recebem a luz de cada cenário na própria cor (sem filtros de camada), por isso o render ficou
-  rápido em 4K.
+  rápido.
 
 ## Pesquisa: Kage Bunshin no Jutsu (o que foi respeitado)
 - **Clones físicos e independentes:** não são ilusões (como o Bunshin comum); andam, falam, pensam e trabalham.
@@ -84,11 +84,11 @@ girando, janela do quarto clareando, nascer e pôr do sol no terraço.
 ```
 python3 transcrever.py audio/narracao-parte1.mp3 MODELO audio/parte1.json   # (e parte2) tempos das palavras
 python3 roteiro.py                  # linha do tempo -> roteiro.js, env.js, audio/narracao.wav
-node plates.js qto qtoN ...         # cenarios 3D em 4224x2376;  python3 variantes.py (desfoque)
+node plates.js --ss 3 --out 6336x3564 qto qtoN ...   # cenarios 3D;  python3 variantes.py (desfoque)
 node build.js                       # monta story.html
-node pvt.js 12.5 40 300             # previa de quadros -> pvt.jpg (--hd = 4K)
+node pvt.js 12.5 40 300             # previa de quadros -> pvt.jpg (--hd = 2K)
 node sfxexport.js && python3 audio.py   # efeitos + trilha + mixagem -> audio/mix_final.wav
-./fazer_trechos.sh $(seq 0 30)      # 31 trechos de 30 s em 4K 60 fps (render + H.264)
+./fazer_trechos.sh $(seq 0 30)      # 31 trechos de 30 s em 2K 60 fps (render + H.264)
 ./exportar.sh                       # junta os trechos + audio -> MP4 final
 ```
 Arquivos: `main.js` … `main4.js` (os 160 planos), `cenas.js` (poses, câmera presa ao personagem, gráficos),
