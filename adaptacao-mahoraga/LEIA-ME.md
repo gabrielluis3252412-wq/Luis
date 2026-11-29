@@ -63,6 +63,14 @@ de cima vê-se o tampo). Fica idêntica em todas as cenas e o giro é contínuo 
 - Sombra própria do tronco, da cabeça e do cabelo **recortada pela própria forma** (não vaza para fora do corpo) e
   contorno desenhado por cima. Braço e antebraço são ordenados separadamente na profundidade (mão atrás da cabeça
   fica atrás da cabeça).
+- **Sentados de verdade na cadeira.** As cadeiras da sala foram feitas na medida dos alunos: assento a 31,5 cm, a
+  altura em que fica o quadril com os pés no chão (antes era 47 cm, cadeira de adulto, e o quadril ficava 15 cm
+  abaixo do assento). O encosto agora fica preso nos pés de trás. Como os personagens são 2D, quando a câmera está
+  atrás de um aluno a cena desenha por cima dele os móveis que estão mais perto da câmera do que ele: o encosto
+  cobre as costas, o assento esconde as pernas e a carteira da fileira de trás esconde os pés. Antes eles pareciam
+  flutuar na frente da cadeira. Isso é feito com a silhueta de cada personagem (pernas, braços, tronco, cabeça) e a
+  profundidade real de cada parte do corpo, então as mãos em cima da carteira continuam aparecendo e um aluno na
+  frente de outro não é coberto por engano.
 - **Cibito** com o capuz original, em quatro figurinos: escola, corrida (regata e número 8), luta (shorts e
   luvas pretas com dourado) e casual.
 - Elenco original: professor, 10 alunos, 6 corredores (regatas, números de peito, tênis) e 8 lutadores (luvas,

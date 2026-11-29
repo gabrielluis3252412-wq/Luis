@@ -35,6 +35,17 @@ const HM=1.62/396; // metros por unidade do personagem
 function placeChars(){const out=[];for(const c of CHL){const d=CD[c.key];const y=c.y||0;const p=pj(c.x,y,c.z);if(p[2]<=.05)continue;
   const ku=(c.sc||1)*(d.h||1)*HM*960/(Math.tan(CAM.fov*D2R/2)*p[2]);let yaw=c.yaw;if(yaw==null){const dir=c.dir||[Math.sin((c.ang||0)*D2R),Math.cos((c.ang||0)*D2R)];yaw=yawOf([c.x,y,c.z],dir)}
   out.push({...c,p,ku,yaw:yaw+(c.dyaw||0)})}return out}
+// silhueta aproximada do personagem desenhado por ultimo (RIGOUT): capsulas de pernas, pes, bracos, tronco e cabeca, em tela.
+// Cada vertice leva a profundidade REAL da junta (posicao 3D do esqueleto no mundo), nao a do pe: com a camera alta olhando
+// para baixo, as maos em cima da carteira continuam na frente dela. Puxado 5 cm para a camera (contato mao/mesa).
+const silOf=(c,bu)=>{const Q=RIGOUT.Q,hd=RIGOUT.head,k=c.ku,s=(c.sc||1)*(CD[c.key].h||1)*HM,y0=c.y||0;
+ const v=norm([CAM.eye[0]-c.x,0,CAM.eye[2]-c.z]),r=norm([CAMR[0],0,CAMR[2]]);
+ const W=q=>pj(c.x+(r[0]*q[0]+v[0]*q[2])*s,y0-q[1]*s,c.z+(r[2]*q[0]+v[2]*q[2])*s)[2]-.05,P=q=>[c.p[0]+q[0]*k,c.p[1]+q[1]*k],out=[];
+ const cap=(qa,qb,ra,rb)=>{const a=P(qa),b=P(qb),wa=W(qa),wb=W(qb);ra=(ra+4)*k;rb=(rb+4)*k;const th=Math.atan2(b[1]-a[1],b[0]-a[0]),pts=[];
+  for(let i=0;i<=8;i++){const t=th-Math.PI/2+i/8*Math.PI;pts.push([b[0]+Math.cos(t)*rb,b[1]+Math.sin(t)*rb,wb])}
+  for(let i=0;i<=8;i++){const t=th+Math.PI/2+i/8*Math.PI;pts.push([a[0]+Math.cos(t)*ra,a[1]+Math.sin(t)*ra,wa])}out.push(pts)};
+ ['L','R'].forEach(s=>{cap(Q['H'+s],Q['K'+s],17.5*bu,13.5*bu);cap(Q['K'+s],Q['A'+s],13.5*bu,10.5*bu);cap(Q['A'+s],Q['T'+s],11,11);cap(Q['S'+s],Q['E'+s],14.5*bu,13*bu);cap(Q['E'+s],Q['W'+s],11*bu,14*bu)});
+ cap(Q.P,Q.N,34*bu,52*bu);cap(Q.N,[hd[0],hd[1],Q.HD[2]],11,hd[2]*1.3);return out};
 // cabeca do protagonista na tela (para efeitos presos a ela), calculada da pose atual
 const HEADP=()=>{const c=CHL.find(c=>c.hero&&!c.ghost);if(!c)return null;const d=CD[c.key],p=pj(c.x,c.y||0,c.z);if(p[2]<=.05)return null;const ku=(c.sc||1)*(d.h||1)*HM*960/(Math.tan(CAM.fov*D2R/2)*p[2]);
  let yaw=c.yaw;if(yaw==null){const dir=c.dir||[Math.sin((c.ang||0)*D2R),Math.cos((c.ang||0)*D2R)];yaw=yawOf([c.x,c.y||0,c.z],dir)}yaw=(yaw+(c.dyaw||0))*D2R;const J=solve(fillP(c.pose||{})),h=J.HD;
@@ -82,21 +93,22 @@ window.F=async gt=>{GT=gt;const sh=SH.find(s=>gt>=s.t0&&gt<s.t1)||SH[SH.length-1
  const cm=CAM;
  // resolucao do cenario (menor = desfoque de profundidade de campo)
  const k3=FX.res||sh.res||G3S;setRes(k3);
- if(!GA){GA=mkGL($('G3A'));GB=mkGL($('G3B'))}
+ if(!GA){GA=mkGL($('G3A'));GB=mkGL($('G3B'),true,true)}
  const fg=FX.fg||sh.fg||null,o3={T:gt,crowd:FX.crowd??sh.crowd??.3,fg,beam:FX.beam,L:FX.L,ka:FX.ka,kb:FX.kb,sunc:FX.sunc,fogd:FX.fogd,skip:FX.skip||sh.skip};
  drawSet(GA,S,sh.set,VPm,cm.eye,o3);
  if(sh.set=='rin'&&FX.beams==null&&!sh.nobeam)FX.beams=RING.lamps.map(([x,y,z])=>[[x,y,z],[x*.12,RING.P,z*.12],.25,1.9,'255,240,215',.07*(FX.beam??1)]);
  if(sh.set=='sala'&&FX.beams==null)FX.beams=[-2.5,.2,2.9].map(z=>[[-4.6,2.3,z],[-1.2,0,z+.9],.8,1.0,'255,225,160',.07]);
  if(sh.set=='rin'||sh.set=='est'){const lm=sh.set=='rin'?RING.lamps:[[-72,45,-66],[72,45,-66],[-72,45,66],[72,45,66]];lm.forEach(([x,y,z])=>{const p=pj(x,y,z);if(p[2]>0&&p[0]>-200&&p[0]<1280&&p[1]>-200&&p[1]<2100)glow(p[0],p[1],(sh.set=='rin'?2.2:60)*960/Math.tan(CAM.fov*D2R/2)/p[2],'255,245,220',.45)})}
- if(fg){$('G3B').style.display='';drawSet(GB,S,sh.set,VPm,cm.eye,{...o3,lay:'B'})}else $('G3B').style.display='none';
  // personagens
  setLite({...LITS[sh.set],...(FX.lite||{})});
  const L=placeChars().sort((a,b)=>b.p[2]-a.p[2]);let hero=L.find(c=>c.hero&&!c.ghost),back='',front='',shd='',clips='',armsTop='';
- const heroZ=hero?hero.p[2]:-1;let headS=null;
+ const heroZ=hero?hero.p[2]:-1;let headS=null;const occ=[];
  L.forEach((c,i)=>{if(c.op!=null&&c.op<=0.01)return;
   if(!c.nosh&&!c.ghost)shd+=shadowSVG(c.x,c.sy0??(c.y||0),c.z,(c.shr||.42)*(CD[c.key].build||1),(c.sha||.45)*(c.op??1));
   if(c.ghost)setLite({...LITS[sh.set],...(FX.lite||{}),tint:c.ghost,tk:.75,ri:0});
   const svg=charSVG(c.key,{pose:c.pose,yaw:c.yaw,face:c.ex,outfit:c.outfit,hold:c.hold,hat:c.hat});
+  // silhueta de cada personagem para as oclusoes (camada B). "act": a camera esta atras da pessoa e ela aceita oclusao (c.occ)
+  if(!c.ghost&&(c.op??1)>.99&&!c.rot&&!c.flipY){const a=(c.ang||0)*D2R,act=!!c.occ&&(cm.eye[0]-c.x)*sn(a)+(cm.eye[2]-c.z)*cs(a)<-.3;occ.push({act,g:c.occ||[],sil:silOf(c,CD[c.key].build||1)})}
   if(c.ghost)setLite({...LITS[sh.set],...(FX.lite||{})});
   let tr=`translate(${f1(c.p[0])} ${f1(c.p[1])}) scale(${c.ku.toFixed(4)}${c.flipY?' -1':''})`;if(c.rot)tr+=` rotate(${f1(c.rot)} 0 ${f1(-(c.rotY??200))})`;
   if(c.hero&&!c.ghost){const h=RIGOUT.head;const a=(c.rot||0)*D2R;headS=[c.p[0]+(h[0]*cs(a)-(h[1]+(c.rotY??200))*sn(a))*c.ku,c.p[1]+((h[0]*sn(a)+(h[1]+(c.rotY??200))*cs(a))-(c.rotY??200))*c.ku,h[2]*c.ku]}
@@ -104,6 +116,8 @@ window.F=async gt=>{GT=gt;const sh=SH.find(s=>gt>=s.t0&&gt<s.t1)||SH[SH.length-1
   if(c.clipY!=null){clips+=`<clipPath id="cp${i}"><rect x="-2000" y="-4000" width="6000" height="${f1(4000+c.clipY)}"/></clipPath>`;g=`<g clip-path="url(#cp${i})">${g}</g>`}
   if(c.armsTop)armsTop+=`<g transform="${tr}" opacity="${(c.op??1).toFixed(3)}">${charSVG(c.key,{pose:c.pose,yaw:c.yaw,face:c.ex,outfit:c.outfit,hold:c.hold,only:'arms'})}</g>`;
   if(hero&&c.p[2]<heroZ-.05&&!c.back)front+=g;else back+=g});
+ // cenario na frente dos personagens (camada B): objetos fg do plano + oclusores de cada personagem
+ if(fg||occ.some(q=>q.act)){$('G3B').style.display='';drawSet(GB,S,sh.set,VPm,cm.eye,{...o3,lay:'B',occ})}else $('G3B').style.display='none';
  $('SVA').innerHTML=`<defs><radialGradient id="shd"><stop offset="0" stop-color="#05020a" stop-opacity=".85"/><stop offset=".6" stop-color="#05020a" stop-opacity=".45"/><stop offset="1" stop-color="#05020a" stop-opacity="0"/></radialGradient>${clips}</defs>`+(FX.fxb||'')+shd+back;
  $('SVB').innerHTML=`<defs>${clips}</defs>`+front;
  // roda

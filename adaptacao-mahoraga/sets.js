@@ -55,11 +55,12 @@ CUR='sala';{
  Cy(1.25,.8,-3.15,.07,.09,.04,{col:[.35,.25,.15]});Sp(1.25,1.02,-3.15,.17,{col:[.2,.5,.85],spec:.6});Sp(1.25,1.06,-3.05,.08,{col:[.3,.7,.3]});Sp(1.75,.81,-2.85,.06,{col:[.85,.1,.15],spec:.7});
  Bx(1.7,.775,-2.9,.5,.01,.35,{col:[.97,.97,.95]});
  // carteiras e cadeiras (4 colunas x 4 fileiras); posicoes exportadas para os personagens
+ // cadeira na medida dos alunos: assento a 31,5 cm (onde fica o quadril com os pes no chao), encosto preso nos pes de tras
  window.DESK=[];const CX=[-2.55,-.85,.85,2.55],RZs=[-1.7,-.25,1.2,2.65];
  const CH=[[.95,.55,.15],[.2,.55,.75],[.85,.3,.3],[.3,.65,.4]];
  RZs.forEach((z,ri)=>CX.forEach((x,ci)=>{const di=DESK.length,gd={grp:'desk'+di},gc={grp:'chair'+di};DESK.push([x,z]);Bx(x,.74,z,.74,.04,.5,{mode:3,col:[.78,.55,.32],spec:.35,...gd});Bx(x,.62,z-.02,.68,.18,.44,{col:[.45,.45,.5],...gd});
   [[-.33,-.2],[.33,-.2],[-.33,.2],[.33,.2]].forEach(([dx,dz])=>Cy(x+dx,.36,z+dz,.018,.018,.72,{col:[.55,.55,.6],spec:.7,...gd}));
-  const c=CH[(ri+ci)%4];Bx(x,.45,z+.5,.42,.04,.4,{col:c,spec:.3,...gc});Bx(x,.75,z+.7,.42,.36,.04,{col:c,spec:.3,...gc});[[-.18,.32],[.18,.32],[-.18,.68],[.18,.68]].forEach(([dx,dz])=>Cy(x+dx,.22,z+dz,.015,.015,.45,{col:[.55,.55,.6],spec:.7,...gc}));
+  const c=CH[(ri+ci)%4];Bx(x,.295,z+.5,.42,.04,.4,{col:c,spec:.3,...gc});Bx(x,.56,z+.7,.42,.3,.04,{col:c,spec:.3,...gc});[[-.18,.32,.275],[.18,.32,.275],[-.18,.68,.7],[.18,.68,.7]].forEach(([dx,dz,h])=>Cy(x+dx,h/2,z+dz,.015,.015,h,{col:[.55,.55,.6],spec:.7,...gc}));
   Sh(x,.003,z+.2,.55,.55,.35)}));
  // parede da direita: porta, cartazes, armario; fundo: mural, estante, planta
  Bx(4.58,1.05,-3.1,.06,2.1,1.0,{mode:3,col:[.55,.32,.16]});Sp(4.53,1.0,-2.75,.04,{col:[.9,.8,.3],spec:.9});Bx(4.56,1.75,-3.1,.03,.4,.5,{mode:17,emis:[.8,0,0]});
@@ -147,6 +148,10 @@ closeSet('rin');
 CUR='mente';{Pl(0,0,0,400,400,{mode:23,emis:[1.2,0,0]});
  SETS.mente={L:[[0,4,0,1,.75,.3],[0,1,4,.5,.4,.2],[0,1,-4,.3,.2,.5],[4,2,0,.3,.2,.1],[-4,2,0,.3,.2,.1]],ka:[.5,.4,.6],kb:[.2,.12,.1],sun:[0,1,0],sunc:[.3,.25,.2],fogc:[.02,.01,.04],fogd:.0025,near:.1,far:300,clear:[.02,.01,.04]}}
 closeSet('mente');
+// programa minimo para a silhueta dos personagens (so profundidade e estencil)
+function silProg(g){const sh=(t,src)=>{const x=g.createShader(t);g.shaderSource(x,src);g.compileShader(x);return x},p=g.createProgram();
+ g.attachShader(p,sh(g.VERTEX_SHADER,'attribute vec3 p;void main(){gl_Position=vec4(p,1.);}'));g.attachShader(p,sh(g.FRAGMENT_SHADER,'precision mediump float;void main(){gl_FragColor=vec4(0.);}'));
+ g.bindAttribLocation(p,0,'p');g.linkProgram(p);return{p,l:0,b:g.createBuffer()}}
 // ---------- desenho de um cenario com uma camera (camada A = fundo; B = objetos na frente dos personagens) ----------
 let FUID=0;
 function drawSet(G,S,n,VP,eye,o={}){const g=G.g,lay=o.lay||'A';g.viewport(0,0,g.drawingBufferWidth,g.drawingBufferHeight);const c=S.clear;
@@ -156,7 +161,23 @@ function drawSet(G,S,n,VP,eye,o={}){const g=G.g,lay=o.lay||'A';g.viewport(0,0,g.
  const fg=o.fg||(()=>false),list=OB.filter(x=>x.set==n&&(lay=='A'?!fg(x):fg(x))&&!(o.skip&&o.skip(x)));const tr=x=>x.mode==5||x.mode==6||x.mode==9;
  const ord=[...list.filter(x=>!tr(x)).sort((a,b)=>a.mode-b.mode),...list.filter(x=>tr(x))];let cur=-1,P=null;
  g.blendFuncSeparate(g.ONE,g.ONE_MINUS_SRC_ALPHA,g.ONE,g.ONE_MINUS_SRC_ALPHA);
- for(const x of ord){if(x.mode!==cur){cur=x.mode;P=use(G,cur,FU)}const u=P.u,b=bufs(G,x.g);g.bindBuffer(g.ARRAY_BUFFER,b.pb);g.enableVertexAttribArray(P.pl);g.vertexAttribPointer(P.pl,3,g.FLOAT,false,0,0);g.bindBuffer(g.ARRAY_BUFFER,b.nb);g.enableVertexAttribArray(P.nl);g.vertexAttribPointer(P.nl,3,g.FLOAT,false,0,0);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,b.ib);
+ // camada B: antes, os "oclusores". Cada personagem entra como silhueta (capsulas dos membros, tronco e cabeca) no plano
+ // de profundidade dele; o mais perto da camera vence em cada pixel. Depois os moveis sao desenhados so onde o personagem
+ // mais perto e um que aceita oclusao (estencil 1) e so as partes mais perto da camera que o plano dele: o encosto cobre as
+ // costas, a carteira da fileira de tras esconde as pernas — e um aluno na frente de outro nao e coberto por engano.
+ if(o.occ&&o.occ.some(q=>q.act)){const n0=S.near,f0=S.far,m10=(f0+n0)/(n0-f0),m14=2*f0*n0/(n0-f0),SP=G.sil||(G.sil=silProg(g));
+  g.useProgram(SP.p);cur=-1;g.clearStencil(0);g.clear(g.STENCIL_BUFFER_BIT);g.enable(g.STENCIL_TEST);g.colorMask(false,false,false,false);g.depthMask(true);g.stencilOp(g.KEEP,g.KEEP,g.REPLACE);
+  for(let i=0;i<8;i++)g.disableVertexAttribArray(i);
+  const Z=w=>Math.min(.9999,Math.max(-1,m14/Math.max(n0*1.01,w)-m10));
+  for(const q of o.occ){const v=[];
+   for(const pts of q.sil){const c0=pts[0];for(let i=1;i<pts.length-1;i++)v.push(c0,pts[i],pts[i+1])}
+   const f=new Float32Array(v.length*3);v.forEach((p,j)=>{f[j*3]=p[0]/1080*2-1;f[j*3+1]=1-p[1]/1920*2;f[j*3+2]=Z(p[2])});
+   g.stencilFunc(g.ALWAYS,q.act?1:2,255);g.bindBuffer(g.ARRAY_BUFFER,SP.b);g.bufferData(g.ARRAY_BUFFER,f,g.STREAM_DRAW);g.enableVertexAttribArray(SP.l);g.vertexAttribPointer(SP.l,3,g.FLOAT,false,0,0);g.drawArrays(g.TRIANGLES,0,f.length/3)}
+  g.disableVertexAttribArray(SP.l);g.colorMask(true,true,true,true);g.stencilFunc(g.EQUAL,1,255);g.stencilOp(g.KEEP,g.KEEP,g.KEEP);
+  const gs=new Set(o.occ.filter(q=>q.act).flatMap(q=>q.g));for(const x of OB.filter(x=>x.set==n&&gs.has(x.grp)&&!tr(x)).sort((a,b)=>a.mode-b.mode))draw1(x);
+  g.disable(g.STENCIL_TEST);g.clear(g.DEPTH_BUFFER_BIT)}
+ for(const x of ord)draw1(x);
+ function draw1(x){if(x.mode!==cur){cur=x.mode;P=use(G,cur,FU)}const u=P.u,b=bufs(G,x.g);g.bindBuffer(g.ARRAY_BUFFER,b.pb);g.enableVertexAttribArray(P.pl);g.vertexAttribPointer(P.pl,3,g.FLOAT,false,0,0);g.bindBuffer(g.ARRAY_BUFFER,b.nb);g.enableVertexAttribArray(P.nl);g.vertexAttribPointer(P.nl,3,g.FLOAT,false,0,0);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,b.ib);
   const m=x.anim?x.anim(o.T||0):x.m;let pc=x.pc;if(x.dyn=='crowd')pc=[o.crowd||0,x.pc[1],x.pc[2]];
   g.uniformMatrix4fv(u.M,false,m);g.uniform3fv(u.col,x.col);g.uniform3fv(u.emis,x.emis);g.uniform3fv(u.pc,pc);g.uniform1f(u.spec,x.spec);g.uniform1f(u.alpha,x.alpha*(tr(x)?(o.beam??1):1));g.uniform1f(u.glo,0);
   g.depthMask(!tr(x));g.drawElements(g.TRIANGLES,b.c,b.big?g.UNSIGNED_INT:g.UNSIGNED_SHORT,0)}}

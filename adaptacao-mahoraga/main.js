@@ -51,11 +51,13 @@ const PENCIL=a=>(W,E)=>{const an=Math.atan2(W[1]-E[1],W[0]-E[0])*180/Math.PI+(a|
 const PAPERH=(W,E)=>{const an=Math.atan2(W[1]-E[1],W[0]-E[0])*180/Math.PI;return`<g transform="translate(${f1(W[0])} ${f1(W[1])}) rotate(${f1(an-90)})"><rect x="-38" y="-6" width="76" height="98" fill="#fbfbf6" stroke="${INK}" stroke-width="3"/><path d="M-26 14H26M-26 30H26M-26 46H18M-26 62H22" stroke="#99a" stroke-width="3"/></g>`};
 const STACK=(W,E)=>`<g transform="translate(${f1(W[0])} ${f1(W[1]-10)})">${[0,1,2,3].map(i=>`<rect x="${-42+i}" y="${-14-i*5}" width="84" height="18" fill="#fbfbf6" stroke="${INK}" stroke-width="2.5"/>`).join('')}</g>`;
 // ---------- SALA: quem senta onde ----------
+// moveis que podem passar na frente de quem esta sentado (cadeira propria, carteira e cadeira da fileira de tras)
+const FURN=[...Array(16).keys()].flatMap(i=>['desk'+i,'chair'+i]);
 const SEAT={0:'AL5',2:'AL2',3:'AL6',4:'AL3',6:'AL1',7:'AL4',9:'CIB',10:'AL7',11:'AL8',12:'AL9',14:'AL10'};const CIBD=9;
 const studentPose=(i,t,k)=>{const b=PO.sit(t,i);if(k=='write')return{...b,shf:[40,55+6*sn(t*9+i)],el:[60,70+10*sn(t*7+i)],ain:[20,30],hnod:14};if(k=='think')return{...b,shf:[40,-20],sab:[6,160],el:[60,200],ain:[18,40],tilt:-6};return b};
 const CLASS=(t,o={})=>{for(const i in SEAT){const k=SEAT[i];if(k=='CIB'&&o.nocib)continue;const [x,z]=DESK[i];const strug=(i*7)%3;
   C(k,{x,z:z+.47,y:0,ang:180,pose:o.pose?.(+i,t)||studentPose(+i,t,strug==0?'write':strug==1?'think':'sit'),ex:o.ex?.(+i,t)||{e:strug==1?'n':'d',m:strug==2?'w':'f',b:'w',ly:.6,sweat:strug==1?1:0},outfit:k=='CIB'?CIBO.escola:null,hero:k=='CIB',
-   hold:k!='CIB'&&strug==0?[null,PENCIL()]:null,nosh:1,...(o.each?o.each(+i,k):{})})}};
+   hold:k!='CIB'&&strug==0?[null,PENCIL()]:null,nosh:1,occ:FURN,...(o.each?o.each(+i,k):{})})}};
 const fgDesk=ids=>o=>ids.some(i=>o.grp=='desk'+i);
 // =====================================================================
 //  ATO 0 — GANCHO (a roda surge e gira; o golpe passa direto)

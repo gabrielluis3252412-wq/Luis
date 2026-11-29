@@ -84,7 +84,7 @@ if(mode==9.){al=alpha*(.5+.8*pow(1.-max(dot(N,V),0.),2.));}
 gl_FragColor=vec4(L*al,al);}`;
 const UNI=['M','VP','col','emis','cam','pc','LP','LC','ka','kb','sunD','sunC','fogc','fogd','spec','alpha','T','glo'];
 // um programa por material (o shader e especializado: "mode" vira constante e os desvios somem na compilacao)
-function mkGL(cv,aa=true){const g=cv.getContext('webgl',{antialias:aa,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});g.getExtension('OES_standard_derivatives');g.getExtension('OES_element_index_uint');return{g,P:{},ca:new Map()}}
+function mkGL(cv,aa=true,st=false){const g=cv.getContext('webgl',{antialias:aa,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true,stencil:st});g.getExtension('OES_standard_derivatives');g.getExtension('OES_element_index_uint');return{g,P:{},ca:new Map()}}
 function prog(G,m){let P=G.P[m];if(P)return P;const g=G.g;const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw g.getShaderInfoLog(o);return o};
  const src=FS.replace('precision highp float;','precision highp float;const float mode='+m.toFixed(1)+';');const pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,VS));g.attachShader(pr,sh(g.FRAGMENT_SHADER,src));g.linkProgram(pr);
  const u={};UNI.forEach(k=>u[k]=g.getUniformLocation(pr,k));P=G.P[m]={pr,u,pl:g.getAttribLocation(pr,'p'),nl:g.getAttribLocation(pr,'n')};return P}
