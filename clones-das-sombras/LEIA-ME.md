@@ -7,6 +7,23 @@ mesmo projeto "Histórias IA": o **Cibito** é o protagonista ("você"), e os cl
 > (8 min 3 s + 6 min 52 s). Nada foi cortado nem acelerado: o vídeo acompanha a narração, com ~9 s de abertura
 > sem voz (o gancho) e ~8 s de encerramento.
 
+## O vídeo final
+Está em **`partes/`**: o filme inteiro em 10 pedaços de até 93 MB cada, porque o GitHub não aceita arquivos acima de 100 MB.
+Para ter o arquivo único, rode `./juntar.sh` (une os pedaços sem recodificar, ~2 s) e use `clones-das-sombras-2k.mp4`.
+Os pedaços também tocam sozinhos, em ordem (`parte00` … `parte09`).
+
+| | |
+|---|---|
+| Resolução | 2560 × 1440 (2K), 16:9 |
+| Quadros | 60 fps, 54 803 quadros |
+| Duração | 15 min 13 s (913,4 s) |
+| Vídeo | H.264 High, CRF 18, BT.709, ~6,2 Mbit/s |
+| Áudio | AAC 192 kbit/s, 48 kHz, estéreo |
+| Tamanho | 730 MB |
+
+Conferido no arquivo final: todos os 31 trechos com o número exato de quadros, emendas de 30 em 30 s sem salto,
+`juntar.sh` reconstrói o mesmo vídeo (54 803 quadros).
+
 ## Personagens (iguais à folha enviada)
 Os personagens usam o **`rig.js` do projeto Mahoraga, sem alteração no desenho** (copiado em `rigpack.js`, dentro
 de um escopo próprio). É o mesmo boneco das folhas de rotação que você mandou: esqueleto 3D projetado (braço e
