@@ -4,6 +4,8 @@
 //  - piso, parapeito e fachada da torre: geometria 3D; ladrilhos/janelas procedurais em resolucao total,
 //    iluminados pelos mapas de luz do Cycles (ter_*_piso.png vista de cima, ter_*_mur.png face interna).
 //  As tres luzes (noite hr 0, fim de tarde hr .5, dia hr .8) se misturam conforme a hora do plano.
+//  Linhas finas procedurais (juntas, bordas, janelas) sao suavizadas pelo tamanho do pixel (fwidth): com a camera girando,
+//  degraus secos (step) cintilavam de um quadro para o outro.
 // =====================================================================
 const TER={R:9,Ro:9.3,H:.7,G:-90,S:19.0,LAT:[-62,38]};
 TER.bulbs=(()=>{const P=[],n=12;for(let i=0;i<n;i++){const a=i/n*6.283185307+.13;P.push([Math.cos(a)*(TER.R-.15),Math.sin(a)*(TER.R-.15)])}
@@ -43,20 +45,22 @@ void main(){vec3 col;
   vec3 alb;
   if(kind==0){vec2 g=wp.xz/.6;vec2 id=floor(g),f=fract(g);vec2 dd=min(f,1.-f);float e=min(dd.x,dd.y);float aa=fwidth(e)*1.2;
    float gr=1.-smoothstep(.018,.018+aa,e);float h=h21(id);float n=fbm(wp.xz*2.3);float st=smoothstep(.55,.8,fbm(wp.xz*.35+7.));
-   alb=mix(vec3(.5,.49,.5),vec3(.56,.55,.56),step(.5,h))*(1.-.1*step(.5,st));alb=mix(alb,vec3(.3,.27,.33),gr);}
+   alb=mix(vec3(.5,.49,.5),vec3(.56,.55,.56),step(.5,h))*(1.-.1*smoothstep(.4,.6,st));alb=mix(alb,vec3(.3,.27,.33),gr);}
   else alb=vec3(.62,.6,.57)*(.9+.2*fbm(wp.xz*4.));
   L=mix(L,floor(L*3.+.5)/3.,.75);
-  if(kind==2){float r=length(wp.xz);float e=min(abs(r-${TER.R.toFixed(2)}),abs(r-${TER.Ro.toFixed(2)}));alb*=mix(.18,1.,smoothstep(.012,.03,e));}
+  if(kind==2){float r=length(wp.xz);float e=min(abs(r-${TER.R.toFixed(2)}),abs(r-${TER.Ro.toFixed(2)}));float fw=fwidth(e);alb*=mix(.18,1.,smoothstep(.012-fw,.03+fw,e));}
   col=s2l(alb)*L;}
  else if(kind==1){ // face interna do parapeito
   float lon=atan(wp.x,-wp.z);float lat=degrees(atan((wp.y-.35)/${TER.R.toFixed(1)}));vec2 t=vec2(.5+lon/6.2831853,(4.-lat)/8.);
   vec3 L=s2l(tri(M0,M1,M2,t).rgb)*2.;float n=fbm(vec2(lon*40.,wp.y*6.));
-  vec3 alb=vec3(.58,.56,.54)*(.94+.12*n);float j=step(.985,fract(lon*${(TER.R*2*Math.PI/1.2).toFixed(2)}/6.2831853));alb*=1.-.6*j;
-  alb*=mix(.18,1.,smoothstep(.0,.025,abs(wp.y-${TER.H.toFixed(2)})))*mix(.25,1.,smoothstep(.0,.02,wp.y));
+  vec3 alb=vec3(.58,.56,.54)*(.94+.12*n);float jx=lon*${(TER.R*2*Math.PI/1.2).toFixed(2)}/6.2831853,jw=fwidth(jx),jd=abs(fract(jx-.4925)-.5);float j=(1.-smoothstep(.0075-jw,.0075+jw,jd))*min(1.,.0075/max(jw,1e-5));alb*=1.-.6*j;
+  float yw=fwidth(wp.y);alb*=mix(.18,1.,smoothstep(-yw,.025+yw,abs(wp.y-${TER.H.toFixed(2)})))*mix(.25,1.,smoothstep(-yw,.02+yw,wp.y));
   L=mix(L,floor(L*3.+.5)/3.,.75);col=s2l(alb)*L;}
  else { // fachada da torre (por fora) com janelas
   float lon=atan(wp.x,-wp.z);float u=lon*${TER.Ro.toFixed(2)}/2.6,v=(wp.y-.4)/3.2;vec2 id=floor(vec2(u,v)),f=fract(vec2(u,v));
-  float m=step(abs(f.x-.5),.3)*step(abs(f.y-.45),.3)*step(wp.y,-1.);float on=step(h21(id+3.),.45);
+  vec2 w2=fwidth(vec2(u,v));float fy=fwidth(wp.y);
+  float m=(1.-smoothstep(.3-w2.x,.3+w2.x,abs(f.x-.5)))*(1.-smoothstep(.3-w2.y,.3+w2.y,abs(f.y-.45)))*(1.-smoothstep(-1.-fy,-1.+fy,wp.y));float on=step(h21(id+3.),.45);
+  float far=smoothstep(.3,.6,max(w2.x,w2.y));m=mix(m,.36*(1.-smoothstep(-1.-fy,-1.+fy,wp.y)),far);on=mix(on,.45,far);  // janelas menores que ~2 px: viram a media (sem cintilar)
   vec3 alb=vec3(.5,.48,.46)*(.85+.3*fbm(vec2(lon*30.,wp.y*.3)));
   col=s2l(mix(alb,vec3(.06,.08,.12),m))*amb+m*on*win*vec3(1.,.72,.4);}
  o=vec4(l2s(tm(col*expo)),1.);}`);

@@ -115,13 +115,24 @@ function solve(p){const L=SK,hy=L.ank+L.th+L.sh+(p.y||0),P=[p.x||0,hy,0];
 // ---------- desenho ----------
 const f1=v=>(+v).toFixed(1);
 // capsula entre dois pontos de tela (contorno fino + cor + luz/sombra laterais)
-function caps(a,b,w0,w1,c,o={}){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1e-3,nx=-dy/L,ny=dx/L;const ld=LITE.ld,sg=Math.sign(nx*ld[0]+ny*ld[1])||1;
+// lado da luz sem pulo: quando o membro fica alinhado com a luz (n.luz perto de 0), sombra/brilho/contorno somem
+// suavemente antes de trocar de lado (antes trocavam de lado num quadro so: as mangas e calcas "piscavam")
+const sfade=v=>{const x=Math.min(1,Math.abs(v)/.3);return x*x*(3-2*x)};
+const op2=v=>(+v).toFixed(2);
+// ordem de desenho estavel: a profundidade so muda a ordem quando a diferenca passa de m; dentro disso fica a ordem de
+// prioridade pr(i) (ordem natural, ou a do quadro anterior). Kahn com prioridade: sempre a mesma resposta, sem ciclos.
+function zsort(z,pr,m){const n=z.length,deg=new Array(n).fill(0),used=new Array(n).fill(false),out=[];
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(i!=j&&z[i]<z[j]-m)deg[j]++;
+ for(let s=0;s<n;s++){let b=-1;for(let i=0;i<n;i++)if(!used[i]&&deg[i]==0&&(b<0||pr(i)<pr(b)))b=i;if(b<0)b=used.indexOf(false);
+  used[b]=true;out.push(b);for(let j=0;j<n;j++)if(!used[j]&&z[b]<z[j]-m)deg[j]--}return out}
+function caps(a,b,w0,w1,c,o={}){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1e-3,nx=-dy/L,ny=dx/L;const ld=LITE.ld,sv=nx*ld[0]+ny*ld[1],sg=sv<0?-1:1,fa=sfade(sv);
  const P=(w0x,w1x)=>`M${f1(a[0]+nx*w0x)} ${f1(a[1]+ny*w0x)}L${f1(b[0]+nx*w1x)} ${f1(b[1]+ny*w1x)}A${f1(Math.abs(w1x))} ${f1(Math.abs(w1x))} 0 0 ${w1x>0?0:1} ${f1(b[0]-nx*w1x)} ${f1(b[1]-ny*w1x)}L${f1(a[0]-nx*w0x)} ${f1(a[1]-ny*w0x)}A${f1(Math.abs(w0x))} ${f1(Math.abs(w0x))} 0 0 ${w0x>0?0:1} ${f1(a[0]+nx*w0x)} ${f1(a[1]+ny*w0x)}Z`;
  const base=lit(c);let s=`<path d="${P(w0/2,w1/2)}" fill="${base}" stroke="${INK}" stroke-width="${OW}"/>`;
+ if(fa<.01)return s;
  // sombra propria (lado oposto a luz) e brilho (lado da luz)
- s+=`<path d="M${f1(a[0]-nx*sg*w0*.32)} ${f1(a[1]-ny*sg*w0*.32)}L${f1(b[0]-nx*sg*w1*.32)} ${f1(b[1]-ny*sg*w1*.32)}" stroke="${shade(base,.72)}" stroke-width="${f1(Math.min(w0,w1)*.32)}" stroke-linecap="round" opacity=".7"/>`;
- if(!o.nohl)s+=`<path d="M${f1(a[0]+nx*sg*w0*.3+dx*.12)} ${f1(a[1]+ny*sg*w0*.3+dy*.12)}L${f1(b[0]+nx*sg*w1*.3-dx*.12)} ${f1(b[1]+ny*sg*w1*.3-dy*.12)}" stroke="${mixC(base,'#ffffff',.35)}" stroke-width="${f1(Math.min(w0,w1)*.16)}" stroke-linecap="round" opacity=".55"/>`;
- if(o.rim&&LITE.ri>0)s+=`<path d="M${f1(a[0]+nx*sg*w0*.47)} ${f1(a[1]+ny*sg*w0*.47)}L${f1(b[0]+nx*sg*w1*.47)} ${f1(b[1]+ny*sg*w1*.47)}" stroke="${LITE.rim}" stroke-width="${f1(Math.min(w0,w1)*.12)}" stroke-linecap="round" opacity="${(LITE.ri*.8).toFixed(2)}"/>`;
+ s+=`<path d="M${f1(a[0]-nx*sg*w0*.32)} ${f1(a[1]-ny*sg*w0*.32)}L${f1(b[0]-nx*sg*w1*.32)} ${f1(b[1]-ny*sg*w1*.32)}" stroke="${shade(base,.72)}" stroke-width="${f1(Math.min(w0,w1)*.32)}" stroke-linecap="round" opacity="${op2(.7*fa)}"/>`;
+ if(!o.nohl)s+=`<path d="M${f1(a[0]+nx*sg*w0*.3+dx*.12)} ${f1(a[1]+ny*sg*w0*.3+dy*.12)}L${f1(b[0]+nx*sg*w1*.3-dx*.12)} ${f1(b[1]+ny*sg*w1*.3-dy*.12)}" stroke="${mixC(base,'#ffffff',.35)}" stroke-width="${f1(Math.min(w0,w1)*.16)}" stroke-linecap="round" opacity="${op2(.55*fa)}"/>`;
+ if(o.rim&&LITE.ri>0)s+=`<path d="M${f1(a[0]+nx*sg*w0*.47)} ${f1(a[1]+ny*sg*w0*.47)}L${f1(b[0]+nx*sg*w1*.47)} ${f1(b[1]+ny*sg*w1*.47)}" stroke="${LITE.rim}" stroke-width="${f1(Math.min(w0,w1)*.12)}" stroke-linecap="round" opacity="${op2(LITE.ri*.8*fa)}"/>`;
  return s}
 const circ=(p,r,c,o={})=>`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(r)}" fill="${o.raw?c:lit(c)}" ${o.nos?'':`stroke="${INK}" stroke-width="${OW}"`}/>`;
 // ---------- definicoes dos personagens ----------
@@ -172,6 +183,11 @@ let RIGID=0;const nid=()=>'rg'+(++RIGID);
 const HV={c:[0,0],r:1,cy:1,sy:0,cn:1,sn:0};
 const hset=(c,r,yaw,nod)=>{HV.c=c;HV.r=r;HV.cy=Math.cos(yaw*D2R);HV.sy=Math.sin(yaw*D2R);HV.cn=Math.cos(nod*D2R);HV.sn=Math.sin(nod*D2R)};
 const hcam=v=>{const y1=v[1]*HV.cn-v[2]*HV.sn,z1=v[1]*HV.sn+v[2]*HV.cn;return[v[0]*HV.cy+z1*HV.sy,y1,-v[0]*HV.sy+z1*HV.cy]};   // local -> camera (aceno, depois giro)
+// ordem dos cachos do capuz/cabelo: olhando quase de frente (|giro| < HDZ) a ordem fica a do lado para onde a cabeca
+// virou por ultimo (HSG, calculado com memoria no ensaio do plano); sem isso, cada micro-giro em volta de 0 invertia
+// a sobreposicao de todos os cachos (o cabelo "piscava")
+const HDZ=14;let HSG=0,HYW=0;
+const hkey=(v,ny)=>{const z1=ny?v[2]:v[1]*HV.sn+v[2]*HV.cn;if(HSG&&Math.abs(HYW)<HDZ){const yv=HSG*HDZ*D2R;return -v[0]*Math.sin(yv)+z1*Math.cos(yv)}return -v[0]*HV.sy+z1*HV.cy};
 const hcamY=v=>[v[0]*HV.cy+v[2]*HV.sy,v[1],-v[0]*HV.sy+v[2]*HV.cy];                                                       // so o giro (coisas que pendem)
 const hloc=V=>{const x=V[0]*HV.cy-V[2]*HV.sy,z1=V[0]*HV.sy+V[2]*HV.cy;return[x,V[1]*HV.cn+z1*HV.sn,-V[1]*HV.sn+z1*HV.cn]}; // camera -> local
 const hdir=(th,ph,R=1)=>{const t=th*D2R,p=ph*D2R;return[R*Math.sin(t)*Math.cos(p),R*Math.sin(p),R*Math.cos(t)*Math.cos(p)]};
@@ -241,15 +257,15 @@ function hfeat(a0,a1,ph,R=1){let x0=1e9,x1=-1e9,ys=0,n=0,zc=-2;for(let i=0;i<=8;
  if(n<2||x1-x0<HV.r*.015)return null;return{x0,x1,x:(x0+x1)/2,w:(x1-x0)/2,y:ys/n,z:zc}}
 const hfv=(az,ph)=>{const a=hcam(hdir(az,ph+8)),b=hcam(hdir(az,ph-8));return Math.max(.3,Math.min(1.05,(a[1]-b[1])/(2*Math.sin(8*D2R))))};
 // rosto: e (olhos: n w c h a s x d g l), m (boca: s g o t f l k w gr), b (sobrancelha: n u a w), lx/ly (olhar), talk (0..1)
-function head(d,c,r,yaw,f,nod=0){hset(c,r,yaw,nod);const sk=d.sk,hc=d.hc,HS=d.hs;let B='',M='',T='',BR='',EA='';
+function head(d,c,r,yaw,f,nod=0){hset(c,r,yaw,nod);HYW=yaw;const sk=d.sk,hc=d.hc,HS=d.hs;let B='',M='',T='',BR='',EA='';
  const front=[],behind=[]; // pecas soltas (rabo de cavalo, coque, espetos...) com profundidade
  // ===== cabelo / capuz: pecas de tras =====
  if(HS=='cibito'){ // capuz marrom: caimento sobre os ombros + cachos em volta do rosto
   const q=[];for(let i=0;i<28;i++){const a=i/28*2*Math.PI;q.push([c[0]+Math.cos(a)*r*1.08,c[1]+Math.sin(a)*r*1.08])}
   for(let i=0;i<20;i++){const a=i/20*2*Math.PI;q.push(hs(hcamY([.84*Math.cos(a),-1.2,-.42+.5*Math.sin(a)])))}
   B+=cel('M'+hull(q).map(P2).join('L')+'Z','#a8602a',r*.16);
-  const cu=[];for(let i=0;i<7;i++){const a=Math.PI*.12+i/6*Math.PI*.76;cu.push(hcamY([.98*Math.cos(a),-(.25+.62*Math.sin(a)),-.12]))}
-  cu.sort((a,b)=>a[2]-b[2]).forEach(V=>B+=circ(hs(V),r*.26,hc))}
+  const cu=[];for(let i=0;i<7;i++){const a=Math.PI*.12+i/6*Math.PI*.76,L=[.98*Math.cos(a),-(.25+.62*Math.sin(a)),-.12];cu.push([hcamY(L),hkey(L,1)])}
+  cu.sort((a,b)=>a[1]-b[1]).forEach(([V])=>B+=circ(hs(V),r*.26,hc))}
  if(HS=='pony'){const A=hcam(hdir(180,16,.97)),E=hcamY([.06*Math.sin(GT*2.1),-.95,-.34]),a=hs(A),e=hs([A[0]+E[0],A[1]+E[1],0]);
   const s=caps(a,e,r*.46,r*.3,hc,{nohl:1})+`<circle cx="${f1(a[0])}" cy="${f1(a[1])}" r="${f1(r*.13)}" fill="${lit(d.headband||'#e94f64')}" stroke="${INK}" stroke-width="${OW*.8}"/>`;(A[2]<0?behind:front).push([A[2],s])}
  if(HS=='bun'){const A=hcam(hdir(180,60,1.12));const s=cel(cpath(hs(A),r*.42),hc,r*.1);(A[2]<-.05?behind:front).push([A[2],s])}
@@ -322,7 +338,7 @@ function head(d,c,r,yaw,f,nod=0){hset(c,r,yaw,nod);const sk=d.sk,hc=d.hc,HS=d.hs
   if(tb[2]<0)T+=tuft;
   const HP=hregP(hoLoop,(t,p)=>!hoIn(t,p),1.08,120),lin=HP.map(L=>{let d='',on=false;L.forEach(p=>{if(!p.lim){d+=(on?'L':'M')+f1(p.x)+' '+f1(p.y);on=true}else on=false});return d}).join('');
   T+=cel(ptsD(HP),'#a8602a',r*.2,{rim:r*.05,inner:lin?`<path d="${lin}" fill="none" stroke="${lit('#c98447')}" stroke-width="${f1(r*.2)}" stroke-linejoin="round"/>`:''});
-  const fc=[];for(let i=0;i<5;i++){const th=(i-2)*24,V=hcam(hdir(th,hoTop(th)+8-(i%2)*3,1.04));if(V[2]>.05)fc.push(V)}fc.sort((a,b)=>a[2]-b[2]).forEach(V=>T+=circ(hs(V),r*.2,hc));
+  const fc=[];for(let i=0;i<5;i++){const th=(i-2)*24,Lc=hdir(th,hoTop(th)+8-(i%2)*3,1.04),V=hcam(Lc);if(V[2]>.05)fc.push([V,hkey(Lc,0)])}fc.sort((a,b)=>a[1]-b[1]).forEach(([V])=>T+=circ(hs(V),r*.2,hc));
   if(sz<0)T+=snF;if(tb[2]>=0)T+=tuft;if(sz>=0)T+=snF}
  else if(HS=='buzz')T+=cel(hcap(HLB,1.01),hc,r*.18,{op:.93});
  else if(HS=='mohawk'){T+=cel(hcap(HLB,1.0),hc,r*.16,{op:.45,nost:1});const m=be=>[0,Math.sin(be*D2R),Math.cos(be*D2R)],X1=hcam([1,0,0]),t=Math.max(2,2*.2*r*Math.hypot(X1[0],X1[1]));
@@ -374,8 +390,8 @@ function charSVG(key,o){const d={...CD[key],...(o.outfit||{})},p=fillP(o.pose||{
  const wS=Math.hypot(SK.shw*bu*Math.cos(yaw+p.twist*D2R),20*bu*Math.sin(yaw+p.twist*D2R))+14*bu,wH=Math.hypot((SK.hpw+10)*bu*Math.cos(yaw),18*bu*Math.sin(yaw))+4,N=Q.N,P=Q.P;
  const ax=[N[0]-P[0],N[1]-P[1]],al=Math.hypot(...ax)||1,nx=-ax[1]/al,ny=ax[0]/al;
  const torD=(ex=0)=>`M${f1(P[0]+nx*wH)} ${f1(P[1]+ny*wH+ex)}C${f1(P[0]+nx*wH*1.1+ax[0]*.5)} ${f1(P[1]+ny*wH+ax[1]*.5)} ${f1(N[0]+nx*wS*1.08-ax[0]*.12)} ${f1(N[1]+ny*wS-ax[1]*.12)} ${f1(N[0]+nx*wS*.9+ax[0]*.06)} ${f1(N[1]+ny*wS*.9+ax[1]*.06)}Q${f1(N[0]+ax[0]*.12)} ${f1(N[1]+ax[1]*.12)} ${f1(N[0]-nx*wS*.9+ax[0]*.06)} ${f1(N[1]-ny*wS*.9+ax[1]*.06)}C${f1(N[0]-nx*wS*1.08-ax[0]*.12)} ${f1(N[1]-ny*wS-ax[1]*.12)} ${f1(P[0]-nx*wH*1.1+ax[0]*.5)} ${f1(P[1]-ny*wH+ax[1]*.5)} ${f1(P[0]-nx*wH)} ${f1(P[1]-ny*wH+ex)}Q${f1(P[0]-ax[0]*.1)} ${f1(P[1]-ax[1]*.1+ex)} ${f1(P[0]+nx*wH)} ${f1(P[1]+ny*wH+ex)}Z`;
- const tc=top=='stripes'?'#f2f2f2':(top||skin);const ld=LITE.ld,sg=Math.sign(nx*ld[0]+ny*ld[1])||1;
- const rimT=LITE.ri>0?`<path d="M${f1(P[0]+nx*sg*wH*.95)} ${f1(P[1]+ny*sg*wH*.95)}Q${f1((P[0]+N[0])/2+nx*sg*wS*1.08)} ${f1((P[1]+N[1])/2+ny*sg*wS)} ${f1(N[0]+nx*sg*wS*.9)} ${f1(N[1]+ny*sg*wS*.9)}" stroke="${LITE.rim}" stroke-width="9" fill="none" stroke-linecap="round" opacity="${(LITE.ri*.7).toFixed(2)}"/>`:'';
+ const tc=top=='stripes'?'#f2f2f2':(top||skin);const ld=LITE.ld,tsv=nx*ld[0]+ny*ld[1],sg=tsv<0?-1:1,tfa=sfade(tsv);
+ const rimT=LITE.ri>0&&tfa>.01?`<path d="M${f1(P[0]+nx*sg*wH*.95)} ${f1(P[1]+ny*sg*wH*.95)}Q${f1((P[0]+N[0])/2+nx*sg*wS*1.08)} ${f1((P[1]+N[1])/2+ny*sg*wS)} ${f1(N[0]+nx*sg*wS*.9)} ${f1(N[1]+ny*sg*wS*.9)}" stroke="${LITE.rim}" stroke-width="9" fill="none" stroke-linecap="round" opacity="${op2(LITE.ri*.7*tfa)}"/>`:'';
  let ts='';
  const fc=Math.cos(yaw+p.twist*D2R*.5); // quanto do peito aparece
  if(top=='stripes'){for(let i=-3;i<=3;i++){const t=i/3.6;ts+=`<path d="M${f1(P[0]+nx*wH*t)} ${f1(P[1]+ny*wH*t)}L${f1(N[0]+nx*wS*t*.95)} ${f1(N[1]+ny*wS*t*.95)}" stroke="${lit('#151515')}" stroke-width="${f1(wS*.12)}"/>`}}
@@ -392,8 +408,8 @@ function charSVG(key,o){const d={...CD[key],...(o.outfit||{})},p=fillP(o.pose||{
  if(d.towel)ts+=`<path d="M${f1(N[0]-wS*.9)} ${f1(N[1]+4)}Q${f1(N[0])} ${f1(N[1]-12)} ${f1(N[0]+wS*.9)} ${f1(N[1]+4)}L${f1(N[0]+wS*.7)} ${f1(N[1]+40)}L${f1(N[0]+wS*.5)} ${f1(N[1]+8)}Q${f1(N[0])} ${f1(N[1]-2)} ${f1(N[0]-wS*.5)} ${f1(N[1]+8)}L${f1(N[0]-wS*.7)} ${f1(N[1]+40)}Z" fill="${lit('#f4f4f4')}" stroke="${INK}" stroke-width="3"/>`;
  add_((Q.N[2]+Q.P[2])/2-1,ts);
  // pescoco + cabeca
- const hy=(o.yaw||0)+(p.hyaw||0),HD=Q.HD,hr=SK.head*(d.hr||1);RIGOUT.head=[HD[0],HD[1],hr];RIGOUT.Q=Q;
- add_(Q.N[2]+4,caps([Q.N[0],Q.N[1]+6],[lp(Q.N[0],HD[0],.5),lp(Q.N[1],HD[1],.5)],22,22,skin,{nohl:1})+`<g transform="rotate(${f1(p.tilt||0)} ${f1(HD[0])} ${f1(HD[1]+hr*.6)})">${head(d,[HD[0],HD[1]],hr,hy,o.face||{},p.hnod||0)}${o.hat||''}</g>`);
+ const hy=(o.yaw||0)+(p.hyaw||0),HD=Q.HD,hr=SK.head*(d.hr||1);RIGOUT.head=[HD[0],HD[1],hr];RIGOUT.Q=Q;HSG=o.hsg||0;
+ add_(Q.N[2]+4,caps([Q.N[0],Q.N[1]+6],[lp(Q.N[0],HD[0],.5),lp(Q.N[1],HD[1],.5)],22,22,skin,{nohl:1})+`<g transform="rotate(${f1(p.tilt||0)} ${f1(HD[0])} ${f1(HD[1]+hr*.6)})">${head(d,[HD[0],HD[1]],hr,hy,o.face||{},p.hnod||0)}${o.hat||''}</g>`);HSG=0;
  // bracos
  ['L','R'].forEach((k,i)=>{const S=Q['S'+k],E=Q['E'+k],Wr=Q['W'+k];const sl=d.sleeve,armc=skin;let su='',s='';
   su+=caps(S,E,25*bu,22*bu,armc,{rim:1});if(sl=='short'||sl=='long')su+=caps(S,[lp(S[0],E[0],sl=='long'?1:.55),lp(S[1],E[1],sl=='long'?1:.55)],29*bu,26*bu,top=='stripes'?'#f2f2f2':top,{rim:1});
@@ -404,7 +420,15 @@ function charSVG(key,o){const d={...CD[key],...(o.outfit||{})},p=fillP(o.pose||{
    if(d.gtrim)s+=`<path d="M${f1(Wr[0]-nx*14)} ${f1(Wr[1]-ny*14)}L${f1(Wr[0]+nx*14)} ${f1(Wr[1]+ny*14)}" stroke="${lit(d.gtrim)}" stroke-width="7"/>`}
   else{s+=`<circle cx="${f1(Wr[0])}" cy="${f1(Wr[1])}" r="${f1(14*bu)}" fill="${lit(skin)}" stroke="${INK}" stroke-width="${OW}"/>`;if(o.hold&&o.hold[i])s+=o.hold[i](Wr,E)}
   add_(zm('S'+k,'E'+k),su,'a');add_(Q['W'+k][2]*.7+Q['E'+k][2]*.3+(g?3:0),s,'a')});
- items.sort((a,b)=>a[0]-b[0]);return items.filter(x=>o.only!='arms'||x[2]=='a').map(x=>x[1]).join('')}
+ // ordem de desenho: a do ensaio do plano (com memoria, o.zo) ou, sem ela, a ordem natural com margem de profundidade
+ const ord=o.zo&&o.zo.length==items.length?o.zo:zsort(items.map(x=>x[0]),i=>items.length==8?ZRK[i]*10+i:i,ZH);
+ return ord.map(i=>items[i]).filter(x=>o.only!='arms'||x[2]=='a').map(x=>x[1]).join('')}
+// pernas, tronco, braco, cabeca, antebraco (L,R): ordem natural de frente; ZH = margem de profundidade (~3,5 cm)
+const ZRK=[0,0,1,3,2,4,2,4],ZH=10;
+const zvals=(Q,g)=>{const zm=(...ks)=>ks.reduce((a,k)=>a+Q[k][2],0)/ks.length;return[zm('HL','KL','AL')-2,zm('HR','KR','AR')-2,(Q.N[2]+Q.P[2])/2-1,Q.N[2]+4,zm('SL','EL'),Q.WL[2]*.7+Q.EL[2]*.3+g,zm('SR','ER'),Q.WR[2]*.7+Q.ER[2]*.3+g]};
+// ordem com memoria, quadro a quadro (ensaio do plano): so troca quando a profundidade discorda da ordem anterior por mais de ZH
+const zorder=(key,o,prev)=>{const S=skel(key,o),d={...CD[key],...(o.outfit||{})},z=zvals(S.Q,(d.glove||o.gloves)?3:0);
+ if(prev&&prev.length==8){const pos=[];prev.forEach((v,i)=>pos[v]=i);return zsort(z,i=>pos[i],ZH)}return zsort(z,i=>ZRK[i]*10+i,ZH)};
 // ---------- poses ----------
 const sn=Math.sin,cs=Math.cos,ab=Math.abs,lp=(a,b,x)=>a+(b-a)*x,cl=x=>x<0?0:x>1?1:x,ez=x=>{x=cl(x);return x*x*(3-2*x)};
 const PO={
@@ -430,7 +454,7 @@ CD.MAE={sk:'#c98b5b',hc:'#3a2418',hs:'bun',top:'#7a5cff',bot:'#2b2b3a',sh:'#f2f2
 CD.AMG={sk:'#f3cda8',hc:'#d9892b',hs:'pony',top:'#2ec4b6',bot:'#3a3f7a',sh:'#ffffff',sleeve:'short',ic:'#2a8a4a',h:.95};
 // esqueleto projetado sem desenhar (ensaio dos planos pela camada de movimento): juntas na tela e cabeca
 const skel=(key,o)=>{const d={...CD[key],...(o.outfit||{})},J=solve(fillP(o.pose||{})),yaw=(o.yaw||0)*D2R,cy=Math.cos(yaw),sy=Math.sin(yaw);const Q={};for(const k in J)Q[k]=[J[k][0]*cy+J[k][2]*sy,-J[k][1],J[k][2]*cy-J[k][0]*sy];return{Q,head:[Q.HD[0],Q.HD[1],SK.head*(d.hr||1)]}};
-return{charSVG,PO,CD,CIBO,setLite,SK,RIGOUT,PUNCH,DODGE,mixP,fillP,solve,skel}})();
+return{charSVG,PO,CD,CIBO,setLite,SK,RIGOUT,PUNCH,DODGE,mixP,fillP,solve,skel,zorder,HDZ}})();
 
 // =====================================================================
 //  CENARIOS 3D — "E se voce tivesse os clones das sombras na vida real?"
@@ -670,7 +694,9 @@ const MOODF={happy:{e:'n',m:'s'},shock:{e:'w',m:'o',b:'u'},wow:{e:'w',m:'o',b:'u
 const KUR=.0031;
 // bracos no estilo antigo (graus: negativo = levantado para fora; positivo = para dentro/frente)
 const armOld=(a,side)=>{if(a==null)return null;const v=side?a:-a;if(v<-40){const k=cl((-v-40)/120);return{shf:lp(12,26,k),sab:lp(72,150,k),el:lp(14,34,k),ain:0}}/* braco erguido para o lado: para a frente ele cruzava o rosto (cabeca grande) */if(v>25)return{shf:Math.min(95,v*.75),sab:6,el:Math.min(120,35+v*.6),ain:25};return null};
-const RIGLIT=L=>({amb:L.amb,rim:'#'+L.rim.map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''),ri:L.ri,ld:(()=>{const n=Math.hypot(L.d[0],L.d[1])||1;return[L.d[0]/n,L.d[1]/n]})()});
+const RIGLIT=L=>({amb:L.amb,rim:'#'+L.rim.map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''),ri:L.ri,ld:(()=>{const n=Math.hypot(L.d[0],L.d[1])||1;let x=L.d[0]/n,y=L.d[1]/n;
+ // luz de cima: inclina um pouco para o lado (|x| >= .35) para bracos e pernas em pe nao ficarem bem na troca de lado do sombreado
+ if(Math.abs(x)<.35){x=x>0?.35:-.35;y=(y>0?1:-1)*Math.sqrt(1-x*x)}return[x,y]})()});
 function put(k,x,y,z,o={}){const C=CHS[k],t=GT,id=C.id;
  // camada de movimento (anim.js): caminho re-temporizado, passos, respiracao, transicoes suaves
  const A=MREC?null:MOT.at(k);if(A){if(o.px)o={...o,px:[A.pos[0],A.pos[1],o.px[2]]};else{x=A.pos[0];z=A.pos[1]}}
@@ -692,7 +718,7 @@ function put(k,x,y,z,o={}){const C=CHS[k],t=GT,id=C.id;
  const def=o.def||{};let yw=o.yaw!=null?o.yaw:(o.walking&&o.flip?o.flip*72:0);
  if(MREC){MOT.rec(k,x,y,z,o,pose,yw,p,ku);const Sk=RIG.skel(C.rk||'CIB',{pose,yaw:yw,outfit:C.outfit}),sx=p[0]+(o.dx||0),sy=p[1]+(o.dy||0);C.sp=[sx,sy,ku/.674,p[2]];C.hd=[sx+Sk.head[0]*ku,sy+Sk.head[1]*ku,Sk.head[2]*ku];C.Q=Sk.Q;C.ku=ku;return}
  const ox=A?A.dx:0,oy=A?A.dy:0,rot=A?A.rot:(o.rot||0);if(A){pose=MOT.pose(A);yw=A.yaw}
- let svg=RIG.charSVG(C.rk||'CIB',{pose,yaw:yw,face:f,outfit:C.outfit,hold:o.hold});const Q=RIG.RIGOUT.Q,HR=RIG.RIGOUT.head;
+ let svg=RIG.charSVG(C.rk||'CIB',{pose,yaw:yw,face:f,outfit:C.outfit,hold:o.hold,zo:A?A.zo:null,hsg:A?A.hsg:0});const Q=RIG.RIGOUT.Q,HR=RIG.RIGOUT.head;
  if(o.pr)svg+=o.pr(Q,HR,t);
  // objetos antigos desenhados em coordenadas do boneco antigo: presos na cabeca
  if(o.extra){const s=HR[2]/66;svg+=`<g transform="translate(${R2(HR[0])} ${R2(HR[1])}) scale(${R2(s,3)}) translate(0 235)">${o.extra}</g>`}
@@ -920,6 +946,13 @@ const build=sh=>{let T=CACHE.get(sh);if(T)return T;T=new Map();CACHE.set(sh,T);
  finally{MREC=null;BUILDING=0;GT=sv.GT;FX=sv.FX;FR=sv.FR;SHD=sv.SHD;sh.pl=sv.pl}
  const flo=/MINDSET/.test(sh.f.toString());
  for(const [k,E] of R.E){const tr=new Map();tr.steps=[];T.set(k,tr);segs(E,sh,flo).forEach(S=>seg(S,sh,flo,tr,k))}
+ // ordem de desenho das partes do corpo e lado dos cachos do capuz, com memoria quadro a quadro: so trocam quando a
+ // diferenca e clara (antes a respiracao e os micro-giros trocavam a ordem de um quadro para o outro e a roupa "piscava").
+ // Calculado aqui, no ensaio do plano, sai igual em todos os processos de render.
+ for(const [k,tr] of T){const C=CHS[k];if(!C)continue;let prev=null,pf=-9,hs=0;
+  [...tr.keys()].sort((a,b)=>a-b).forEach(f=>{const A=tr.get(f),P=toP(A.v);if(f!=pf+1){prev=null;hs=0}
+   A.zo=prev=RIG.zorder(C.rk||'CIB',{pose:P,yaw:A.yaw,outfit:C.outfit},prev);
+   const hy=(A.yaw||0)+(P.hyaw||0);hs=hy>RIG.HDZ?1:hy<-RIG.HDZ?-1:(hs||(hy<0?-1:1));A.hsg=hs;pf=f})}
  return T};
 const tele=(a,b)=>a.px?Math.hypot(b.sx-a.sx,b.sy-a.sy)>160*b.ku:Math.hypot(b.x-a.x,b.z-a.z)>.5;
 const segs=E=>{const out=[];let s=[];for(const e of E){const q=s[s.length-1];if(q&&(e.fi!=q.fi+1||e.px!=q.px||e.sc!=q.sc||tele(q,e))){out.push(s);s=[]}s.push(e)}if(s.length)out.push(s);return out};
@@ -1315,6 +1348,8 @@ const BASKETR=(Q)=>{const [x,y]=MID(Q,-10);return`<g transform="translate(${R2(x
 //  - piso, parapeito e fachada da torre: geometria 3D; ladrilhos/janelas procedurais em resolucao total,
 //    iluminados pelos mapas de luz do Cycles (ter_*_piso.png vista de cima, ter_*_mur.png face interna).
 //  As tres luzes (noite hr 0, fim de tarde hr .5, dia hr .8) se misturam conforme a hora do plano.
+//  Linhas finas procedurais (juntas, bordas, janelas) sao suavizadas pelo tamanho do pixel (fwidth): com a camera girando,
+//  degraus secos (step) cintilavam de um quadro para o outro.
 // =====================================================================
 const TER={R:9,Ro:9.3,H:.7,G:-90,S:19.0,LAT:[-62,38]};
 TER.bulbs=(()=>{const P=[],n=12;for(let i=0;i<n;i++){const a=i/n*6.283185307+.13;P.push([Math.cos(a)*(TER.R-.15),Math.sin(a)*(TER.R-.15)])}
@@ -1354,20 +1389,22 @@ void main(){vec3 col;
   vec3 alb;
   if(kind==0){vec2 g=wp.xz/.6;vec2 id=floor(g),f=fract(g);vec2 dd=min(f,1.-f);float e=min(dd.x,dd.y);float aa=fwidth(e)*1.2;
    float gr=1.-smoothstep(.018,.018+aa,e);float h=h21(id);float n=fbm(wp.xz*2.3);float st=smoothstep(.55,.8,fbm(wp.xz*.35+7.));
-   alb=mix(vec3(.5,.49,.5),vec3(.56,.55,.56),step(.5,h))*(1.-.1*step(.5,st));alb=mix(alb,vec3(.3,.27,.33),gr);}
+   alb=mix(vec3(.5,.49,.5),vec3(.56,.55,.56),step(.5,h))*(1.-.1*smoothstep(.4,.6,st));alb=mix(alb,vec3(.3,.27,.33),gr);}
   else alb=vec3(.62,.6,.57)*(.9+.2*fbm(wp.xz*4.));
   L=mix(L,floor(L*3.+.5)/3.,.75);
-  if(kind==2){float r=length(wp.xz);float e=min(abs(r-${TER.R.toFixed(2)}),abs(r-${TER.Ro.toFixed(2)}));alb*=mix(.18,1.,smoothstep(.012,.03,e));}
+  if(kind==2){float r=length(wp.xz);float e=min(abs(r-${TER.R.toFixed(2)}),abs(r-${TER.Ro.toFixed(2)}));float fw=fwidth(e);alb*=mix(.18,1.,smoothstep(.012-fw,.03+fw,e));}
   col=s2l(alb)*L;}
  else if(kind==1){ // face interna do parapeito
   float lon=atan(wp.x,-wp.z);float lat=degrees(atan((wp.y-.35)/${TER.R.toFixed(1)}));vec2 t=vec2(.5+lon/6.2831853,(4.-lat)/8.);
   vec3 L=s2l(tri(M0,M1,M2,t).rgb)*2.;float n=fbm(vec2(lon*40.,wp.y*6.));
-  vec3 alb=vec3(.58,.56,.54)*(.94+.12*n);float j=step(.985,fract(lon*${(TER.R*2*Math.PI/1.2).toFixed(2)}/6.2831853));alb*=1.-.6*j;
-  alb*=mix(.18,1.,smoothstep(.0,.025,abs(wp.y-${TER.H.toFixed(2)})))*mix(.25,1.,smoothstep(.0,.02,wp.y));
+  vec3 alb=vec3(.58,.56,.54)*(.94+.12*n);float jx=lon*${(TER.R*2*Math.PI/1.2).toFixed(2)}/6.2831853,jw=fwidth(jx),jd=abs(fract(jx-.4925)-.5);float j=(1.-smoothstep(.0075-jw,.0075+jw,jd))*min(1.,.0075/max(jw,1e-5));alb*=1.-.6*j;
+  float yw=fwidth(wp.y);alb*=mix(.18,1.,smoothstep(-yw,.025+yw,abs(wp.y-${TER.H.toFixed(2)})))*mix(.25,1.,smoothstep(-yw,.02+yw,wp.y));
   L=mix(L,floor(L*3.+.5)/3.,.75);col=s2l(alb)*L;}
  else { // fachada da torre (por fora) com janelas
   float lon=atan(wp.x,-wp.z);float u=lon*${TER.Ro.toFixed(2)}/2.6,v=(wp.y-.4)/3.2;vec2 id=floor(vec2(u,v)),f=fract(vec2(u,v));
-  float m=step(abs(f.x-.5),.3)*step(abs(f.y-.45),.3)*step(wp.y,-1.);float on=step(h21(id+3.),.45);
+  vec2 w2=fwidth(vec2(u,v));float fy=fwidth(wp.y);
+  float m=(1.-smoothstep(.3-w2.x,.3+w2.x,abs(f.x-.5)))*(1.-smoothstep(.3-w2.y,.3+w2.y,abs(f.y-.45)))*(1.-smoothstep(-1.-fy,-1.+fy,wp.y));float on=step(h21(id+3.),.45);
+  float far=smoothstep(.3,.6,max(w2.x,w2.y));m=mix(m,.36*(1.-smoothstep(-1.-fy,-1.+fy,wp.y)),far);on=mix(on,.45,far);  // janelas menores que ~2 px: viram a media (sem cintilar)
   vec3 alb=vec3(.5,.48,.46)*(.85+.3*fbm(vec2(lon*30.,wp.y*.3)));
   col=s2l(mix(alb,vec3(.06,.08,.12),m))*amb+m*on*win*vec3(1.,.72,.4);}
  o=vec4(l2s(tm(col*expo)),1.);}`);
@@ -2018,11 +2055,52 @@ const nec=T('está em criar apenas os necessários','necessários',0);sfx(nec,'d
 shot('sal',St('Você começa a entender que o verdadeiro'),(t,u)=>{cam([[St('Você começa a entender que o verdadeiro'),.04,0,10],[E('está em criar apenas os necessários'),.1,0,20]]);const k=cl((GT-nec+.2)/.6);
  POS12.forEach(([x,z],i)=>{const keep=i==1||i==2;if(!keep&&k>=1)return;put('K'+i,x,0,z,{m:keep?'happy':'blank',op:keep?1:1-k,...(keep?ACT.read(GT,i):{})})});put('CIB',0,0,-.9,{m:GT>nec?'happy':'think',...(GT>nec?{}:ACT.think(GT))});
  if(GT>nec)ui(BIG('APENAS OS NECESSÁRIOS',960,160,86,GR,nec,E('está em criar apenas os necessários')+.4))},'dip');
-const esg=T('pode acabar deixando você completamente esgotado','esgotado',0);sfx(esg+.4,'flop',.9);sfx(esg+.85,'lights_off',.7);
+// ---------- deitar na cama ----------
+// Cama do quarto (blender/quarto.py): x 2,49..4,11, z -3,55..-1,25, edredom em y ,71. Ele deita ATRAVESSADO e de lado para a
+// camera (deitado ao longo da profundidade o boneco ficaria todo encurtado). Na queda o pivo e o QUADRIL: o quadril segue um
+// caminho no mundo e a raiz do boneco (nos pes) e recolocada em volta dele conforme o giro, entao ele cai apoiado na beira da
+// cama, com as pernas penduradas (antes girava duro em volta dos pes ate -70 graus e parava inclinado, de cabeca para baixo,
+// com os pes no ar e os bracos sobre o rosto). Sem troca de origem: nada salta no inicio da queda.
+const HIPY=RIG.SK.ank+RIG.SK.th+RIG.SK.sh;
+// chaves: K=[[u,valor,ease],...]; valor numero ou [a,b]; ease do trecho que chega na chave ('in','out','lin'; padrao suave)
+const KF=(u,K)=>{if(u<=K[0][0])return K[0][1];for(let i=1;i<K.length;i++){const [u1,v1,e]=K[i],[u0,v0]=K[i-1];if(u<=u1){let x=(u-u0)/((u1-u0)||1);
+  x=e=='in'?x*x:e=='out'?1-(1-x)*(1-x):e=='lin'?x:ez(x);return Array.isArray(v0)?v0.map((a,j)=>a+(v1[j]-a)*x):v0+(v1-v0)*x}}return K[K.length-1][1]};
+const kpx=(x,y,z)=>{const P=CSH.pl,p=pj(P.VP,x,y,z),q=pj(P.VP,x,y+1,z);return{ku:KUR*(H/2)/(P.tf*p[2])*(PLS[CSH.plate]||1.15),s:p[1]-q[1]}};  // escala do boneco e px por metro
+// kind 'frente': virado para a cama, cai de brucos, bracos moles ao longo do corpo (esgotado);
+// 'costas': de costas para a cama, agacha, pulinho para tras, deita de costas, bracos soltos ao longo do corpo (descansar).
+// u = GT - inicio da queda; [X0,Z0] = pes antes da queda; L = quadril deitado [x,y,z]. Retorna [x,y,z,opcoes do put].
+const FLOP=(kind,u,X0,Z0,L,o={})=>{const F=kind=='frente',yw=F?90:-90,T1=F?.42:.45,bt=u-T1,bo=bt>0?Math.exp(-bt*8)*Math.sin(bt*21):0,dg=bt>0?Math.exp(-bt*5.5)*Math.cos(bt*15):1;
+ const P=F?{  // de brucos: inclina, joelhos cedem, o corpo cai (bracos atrasam e balancam no tranco), quadril para na beira
+   rot:[[0,0],[.42,90,'in']],lean:[[-.3,4],[0,12],[.42,0]],hip:[[-.3,0],[0,14],[.42,80,'in']],knee:[[-.3,3],[0,14],[.3,10],[.42,32,'in']],
+   shfL:[[-.3,6],[.3,0],[.42,-12,'in'],[.62,26],[.9,10]],shfR:[[-.3,6],[.3,2],[.42,-8,'in'],[.6,22],[.9,14]],elL:[[-.3,14],[.42,10],[.6,30],[.9,16]],elR:[[-.3,14],[.42,12],[.6,26],[.9,20]],
+   sab:[[-.3,9],[.42,12]],hyaw:[[-.3,0],[.42,-38]],hnod:[[-.3,0],[0,12],[.42,-4]],c0:{lean:12,hip:[14,14],knee:[14,14]}}
+  :{  // de costas: agacha, pulinho para tras, corpo deita; bracos sobem no pulo e caem ao longo do corpo
+   rot:[[0,0],[.08,6,'in'],[.45,90,'in']],lean:[[-.25,4],[0,10],[.25,-6],[.45,0]],hip:[[-.25,0],[0,18],[.22,52],[.45,8]],knee:[[-.25,3],[0,24],[.2,40],[.45,84]],
+   shfL:[[-.25,4],[0,-20],[.2,78,'out'],[.38,10],[.45,0],[.58,10],[.72,-2]],shfR:[[-.25,4],[0,-20],[.2,74,'out'],[.38,6],[.45,-4],[.58,6],[.72,-6]],elL:[[-.25,14],[0,22],[.38,20],[.58,24],[.72,10]],elR:[[-.25,14],[0,22],[.45,16],[.72,8]],
+   sab:[[-.25,9],[.45,14]],hyaw:[[-.25,0],[.45,40]],hnod:[[-.25,0],[.45,-8]],c0:{lean:10,hip:[18,18],knee:[24,24]}};
+ const g=n=>KF(u,P[n]),pose={...RIG.PO.stand(GT,1),lean:g('lean'),hip:[g('hip'),g('hip')],knee:[g('knee'),g('knee')],shf:[g('shfL'),g('shfR')],el:[g('elL'),g('elR')],
+  sab:[g('sab'),g('sab')],hyaw:g('hyaw'),hnod:g('hnod'),hab:[6,6],ank:[0,0]};
+ // depois do impacto: quique (giro e quadril) e pernas balancando penduradas
+ if(bt>0){pose.knee=pose.knee.map(k=>F?10+22*dg:84+16*dg);pose.hip=pose.hip.map(h=>F?80:8-4*(1-dg))}
+ if(u<0)return[X0,0,Z0,{pose,yaw:yw,...o}];
+ // altura do quadril (unidades do boneco) da pose agachada no chao, no instante em que a queda comeca; fica fixa na queda
+ const J0=RIG.solve(RIG.fillP({...pose,...P.c0})),h=J0.P[1],k0=kpx(X0,0,Z0),y0=h*k0.ku/k0.s;
+ const ft=cl(u/T1),fx=F?ft*ft:ez(ft),fy=F?ft*ft:ez(ft)+.55*Math.sin(Math.PI*ft)*(1-ft);
+ const x=lp(X0,L[0],fx),y=lp(y0,L[1],cl(fy))+(F?0:.1*Math.sin(Math.PI*ft))+.035*bo,z=lp(Z0,L[2],fx);
+ const rot=KF(u,P.rot)-(bt>0?5*bo:0),ra=rot*Math.PI/180,ku=kpx(x,y,z).ku;
+ // pose sem chao (gr:0) com o quadril na mesma altura da pose agachada; air marca "fora do chao" (sem pes plantados)
+ pose.gr=0;pose.y=h-HIPY;pose.air=5;
+ // sombra no chao enquanto ainda esta perto dele
+ if(ft<1){const q=pj(CSH.pl.VP,x,0,z),kk=kpx(x,0,z).ku;SHD.push([q[0],q[1],kk/.674,1-ft])}
+ // (x,y,z) = quadril; dx,dy levam a raiz (pes) para o lugar certo em volta do quadril girado
+ return[x,y,z,{pose,yaw:yw,rot,dx:-ku*h*Math.sin(ra),dy:ku*h*Math.cos(ra),noshd:1,sq:SQ(GT-u+T1,.8),...o}]};
+const esg=T('pode acabar deixando você completamente esgotado','esgotado',0);sfx(esg+.27,'flop',.9);sfx(esg+.85,'lights_off',.7);
 shot('qtoN',St('Porque, se exagerar, o poder'),(t,u)=>{cam([[St('Porque, se exagerar, o poder'),.06,0,10],[esg+1,.22,250,60]]);FX.vig=.6;FX.black=cl((GT-esg-1.2)/1.2)*.85;
- const t0e=St('Porque, se exagerar, o poder')+.3,ke=eio((GT-t0e)/(esg-.15-t0e));
- if(GT<esg)put('CIB',lp(0,2.3,ke),0,lp(-.5,-1.5,ke),{...((GT<550.4||GT>551.2)&&GT<esg-.15?walk(GT,5):{yaw:GT<552?38:0,look:[-3,1]}),flip:1,m:'tired',sweat:1,pose:AP(ST0(GT,0),{lean:6,hnod:-2})});
- else{const p=P3(3.3,.6,-2.3),kf=ez((GT-esg)/.4);put('CIB',lp(2.3,3.0,kf),lp(0,.62,kf)+.22*Math.sin(Math.PI*kf),lp(-1.5,-2.2,kf),{m:'closed',pose:{...RIG.PO.stand(GT,1),lean:lp(8,80,kf),shf:[lp(10,150,kf),lp(10,150,kf)],el:[10,10]},rot:-70*kf,dy:-20*kf,sq:SQ(esg+.4,1.2)});const h=headP('CIB');fw(THOUGHTK('CIB',CHS.CIB.sp[2]*1.3,'zzz',esg+.6))}},'dip',{lit:'qtoN'});
+ // anda cansado ate o lado da cama, para virado para ela, balanca e cai de brucos (quadril na beira, pernas penduradas)
+ const t0e=St('Porque, se exagerar, o poder')+.3,tw=esg-.45,ke=eio((GT-t0e)/(tw-t0e));
+ if(GT<tw)put('CIB',lp(0,2.2,ke),0,lp(-.6,-1.95,ke),{...((GT<550.4||GT>551.2)?walk(GT,5):{yaw:38,look:[-3,1]}),flip:1,m:'tired',sweat:1,pose:AP(ST0(GT,0),{lean:6,hnod:-2})});
+ else{const [x,y,z,o]=FLOP('frente',GT-(esg-.15),2.2,-1.95,[2.52,.79,-1.95],{m:GT<esg+.1?'tired':'closed',sweat:GT<esg+.1?1:0});put('CIB',x,y,z,o);
+  if(GT>esg+.5)fw(THOUGHTK('CIB',CHS.CIB.sp[2]*1.3,'zzz',esg+.6))}},'dip',{lit:'qtoN'});
 
 // ===================== DIA 8 =====================
 const d8=DAYC(8);mus(d8.t0,'estrategia');sfx(d8.t0,'day_whoosh',1);sfx(d8.t0+.3,'clock_fast',.7);
@@ -2087,10 +2165,12 @@ const et9=T('Se quer desenvolver um projeto','etapas',0),et9t=STAG(et9,3,.18,.8)
 shot('sal',St('Se quer desenvolver um projeto'),(t,u)=>{cam([[St('Se quer desenvolver um projeto'),.06,0,20]]);put('CIB',-2.6,0,-1.8,{...ACT.clip(GT,0)});TBL.forEach(([x,z],i)=>CLN('K'+i,x,0,z,et9t[i],null,{...ACT.type(GT,i),...SEAT},i));
  TBL.forEach((_,i)=>{const h=headP('K'+i);if(GT>et9t[i]+.1)fw(TAGW(h[0],h[1]-40,['1. PLANEJAR','2. CRIAR','3. REVISAR'][i],['#ffd23f','#9dffb0','#9ff6ff'][i],et9t[i]+.1,1,.8))});
  const k=cl((GT-St('Se quer desenvolver um projeto'))/2.5);ui(`<g transform="translate(960 110)"><rect x="-420" y="-26" width="840" height="52" rx="26" fill="rgba(10,14,40,.8)" stroke="${INK}" stroke-width="6"/>${[0,1,2].map(i=>`<rect x="${-410+i*276}" y="-16" width="${R2(266*cl(k*3-i))}" height="32" rx="16" fill="${['#ffd23f','#9dffb0','#9ff6ff'][i]}"/>`).join('')}</g>`)},'wl');
-const cs9=T('E, se está cansado','cansado',0),np9=T('simplesmente não usa o poder','não',0);sfx(np9+.63,'flop',.8);
-shot('qto',St('E, se está cansado'),(t,u)=>{camK('CIB',.18,2.5);const k=ez((GT-cs9+.3)/.4)*(1-ez((GT-np9-.1)/.4));
- if(GT<np9+.3)put('CIB',2.3,0,-1.5,{...ACT.seal(GT,0,k,0),m:'tired',mry:GT>cs9&&GT<cs9+1?10:undefined});
- else{const kf=ez((GT-np9-.3)/.35);put('CIB',lp(2.3,3.0,kf),lp(0,.62,kf)+.22*Math.sin(Math.PI*kf),lp(-1.5,-2.3,kf),{m:'calm',pose:{...RIG.PO.stand(GT,1),lean:lp(4,80,kf),shf:[lp(10,150,kf),lp(10,150,kf)],el:[10,10]},rot:-70*kf,dy:-20*kf,sq:SQ(np9+.65,1)})}  // cai na cama (antes: salto de 2,2 m)
+const cs9=T('E, se está cansado','cansado',0),np9=T('simplesmente não usa o poder','não',0);sfx(np9+.7,'flop',.8);
+shot('qto',St('E, se está cansado'),(t,u)=>{camK('CIB',.18,2.5);const k=ez((GT-cs9+.3)/.4)*(1-ez((GT-np9+.3)/.3)),tf=np9+.25;
+ // desiste do selo, vira de costas para a cama, agacha, pulinho para tras e deita de costas (bracos para cima, pernas penduradas)
+ if(GT<np9-.25)put('CIB',2.3,0,-1.5,{...ACT.seal(GT,0,k,0),m:'tired',mry:GT>cs9&&GT<cs9+1?10:undefined});
+ else if(GT<np9)put('CIB',2.3,0,-1.5,{...ACT.seal(GT,0,k,0),yaw:-90*ez((GT-np9+.25)/.25),m:'tired'});
+ else{const [x,y,z,o]=FLOP('costas',GT-tf,2.3,-1.5,[2.78,.79,-1.5],{m:GT<tf+.35?'tired':'calm'});put('CIB',x,y,z,o)}
  if(GT>np9)ui(`<g transform="translate(1660 220) scale(${R2(pop(GT,np9),3)})">`+PANEL(0,0,260,200,1)+`<g transform="translate(0 -10)">${IC.zzz(1.6)}</g>`+TXT('HOJE NÃO',0,70,34,'#fff')+'</g>')},'wr');
 // nao transformar cada minuto em trabalho: descansar, se divertir, aproveitar
 const tb9=T('não precisa transformar cada minuto','trabalho',0),dc9=T('ainda precisa descansar, se divertir','descansar',0),dv9=T('ainda precisa descansar, se divertir','divertir',0),ap9=T('ainda precisa descansar, se divertir','presente',0);[dc9,dv9,ap9].forEach(t=>sfx(t,'pop',.7));

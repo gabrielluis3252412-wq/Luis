@@ -1,4 +1,5 @@
-// Renderiza os quadros em frames/ (JPEG). Uso: node render.js [processos=4] [fps=60] [escala=4/3] [inicio] [fim]
+// Renderiza os quadros em frames/ (JPEG qualidade 100: o JPEG 93 rapido somava um chuvisco que variava de quadro
+// para quadro, ~0,28 niveis; no 100 cai para ~0,13). Uso: node render.js [processos=4] [fps=60] [escala=4/3] [inicio] [fim]
 // escala 1.3333 = 2560x1440 (2K); escala 2 = 3840x2160 (4K). O desenho e vetorial: sai nitido na resolucao final.
 // OUT=pasta node render.js ...  grava em outra pasta.
 const {chromium}=require('playwright'),fs=require('fs');
@@ -21,7 +22,7 @@ async function work(w){let i=I0+w;while(i<N){const b=await chromium.launch({args
  await pg.addInitScript(([d,l])=>{window.RS=d;window.LITPRE=l},[D,LUZ]);pg.on('pageerror',e=>console.log('ERR',e.message));
  await pg.goto('file://'+__dirname+'/story.html');await pg.evaluate(()=>document.fonts.ready);const cdp=await pg.context().newCDPSession(pg);
  let n=0;while(i<N&&n<200){const f=`${OUT}/${String(i).padStart(5,'0')}.jpg`;if(!fs.existsSync(f)){await pg.evaluate(t=>F(t),i/FPS);await pg.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,0)))));
-   const r=await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:93,optimizeForSpeed:true,clip:{x:0,y:0,width:VW,height:VH,scale:D}});fs.writeFileSync(f+'.tmp',Buffer.from(r.data,'base64'));fs.renameSync(f+'.tmp',f);done++}
+   const r=await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:100,clip:{x:0,y:0,width:VW,height:VH,scale:D}});fs.writeFileSync(f+'.tmp',Buffer.from(r.data,'base64'));fs.renameSync(f+'.tmp',f);done++}
   i+=NW;n++}
  await b.close();const el=(Date.now()-T0)/1000;console.log(`processo ${w} ate ${i} | ${done} quadros em ${el.toFixed(0)} s (${(el/Math.max(1,done)).toFixed(2)} s/quadro)`)}}
 (async()=>{const b=await chromium.launch();const pg=await b.newPage();await pg.goto('file://'+__dirname+'/story.html');const [T,SHS]=await pg.evaluate(()=>[TOTAL,SH.map(s=>[s.t0,s.t1])]);await b.close();

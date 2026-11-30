@@ -54,7 +54,9 @@ const MOODF={happy:{e:'n',m:'s'},shock:{e:'w',m:'o',b:'u'},wow:{e:'w',m:'o',b:'u
 const KUR=.0031;
 // bracos no estilo antigo (graus: negativo = levantado para fora; positivo = para dentro/frente)
 const armOld=(a,side)=>{if(a==null)return null;const v=side?a:-a;if(v<-40){const k=cl((-v-40)/120);return{shf:lp(12,26,k),sab:lp(72,150,k),el:lp(14,34,k),ain:0}}/* braco erguido para o lado: para a frente ele cruzava o rosto (cabeca grande) */if(v>25)return{shf:Math.min(95,v*.75),sab:6,el:Math.min(120,35+v*.6),ain:25};return null};
-const RIGLIT=L=>({amb:L.amb,rim:'#'+L.rim.map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''),ri:L.ri,ld:(()=>{const n=Math.hypot(L.d[0],L.d[1])||1;return[L.d[0]/n,L.d[1]/n]})()});
+const RIGLIT=L=>({amb:L.amb,rim:'#'+L.rim.map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''),ri:L.ri,ld:(()=>{const n=Math.hypot(L.d[0],L.d[1])||1;let x=L.d[0]/n,y=L.d[1]/n;
+ // luz de cima: inclina um pouco para o lado (|x| >= .35) para bracos e pernas em pe nao ficarem bem na troca de lado do sombreado
+ if(Math.abs(x)<.35){x=x>0?.35:-.35;y=(y>0?1:-1)*Math.sqrt(1-x*x)}return[x,y]})()});
 function put(k,x,y,z,o={}){const C=CHS[k],t=GT,id=C.id;
  // camada de movimento (anim.js): caminho re-temporizado, passos, respiracao, transicoes suaves
  const A=MREC?null:MOT.at(k);if(A){if(o.px)o={...o,px:[A.pos[0],A.pos[1],o.px[2]]};else{x=A.pos[0];z=A.pos[1]}}
@@ -76,7 +78,7 @@ function put(k,x,y,z,o={}){const C=CHS[k],t=GT,id=C.id;
  const def=o.def||{};let yw=o.yaw!=null?o.yaw:(o.walking&&o.flip?o.flip*72:0);
  if(MREC){MOT.rec(k,x,y,z,o,pose,yw,p,ku);const Sk=RIG.skel(C.rk||'CIB',{pose,yaw:yw,outfit:C.outfit}),sx=p[0]+(o.dx||0),sy=p[1]+(o.dy||0);C.sp=[sx,sy,ku/.674,p[2]];C.hd=[sx+Sk.head[0]*ku,sy+Sk.head[1]*ku,Sk.head[2]*ku];C.Q=Sk.Q;C.ku=ku;return}
  const ox=A?A.dx:0,oy=A?A.dy:0,rot=A?A.rot:(o.rot||0);if(A){pose=MOT.pose(A);yw=A.yaw}
- let svg=RIG.charSVG(C.rk||'CIB',{pose,yaw:yw,face:f,outfit:C.outfit,hold:o.hold});const Q=RIG.RIGOUT.Q,HR=RIG.RIGOUT.head;
+ let svg=RIG.charSVG(C.rk||'CIB',{pose,yaw:yw,face:f,outfit:C.outfit,hold:o.hold,zo:A?A.zo:null,hsg:A?A.hsg:0});const Q=RIG.RIGOUT.Q,HR=RIG.RIGOUT.head;
  if(o.pr)svg+=o.pr(Q,HR,t);
  // objetos antigos desenhados em coordenadas do boneco antigo: presos na cabeca
  if(o.extra){const s=HR[2]/66;svg+=`<g transform="translate(${R2(HR[0])} ${R2(HR[1])}) scale(${R2(s,3)}) translate(0 235)">${o.extra}</g>`}

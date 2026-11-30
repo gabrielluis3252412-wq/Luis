@@ -82,6 +82,13 @@ const build=sh=>{let T=CACHE.get(sh);if(T)return T;T=new Map();CACHE.set(sh,T);
  finally{MREC=null;BUILDING=0;GT=sv.GT;FX=sv.FX;FR=sv.FR;SHD=sv.SHD;sh.pl=sv.pl}
  const flo=/MINDSET/.test(sh.f.toString());
  for(const [k,E] of R.E){const tr=new Map();tr.steps=[];T.set(k,tr);segs(E,sh,flo).forEach(S=>seg(S,sh,flo,tr,k))}
+ // ordem de desenho das partes do corpo e lado dos cachos do capuz, com memoria quadro a quadro: so trocam quando a
+ // diferenca e clara (antes a respiracao e os micro-giros trocavam a ordem de um quadro para o outro e a roupa "piscava").
+ // Calculado aqui, no ensaio do plano, sai igual em todos os processos de render.
+ for(const [k,tr] of T){const C=CHS[k];if(!C)continue;let prev=null,pf=-9,hs=0;
+  [...tr.keys()].sort((a,b)=>a-b).forEach(f=>{const A=tr.get(f),P=toP(A.v);if(f!=pf+1){prev=null;hs=0}
+   A.zo=prev=RIG.zorder(C.rk||'CIB',{pose:P,yaw:A.yaw,outfit:C.outfit},prev);
+   const hy=(A.yaw||0)+(P.hyaw||0);hs=hy>RIG.HDZ?1:hy<-RIG.HDZ?-1:(hs||(hy<0?-1:1));A.hsg=hs;pf=f})}
  return T};
 const tele=(a,b)=>a.px?Math.hypot(b.sx-a.sx,b.sy-a.sy)>160*b.ku:Math.hypot(b.x-a.x,b.z-a.z)>.5;
 const segs=E=>{const out=[];let s=[];for(const e of E){const q=s[s.length-1];if(q&&(e.fi!=q.fi+1||e.px!=q.px||e.sc!=q.sc||tele(q,e))){out.push(s);s=[]}s.push(e)}if(s.length)out.push(s);return out};

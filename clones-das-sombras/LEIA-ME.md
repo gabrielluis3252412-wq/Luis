@@ -204,6 +204,41 @@ Segunda revisão (um quadro a cada 3 s, filme inteiro):
   Chromium ficou sem memória e o render parou), refaz o render que falhar e só codifica trecho completo;
   `exportar.sh` confere se os 31 trechos estão lá antes de juntar.
 
+## Pisca-pisca nas roupas e nos cenários: causas e correções
+Medido quadro a quadro no filme inteiro: o mesmo quadro sai idêntico em qualquer processo de render, ou seja, o
+pisca não vinha do render intercalado. Eram cinco causas:
+1. **Ordem das partes do corpo** (`rigpack.js`): pernas, tronco, cabeça e braços eram desenhados por profundidade
+   pura. Quando duas partes ficavam quase à mesma distância, a respiração e os micro-movimentos trocavam quem ficava
+   na frente de um quadro para o outro: a manga aparecia por cima do capuz por um quadro, a mão "atrás" do joelho
+   e de volta, a cintura e os cotovelos pulavam. Isso acontecia 4 833 vezes no filme. Agora a ordem é calculada no
+   ensaio de cada plano, quadro a quadro e com memória, igual em todos os processos de render. Ela só troca quando
+   a parte está claramente na frente ou atrás, a mais de ~3,5 cm. Restam 848 trocas, de viradas de corpo de verdade.
+2. **Lado do sombreado** das mangas, calças e do tronco: a faixa de sombra, o brilho e o contorno de luz escolhiam
+   o lado pelo sinal do ângulo com a luz e pulavam de lado (790 vezes). Agora somem suavemente antes de trocar. Nas
+   cenas com luz de cima (mente, sala à noite, porta), a luz dos personagens vem levemente de lado.
+3. **Cachos do capuz**: a ordem de sobreposição dos cachos invertia toda vez que a cabeça cruzava o "de frente"
+   (micro-giros de ±2°). Agora ela usa o lado para onde a cabeça virou por último, com uma zona morta de ±14°.
+4. **Pulso do quadro-chave** (H.264): a cada 2 s o fundo dava um pulo sutil, o dobro da variação normal nos trechos
+   parados. Agora o quadro-chave vem a cada 10 s, com qualidade de I/P/B parecida e mais bits nas áreas escuras
+   (`fazer_trechos.sh`).
+5. **Chuvisco do JPEG intermediário**: os quadros iam para o vídeo em JPEG 93 rápido, que variava ~0,28 níveis de um
+   quadro para o outro. Agora vão em JPEG 100: ~0,13 (`render.js`).
+
+Também no terraço 3D: as juntas do parapeito, as bordas da mureta e as janelas da torre (desenhadas pelo shader)
+agora são suavizadas pelo tamanho do pixel e não cintilam com a câmera girando (`ter3d.js`).
+
+## A cena em que ele deita na cama (Dias 7 e 9)
+Antes ele girava duro em volta dos pés até −70°, ficava inclinado, de cabeça para baixo, com os pés no ar e os
+braços sobre o rosto. Agora (`FLOP` em `main3.js`):
+- **Dia 7, esgotado:** anda cansado até o lado da cama, para virado para ela, balança e **cai de bruços**. O quadril
+  para na beira da cama, o tronco assenta atravessado no colchão com um quique, as pernas ficam penduradas, os
+  braços moles ao longo do corpo, e o rosto fica de lado, de olhos fechados. Depois vêm o "zzz" e a luz apagando.
+- **Dia 9, "hoje não":** desiste do selo, **vira de costas** para a cama, agacha, dá um pulinho para trás e **cai
+  deitado de costas**, sorrindo de olhos fechados, com os braços descendo ao longo do corpo e as pernas penduradas.
+- Ele deita **atravessado e de lado para a câmera**: deitado ao longo da cama, na profundidade, o boneco ficaria todo
+  encurtado. Na queda o pivô é o **quadril**: ele segue um caminho até a beira da cama e a raiz do boneco é
+  recolocada em volta dele conforme o giro, sem nenhum salto. O baque no som cai no instante do impacto.
+
 ## Revisão do vídeo: erros encontrados e corrigidos
 - **Balão de fala:** "Cara, o que acabou de acontecer?" vazava para fora do balão. Agora o balão tem o tamanho do
   texto, em duas linhas.

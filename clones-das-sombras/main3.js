@@ -38,11 +38,52 @@ const nec=T('está em criar apenas os necessários','necessários',0);sfx(nec,'d
 shot('sal',St('Você começa a entender que o verdadeiro'),(t,u)=>{cam([[St('Você começa a entender que o verdadeiro'),.04,0,10],[E('está em criar apenas os necessários'),.1,0,20]]);const k=cl((GT-nec+.2)/.6);
  POS12.forEach(([x,z],i)=>{const keep=i==1||i==2;if(!keep&&k>=1)return;put('K'+i,x,0,z,{m:keep?'happy':'blank',op:keep?1:1-k,...(keep?ACT.read(GT,i):{})})});put('CIB',0,0,-.9,{m:GT>nec?'happy':'think',...(GT>nec?{}:ACT.think(GT))});
  if(GT>nec)ui(BIG('APENAS OS NECESSÁRIOS',960,160,86,GR,nec,E('está em criar apenas os necessários')+.4))},'dip');
-const esg=T('pode acabar deixando você completamente esgotado','esgotado',0);sfx(esg+.4,'flop',.9);sfx(esg+.85,'lights_off',.7);
+// ---------- deitar na cama ----------
+// Cama do quarto (blender/quarto.py): x 2,49..4,11, z -3,55..-1,25, edredom em y ,71. Ele deita ATRAVESSADO e de lado para a
+// camera (deitado ao longo da profundidade o boneco ficaria todo encurtado). Na queda o pivo e o QUADRIL: o quadril segue um
+// caminho no mundo e a raiz do boneco (nos pes) e recolocada em volta dele conforme o giro, entao ele cai apoiado na beira da
+// cama, com as pernas penduradas (antes girava duro em volta dos pes ate -70 graus e parava inclinado, de cabeca para baixo,
+// com os pes no ar e os bracos sobre o rosto). Sem troca de origem: nada salta no inicio da queda.
+const HIPY=RIG.SK.ank+RIG.SK.th+RIG.SK.sh;
+// chaves: K=[[u,valor,ease],...]; valor numero ou [a,b]; ease do trecho que chega na chave ('in','out','lin'; padrao suave)
+const KF=(u,K)=>{if(u<=K[0][0])return K[0][1];for(let i=1;i<K.length;i++){const [u1,v1,e]=K[i],[u0,v0]=K[i-1];if(u<=u1){let x=(u-u0)/((u1-u0)||1);
+  x=e=='in'?x*x:e=='out'?1-(1-x)*(1-x):e=='lin'?x:ez(x);return Array.isArray(v0)?v0.map((a,j)=>a+(v1[j]-a)*x):v0+(v1-v0)*x}}return K[K.length-1][1]};
+const kpx=(x,y,z)=>{const P=CSH.pl,p=pj(P.VP,x,y,z),q=pj(P.VP,x,y+1,z);return{ku:KUR*(H/2)/(P.tf*p[2])*(PLS[CSH.plate]||1.15),s:p[1]-q[1]}};  // escala do boneco e px por metro
+// kind 'frente': virado para a cama, cai de brucos, bracos moles ao longo do corpo (esgotado);
+// 'costas': de costas para a cama, agacha, pulinho para tras, deita de costas, bracos soltos ao longo do corpo (descansar).
+// u = GT - inicio da queda; [X0,Z0] = pes antes da queda; L = quadril deitado [x,y,z]. Retorna [x,y,z,opcoes do put].
+const FLOP=(kind,u,X0,Z0,L,o={})=>{const F=kind=='frente',yw=F?90:-90,T1=F?.42:.45,bt=u-T1,bo=bt>0?Math.exp(-bt*8)*Math.sin(bt*21):0,dg=bt>0?Math.exp(-bt*5.5)*Math.cos(bt*15):1;
+ const P=F?{  // de brucos: inclina, joelhos cedem, o corpo cai (bracos atrasam e balancam no tranco), quadril para na beira
+   rot:[[0,0],[.42,90,'in']],lean:[[-.3,4],[0,12],[.42,0]],hip:[[-.3,0],[0,14],[.42,80,'in']],knee:[[-.3,3],[0,14],[.3,10],[.42,32,'in']],
+   shfL:[[-.3,6],[.3,0],[.42,-12,'in'],[.62,26],[.9,10]],shfR:[[-.3,6],[.3,2],[.42,-8,'in'],[.6,22],[.9,14]],elL:[[-.3,14],[.42,10],[.6,30],[.9,16]],elR:[[-.3,14],[.42,12],[.6,26],[.9,20]],
+   sab:[[-.3,9],[.42,12]],hyaw:[[-.3,0],[.42,-38]],hnod:[[-.3,0],[0,12],[.42,-4]],c0:{lean:12,hip:[14,14],knee:[14,14]}}
+  :{  // de costas: agacha, pulinho para tras, corpo deita; bracos sobem no pulo e caem ao longo do corpo
+   rot:[[0,0],[.08,6,'in'],[.45,90,'in']],lean:[[-.25,4],[0,10],[.25,-6],[.45,0]],hip:[[-.25,0],[0,18],[.22,52],[.45,8]],knee:[[-.25,3],[0,24],[.2,40],[.45,84]],
+   shfL:[[-.25,4],[0,-20],[.2,78,'out'],[.38,10],[.45,0],[.58,10],[.72,-2]],shfR:[[-.25,4],[0,-20],[.2,74,'out'],[.38,6],[.45,-4],[.58,6],[.72,-6]],elL:[[-.25,14],[0,22],[.38,20],[.58,24],[.72,10]],elR:[[-.25,14],[0,22],[.45,16],[.72,8]],
+   sab:[[-.25,9],[.45,14]],hyaw:[[-.25,0],[.45,40]],hnod:[[-.25,0],[.45,-8]],c0:{lean:10,hip:[18,18],knee:[24,24]}};
+ const g=n=>KF(u,P[n]),pose={...RIG.PO.stand(GT,1),lean:g('lean'),hip:[g('hip'),g('hip')],knee:[g('knee'),g('knee')],shf:[g('shfL'),g('shfR')],el:[g('elL'),g('elR')],
+  sab:[g('sab'),g('sab')],hyaw:g('hyaw'),hnod:g('hnod'),hab:[6,6],ank:[0,0]};
+ // depois do impacto: quique (giro e quadril) e pernas balancando penduradas
+ if(bt>0){pose.knee=pose.knee.map(k=>F?10+22*dg:84+16*dg);pose.hip=pose.hip.map(h=>F?80:8-4*(1-dg))}
+ if(u<0)return[X0,0,Z0,{pose,yaw:yw,...o}];
+ // altura do quadril (unidades do boneco) da pose agachada no chao, no instante em que a queda comeca; fica fixa na queda
+ const J0=RIG.solve(RIG.fillP({...pose,...P.c0})),h=J0.P[1],k0=kpx(X0,0,Z0),y0=h*k0.ku/k0.s;
+ const ft=cl(u/T1),fx=F?ft*ft:ez(ft),fy=F?ft*ft:ez(ft)+.55*Math.sin(Math.PI*ft)*(1-ft);
+ const x=lp(X0,L[0],fx),y=lp(y0,L[1],cl(fy))+(F?0:.1*Math.sin(Math.PI*ft))+.035*bo,z=lp(Z0,L[2],fx);
+ const rot=KF(u,P.rot)-(bt>0?5*bo:0),ra=rot*Math.PI/180,ku=kpx(x,y,z).ku;
+ // pose sem chao (gr:0) com o quadril na mesma altura da pose agachada; air marca "fora do chao" (sem pes plantados)
+ pose.gr=0;pose.y=h-HIPY;pose.air=5;
+ // sombra no chao enquanto ainda esta perto dele
+ if(ft<1){const q=pj(CSH.pl.VP,x,0,z),kk=kpx(x,0,z).ku;SHD.push([q[0],q[1],kk/.674,1-ft])}
+ // (x,y,z) = quadril; dx,dy levam a raiz (pes) para o lugar certo em volta do quadril girado
+ return[x,y,z,{pose,yaw:yw,rot,dx:-ku*h*Math.sin(ra),dy:ku*h*Math.cos(ra),noshd:1,sq:SQ(GT-u+T1,.8),...o}]};
+const esg=T('pode acabar deixando você completamente esgotado','esgotado',0);sfx(esg+.27,'flop',.9);sfx(esg+.85,'lights_off',.7);
 shot('qtoN',St('Porque, se exagerar, o poder'),(t,u)=>{cam([[St('Porque, se exagerar, o poder'),.06,0,10],[esg+1,.22,250,60]]);FX.vig=.6;FX.black=cl((GT-esg-1.2)/1.2)*.85;
- const t0e=St('Porque, se exagerar, o poder')+.3,ke=eio((GT-t0e)/(esg-.15-t0e));
- if(GT<esg)put('CIB',lp(0,2.3,ke),0,lp(-.5,-1.5,ke),{...((GT<550.4||GT>551.2)&&GT<esg-.15?walk(GT,5):{yaw:GT<552?38:0,look:[-3,1]}),flip:1,m:'tired',sweat:1,pose:AP(ST0(GT,0),{lean:6,hnod:-2})});
- else{const p=P3(3.3,.6,-2.3),kf=ez((GT-esg)/.4);put('CIB',lp(2.3,3.0,kf),lp(0,.62,kf)+.22*Math.sin(Math.PI*kf),lp(-1.5,-2.2,kf),{m:'closed',pose:{...RIG.PO.stand(GT,1),lean:lp(8,80,kf),shf:[lp(10,150,kf),lp(10,150,kf)],el:[10,10]},rot:-70*kf,dy:-20*kf,sq:SQ(esg+.4,1.2)});const h=headP('CIB');fw(THOUGHTK('CIB',CHS.CIB.sp[2]*1.3,'zzz',esg+.6))}},'dip',{lit:'qtoN'});
+ // anda cansado ate o lado da cama, para virado para ela, balanca e cai de brucos (quadril na beira, pernas penduradas)
+ const t0e=St('Porque, se exagerar, o poder')+.3,tw=esg-.45,ke=eio((GT-t0e)/(tw-t0e));
+ if(GT<tw)put('CIB',lp(0,2.2,ke),0,lp(-.6,-1.95,ke),{...((GT<550.4||GT>551.2)?walk(GT,5):{yaw:38,look:[-3,1]}),flip:1,m:'tired',sweat:1,pose:AP(ST0(GT,0),{lean:6,hnod:-2})});
+ else{const [x,y,z,o]=FLOP('frente',GT-(esg-.15),2.2,-1.95,[2.52,.79,-1.95],{m:GT<esg+.1?'tired':'closed',sweat:GT<esg+.1?1:0});put('CIB',x,y,z,o);
+  if(GT>esg+.5)fw(THOUGHTK('CIB',CHS.CIB.sp[2]*1.3,'zzz',esg+.6))}},'dip',{lit:'qtoN'});
 
 // ===================== DIA 8 =====================
 const d8=DAYC(8);mus(d8.t0,'estrategia');sfx(d8.t0,'day_whoosh',1);sfx(d8.t0+.3,'clock_fast',.7);
@@ -107,10 +148,12 @@ const et9=T('Se quer desenvolver um projeto','etapas',0),et9t=STAG(et9,3,.18,.8)
 shot('sal',St('Se quer desenvolver um projeto'),(t,u)=>{cam([[St('Se quer desenvolver um projeto'),.06,0,20]]);put('CIB',-2.6,0,-1.8,{...ACT.clip(GT,0)});TBL.forEach(([x,z],i)=>CLN('K'+i,x,0,z,et9t[i],null,{...ACT.type(GT,i),...SEAT},i));
  TBL.forEach((_,i)=>{const h=headP('K'+i);if(GT>et9t[i]+.1)fw(TAGW(h[0],h[1]-40,['1. PLANEJAR','2. CRIAR','3. REVISAR'][i],['#ffd23f','#9dffb0','#9ff6ff'][i],et9t[i]+.1,1,.8))});
  const k=cl((GT-St('Se quer desenvolver um projeto'))/2.5);ui(`<g transform="translate(960 110)"><rect x="-420" y="-26" width="840" height="52" rx="26" fill="rgba(10,14,40,.8)" stroke="${INK}" stroke-width="6"/>${[0,1,2].map(i=>`<rect x="${-410+i*276}" y="-16" width="${R2(266*cl(k*3-i))}" height="32" rx="16" fill="${['#ffd23f','#9dffb0','#9ff6ff'][i]}"/>`).join('')}</g>`)},'wl');
-const cs9=T('E, se está cansado','cansado',0),np9=T('simplesmente não usa o poder','não',0);sfx(np9+.63,'flop',.8);
-shot('qto',St('E, se está cansado'),(t,u)=>{camK('CIB',.18,2.5);const k=ez((GT-cs9+.3)/.4)*(1-ez((GT-np9-.1)/.4));
- if(GT<np9+.3)put('CIB',2.3,0,-1.5,{...ACT.seal(GT,0,k,0),m:'tired',mry:GT>cs9&&GT<cs9+1?10:undefined});
- else{const kf=ez((GT-np9-.3)/.35);put('CIB',lp(2.3,3.0,kf),lp(0,.62,kf)+.22*Math.sin(Math.PI*kf),lp(-1.5,-2.3,kf),{m:'calm',pose:{...RIG.PO.stand(GT,1),lean:lp(4,80,kf),shf:[lp(10,150,kf),lp(10,150,kf)],el:[10,10]},rot:-70*kf,dy:-20*kf,sq:SQ(np9+.65,1)})}  // cai na cama (antes: salto de 2,2 m)
+const cs9=T('E, se está cansado','cansado',0),np9=T('simplesmente não usa o poder','não',0);sfx(np9+.7,'flop',.8);
+shot('qto',St('E, se está cansado'),(t,u)=>{camK('CIB',.18,2.5);const k=ez((GT-cs9+.3)/.4)*(1-ez((GT-np9+.3)/.3)),tf=np9+.25;
+ // desiste do selo, vira de costas para a cama, agacha, pulinho para tras e deita de costas (bracos para cima, pernas penduradas)
+ if(GT<np9-.25)put('CIB',2.3,0,-1.5,{...ACT.seal(GT,0,k,0),m:'tired',mry:GT>cs9&&GT<cs9+1?10:undefined});
+ else if(GT<np9)put('CIB',2.3,0,-1.5,{...ACT.seal(GT,0,k,0),yaw:-90*ez((GT-np9+.25)/.25),m:'tired'});
+ else{const [x,y,z,o]=FLOP('costas',GT-tf,2.3,-1.5,[2.78,.79,-1.5],{m:GT<tf+.35?'tired':'calm'});put('CIB',x,y,z,o)}
  if(GT>np9)ui(`<g transform="translate(1660 220) scale(${R2(pop(GT,np9),3)})">`+PANEL(0,0,260,200,1)+`<g transform="translate(0 -10)">${IC.zzz(1.6)}</g>`+TXT('HOJE NÃO',0,70,34,'#fff')+'</g>')},'wr');
 // nao transformar cada minuto em trabalho: descansar, se divertir, aproveitar
 const tb9=T('não precisa transformar cada minuto','trabalho',0),dc9=T('ainda precisa descansar, se divertir','descansar',0),dv9=T('ainda precisa descansar, se divertir','divertir',0),ap9=T('ainda precisa descansar, se divertir','presente',0);[dc9,dv9,ap9].forEach(t=>sfx(t,'pop',.7));

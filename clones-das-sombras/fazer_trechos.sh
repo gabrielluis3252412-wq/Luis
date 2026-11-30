@@ -3,6 +3,8 @@
 # (em paralelo com a renderizacao do trecho seguinte), apagando os quadros depois: o disco nao comporta
 # o filme inteiro em JPEG. Os trechos sao unidos sem recodificar em exportar.sh.
 # Uso: ./fazer_trechos.sh 0 1 2 ...   (indices dos trechos; trechos ja prontos sao pulados)
+# H.264: quadro-chave a cada 10 s (antes 2 s) e qualidade de I/P/B mais parecida (ipratio/pbratio) -> sem o "pulso"
+# do fundo a cada quadro-chave; aq-mode 3 da mais bits as areas escuras.
 # Cada codificacao usa ~1 GB de memoria: no maximo MAXENC rodam junto com o render (com muitas ao mesmo tempo
 # o Chromium fica sem memoria e o render para). Se o render falhar, ele e refeito (os quadros prontos sao mantidos);
 # um trecho so e codificado com todos os quadros.
@@ -13,7 +15,8 @@ enc(){ # $1 = trecho, $2 = pasta de quadros
   first=$(ls $2 | head -1 | sed 's/.jpg//')
   nice -n 8 ffmpeg -v error -y -framerate 60 -start_number $((10#$first)) -i $2/%05d.jpg \
     -vf "scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p" \
-    -c:v libx264 -preset slow -crf 18 -maxrate 12M -bufsize 24M -tune animation -g 120 -keyint_min 120 -sc_threshold 0 \
+    -c:v libx264 -preset slow -crf 17 -maxrate 16M -bufsize 32M -tune animation -g 600 -keyint_min 600 -sc_threshold 0 \
+    -x264-params ipratio=1.15:pbratio=1.1:aq-mode=3 \
     -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv -threads 2 $out.tmp.mp4 && mv $out.tmp.mp4 $out && rm -rf $2
   echo "trecho $1 codificado ($(du -h $out 2>/dev/null | cut -f1))"
 }
