@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:P;font-weight:900;src:url(file:///home/user/Luis/clones-das-sombras/fonts/poppins-900.woff)}
+html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#ff9a10}
+.bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 80% at 52% 45%,#ffe45c 0%,#ffc226 35%,#ff9a12 70%,#f06a00 100%)}
+svg{position:absolute;inset:0}
+.trio{position:absolute;left:0;top:30px;width:1280px;height:720px;background:url(trio_clean.png) center/cover;
+ filter:drop-shadow(0 0 0 #0000) drop-shadow(10px 12px 0 rgba(120,30,0,.28))}
+</style></head><body>
+<div class="bg"></div>
+<!-- fundo: linhas de acao a partir do centro e pinceladas largas -->
+<svg width="1280" height="720" viewBox="0 0 1280 720">
+ <g opacity=".22" fill="#d95a00">
+  <script>/* gerado abaixo */</script>
+ </g>
+ <g id="rays"></g>
+ <g id="brush" fill="none" stroke="#e86e00" stroke-linecap="round" opacity=".35"></g>
+ <!-- fumaca dos clones (nuvens creme) atras dos personagens -->
+ <g id="smoke" fill="#fff4dc" stroke="#7a2e00" stroke-width="5" opacity=".95"></g>
+</svg>
+<div class="trio"></div>
+<!-- titulo -->
+<svg width="1280" height="720" viewBox="0 0 1280 720">
+ <defs>
+  <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff36b"/><stop offset=".5" stop-color="#ffb81c"/><stop offset="1" stop-color="#ff6a00"/></linearGradient>
+ </defs>
+ <!-- nuvem atras do titulo -->
+ <g transform="translate(26 44)" fill="#ffffff" opacity=".9" stroke="#1b2550" stroke-width="5">
+  <path d="M30 120 C 0 120 0 70 40 70 C 40 30 100 20 120 50 C 140 10 210 10 225 50 C 250 20 320 25 325 65 C 370 55 400 95 380 125 C 410 140 395 185 350 182 C 330 210 270 205 255 185 C 230 215 160 212 145 185 C 110 210 50 200 50 170 C 10 175 0 130 30 120 Z" transform="scale(1.32 .86) translate(2 10)"/>
+ </g>
+ <g transform="translate(40 146) rotate(-5)" font-family="P" font-weight="900" letter-spacing="-3">
+  <text x="7" y="9" font-size="124" fill="#1b2550" stroke="#1b2550" stroke-width="26" stroke-linejoin="round">CLONES</text>
+  <text x="0" y="0" font-size="124" fill="none" stroke="#1b2550" stroke-width="26" stroke-linejoin="round">CLONES</text>
+  <text x="0" y="0" font-size="124" fill="none" stroke="#e0301c" stroke-width="11" stroke-linejoin="round">CLONES</text>
+  <text x="0" y="0" font-size="124" fill="url(#tg)">CLONES</text>
+ </g>
+ <g transform="translate(64 214) rotate(-5)" font-family="P" font-weight="900" letter-spacing="1">
+  <text x="4" y="5" font-size="50" fill="#1b2550" stroke="#1b2550" stroke-width="16" stroke-linejoin="round">DAS SOMBRAS</text>
+  <text x="0" y="0" font-size="50" fill="none" stroke="#1b2550" stroke-width="16" stroke-linejoin="round">DAS SOMBRAS</text>
+  <text x="0" y="0" font-size="50" fill="#ffffff">DAS SOMBRAS</text>
+ </g>
+</svg>
+<script>
+const NS='http://www.w3.org/2000/svg',cx=660,cy=330;
+// raios de acao
+const R=document.getElementById('rays');for(let i=0;i<46;i++){const a=i/46*Math.PI*2+.03*Math.sin(i*7),w=.022+.018*Math.abs(Math.sin(i*3.1));const p=document.createElementNS(NS,'path');
+ const L=1500,x1=cx+Math.cos(a-w)*L,y1=cy+Math.sin(a-w)*L,x2=cx+Math.cos(a+w)*L,y2=cy+Math.sin(a+w)*L;p.setAttribute('d',`M${cx} ${cy}L${x1} ${y1}L${x2} ${y2}Z`);
+ p.setAttribute('fill',i%2?'#fff3a0':'#ff8a00');p.setAttribute('opacity',i%2?'.18':'.12');R.appendChild(p)}
+// pinceladas largas (abstratas)
+const B=document.getElementById('brush');[[90,520,60,330,40],[1150,140,1240,420,46],[980,620,1220,560,38],[30,300,140,250,30],[860,40,1080,90,34]].forEach(([x1,y1,x2,y2,w],i)=>{const p=document.createElementNS(NS,'path');
+ p.setAttribute('d',`M${x1} ${y1}Q${(x1+x2)/2+60*(i%2?1:-1)} ${(y1+y2)/2-50} ${x2} ${y2}`);p.setAttribute('stroke-width',w);B.appendChild(p)});
+// nuvens de fumaca (o jutsu dos clones) na base e atras dos clones
+const S=document.getElementById('smoke');const puff=(x,y,r)=>{const g=document.createElementNS(NS,'g');[[0,0,1],[-.8,.2,.72],[.8,.15,.75],[-.4,-.45,.68],[.45,-.42,.66],[-1.3,.45,.5],[1.3,.45,.52]].forEach(([dx,dy,k])=>{const c=document.createElementNS(NS,'circle');c.setAttribute('cx',x+dx*r);c.setAttribute('cy',y+dy*r);c.setAttribute('r',r*k);g.appendChild(c)});S.appendChild(g)};
+[[230,690,95],[1060,700,100],[640,730,110],[390,600,60],[900,610,62]].forEach(a=>puff(...a));
+</script>
+</body></html>
