@@ -24,7 +24,7 @@ Os pedaços também tocam sozinhos, em ordem (`parte00` … `parte08`).
 | Quadros | 60 fps, 54 803 quadros |
 | Duração | 15 min 13 s (913,4 s) |
 | Vídeo | H.264 High, CRF 17, BT.709, quadro-chave a cada 10 s, ~6,1 Mbit/s |
-| Áudio | AAC 192 kbit/s, 48 kHz, estéreo · −14,1 LUFS (alvo do YouTube), pico −1,5 dBTP |
+| Áudio | AAC 192 kbit/s, 48 kHz, estéreo · −14,1 LUFS (alvo do YouTube), pico −1,1 dBTP |
 | Tamanho | 716 MB |
 
 Conferido no arquivo final: todos os 31 trechos com o número exato de quadros, emendas de 30 em 30 s sem salto,
