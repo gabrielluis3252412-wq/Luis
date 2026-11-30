@@ -1086,7 +1086,7 @@ void main(){vec3 col;
   vec3 alb;
   if(kind==0){vec2 g=wp.xz/.6;vec2 id=floor(g),f=fract(g);vec2 dd=min(f,1.-f);float e=min(dd.x,dd.y);float aa=fwidth(e)*1.2;
    float gr=1.-smoothstep(.018,.018+aa,e);float h=h21(id);float n=fbm(wp.xz*2.3);float st=smoothstep(.55,.8,fbm(wp.xz*.35+7.));
-   alb=mix(vec3(.5,.49,.5),vec3(.56,.55,.56),step(.5,h))*(1.-.1*step(.5,st));alb=mix(alb,vec3(.16,.14,.2),gr);}
+   alb=mix(vec3(.5,.49,.5),vec3(.56,.55,.56),step(.5,h))*(1.-.1*step(.5,st));alb=mix(alb,vec3(.3,.27,.33),gr);}
   else alb=vec3(.62,.6,.57)*(.9+.2*fbm(wp.xz*4.));
   L=mix(L,floor(L*3.+.5)/3.,.75);
   if(kind==2){float r=length(wp.xz);float e=min(abs(r-${TER.R.toFixed(2)}),abs(r-${TER.Ro.toFixed(2)}));alb*=mix(.18,1.,smoothstep(.012,.03,e));}
