@@ -8,19 +8,22 @@ mesmo projeto "Histórias IA": o **Cibito** é o protagonista ("você"), e os cl
 > sem voz (o gancho) e ~8 s de encerramento.
 
 ## O vídeo final
-Está em **`partes/`**: o filme inteiro em 11 pedaços de até 84 MB cada, porque o GitHub não aceita arquivos acima de 100 MB.
-Esta versão já tem **todos os cenários novos em estilo desenho** (veja "Direção de arte 3D em estilo desenho").
+Está em **`partes/`**: o filme inteiro em 10 pedaços de até 94 MB cada (96 s cada; o último tem 49 s), porque o
+GitHub não aceita arquivos acima de 100 MB.
+Esta versão já tem **todos os cenários novos em estilo desenho** (veja "Direção de arte 3D em estilo desenho") e a
+**animação corporal nova**: caminhada com pés plantados, respiração, peso, giros e transições suaves (veja "Animação
+corporal"), com os passos sincronizados no som. Também traz as correções de "Revisão do vídeo".
 Para ter o arquivo único, rode `./juntar.sh` (une os pedaços sem recodificar, ~2 s) e use `clones-das-sombras-2k.mp4`.
-Os pedaços também tocam sozinhos, em ordem (`parte00` … `parte10`).
+Os pedaços também tocam sozinhos, em ordem (`parte00` … `parte09`).
 
 | | |
 |---|---|
 | Resolução | 2560 × 1440 (2K), 16:9 |
 | Quadros | 60 fps, 54 803 quadros |
 | Duração | 15 min 13 s (913,4 s) |
-| Vídeo | H.264 High, CRF 18, BT.709, ~6,3 Mbit/s |
+| Vídeo | H.264 High, CRF 18, BT.709, ~6,4 Mbit/s |
 | Áudio | AAC 192 kbit/s, 48 kHz, estéreo · −14,1 LUFS (alvo do YouTube), pico −1,0 dBTP |
-| Tamanho | 742 MB |
+| Tamanho | 759 MB |
 
 Conferido no arquivo final: todos os 31 trechos com o número exato de quadros, emendas de 30 em 30 s sem salto,
 `juntar.sh` reconstrói o mesmo vídeo (54 803 quadros) e a decodificação completa dos 54 803 quadros não dá erro.
