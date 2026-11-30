@@ -4,7 +4,7 @@
 // =====================================================================
 const STEPS=(t0,t1,s=9,v=.5,pan=0)=>{for(let t=t0+Math.PI/s/2;t<t1;t+=Math.PI/s)sfx(t,'step',v,pan)};
 const LB=(a=1)=>{FX.lbox=a};
-const ROOFSET=(hr,o={})=>{FX.bg=c=>{const cm=CSH.pl.cam;SKY(c,cm,hr,o);CITY(c,hr);ROOF(c,hr,o)};FX.bgfix=1};
+const ROOFSET=(hr,o={})=>{FX.bg=c=>{const cm=CSH.pl.cam;SKY(c,cm,hr,o);if(TER.ok){TER3D(c,hr);POOL(c,hr,o)}else{CITY(c,hr);ROOF(c,hr,o)}};FX.bgfix=1};
 const orbit=(a,R,h,tg=[0,1,0],fov=.62)=>setCam([sn(a)*R,h,cs(a)*R],tg,fov);
 // posicoes dos clones no terraco (dois aneis)
 const RING=[];for(let i=0;i<26;i++){const r=i<10?2.2:3.6,n=i<10?10:16,a=(i<10?i/n:(i-10)/n+.5/n)*6.283;RING.push([sn(a)*r,cs(a)*r,i])}

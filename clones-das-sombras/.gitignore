@@ -14,3 +14,8 @@ export.log
 audio/narracao.wav
 clones-das-sombras-2k.mp4
 partes/lista.txt
+plates/_raw/
+blender/logs/
+blender/fila.txt
+blender/fila.feita
+blender/__pycache__/

@@ -4,7 +4,7 @@
 const {chromium}=require('playwright'),fs=require('fs');
 const NW=+(process.argv[2]||4),FPS=+(process.argv[3]||60),D=+(process.argv[4]||4/3),A=process.argv[5],B=process.argv[6];
 const OUT=process.env.OUT||__dirname+'/frames';fs.mkdirSync(OUT,{recursive:true});
-const ARGS=['--run-all-compositor-stages-before-draw'];
+const ARGS=['--run-all-compositor-stages-before-draw','--allow-file-access-from-files'];  // texturas do terraco 3D (WebGL) vem de arquivos locais
 const VW=1920,VH=1080;
 let N=0,I0=0,done=0,T0=Date.now(),LUZ={};
 // Pre-passo: a luz de cada personagem (contorno iluminado ou so a tinta, conforme o tamanho na tela) e decidida no

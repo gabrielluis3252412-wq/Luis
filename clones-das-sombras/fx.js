@@ -179,6 +179,8 @@ const ROOF=(c,hr,o={})=>{const VP=CSH.pl.VP;const R=o.R||9,N=72,pts=[];for(let i
  c.strokeStyle=hr<.5?'rgba(120,130,190,.18)':'rgba(255,220,200,.2)';c.lineWidth=2;for(let r=1.5;r<R;r+=1.5){c.beginPath();let f=0;for(let i=0;i<=48;i++){const a=i/48*6.283,p=pj(VP,cs(a)*r,.002,sn(a)*r);if(p[2]<=0){f=0;continue}f++?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.stroke()}
  // poca de luz
  const p0=pj(VP,0,0,0),px=pj(VP,3.2,0,0),pz=pj(VP,0,0,3.2);if(p0[2]>0){const rx=Math.hypot(px[0]-p0[0],px[1]-p0[1]),ry=Math.max(8,Math.hypot(pz[0]-p0[0],pz[1]-p0[1]));c.save();c.translate(p0[0],p0[1]);c.scale(1,ry/Math.max(rx,1));const g=c.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,`rgba(${o.pool||'170,200,255'},${o.pa??.42})`);g.addColorStop(1,'rgba(170,200,255,0)');c.fillStyle=g;c.fillRect(-rx,-rx,2*rx,2*rx);c.restore()}};
+// poca de luz no centro do terraco (desenhada por cima do terraco 3D)
+const POOL=(c,hr,o={})=>{const VP=CSH.pl.VP;const p0=pj(VP,0,0,0),px=pj(VP,3.2,0,0),pz=pj(VP,0,0,3.2);if(p0[2]>0){const rx=Math.hypot(px[0]-p0[0],px[1]-p0[1]),ry=Math.max(8,Math.hypot(pz[0]-p0[0],pz[1]-p0[1]));c.save();c.translate(p0[0],p0[1]);c.scale(1,ry/Math.max(rx,1));const g=c.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,`rgba(${o.pool||'170,200,255'},${o.pa??.42})`);g.addColorStop(1,'rgba(170,200,255,0)');c.fillStyle=g;c.fillRect(-rx,-rx,2*rx,2*rx);c.restore()}};
 // espaco da mente (memorias): rede de neuronios + cartoes de lembranca
 const MIND=(c,t,o={})=>{const g=c.createRadialGradient(CX,CY,0,CX,CY,1200);g.addColorStop(0,o.c0||'#1b2f7a');g.addColorStop(.5,o.c1||'#0b1240');g.addColorStop(1,'#02030e');c.fillStyle=g;c.fillRect(0,0,W,H);
  const N=[];for(let i=0;i<44;i++)N.push([CX+(rnd(i,3.1)-.5)*2000+40*sn(t*.3+i),CY+(rnd(i,7.7)-.5)*1100+30*cs(t*.25+i*2)]);
