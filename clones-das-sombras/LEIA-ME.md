@@ -18,11 +18,11 @@ Os pedaços também tocam sozinhos, em ordem (`parte00` … `parte09`).
 | Quadros | 60 fps, 54 803 quadros |
 | Duração | 15 min 13 s (913,4 s) |
 | Vídeo | H.264 High, CRF 18, BT.709, ~6,2 Mbit/s |
-| Áudio | AAC 192 kbit/s, 48 kHz, estéreo |
+| Áudio | AAC 192 kbit/s, 48 kHz, estéreo · −14,1 LUFS (alvo do YouTube), pico −1,0 dBTP |
 | Tamanho | 730 MB |
 
 Conferido no arquivo final: todos os 31 trechos com o número exato de quadros, emendas de 30 em 30 s sem salto,
-`juntar.sh` reconstrói o mesmo vídeo (54 803 quadros).
+`juntar.sh` reconstrói o mesmo vídeo (54 803 quadros) e a decodificação completa dos 54 803 quadros não dá erro.
 
 ## Personagens (iguais à folha enviada)
 Os personagens usam o **`rig.js` do projeto Mahoraga, sem alteração no desenho** (copiado em `rigpack.js`, dentro
