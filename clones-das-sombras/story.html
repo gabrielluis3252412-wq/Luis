@@ -102,7 +102,7 @@ const fillP=p=>{const o={...P0,...p};return o};
 // resolve as juntas em 3D (unidades do personagem; y para cima)
 function solve(p){const L=SK,hy=L.ank+L.th+L.sh+(p.y||0),P=[p.x||0,hy,0];
  const tor=v=>rY(rZ(rX(v,-p.lean*D2R),-p.side*D2R),p.htw*D2R),sho=v=>tor(rY(v,p.twist*D2R));
- const N=add(P,tor([0,L.tor,0])),J={P,N};
+ const N=add(P,tor([0,L.tor*(1+(p.br||0)*.016),0])),J={P,N};  // br = respiracao (o peito sobe e desce)
  [-1,1].forEach((sd,i)=>{const k=sd<0?'L':'R';
   const H=add(P,rY([sd*L.hpw,0,0],p.htw*D2R)),f=p.hip[i]*D2R,ab=sd*p.hab[i]*D2R,kn=p.knee[i]*D2R;
   const th=rY(rZ(rX([0,-L.th,0],-f),ab),p.htw*D2R),K=add(H,th),shv=rY(rZ(rX([0,-L.sh,0],-(f-kn)),ab),p.htw*D2R),A=add(K,shv);
@@ -428,7 +428,9 @@ const DODGE=(p,kind,k)=>{const o={...p};if(kind=='slipL'){o.side=-26*k;o.lean=p.
 // personagens extras deste video (mesmo sistema de desenho)
 CD.MAE={sk:'#c98b5b',hc:'#3a2418',hs:'bun',top:'#7a5cff',bot:'#2b2b3a',sh:'#f2f2f2',sleeve:'long',h:1.04};
 CD.AMG={sk:'#f3cda8',hc:'#d9892b',hs:'pony',top:'#2ec4b6',bot:'#3a3f7a',sh:'#ffffff',sleeve:'short',ic:'#2a8a4a',h:.95};
-return{charSVG,PO,CD,CIBO,setLite,SK,RIGOUT,PUNCH,DODGE,mixP,fillP,solve}})();
+// esqueleto projetado sem desenhar (ensaio dos planos pela camada de movimento): juntas na tela e cabeca
+const skel=(key,o)=>{const d={...CD[key],...(o.outfit||{})},J=solve(fillP(o.pose||{})),yaw=(o.yaw||0)*D2R,cy=Math.cos(yaw),sy=Math.sin(yaw);const Q={};for(const k in J)Q[k]=[J[k][0]*cy+J[k][2]*sy,-J[k][1],J[k][2]*cy-J[k][0]*sy];return{Q,head:[Q.HD[0],Q.HD[1],SK.head*(d.hr||1)]}};
+return{charSVG,PO,CD,CIBO,setLite,SK,RIGOUT,PUNCH,DODGE,mixP,fillP,solve,skel}})();
 
 // =====================================================================
 //  CENARIOS 3D — "E se voce tivesse os clones das sombras na vida real?"
@@ -637,6 +639,9 @@ const DAY=n=>DIAS.find(d=>d[0]==n);
 const ST=(sz,c=INK)=>`stroke="${c}" stroke-width="${R2(sz*.16)}" paint-order="stroke" stroke-linejoin="round"`;
 const TXT=(s,x,y,sz,c,o={})=>`<text x="0" y="0" transform="translate(${R2(x)} ${R2(y)}) rotate(${o.rot||0}) scale(${R2(o.sc??1,3)})" font-size="${sz}" text-anchor="${o.anchor||'middle'}" fill="${c}" ${o.nost?'':ST(sz,o.sc2||INK)} font-family="Poppins,Arial Black,sans-serif" font-weight="${o.fw||900}" opacity="${R2(o.op??1,3)}" letter-spacing="${o.ls||0}">${s}</text>`;
 const S4=S.replace('"7"','"4"'),S5=S.replace('"7"','"5"');
+// largura real de um texto na fonte do filme (para etiquetas e baloes do tamanho certo; antes era estimada pelo n. de letras)
+const TWC=document.createElement('canvas').getContext('2d'),TWM=new Map();
+const twidth=(txt,sz,fw=900)=>{const k=txt+'|'+sz+'|'+fw;let v=TWM.get(k);if(v!=null)return v;TWC.font=`${fw} ${sz}px Poppins`;v=TWC.measureText(String(txt).replace(/&amp;/g,'&').replace(/<[^>]*>/g,'')).width;if(document.fonts.check(`${fw} ${sz}px Poppins`))TWM.set(k,v);return v};
 // expressoes extras (mesmo desenho, combinacoes novas)
 Object.assign(M,{closed:{lid:.97,br:'f',mo:'l'},strain:{lid:.12,br:'a',mo:'f'},focus:{lid:0,br:'a',mo:'l'},calm:{lid:0,br:'f',mo:'s2'},wow:{lid:0,br:'u',mo:'o'},tired:{lid:.6,br:'d',mo:'f',pd:[0,5]},think:{lid:.25,br:'f',mo:'l',pd:[6,-6]},read:{lid:.35,br:'f',mo:'l',pd:[0,8]},fear:{lid:0,br:'d',mo:'o',big:1}});
 // ---------- personagens ----------
@@ -666,7 +671,10 @@ const KUR=.0031;
 // bracos no estilo antigo (graus: negativo = levantado para fora; positivo = para dentro/frente)
 const armOld=(a,side)=>{if(a==null)return null;const v=side?a:-a;if(v<-40){const k=cl((-v-40)/120);return{shf:lp(12,26,k),sab:lp(72,150,k),el:lp(14,34,k),ain:0}}/* braco erguido para o lado: para a frente ele cruzava o rosto (cabeca grande) */if(v>25)return{shf:Math.min(95,v*.75),sab:6,el:Math.min(120,35+v*.6),ain:25};return null};
 const RIGLIT=L=>({amb:L.amb,rim:'#'+L.rim.map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''),ri:L.ri,ld:(()=>{const n=Math.hypot(L.d[0],L.d[1])||1;return[L.d[0]/n,L.d[1]/n]})()});
-function put(k,x,y,z,o={}){const C=CHS[k],P=CSH.pl,t=GT,id=C.id,p=o.px?[o.px[0],o.px[1],o.px[2]||1]:pj(P.VP,x,y+(o.sit?.22:0),z);if(!o.px&&p[2]<.2)return;
+function put(k,x,y,z,o={}){const C=CHS[k],t=GT,id=C.id;
+ // camada de movimento (anim.js): caminho re-temporizado, passos, respiracao, transicoes suaves
+ const A=MREC?null:MOT.at(k);if(A){if(o.px)o={...o,px:[A.pos[0],A.pos[1],o.px[2]]};else{x=A.pos[0];z=A.pos[1]}}
+ const P=CSH.pl,p=o.px?[o.px[0],o.px[1],o.px[2]||1]:pj(P.VP,x,y+(o.sit?.22:0),z);if(!o.px&&p[2]<.2)return;
  const ku=(o.ku?o.ku*.98:KUR*(H/2)/(P.tf*p[2])*(PLS[CSH.plate]||1.15))*(o.sc||1);
  let mood=o.m||'happy';const f={...(MOODF[mood]||MOODF.happy)};if(o.face)Object.assign(f,o.face);
  if(o.look){f.lx=o.look[0]/7;f.ly=o.look[1]/7}
@@ -681,15 +689,18 @@ function put(k,x,y,z,o={}){const C=CHS[k],P=CSH.pl,t=GT,id=C.id,p=o.px?[o.px[0],
  if(o.sit&&o.pose){const sp=RIG.PO.sit(t,id);pose={...pose,gr:sp.gr,y:sp.y,hip:sp.hip,knee:sp.knee,hab:sp.hab,lean:(pose.lean||0)+sp.lean}}
  if(o.tilt!=null)pose.tilt=(pose.tilt||0)+o.tilt;if(o.nod)pose.hnod=(pose.hnod||0)+o.nod*3;if(o.hyaw!=null)pose.hyaw=o.hyaw;
  if(o.still){pose.tilt=o.tilt||0}
- const def=o.def||{};let yw=o.yaw!=null?o.yaw:(o.walking&&o.flip?o.flip*72:0);let svg=RIG.charSVG(C.rk||'CIB',{pose,yaw:yw,face:f,outfit:C.outfit,hold:o.hold});const Q=RIG.RIGOUT.Q,HR=RIG.RIGOUT.head;
+ const def=o.def||{};let yw=o.yaw!=null?o.yaw:(o.walking&&o.flip?o.flip*72:0);
+ if(MREC){MOT.rec(k,x,y,z,o,pose,yw,p,ku);const Sk=RIG.skel(C.rk||'CIB',{pose,yaw:yw,outfit:C.outfit}),sx=p[0]+(o.dx||0),sy=p[1]+(o.dy||0);C.sp=[sx,sy,ku/.674,p[2]];C.hd=[sx+Sk.head[0]*ku,sy+Sk.head[1]*ku,Sk.head[2]*ku];C.Q=Sk.Q;C.ku=ku;return}
+ const ox=A?A.dx:0,oy=A?A.dy:0,rot=A?A.rot:(o.rot||0);if(A){pose=MOT.pose(A);yw=A.yaw}
+ let svg=RIG.charSVG(C.rk||'CIB',{pose,yaw:yw,face:f,outfit:C.outfit,hold:o.hold});const Q=RIG.RIGOUT.Q,HR=RIG.RIGOUT.head;
  if(o.pr)svg+=o.pr(Q,HR,t);
  // objetos antigos desenhados em coordenadas do boneco antigo: presos na cabeca
  if(o.extra){const s=HR[2]/66;svg+=`<g transform="translate(${R2(HR[0])} ${R2(HR[1])}) scale(${R2(s,3)}) translate(0 235)">${o.extra}</g>`}
  C.in.innerHTML=svg;C.ex.innerHTML='';C.bk.innerHTML=o.back||'';
- const bob=o.bobv!=null?o.bobv*.5:0;
- C.g.setAttribute('transform',`translate(${R2(p[0]+(o.dx||0))} ${R2(p[1]+bob+(o.dy||0))}) scale(${R2(ku*(o.sx||1)*(o.sq?o.sq.sx:1),4)} ${R2(ku*(o.sy||1)*(o.sq?o.sq.sy:1),4)}) rotate(${R2(o.rot||0,2)})`);
+ const bob=A?0:(o.bobv!=null?o.bobv*.5:0);
+ C.g.setAttribute('transform',`translate(${R2(p[0]+(o.dx||0)+ox)} ${R2(p[1]+bob+(o.dy||0)+oy)}) scale(${R2(ku*(o.sx||1)*(o.sq?o.sq.sx:1),4)} ${R2(ku*(o.sy||1)*(o.sq?o.sq.sy:1),4)}) rotate(${R2(rot,2)})`);
  C.g.style.display='';C.g.style.opacity=o.op??1;C.z=o.zz??p[2];C.top=o.top;C.k=k;C.hf=o.hf;C.nolit=1;C.sit=o.sit?1:0;C.tint=o.tint;
- const sx=p[0]+(o.dx||0),sy=p[1]+(o.dy||0);C.sp=[sx,sy,ku/.674,p[2]];C.hd=[sx+HR[0]*ku,sy+HR[1]*ku,HR[2]*ku];C.Q=Q;C.ku=ku;
+ const sx=p[0]+(o.dx||0)+ox,sy=p[1]+(o.dy||0)+oy;C.sp=[sx,sy,ku/.674,p[2]];C.hd=[sx+HR[0]*ku,sy+HR[1]*ku,HR[2]*ku];C.Q=Q;C.ku=ku;
  FR.push(C);if(o.shd||(!o.px&&!o.sit&&y<.4&&!o.noshd&&(o.op??1)>.3))SHD.push([sx,sy,ku/.674,o.op??1])}
 function sprite(svg,x,y,sc,z,sl='C',rot=0,op=1,top=0){const C=CHS[sl];C.in.innerHTML=svg;C.ex.innerHTML='';C.bk.innerHTML='';C.nolit=1;C.hf=0;C.sp=null;C.tint=0;C.g.setAttribute('transform',`translate(${R2(x)} ${R2(y)}) scale(${R2(sc,4)}) rotate(${R2(rot,2)})`);C.g.style.display='';C.g.style.opacity=op;C.z=z;C.k='C';C.top=top;FR.push(C)}
 const sh1=(t,tm,dk=6)=>{let m=0;tm.forEach(b=>{const d=t-b;if(d>=0)m=Math.max(m,Math.exp(-d*dk))});return m};
@@ -779,7 +790,7 @@ window.F=async gt=>{GT=gt;const sh=SH.find(s=>gt>=s.t0&&gt<s.t1)||SH[SH.length-1
  const pre=()=>{const zb=FX.cz||0,pn=FX.cpn||[0,0],Tn=trans(gt,sh),sk=FX.shake||0,z0=(1+zb+(FX.punch||0))*Tn.s-1,
   dx=sk*sn(gt*71)+sk*.5*sn(gt*143+2)+pn[0]+Tn.dx+(FX.still?0:4*sn(gt*.31)+2.5*sn(gt*.77)),dy=sk*sn(gt*59+1)+sk*.5*sn(gt*131)+pn[1]+Tn.dy+(FX.still?0:3*sn(gt*.27+2)),rl=(FX.roll||0)+Tn.r+(FX.still?0:.2*sn(gt*.5));return{zb,Tn,z0,dx,dy,rl}};
  const t=gt-sh.t0,u=cl(t/(sh.t1-sh.t0));
- RIG.setLite(RIGLIT(litOf(sh.lit||sh.plate||'cos')));if(sh.plate&&!sh.wide&&!AUTO.has(sh)){AUTO.set(sh,autoSample(sh));GT=gt}for(let pass=0;pass<3;pass++){FX={};FR=[];SHD=[];for(const k in CHS)CHS[k].g.style.display='none';sh.f(t,u);applyAuto(sh,gt,u);const q=pre(),ra=q.rl*Math.PI/180;XF={s:1+q.z0*1.06,dx:q.dx,dy:q.dy,cr:cs(ra),sr:sn(ra)}}
+ RIG.setLite(RIGLIT(litOf(sh.lit||sh.plate||'cos')));if(window.MOTON&&!MOT.CACHE.has(sh)){MOT.build(sh);GT=gt}if(sh.plate&&!sh.wide&&!AUTO.has(sh)){AUTO.set(sh,autoSample(sh));GT=gt}for(let pass=0;pass<3;pass++){FX={};FR=[];SHD=[];for(const k in CHS)CHS[k].g.style.display='none';sh.f(t,u);applyAuto(sh,gt,u);const q=pre(),ra=q.rl*Math.PI/180;XF={s:1+q.z0*1.06,dx:q.dx,dy:q.dy,cr:cs(ra),sr:sn(ra)}}
  const {zb,Tn,z0,dx,dy,rl}=pre();
  FR.sort((a,b)=>b.z-a.z).forEach(c=>(c.top?cw2:cw).appendChild(c.g));
  const LI=FX.lit||litOf(sh.lit||sh.plate||'cos');setLit(LI);const sdx=-LI.d[0]*.5;
@@ -824,6 +835,259 @@ window.F=async gt=>{GT=gt;const sh=SH.find(s=>gt>=s.t0&&gt<s.t1)||SH[SH.length-1
  const bk=Math.max(FX.black||0,Tn.blk||0);if(bk>0){c.fillStyle=`rgba(${FX.blkcol||'2,2,8'},${cl(bk)})`;c.fillRect(0,0,W,H)}
  if(Tn.smkp!=null)ui(SMOKEWIPE(Tn.smkp));
  $('UI').innerHTML=FX.ui||'';$('st').style.filter=FX.grade||'none'};
+
+// =====================================================================
+//  ANIMACAO CORPORAL — camada de movimento sobre as poses do roteiro
+//  Na primeira vez que um plano e desenhado, ele e "ensaiado": o roteiro do plano roda quadro a quadro
+//  (60 qps) so registrando onde cada personagem esta e que pose o roteiro pediu. Com a trajetoria
+//  inteira em maos (passado e futuro), cada personagem ganha:
+//   - passos de verdade: pe de apoio parado no chao (posicao fixa no mundo), pe de balanco em arco,
+//     calcanhar que toca primeiro e pe que rola na saida, joelho/tornozelo por cinematica inversa;
+//   - ritmo pela distancia percorrida (sem patinar), passada maior quando anda mais rapido;
+//   - aceleracao e freada naturais (o caminho do roteiro e re-temporizado), passos de ajuste ao parar,
+//     bracos que continuam balancando e assentam como pendulo, corpo que estabiliza;
+//   - quadril que sobe/desce e transfere o peso, quadril e ombros girando em oposicao, cabeca que
+//     compensa e balanca com atraso (acao sobreposta);
+//   - giro do corpo na direcao do movimento: cabeca primeiro, depois ombros, depois quadril;
+//   - respiracao, troca de peso de uma perna para a outra, micro-movimentos da cabeca, cada personagem
+//     com o seu ritmo (clones nunca sincronizados);
+//   - postura pela emocao (feliz, triste/cansado, com medo, concentrado...);
+//   - trocas bruscas de pose viram transicoes com leve sobra (inercializacao por mola amortecida).
+//  Tudo e deterministico: o mesmo quadro sai igual em qualquer ordem de render e em qualquer processo.
+// =====================================================================
+let MREC=null;
+const MOT=(()=>{
+const FPS=60,DT=1/FPS,D2R=Math.PI/180,R2D=180/Math.PI,TAU=Math.PI*2;
+const SKL=RIG.SK,TH=SKL.th,SHN=SKL.sh,LEG=TH+SHN,HPW=SKL.hpw,ANK=SKL.ank;
+const V0=330,VLOC=22,VRUN=470;   // unidades do boneco por segundo (1 m ~ 280 u): caminhada normal ~1,2 m/s
+// vetor da pose: indices
+const I={x:0,y:1,air:2,lean:3,side:4,twist:5,htw:6,hip:7,hab:9,knee:11,ank:13,shf:15,sab:17,el:19,ain:21,tilt:23,hyaw:24,hnod:25,br:26,rot:27,sx:28,sy:29},NV=30;
+const toV=(p,rot)=>{const v=new Float64Array(NV),A=(i,k,d)=>{const q=p[k]||d;v[i]=q[0];v[i+1]=q[1]};
+ v[0]=p.x||0;v[1]=p.y||0;v[2]=p.air||0;v[3]=p.lean||0;v[4]=p.side||0;v[5]=p.twist||0;v[6]=p.htw||0;
+ A(7,'hip',[0,0]);A(9,'hab',[6,6]);A(11,'knee',[4,4]);A(13,'ank',[0,0]);A(15,'shf',[4,4]);A(17,'sab',[10,10]);A(19,'el',[14,14]);A(21,'ain',[0,0]);
+ v[23]=p.tilt||0;v[24]=p.hyaw||0;v[25]=p.hnod||0;v[26]=p.br||0;v[27]=rot||0;return v};
+const toP=v=>({gr:0,x:v[0],y:v[1],air:0,lean:v[3],side:v[4],twist:v[5],htw:v[6],hip:[v[7],v[8]],hab:[v[9],v[10]],knee:[v[11],v[12]],ank:[v[13],v[14]],
+ shf:[v[15],v[16]],sab:[v[17],v[18]],el:[v[19],v[20]],ain:[v[21],v[22]],tilt:v[23],hyaw:v[24],hnod:v[25],br:v[26]});
+const angd=(a,b)=>{let d=(a-b)%360;if(d>180)d-=360;if(d<-180)d+=360;return d};
+const clp=(x,a,b)=>x<a?a:x>b?b:x,sstep=x=>{x=clp(x,0,1);return x*x*(3-2*x)},gb=(x,m,s)=>Math.exp(-(((x-m)/s)**2));
+const hsh=(i,a)=>{const x=Math.sin(i*127.1+a*311.7)*43758.5453;return x-Math.floor(x)};
+// ruido suave deterministico (soma de senos com fases do personagem)
+const nz=(t,id,c)=>(Math.sin(t*.73+hsh(id,c)*6.3)*.5+Math.sin(t*1.31+hsh(id,c+1)*6.3)*.3+Math.sin(t*2.17+hsh(id,c+2)*6.3)*.2);
+// sinal "segura e troca" (troca de peso, olhadas): valor em [-1,1] que fica parado alguns segundos e muda suave
+const hold=(t,id,c,tmin,tmax,dur)=>{const P=tmin+(tmax-tmin)*.5;const k=Math.floor((t+hsh(id,c)*P)/P),fr=(t+hsh(id,c)*P)/P-k;
+ const val=j=>{const r=hsh(id*31+j,c);return r<.18?0:(hsh(j*7+id,c+3)*2-1)};const a=val(k),b=val(k+1),tr=clp((fr-(1-dur/P))/(dur/P),0,1);return lp(a,b,sstep(tr))};
+// troca de peso parado: alterna de perna a cada 4-6 s (ritmo proprio de cada personagem), as vezes fica no meio
+const wshift=(t,id)=>{const P=4.2+1.8*hsh(id,7),x=(t+hsh(id,8)*P)/P,k=Math.floor(x),fr=x-k;
+ const val=j=>(j%2?1:-1)*(.5+.5*hsh(id*13+j,9))*(hsh(id*17+j,10)<.15?.15:1);return lp(val(k),val(k+1),sstep(clp((fr-.8)/.2,0,1)))};
+// ---------- postura pela emocao ----------
+const MP={happy:{lean:-1.5,hnod:-2,bob:1.25,arm:1.15,lift:1.15,brT:.9},grin:{lean:-1.5,hnod:-2,bob:1.25,arm:1.15,lift:1.1,brT:.9},love:{lean:-1,hnod:-1,bob:1.2,arm:1.1},
+ hope:{lean:-1,hnod:-3},awe:{lean:-2.5,hnod:-3,brT:.8},wow:{lean:-3,hnod:-2,brT:.75},cool:{lean:-1,bob:.9},smirk:{lean:-1},talk:{talk:1},talkd:{talk:1,lean:2},talka:{talk:1,lean:3},
+ sad:{lean:5,hnod:9,shf:5,sab:-2,el:6,bob:.6,arm:.45,lift:.6,brT:1.25,brA:1.3},worry:{lean:3,hnod:5,shf:6,sab:-1,el:10,arm:.7,lift:.8,brT:.8},
+ tired:{lean:6,hnod:10,shf:4,sab:-2,el:4,bob:.55,arm:.4,lift:.5,brT:1.35,brA:1.6,sway:1},sleepy:{lean:4,hnod:8,bob:.6,arm:.5,lift:.6,brT:1.3,brA:1.3,sway:1},
+ shock:{lean:-5,shf:10,el:22,sab:-3,brT:.5,shake:.5,rec:1},fear:{lean:-4,shf:14,el:30,sab:-4,hnod:3,brT:.45,shake:1,rec:1},scared:{lean:-4,shf:14,el:30,sab:-4,hnod:3,brT:.45,shake:1,rec:1},
+ focus:{lean:2,quiet:.45,brT:1.1},strain:{lean:3,quiet:.4,brT:.7,shake:.3},read:{lean:2,quiet:.5,brT:1.1},think:{quiet:.7,brT:1.15},angry:{lean:4,shf:4,brT:.7},
+ dizzy:{sway:1.6},closed:{quiet:.6,brT:1.2},calm:{quiet:.7,brT:1.2},blank:{}};
+const mp=m=>MP[m]||MP.blank;
+// ---------- cinematica: pes neutros do roteiro e IK da perna ----------
+// pes "de pe": sempre a base parada (quadril e joelho do repouso), so a abertura das pernas vem do roteiro
+// (a pose de caminhada antiga do roteiro balancava as pernas: nao pode virar a base dos passos)
+const neutral=v=>{const p=toP(v);p.gr=0;p.y=v[1];p.hip=[0,0];p.knee=[3,3];p.ank=[0,0];p.hab=[clp(v[9],2,12),clp(v[10],2,12)];const J=RIG.solve(p),P=J.P,lo=Math.min(J.AL[1],J.AR[1],J.TL[1]+2,J.TR[1]+2)-7;
+ return{L:[J.AL[0],J.AL[2]],R:[J.AR[0],J.AR[2]],h:P[1]-lo,lo}};   // h = altura do quadril acima do chao quando apoiado
+// perna sd (-1 = L, +1 = R): alvo do tornozelo (x, y acima do chao, z) relativo ao centro do quadril no chao; quadril a altura h, deslocado px, giro htw
+const ik=(sd,ax,ay,az,h,px,htw)=>{const c=Math.cos(-htw*D2R),s=Math.sin(-htw*D2R);
+ let x=ax-px,z=az;const X=x*c+z*s,Z=-x*s+z*c;   // desfaz o giro do quadril (rY por -htw)
+ const dx=X-sd*HPW,dy=ay-h,dz=Z;const ab=Math.atan2(dx,-dy),dn=Math.hypot(dx,dy);let D=Math.hypot(dn,dz);D=clp(D,ab0,LEG-.05);
+ const al=Math.atan2(dz,dn),b=Math.acos(clp((TH*TH+D*D-SHN*SHN)/(2*TH*D),-1,1)),g=Math.acos(clp((SHN*SHN+D*D-TH*TH)/(2*SHN*D),-1,1));
+ return{hip:(al+b)*R2D,knee:(b+g)*R2D,hab:sd*ab*R2D,shin:(al-g)*R2D}};
+const ab0=Math.abs(TH-SHN)+2;
+// alcance: altura maxima do quadril para o tornozelo alcancar (ax,az) a altura ay
+const reach=(sd,ax,ay,az,px)=>{const dx=ax-px-sd*HPW;const q=(LEG*.997)**2-dx*dx-az*az;return ay+Math.sqrt(Math.max(q,(LEG*.8)**2))};
+// ---------- utilidades de series ----------
+const smoothA=(a,r)=>{const n=a.length,o=new Float64Array(n);for(let i=0;i<n;i++){let s=0,w=0;for(let j=-r;j<=r;j++){const k=clp(i+j,0,n-1),q=.5+.5*Math.cos(Math.PI*j/(r+1));s+=a[k]*q;w+=q}o[i]=s/w}return o};
+const spring=(tg,w,z,v0)=>{const n=tg.length,o=new Float64Array(n);let p=v0??tg[0],v=0;for(let i=0;i<n;i++){const a=w*w*(tg[i]-p)-2*z*w*v;v+=a*DT;p+=v*DT;o[i]=p}return o};
+// ---------- ensaio do plano ----------
+const CACHE=new Map();let BUILDING=0;
+const rec=(k,x,y,z,o,pose,yw,p,ku)=>{const R=MREC,pl=CSH.pl,c=pl.cam||{};const az=c.eye&&c.tg?Math.atan2(c.eye[0]-c.tg[0],c.eye[2]-c.tg[2]):0;
+ let E=R.E.get(k);if(!E){E=[];R.E.set(k,E)}
+ const e={fi:R.fi,px:o.px?1:0,x,y,z,sx:p[0]+(o.dx||0),sy:p[1]+(o.dy||0),ku,VP:pl.VP,tf:pl.tf,v:toV(pose,o.rot),gr:pose.gr===0?0:1,yaw:yw,
+  yex:(o.yaw!=null||(o.walking&&o.flip))?1:0,sit:o.sit?1:0,walk:o.walking?1:0,arms:o.keepArms?1:0,still:o.still?1:0,m:o.m||'happy',talk:o.talk>0?1:0,az,sc:o.sc||1,dx:o.dx||0,dy:o.dy||0,id:CHS[k].id};
+ if(E.length&&E[E.length-1].fi==R.fi)E[E.length-1]=e;else E.push(e)};
+const build=sh=>{let T=CACHE.get(sh);if(T)return T;T=new Map();CACHE.set(sh,T);
+ if(CACHE.size>3)for(const k of CACHE.keys()){if(k!==sh){CACHE.delete(k);break}}
+ const sv={GT,FX,FR,SHD,pl:sh.pl},R={E:new Map(),fi:0};BUILDING=1;MREC=R;
+ const f0=Math.ceil(sh.t0*FPS-1e-6),f1=Math.max(f0+1,Math.ceil(Math.min(sh.t1,TOTAL)*FPS-1e-6));
+ try{for(let fi=f0;fi<f1;fi++){R.fi=fi;GT=fi/FPS;FX={};FR=[];SHD=[];try{sh.f(GT-sh.t0,cl((GT-sh.t0)/(sh.t1-sh.t0)))}catch(e){}}}
+ finally{MREC=null;BUILDING=0;GT=sv.GT;FX=sv.FX;FR=sv.FR;SHD=sv.SHD;sh.pl=sv.pl}
+ const flo=/MINDSET/.test(sh.f.toString());
+ for(const [k,E] of R.E){const tr=new Map();tr.steps=[];T.set(k,tr);segs(E,sh,flo).forEach(S=>seg(S,sh,flo,tr,k))}
+ return T};
+const tele=(a,b)=>a.px?Math.hypot(b.sx-a.sx,b.sy-a.sy)>160*b.ku:Math.hypot(b.x-a.x,b.z-a.z)>.5;
+const segs=E=>{const out=[];let s=[];for(const e of E){const q=s[s.length-1];if(q&&(e.fi!=q.fi+1||e.px!=q.px||e.sc!=q.sc||tele(q,e))){out.push(s);s=[]}s.push(e)}if(s.length)out.push(s);return out};
+// re-temporiza um deslocamento [a,b]: mesmo caminho, mesmo inicio e fim, mas com aceleracao e freada naturais;
+// se o roteiro marca quando anda (walk), o personagem para de verdade nas pausas.
+const retime=(G,Gn,u,wh,a,b,n)=>{const S=[0];for(let i=a+1;i<=b;i++)S.push(S[S.length-1]+Math.hypot(G[i][0]-G[i-1][0],G[i][1]-G[i-1][1]));
+ const L=S[S.length-1];if(L*u[a]<10)return;const m=b-a+1,T=(m-1)*DT;let hint=0;for(let i=a;i<=b;i++)hint|=wh[i];
+ const w=new Float64Array(m);for(let j=0;j<m;j++)w[j]=hint?wh[a+j]:1;const ws=hint?smoothA(w,14):w;
+ const ta=a>0?Math.min(.5,.3*T):0,td=b<n-1?Math.min(.6,.35*T):0;
+ const v=new Float64Array(m);for(let j=0;j<m;j++){const t=j*DT;let e=1;if(ta>0&&t<ta)e*=sstep(t/ta)*.92+.08*(t/ta);if(td>0&&t>T-td)e*=sstep((T-t)/td)*.92+.08*((T-t)/td);v[j]=ws[j]*e+1e-7}
+ const C=new Float64Array(m);for(let j=1;j<m;j++)C[j]=C[j-1]+(v[j]+v[j-1])/2;
+ for(let j=0;j<m;j++){const s=L*C[j]/C[m-1];let k=0,hi=m-1;while(hi-k>1){const md=(k+hi)>>1;if(S[md]<=s)k=md;else hi=md}const f=clp((s-S[k])/Math.max(1e-9,S[hi]-S[k]),0,1);
+  Gn[a+j]=[lp(G[a+k][0],G[a+hi][0],f),lp(G[a+k][1],G[a+hi][1],f)]}};
+// cadencia (ciclos por segundo), passada (u) e fracao de apoio pela velocidade
+const gait=(v,M)=>{const r=sstep((v-VRUN)/200);let Lw=clp(222*Math.pow(Math.max(v,1)/V0,.5)*(M.stride||1),40,245),Lr=clp(300*Math.pow(Math.max(v,1)/VRUN,.5),270,420);const L=lp(Lw,Lr,r);
+ const f=Math.max(v,1)/L,beta=lp(lp(.62,.55,clp((v-200)/280,0,1)),.36,r),iv=clp(1/(2*f),.14,.95),sw=r>.5?clp((1-beta)/f,.16,.4):clp((1-beta)/f,.2,.42);
+ return{L,f,beta,r,iv,sw,d:v*(2*iv-sw)/2}};   // iv = intervalo entre passos, sw = duracao do balanco, d = pouso a frente do quadril
+// ---------- um trecho continuo de um personagem ----------
+function seg(S,sh,flo,out,key){const n=S.length,e0=S[0],id=e0.id,pxm=!!e0.px;
+ const U=pxm?0:1/(KUR*(PLS[sh.plate]||1.15)*e0.sc);
+ const G=S.map(e=>pxm?[e.sx,0]:[e.x,e.z]),u=S.map(e=>pxm?1/e.ku:U),azd=S.map(e=>e.az*R2D);
+ const V=S.map(e=>{const v=Float64Array.from(e.v);const M=mp(e.m);v[I.lean]+=M.lean||0;v[I.hnod]+=M.hnod||0;v[I.shf]+=M.shf||0;v[I.shf+1]+=M.shf||0;v[I.sab]+=M.sab||0;v[I.sab+1]+=M.sab||0;v[I.el]+=M.el||0;v[I.el+1]+=M.el||0;return v});
+ const NF=S.map((e,i)=>neutral(e.v));
+ // pernas "de pe" (pode andar com IK) x pernas do roteiro (sentado, deitado, pulando...)
+ const grd=S.map(e=>{const v=e.v;return !e.sit&&e.gr&&Math.abs(v[27])<25&&v[2]<1&&Math.abs(v[1])<3&&Math.abs(v[7])<30&&Math.abs(v[8])<30&&v[11]<40&&v[12]<40});
+ // altura do quadril em todos os quadros (sem o "aterramento" automatico do boneco: tudo com gr=0)
+ S.forEach((e,i)=>{V[i][I.y]=e.gr?(NF[i].h-(ANK+TH+SHN)+(e.v[2]||0)):e.v[1]});
+ // 1) caminho re-temporizado
+ const Gn=G.map(g=>g.slice());const walkH=S.map(e=>e.walk);
+ if(!flo){const sp=new Float64Array(n);for(let i=0;i<n;i++){const a=Math.max(0,i-1),b=Math.min(n-1,i+1);sp[i]=b>a?Math.hypot(G[b][0]-G[a][0],G[b][1]-G[a][1])/((b-a)*DT)*u[i]:0}
+  const mv=[];let a=-1,last=-99;for(let i=0;i<n;i++)if(sp[i]>6&&grd[i]){if(a<0||i-last>12){if(a>=0)mv.push([a,last]);a=i}last=i}if(a>=0)mv.push([a,last]);
+  mv.forEach(([a,b])=>retime(G,Gn,u,walkH,Math.max(0,a-1),Math.min(n-1,b+1),n))}
+ const C=Gn.map((g,i)=>[g[0]*u[i],g[1]*u[i]]);   // posicao no chao em unidades do boneco
+ const vel=C.map((c,i)=>{const a=Math.max(0,i-1),b=Math.min(n-1,i+1);return b>a?[(C[b][0]-C[a][0])/((b-a)*DT),(C[b][1]-C[a][1])/((b-a)*DT)]:[0,0]});
+ // so conta como caminhada o deslocamento com os pes no chao (quedas, pulos e sentar nao geram passos)
+ const spd=Float64Array.from(vel,(v,i)=>grd[i]&&grd[Math.max(0,i-1)]&&grd[Math.min(n-1,i+1)]?Math.hypot(v[0],v[1]):0),spS=smoothA(spd,4);
+ const acc=new Float64Array(n);for(let i=0;i<n;i++){const a=Math.max(0,i-3),b=Math.min(n-1,i+3);acc[i]=b>a?(spS[b]-spS[a])/((b-a)*DT):0}
+ const locF=S.map((e,i)=>grd[i]&&!flo&&spS[i]>VLOC);
+ const locSoon=new Uint8Array(n);{let nx=1e9;for(let i=n-1;i>=0;i--){if(locF[i])nx=i;locSoon[i]=nx-i<=7?1:0}}
+ // 2) para onde o corpo olha: roteiro parado; andando, na direcao do movimento (com leve "cheat" para a camera)
+ const anch=(Math.max(...azd)-Math.min(...azd))>4?.6:0,azR=azd[n>>1];
+ const tg=new Float64Array(n),hc=new Float64Array(n);
+ for(let i=0;i<n;i++){const e=S[i];let y=e.yaw-anch*angd(azd[i],azR);const s=spS[i];
+  if((locF[i]||locSoon[i])&&s>8){const yv=angd(Math.atan2(vel[i][0],vel[i][1])*R2D-azd[i],0);
+   // andando: o corpo vai exatamente na direcao do movimento (pernas de perfil, sem andar de lado);
+   // a cabeca "rouba" um pouco para a camera para o rosto continuar aparecendo (convencao de desenho animado)
+   const st=e.yex&&Math.abs(angd(e.yaw,yv))<35?e.yaw:(Math.abs(yv)<=110?yv*.8:yv);y=yv;hc[i]=clp(angd(st,yv),-24,24)*clp(s/60,0,1)}
+  else if(flo&&s>40){const yv=Math.atan2(vel[i][0],vel[i][1])*R2D-azd[i];y=e.yaw+clp(angd(yv,e.yaw),-40,40)*.5*clp(s/200,0,1)}
+  tg[i]=i?tg[i-1]+angd(y,tg[i-1]):y}
+ const look=(arr,la)=>Float64Array.from(arr,(x,i)=>arr[Math.min(n-1,i+la)]);
+ const yB=spring(look(tg,6),10,1),yH=spring(look(tg,14),17,1),hcS=spring(look(hc,10),9,1);
+ // 3) passos (pes plantados no mundo)
+ const F=new Array(n).fill(null);
+ const ft=[{W:null,sw:null,tS:-99,pt:0},{W:null,sw:null,tS:-99,pt:0}];let nxt=0,was=0,lastEnd=-99,stepIdx=0;
+ const frame=i=>{const ps=(yB[i]+azd[i])*D2R;return{f:[Math.sin(ps),Math.cos(ps)],r:[Math.cos(ps),-Math.sin(ps)]}};
+ const FR_=Array.from({length:n},(_,i)=>frame(i));
+ const toW=(i,lx,lz)=>{const q=FR_[i];return[C[i][0]+q.r[0]*lx+q.f[0]*lz,C[i][1]+q.r[1]*lx+q.f[1]*lz]};
+ const toL=(i,W)=>{const q=FR_[i],dx=W[0]-C[i][0],dz=W[1]-C[i][1];return[dx*q.r[0]+dz*q.r[1],dx*q.f[0]+dz*q.f[1]]};
+ const vLoc=i=>{const q=FR_[i];return[vel[i][0]*q.r[0]+vel[i][1]*q.r[1],vel[i][0]*q.f[0]+vel[i][1]*q.f[1]]};
+ const ws=Float64Array.from({length:n},(_,i)=>{const e=S[i];return e.still?0:wshift(e.fi*DT,id)});   // troca de peso parado
+ const nfoot=(i,j)=>{const e=NF[i][j?'R':'L'];const w=ws[i],sd=j?1:-1;const free=(w*sd<0)?Math.abs(w):0;return[e[0],e[1]+5*free]};
+ const land=(i1,j)=>{const g=gait(spS[i1],mp(S[i1].m)),vl=vLoc(i1),s=Math.hypot(vl[0],vl[1]),nf=nfoot(i1,j);const d=s>VLOC*.5?g.d*clp(s/VLOC-.5,0,1):0;
+  return toW(i1,nf[0]*(1-.18*clp(s/V0,0,1))+(s>1?vl[0]/s:0)*d,nf[1]+(s>1?vl[1]/s:0)*d)};
+ // o boneco e desenhado em projecao ortografica; o cenario, em perspectiva: ajusta a componente paralela a tela
+ const persp=(i,W,l)=>{if(pxm)return l;const e=S[i],y0=e.y+(e.sit?.22:0),q=pj(e.VP,Gn[i][0],y0,Gn[i][1]),kq=KUR*(H/2)/(e.tf*q[2])*(PLS[sh.plate]||1.15)*e.sc;
+  const w=pj(e.VP,W[0]/U,y0,W[1]/U),Xt=(w[0]-q[0])/kq,th=yB[i]*D2R,c=Math.cos(th),sn_=Math.sin(th),Xr=l[0]*c+l[1]*sn_,er=Xt-Xr;return[l[0]+er*c,l[1]+er*sn_]};
+ const stepEv=[];const start=(i,j,dur,lift,adj=0)=>{const f=ft[j],i1=Math.min(n-1,i+Math.max(6,Math.round(dur*FPS)));for(let q=i;q<=i1;q++)if(!grd[q])return;f.sw={i0:i,i1,W0:f.W.slice(),Wt:land(i1,j),lift,p0:f.pt,adj};f.tS=i;stepIdx++};
+ for(let i=0;i<n;i++){if(!grd[i]||flo){ft.forEach(f=>{f.W=null;f.sw=null});was=0;continue}
+  const M=mp(S[i].m);
+  ft.forEach((f,j)=>{if(!f.W){const nf=nfoot(i,j);f.W=toW(i,nf[0],nf[1]);f.sw=null}});
+  const s=spS[i],g=gait(s,M);
+  if(locSoon[i]){
+   // passos por evento: o pe de apoio levanta quando ja foi para tras a mesma distancia em que pousou na frente
+   // (passada simetrica em qualquer velocidade) e o outro pe ja esta no chao (na corrida: ja passou da metade do voo)
+   const vl=vLoc(i),vs=Math.hypot(...vl)||1,lift=lp(22,40,g.r)*(M.lift||1)*clp(.55+s/V0*.6,.55,1.15);
+   if(!was){const v8=vLoc(Math.min(n-1,i+8)),v8s=Math.hypot(...v8)||1;const b=ft.map(f=>{const l=toL(i,f.W);return(l[0]*v8[0]+l[1]*v8[1])/v8s});let j=b[0]<=b[1]?0:1;if(Math.abs(b[0]-b[1])<3)j=id%2;
+    if(ft[j].sw)j=1-j;if(!ft[j].sw){start(i,j,g.sw,lift);nxt=1-j}}
+   else for(const j of [nxt,1-nxt]){const f=ft[j],o=ft[1-j];if(f.sw)continue;const l=toL(i,f.W),back=-(l[0]*vl[0]+l[1]*vl[1])/vs;
+    const ok=!o.sw?i-o.tS>=2:(g.r>.5&&(i-o.sw.i0)/(o.sw.i1-o.sw.i0)>.55);
+    if((ok&&back>=Math.max(4,g.d*.97))||(back>.62*LEG&&!o.sw)){start(i,j,g.sw,lift);nxt=1-j;break}}
+  }else if(!ft[0].sw&&!ft[1].sw&&i-lastEnd>4){
+   // parado: passo de ajuste quando um pe ficou longe do lugar (fim da caminhada, giro do corpo)
+   const er=ft.map((f,j)=>{const nf=nfoot(i,j),W=toW(i,nf[0],nf[1]);return Math.hypot(f.W[0]-W[0],f.W[1]-W[1])});const j=er[0]>=er[1]?0:1;
+   if(er[j]>17)start(i,j,.3,10*(M.lift||1),1)}
+  was=locSoon[i];
+  // pes
+  const fo=ft.map((f,j)=>{let W,y=0,pt=0;
+   if(f.sw){const q=f.sw,uu=clp((i-q.i0)/(q.i1-q.i0),0,1),e=uu*uu*(3-2*uu);W=[lp(q.W0[0],q.Wt[0],e),lp(q.W0[1],q.Wt[1],e)];y=q.lift*Math.pow(Math.sin(Math.PI*Math.pow(uu,.85)),1.1);
+    pt=lp(q.p0,-13,sstep(uu*1.15))+18*Math.sin(Math.PI*uu)*(1-uu);if(uu>=1){f.W=q.Wt.slice();f.sw=null;f.tS=i;lastEnd=i;stepEv.push([i,q.adj])}}
+   else{W=f.W;const l=toL(i,W),since=(i-f.tS)*DT;pt=since<.09?lp(-13,0,sstep(since/.09)):0;
+    if(locSoon[i]||s>VLOC){const back=-l[0]*vLoc(i)[0]/(s||1)-l[1]*vLoc(i)[1]/(s||1);const hl=clp((back-.12*g.L)/(.3*g.L),0,1)*clp(s/VLOC-1,0,1);pt=Math.max(pt,34*sstep(hl))}
+    else{const sd=j?1:-1,w=ws[i];if(w*sd<0)pt=Math.max(pt,9*Math.abs(w))}}
+   f.pt=pt;const l=persp(i,W,toL(i,W));return{l,y,pt,st:f.sw?0:1,u:f.sw?clp((i-f.sw.i0)/(f.sw.i1-f.sw.i0),0,1):1,since:(i-f.tS)*DT}});
+  F[i]={fo,g,M}}
+ // 4) corpo: altura do quadril, transferencia de peso, giro do quadril e ombros, bracos, cabeca
+ const res=V.map(v=>Float64Array.from(v));
+ const ph=new Float64Array(n);{let p=0;for(let i=0;i<n;i++){if(F[i]&&(locSoon[i]||spS[i]>VLOC))p+=F[i].g.f*DT;ph[i]=p}}
+ const kvA=Float64Array.from(spS,s=>clp(s/V0,0,1.4)),kvS=smoothA(kvA,10);
+ const bobA=new Float64Array(n),hA=new Float64Array(n),hM=new Float64Array(n).fill(1e9),xA=new Float64Array(n),twA=new Float64Array(n),sdA=new Float64Array(n);
+ for(let i=0;i<n;i++){const Fi=F[i];if(!Fi){hA[i]=V[i][I.y]+ANK+TH+SHN;xA[i]=V[i][I.x];continue}const M=Fi.M,kv=kvS[i],nf=NF[i];let hm=1e9;
+  Fi.fo.forEach((f,j)=>{const sd=j?1:-1;const ay=ANK+(f.st?0:f.y)+(f.pt>0?27*Math.sin(f.pt*D2R)*.9:0);f.ay=ay;if(f.st||f.u>.5)hm=Math.min(hm,reach(sd,f.l[0],ay,f.l[1],0))});
+  let up=0,dn=0;Fi.fo.forEach(f=>{if(f.st)dn=Math.max(dn,gb(f.since,.07,.06));else up=Math.max(up,gb(f.u,.68,.2))});
+  const bob=(.45*up-.25*dn)*9*(M.bob||1)*Math.min(1,kv*1.3);bobA[i]=bob;
+  const w=ws[i];hA[i]=nf.h+bob-1.4*Math.abs(w)*(1-Math.min(1,kv*3));hM[i]=hm;
+  // peso sobre o pe de apoio
+  const st=Fi.fo.map(f=>f.st);let sx;if(st[0]&&!st[1])sx=Fi.fo[0].l[0];else if(st[1]&&!st[0])sx=Fi.fo[1].l[0];else sx=(Fi.fo[0].l[0]+Fi.fo[1].l[0])/2;
+  xA[i]=lp(sx*.32,w*6.5,1-Math.min(1,kv*3));
+  const zd=Fi.fo[0].l[1]-Fi.fo[1].l[1];twA[i]=6.5*clp(zd/(.5*Fi.g.L),-1,1)*Math.min(1,kv*1.5);sdA[i]=0}
+ const hS=smoothA(hA,3),xS=spring(xA,15,.9),twS=smoothA(twA,3);
+ {const r=2,er=new Float64Array(n);for(let i=0;i<n;i++){let m=1e9;for(let j=Math.max(0,i-r);j<=Math.min(n-1,i+r);j++)m=Math.min(m,hM[j]);er[i]=m}
+  for(let i=0;i<n;i++){let s2=0,c2=0;for(let j=Math.max(0,i-r);j<=Math.min(n-1,i+r);j++){s2+=er[j];c2++}hM[i]=s2/c2}}
+ // bracos: balanco oposto as pernas, com atraso e assentamento de pendulo
+ const wa=S.map((e,i)=>(e.walk&&!e.arms)||(locF[i]&&!e.arms&&Math.abs(e.v[15])<16&&Math.abs(e.v[16])<16&&e.v[19]<30&&e.v[20]<30)?1:0);let armOn=new Uint8Array(n);{let lastW=-1e9;for(let i=0;i<n;i++){if(wa[i]&&(locSoon[i]||spS[i]>VLOC))lastW=i;armOn[i]=i-lastW<70&&F[i]?1:0}}
+ const aT=[new Float64Array(n),new Float64Array(n)],eT=[new Float64Array(n),new Float64Array(n)];
+ for(let i=0;i<n;i++)for(const j of [0,1]){const Fi=F[i];let a=V[i][I.shf+j],el=V[i][I.el+j];
+  if(Fi&&wa[i]){const kv=Math.min(1,kvS[i]*1.2),r=Fi.g.r,A=(14+16*Math.min(1,kvS[i]))*(Fi.M.arm||1);const L=Fi.g.L,z=Fi.fo[j].l[1];const d=clp(-z/(.5*L),-1.2,1.2);
+   a=lp(4,lp(10,22,r),kv)+A*d*kv;el=lp(14,lp(20,88,r),kv)+(16+10*r)*Math.max(0,d)*kv}
+  aT[j][i]=a;eT[j][i]=el}
+ const aS=aT.map(x=>spring(x,11,.34)),eS=eT.map(x=>spring(x,13,.45));
+ // inclinacao do tronco: aceleracao e freada (com sobra ao parar)
+ const lnA=Float64Array.from(acc,(a,i)=>F[i]?clp(Math.abs(a)*.0042,0,6)+(locSoon[i]?2+5*Math.min(1,kvS[i]):0)+lp(0,8,F[i].g.r):0),lnS=spring(lnA,9,.42);
+ for(let i=0;i<n;i++){const v=res[i],e=S[i],Fi=F[i],t=e.fi*DT,M=mp(e.m),kv=Math.min(1,kvS[i]),q=e.still?0:1;
+  if(Fi){const h=Math.min(hS[i],hM[i]),px=xS[i],tw=twS[i];
+   Fi.fo.forEach((f,j)=>{const sd=j?1:-1;const r=ik(sd,f.l[0],f.ay,f.l[1],h,px,tw);v[I.hip+j]=r.hip;v[I.knee+j]=r.knee;v[I.hab+j]=r.hab;v[I.ank+j]=f.pt+r.shin*.35});
+   v[I.y]=h-(ANK+TH+SHN);v[I.x]=V[i][I.x]+px;v[I.htw]=V[i][I.htw]+tw;v[I.twist]=V[i][I.twist]-1.6*tw;v[I.side]=V[i][I.side]-.12*px;
+   v[I.lean]=V[i][I.lean]+lnS[i];
+   v[I.hnod]+=-.4*bobA[Math.max(0,i-5)]-.3*lnS[i];v[I.tilt]+=.2*px*Math.min(1,kv*2)}
+  if(armOn[i])for(const j of [0,1]){v[I.shf+j]=aS[j][i];v[I.el+j]=eS[j][i];v[I.sab+j]=lp(V[i][I.sab+j],9+4*(Fi?Fi.g.r:0),Math.min(1,kv*2))}
+  else if(Fi&&kv>.05)for(const j of [0,1])v[I.shf+j]+=2.2*Math.sin(TAU*2*ph[i]+j)*kv;   // bracos ocupados (caixa, cesto): so o tranco do passo
+  // giro: cabeca na frente, ombros acompanham
+  const hl=clp(yH[i]-yB[i]+hcS[i],-55,55);v[I.hyaw]+=hl;v[I.twist]+=hl*.3;
+  // respiracao
+  const bT=(3.6+.9*hsh(id,3))*(M.brT||1)*(Fi&&kv>.3?.7:1),bA=(M.brA||1)*(Fi&&kv>.3?.7:1);const br=Math.sin(TAU*t/bT+hsh(id,4)*TAU)*bA;
+  v[I.br]=br;v[I.sab]+=.9*br;v[I.sab+1]+=.9*br;v[I.shf]+=.5*br;v[I.shf+1]+=.5*br;v[I.hnod]-=.6*br;
+  // vida parada: cabeca, olhadas, balanco (menos quando anda ou esta concentrado)
+  const qi=q*(1-kv)*(M.quiet||1);
+  v[I.hyaw]+=qi*(2.4*nz(t,id,20)+7*hold(t,id,21,4,9,.35));v[I.hnod]+=qi*1.5*nz(t*1.1,id,30);v[I.tilt]+=qi*1.3*nz(t*.9,id,40);
+  v[I.lean]+=qi*.8*nz(t*.6,id,50);if(M.sway)v[I.side]+=q*M.sway*1.6*Math.sin(t*1.7+id);
+  if(M.talk||e.talk)v[I.hnod]+=q*1.3*Math.sin(t*7.3+id)*Math.sin(t*2.1+id*2);
+  if(M.shake){const k=M.shake*q;v[I.tilt]+=k*1.1*Math.sin(t*41+id);v[I.shf]+=k*1.5*Math.sin(t*37+id);v[I.shf+1]+=k*1.5*Math.sin(t*39+id+1)}}
+ // susto: quando o humor vira choque/medo, o corpo recua e os ombros sobem rapido e depois assentam
+ {let on=-1e9;for(let i=0;i<n;i++){const M=mp(S[i].m),Mp=i?mp(S[i-1].m):null;if(M.rec&&(!Mp||!Mp.rec)&&i>0)on=i;const tt=(i-on)*DT;if(tt>=0&&tt<1.2&&!S[i].still){
+   const k=Math.sin(Math.min(tt/.09,1)*Math.PI/2)*Math.exp(-Math.max(0,tt-.09)/.22);const v=res[i];v[I.lean]-=7*k;v[I.hnod]-=5*k;v[I.shf]+=10*k;v[I.shf+1]+=10*k;v[I.el]+=14*k;v[I.el+1]+=14*k;v[I.sab]-=3*k;v[I.sab+1]-=3*k}}}
+ // 5) raiz na tela (para suavizar sentar/levantar) e inercializacao de todas as trocas bruscas
+ const root=S.map((e,i)=>{if(pxm)return[Gn[i][0],e.sy];const q=pj(e.VP,Gn[i][0],e.y+(e.sit?.22:0),Gn[i][1]);return[q[0]+e.dx,q[1]+e.dy]});
+ res.forEach((v,i)=>{v[I.sx]=root[i][0];v[I.sy]=root[i][1]});
+ inert(res,F.map(x=>!!x));
+ stepEv.forEach(([i,adj])=>out.steps.push([S[i].fi,adj,root[i][0],S[i].ku]));
+ {let c=0;for(let i=0;i<n;i++){if(walkH[i]&&spS[i]<8&&grd[i])c++;else c=0;if(c==30)console.warn('ANDANDO SEM SAIR DO LUGAR',key,(S[i].fi/FPS).toFixed(2))}}
+ for(let i=0;i<n;i++){const e=S[i],v=res[i];out.set(e.fi,{pos:pxm?[Gn[i][0]-e.dx,e.sy-e.dy]:[Gn[i][0],Gn[i][1]],v,yaw:yB[i],dx:v[I.sx]-root[i][0],dy:v[I.sy]-root[i][1],rot:v[I.rot],ft:F[i]?F[i].fo.map(f=>f.st):null})}}
+// inercializacao: um salto (mudanca brusca de velocidade) vira um desvio que volta a zero por uma mola amortecida
+const THR=new Float64Array(NV).fill(3.2);THR[I.x]=THR[I.y]=THR[I.air]=2.2;THR[I.br]=99;THR[I.sx]=THR[I.sy]=6;
+const IKC=[0,1,6,7,8,9,10,11,12,13,14];
+function inert(R,ikm){const n=R.length;if(n<3)return;const skip=new Uint8Array(NV);const D=new Float64Array(NV),Dv=new Float64Array(NV),w=TAU*1.7,z=.72,raw=R.map(v=>Float64Array.from(v));
+ for(let i=0;i<n;i++){const ikk=i>=2&&ikm[i]&&ikm[i-1]&&ikm[i-2];for(let j=0;j<NV;j++){if(i>=2&&!(ikk&&IKC.includes(j))){const d1=raw[i][j]-raw[i-1][j],d0=raw[i-1][j]-raw[i-2][j],ex=d1-d0;if(Math.abs(ex)>THR[j])D[j]-=ex}
+   else if(i==1){const ex=raw[1][j]-raw[0][j];if(Math.abs(ex)>THR[j]*2)D[j]-=ex}
+   const a=-w*w*D[j]-2*z*w*Dv[j];Dv[j]+=a*DT;D[j]+=Dv[j]*DT;R[i][j]=raw[i][j]+D[j]}}}
+// ---------- consulta no quadro ----------
+const at=k=>{if(MREC||BUILDING||!CSH||!window.MOTON)return null;const T=build(CSH),tr=T.get(k);if(!tr)return null;return tr.get(Math.round(GT*FPS))||null};
+const pose=A=>toP(A.v);
+// passos no som: um "step" em cada toque de calcanhar (mais fraco nos passos de ajuste), volume pelo tamanho na tela
+const footsteps=()=>{const out=[],sv=CSH,n0=SFX.length,m0=MUS.length;
+ SH.forEach(sh=>{if(sh.t0>=TOTAL)return;CSH=sh;sh.pl=sh.plate?getPl(sh.plate):{VP:getPl('qto').VP,tf:Math.tan(.31),cam:{}};const T=build(sh);let nw=0;for(const [,tr] of T)if(tr.steps.length)nw++;
+  for(const [,tr] of T)tr.steps.forEach(([fi,adj,sx,ku])=>{const t=fi/FPS;if(t<sh.t0||t>=Math.min(sh.t1,TOTAL))return;
+   out.push([+t.toFixed(3),'step',+((adj?.2:.42)*clp(ku/.75,.45,1.2)/Math.sqrt(Math.max(1,nw))).toFixed(2),+clp((sx-CX)/CX*.6,-.6,.6).toFixed(2)])})});
+ SFX.length=n0;MUS.length=m0;CSH=sv;return out};
+return{at,rec,build,pose,CACHE,I,footsteps}})();
+window.MOTON=1;
 
 // =====================================================================
 //  EFEITOS, OBJETOS E CARTELAS — clones das sombras
@@ -906,12 +1170,15 @@ const THOUGHTK=(ck,s0,type,t0,a=1,o={})=>{const C=CHS[ck];if(!C||!C.hd)return'';
 // rotulo flutuante (o que cada clone esta fazendo)
 // etiquetas nao se sobrepoem: cada uma sobe o necessario para sair de cima das ja desenhadas no quadro
 // (o deslocamento cresce junto com a sobreposicao horizontal, sem saltos quando os personagens se mexem)
-const TAG=(x,y,txt,col,t0,a=1,s0=1)=>{const s=s0*1.4;const k=ob(GT,t0,.35);if(k<=.01||a<=.01)return'';const w=(txt.length*17+44)*s;
- {const B=FX.tgb=FX.tgb||[],hw=w*k/2+8,hh=24*s*k+5;for(let it=0;it<2;it++)for(const b of B){const ox=Math.min(x+hw,b[0]+b[2])-Math.max(x-hw,b[0]-b[2]);if(ox<=0)continue;if(b[3]+hh-Math.abs(y-b[1])<.8*hh)continue;const ny=b[1]-b[3]-hh;if(y>ny&&y<b[1]+b[3]+hh)y=lp(y,ny,cl(ox/50))}B.push([x,y,hw,hh])}
+const TAG=(x,y,txt,col,t0,a=1,s0=1,edge=1)=>{const s=s0*1.4;const k=ob(GT,t0,.35);if(k<=.01||a<=.01)return'';const w=(twidth(txt,28)+40)*s;
+ if(edge){x=Math.min(Math.max(x,w/2+36),W-w/2-36);y=Math.min(Math.max(y,24*s+30),H-24*s-30)}  // etiqueta de tela: nunca encosta nem sai pela borda do quadro
+ // etiquetas que se sobrepoem: a nova sobe para cima da outra; se ali ja e fora do quadro, desce para baixo dela
+ {const B=FX.tgb=FX.tgb||[],hw=w*k/2+8,hh=24*s*k+5,scy=yy=>edge?yy:zpS(x,yy)[1],sk=edge?1:XF.s,top=24*s+30;for(let it=0;it<2;it++)for(const b of B){const ox=Math.min(x+hw,b[0]+b[2])-Math.max(x-hw,b[0]-b[2]);if(ox<=0)continue;if(b[3]+hh-Math.abs(y-b[1])<.8*hh)continue;const ny=b[1]-b[3]-hh,dn=b[1]+b[3]+hh;if(y>ny&&y<dn)y=lp(y,scy(ny)-hh*sk>=top?ny:dn,cl(ox/50))}B.push([x,y,hw,hh])}
+ if(edge)y=Math.min(Math.max(y,24*s+30),H-24*s-30);
  return`<g opacity="${R2(a*cl(k*1.5),2)}" transform="translate(${R2(x)} ${R2(y)}) scale(${R2(k,3)})"><rect x="${R2(-w/2)}" y="${R2(-24*s)}" width="${R2(w)}" height="${R2(48*s)}" rx="${R2(24*s)}" fill="${col}" stroke="${INK}" stroke-width="${R2(6*s)}"/><text y="${R2(10*s)}" font-size="${R2(28*s)}" text-anchor="middle" font-family="Poppins" font-weight="900" fill="${INK}">${txt}</text></g>`};
 // etiqueta presa a um personagem (camada que acompanha a camera): nunca sai pela borda do quadro
-const TAGW=(x,y,txt,col,t0,a=1,s0=1,m=0)=>{const s=s0*1.4,w=(txt.length*17+44)*s*XF.s,h=48*s*XF.s,p=zpS(x,y),cx=Math.min(Math.max(p[0],w/2+18+m),W-w/2-18-m),cy=Math.max(p[1],h/2+12);
- if(ab(cx-p[0])>.5||ab(cy-p[1])>.5){const X=cx-CX-XF.dx,Y=cy-CY-XF.dy;x=CX+(X*XF.cr+Y*XF.sr)/XF.s;y=CY+(-X*XF.sr+Y*XF.cr)/XF.s}return TAG(x,y,txt,col,t0,a,s0)};
+const TAGW=(x,y,txt,col,t0,a=1,s0=1,m=0)=>{const s=s0*1.4,w=(twidth(txt,28)+40)*s*XF.s,h=48*s*XF.s,p=zpS(x,y),cx=Math.min(Math.max(p[0],w/2+32+m),W-w/2-32-m),cy=Math.max(p[1],h/2+28);
+ if(ab(cx-p[0])>.5||ab(cy-p[1])>.5){const X=cx-CX-XF.dx,Y=cy-CY-XF.dy;x=CX+(X*XF.cr+Y*XF.sr)/XF.s;y=CY+(-X*XF.sr+Y*XF.cr)/XF.s}return TAG(x,y,txt,col,t0,a,s0,0)};
 // ---------- TRANSFERENCIA DE EXPERIENCIAS (do clone que sumiu para a cabeca do original) ----------
 const MEM=(fx,fy,tx,ty,t0,dur=1.1,s=1,icons=['book'],seed=0,col='159,246,255')=>{const d=GT-t0;if(d<0||d>dur+.6)return;let o='';
  const mx=(fx+tx)/2+(rnd(seed,3.1)-.5)*300*s,my=Math.min(fy,ty)-(180+120*rnd(seed,1.7))*s;
@@ -952,7 +1219,8 @@ const BEZEL=(inner,a=1,o={})=>{const x0=o.x0??260,y0=o.y0??90,w=o.w??1400,h=o.h?
 const WINBAR=(title,col='#3d6ad6')=>`<rect width="1400" height="56" fill="${col}"/><circle cx="34" cy="28" r="10" fill="#ff5d5d"/><circle cx="64" cy="28" r="10" fill="#ffd23f"/><circle cx="94" cy="28" r="10" fill="#5bd17a"/><text x="700" y="38" font-size="26" text-anchor="middle" font-family="Poppins" font-weight="800" fill="#fff">${title}</text>`;
 const CURSOR=(x,y)=>`<path transform="translate(${R2(x)} ${R2(y)})" d="M0 0L0 40L11 30L20 50L28 46L19 27L34 27Z" fill="#fff" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
 // exercicios de matematica com acerto/erro (k = progresso)
-const SCR_MATH=(k,err=1)=>{const L=[['2x + 6 = 14','x = 4',1],['3(x − 2) = 9','x = 3',err?0:1],['3(x − 2) = 9','x = 5',1],['x² = 49','x = ±7',1],['√(x + 7) = 4','x = 9',1]];let s=WINBAR('Exercícios — Álgebra');
+const SCR_MATH=(k,err=1)=>{const L=err?[['2x + 6 = 14','x = 4',1],['3(x − 2) = 9','x = 3',0],['3(x − 2) = 9','x = 5',1],['x² = 49','x = ±7',1],['√(x + 7) = 4','x = 9',1]] /* com erro: o item 2 sai errado e o 3 e a correcao; sem erro: cinco exercicios diferentes e todos certos */
+ :[['2x + 6 = 14','x = 4',1],['5x − 3 = 12','x = 3',1],['3(x − 2) = 9','x = 5',1],['x² = 49','x = ±7',1],['√(x + 7) = 4','x = 9',1]];let s=WINBAR('Exercícios — Álgebra');
  L.forEach(([q,a,ok],i)=>{const kk=cl(k*L.length-i);if(kk<=0)return;const y=130+i*140;s+=`<text x="90" y="${y}" font-size="54" font-family="Poppins" font-weight="800" fill="#1b2240">${i+1})  ${q}</text><text x="760" y="${y}" font-size="54" font-family="Poppins" font-weight="800" fill="${ok?'#1b7a46':'#c4213d'}" opacity="${R2(cl(kk*2),2)}">${a}</text>`+(kk>.6?`<text x="1150" y="${y+4}" font-size="70" font-family="Poppins" font-weight="900" fill="${ok?'#2bb36a':'#ff4d6d'}">${ok?'✓':'✕'}</text>`:'')});return s};
 const CODE=[['<k>const</k> ideias = [<s>"canal"</s>, <s>"app"</s>, <s>"jogo"</s>];',0],['<k>function</k> <f>planejar</f>(dia) {',0],['  <k>for</k> (<k>const</k> c <k>of</k> clones) {',1],['    c.<f>fazer</f>(dia.tarefas[c.id]);',2],['  }',1],['  <k>return</k> <f>juntar</f>(clones);',1],['}',0],['<c>// cada clone = mais uma hora de prática</c>',0]];
 const SCR_CODE=k=>{let s=WINBAR('projeto.js','#2a2f45')+'<rect y="56" width="1400" height="804" fill="#1e2233"/>';const n=Math.floor(k*CODE.length*1.05);CODE.forEach(([l,ind],i)=>{if(i>n)return;const y=140+i*80;const part=i==n?Math.floor((k*CODE.length*1.05-n)*l.length):l.length;let txt=l.slice(0,part);
@@ -968,7 +1236,7 @@ const SCR_DRAW=k=>{let s=WINBAR('Desenho — esboço','#c0457a');s+='<rect x="0"
  const P=['M560 600Q520 380 700 300Q880 220 900 420Q910 560 780 620Q680 660 560 600Z','M640 420A22 22 0 1 0 641 420','M780 410A22 22 0 1 0 781 410','M660 520Q720 570 790 520','M600 320L560 220L660 290','M860 300L900 200L800 270'];
  P.forEach((d,i)=>{const f=cl(k*P.length-i);if(f<=0)return;s+=`<path d="${d}" fill="none" stroke="#2a2433" stroke-width="10" stroke-linecap="round" stroke-dasharray="1200" stroke-dashoffset="${R2(1200*(1-f))}"/>`});if(k>.95)s+=`<path d="${P[0]}" fill="#ffb347" opacity="${R2(cl((k-.95)*20)*.6,2)}"/>`;return s};
 const SCR_AI=k=>{let s=WINBAR('Assistente de IA','#1f7a6a')+'<rect y="56" width="1400" height="804" fill="#eef6f4"/>';const M=[['Como eu organizo meus estudos com pouco tempo?',1],['Divida em blocos curtos, defina um objetivo por bloco e revise no fim do dia.',0],['E para criar vídeos melhores?',1],['Comece pelo gancho: os primeiros segundos decidem se a pessoa fica.',0]];
- M.forEach(([m,me],i)=>{const kk=cl(k*M.length-i);if(kk<=0)return;const y=110+i*180,w=Math.min(1100,m.length*19+60),x=me?1340-w:60;const words=m.split(' '),nw=Math.ceil(words.length*cl(kk*1.4));const tx=words.slice(0,nw).join(' ');
+ M.forEach(([m,me],i)=>{const kk=cl(k*M.length-i);if(kk<=0)return;const y=110+i*180,full=m.length>56?[m.slice(0,m.lastIndexOf(' ',56)),m.slice(m.lastIndexOf(' ',56)+1)]:[m],w=Math.min(1240,Math.max(...full.map(l=>twidth(l,34,800)))+64),x=me?1340-w:60;const words=m.split(' '),nw=Math.ceil(words.length*cl(kk*1.4));const tx=words.slice(0,nw).join(' ');
   s+=`<rect x="${x}" y="${y}" width="${w}" height="${m.length>56?130:80}" rx="24" fill="${me?'#3d6ad6':'#fff'}" stroke="#c8d8d4" stroke-width="3"/>`;const lines=tx.length>56?[tx.slice(0,tx.lastIndexOf(' ',56)),tx.slice(tx.lastIndexOf(' ',56)+1)]:[tx];
   lines.forEach((l,j)=>s+=`<text x="${x+30}" y="${y+52+j*46}" font-size="34" font-family="Poppins" font-weight="800" fill="${me?'#fff':'#1b2240'}">${l}</text>`)});return s};
 const SCR_LANG=(k,w=['hello','olá'])=>{let s=WINBAR('Inglês — vocabulário','#e0662a')+'<rect y="56" width="1400" height="804" fill="#fff6ee"/>';const fl=cl((k%.5)/.5),f=cs(Math.min(1,fl*2)*Math.PI);
@@ -1238,7 +1506,7 @@ const camM=(ks,z,dy=0,dx=0)=>{const H=ks.map(HDK).filter(Boolean);if(!H.length)r
 //  PLANOS 1/4 — ABERTURA, TITULO, DIA 1 E DIA 2
 //  Cada corte, efeito e texto esta preso a palavra da narracao: T('frase','palavra',fracao)
 // =====================================================================
-const STEPS=(t0,t1,s=9,v=.5,pan=0)=>{for(let t=t0+Math.PI/s/2;t<t1;t+=Math.PI/s)sfx(t,'step',v,pan)};
+const STEPS=()=>{};  // os passos agora saem da propria animacao (anim.js: MOT.footsteps, no toque de cada calcanhar)
 const LB=(a=1)=>{FX.lbox=a};
 const ROOFSET=(hr,o={})=>{FX.bg=c=>{const cm=CSH.pl.cam;SKY(c,cm,hr,o);if(TER.ok){TER3D(c,hr);POOL(c,hr,o)}else{CITY(c,hr);ROOF(c,hr,o)}};FX.bgfix=1};
 const orbit=(a,R,h,tg=[0,1,0],fov=.62)=>setCam([sn(a)*R,h,cs(a)*R],tg,fov);
@@ -1335,7 +1603,11 @@ shot('qtoE',St('O clone olha para você'),(t,u)=>{camKA('K0',[[St('O clone olha 
  const tk=GT>St('Cara, o que acabou'),v=vox(GT);
  put('K0',1.95,0,-1.3,{m:tk?'talk':'blank',look:GT>ol?[-10,0]:[0,0],tilt:GT>ol?-5:0,talk:tk?1:0,lip:cl(v*1.6),gest:tk?1:0,aR:tk?-50-20*v:undefined,aL:tk?50+20*v:undefined});
  put('CIB',.85,0,-1.3,{m:'shock',tint:'blur(3px)',still:1});
- if(tk){const w=PWD[PI('Cara, o que acabou')],n=w.filter(x=>x[1]<=GT).length;ui(`<g transform="translate(560 200)">`+PANEL(0,0,640,150,1,'#fff')+TXT(w.slice(0,n).map(x=>x[0]).join(' '),0,18,44,INK,{nost:1})+'</g>')}},'wr');
+ if(tk){const w=PWD[PI('Cara, o que acabou')],n=w.filter(x=>x[1]<=GT).length;
+  // fala em ate duas linhas, com o balao do tamanho do texto (antes a frase inteira vazava para fora do balao)
+  const ws=w.slice(0,n).map(x=>x[0]),L=[[]];ws.forEach(x=>{const cur=L[L.length-1];if(cur.length&&(cur.join(' ')+' '+x).length>19)L.push([x]);else cur.push(x)});
+  const mx=Math.max(...L.map(l=>l.join(' ').length)),pw=Math.max(300,mx*25+90),ph=70+52*L.length;
+  ui(`<g transform="translate(560 ${R2(190+26*(L.length-1))})">`+PANEL(0,0,pw,ph,1,'#fff')+L.map((l,i)=>TXT(l.join(' '),0,16+52*(i-(L.length-1)/2),44,INK,{nost:1})).join('')+'</g>')}},'wr');
 // nao e ilusao: o cutucao
 const ilu=T('Naquele momento, você percebe','ilusão',0);sfx(ilu+.15,'boop',.9);
 shot('qtoE',St('Naquele momento, você percebe'),(t,u)=>{camM(['CIB','K0'],.3,1.6);const pk=ez((GT-ilu+.35)/.35)*(1-ez((GT-ilu-.9)/.3));
@@ -1349,11 +1621,11 @@ shot('qto',St('Você acabou de criar uma cópia'),(t,u)=>{camM(['CIB','K0'],lp(.
  ui(BIG('CÓPIA FÍSICA',960,975,90,OR,tf+.2,E('Você acabou de criar uma cópia')+.3))},'wr');
 // pensar, falar, andar, tarefas
 const pP=T('E o mais impressionante','pensar',0),pF=T('falar, andar e realizar','falar',0),pA=T('falar, andar e realizar','andar',0),pT=T('falar, andar e realizar','tarefas',0);
-STEPS(pA,pA+1.6,9,.45,-.2);sfx(pT+.3,'book_take',.7);
+sfx(pA+2.25,'book_take',.7);
 shot('qto',St('E o mais impressionante'),(t,u)=>{cam([[St('E o mais impressionante'),.08,0,20],[pA,.12,60,20],[pT+1,.16,160,30]]);
- const wk=GT>pA&&GT<pA+1.6,x=GT<pA?1.7:lp(1.7,-.55,eio((GT-pA)/1.6));
- let o={m:'happy'};if(GT>pP&&GT<pF)o={...ACT.think(GT),m:'think'};if(GT>pF&&GT<pA)o={m:'talk',talk:1,gest:1};if(wk)o={...walk(GT,9),m:'happy',flip:-1};if(GT>pA+1.6)o=GT>pT+.3?{...ACT.read(GT,0),m:'read'}:{m:'happy',aR:-100};
- put('K0',x,0,GT<pA?-.6:lp(-.6,-2.5,eio((GT-pA)/1.6)),o);put('CIB',2.1,0,-.3,{m:'awe',look:[-8,0]});
+ const wk=GT>pA&&GT<pA+2.2,kk=eio((GT-pA)/2.2),x=GT<pA?1.7:lp(1.7,0,kk);
+ let o={m:'happy'};if(GT>pP&&GT<pF)o={...ACT.think(GT),m:'think'};if(GT>pF&&GT<pA)o={m:'talk',talk:1,gest:1};if(wk)o={...walk(GT,9),m:'happy',flip:-1};if(GT>pA+2.2)o=GT>pT+.3?{...ACT.read(GT,0),m:'read'}:{m:'happy',aR:-100};
+ put('K0',x,0,GT<pA?-.6:lp(-.6,-2.0,kk),o);put('CIB',2.1,0,-.3,{m:'awe',look:[-8,0]});
  const h=headP('K0');if(GT>pP&&GT<pF+.2)fw(THOUGHTK('K0',CHS.K0.sp[2]*1.6,'idea',pP));if(GT>pF&&GT<pA)fw(`<g transform="translate(${R2(h[0]+90*CHS.K0.sp[2])} ${R2(h[1]-20)})">`+TXT('blá blá',0,0,40,'#fff')+'</g>');
  [['PENSAR',pP],['FALAR',pF],['ANDAR',pA],['FAZER TAREFAS',pT]].forEach(([s,t0],i)=>ui(TAG(880,170+i*80,s,'#9ff6ff',t0,1,1)))},'wl');
 // a regra: o clone e voce (espaco da mente)
@@ -1382,7 +1654,7 @@ shot('qto',St('Isso significa que, pela primeira'),(t,u)=>{camF(940,560,.18);FX.
  FX.ax=640;put('CIB',.6,0,-.6,{m:GT>dc?'awe':'focus'});const p=P3(.6,0,-.6),h=headP('CIB'),hs=SC(CHS.CIB.hd||[960,400,60]),ss=(CHS.CIB.hd?CHS.CIB.hd[2]:60)*XF.s/62,sx=1360,sy=hs[1]+320*ss;
  ui(SIL(sx,sy,ss,'#5fd0ff',.85*cl((GT-dt)/.5),0));
  const TK=['Estudar','Arrumar','Pesquisar','Treinar'],k=ez((GT-dt)/.6);TK.forEach((s,i)=>{const x0=560+i*270,y0=975,tx=i%2?Math.min(sx+300,1690):Math.max(hs[0]-300,190),ty=hs[1]-40+(i>>1)*72;ui(TAG(lp(x0,tx,k),lp(y0,ty,k),s,['#ffd23f','#9ff6ff','#ff9ec0','#9dffb0'][i],St('Isso significa que, pela primeira')+.2+i*.15,1,1))});
- if(GT>dc){const h2=SC(h);const g=.5+.5*sn(GT*4);ui(`<circle cx="${R2(h2[0])}" cy="${R2(h2[1]-60)}" r="${R2(46+6*g)}" fill="#bff4ff" stroke="${INK}" stroke-width="7"/><circle cx="${R2(h2[0])}" cy="${R2(h2[1]-60)}" r="22" fill="#fff"/>`+TXT('UMA SÓ CONSCIÊNCIA',h2[0],h2[1]-140,40,'#fff',{sc:pop(GT,dc)}));(FX.gl=FX.gl||[]).push([h[0],h[1]-60,200,'160,230,255',.5])}},'wl');
+ if(GT>dc){const h2=SC(h);const g=.5+.5*sn(GT*4);ui(`<circle cx="${R2(h2[0])}" cy="${R2(h2[1]-60)}" r="${R2(46+6*g)}" fill="#bff4ff" stroke="${INK}" stroke-width="7"/><circle cx="${R2(h2[0])}" cy="${R2(h2[1]-60)}" r="22" fill="#fff"/>`+(h2[1]-140>64?TXT('UMA SÓ CONSCIÊNCIA',h2[0],h2[1]-140,40,'#fff',{sc:pop(GT,dc)}):TXT('UMA SÓ CONSCIÊNCIA',h2[0]+70,h2[1]-46,40,'#fff',{sc:pop(GT,dc),anchor:'start'})));(FX.gl=FX.gl||[]).push([h[0],h[1]-60,200,'160,230,255',.5])}},'wl');
 // a descoberta muda a rotina
 shot('qto',St('E essa descoberta mudaria'),(t,u)=>{camKA('CIB',[[St('E essa descoberta mudaria'),.5,0,2],[E('E essa descoberta mudaria')+.6,.05,0,0]]);
  put('CIB',.9,0,-.6,{...ACT.hands(GT,0)});DUST(700,300,700,40);BEAM(330,180,.75,.3,1400,'255,240,200',.14)},'pull');
@@ -1392,7 +1664,7 @@ const d2=DAYC(2);mus(d2.t0,'leve');sfx(d2.t0,'day_whoosh',1);sfx(d2.t0+1,'rooste
 shot('casaN',d2.t0,(t,u)=>{CASA(0,.9,d2.t0,St('No segundo dia')+.3,{alt:1});cam([[d2.t0,.05,0,0],[St('No segundo dia'),.18,0,30]]);d2.draw();
  ui(CLOCKF(1700,190,80,lp(22,31,eio((GT-d2.t0)/3)),fade(d2.t0)*fadeO(St('No segundo dia'))))},'dip',{alt:'casaD',lit:'casa'});
 const k2=St('No segundo dia'),k2s=T('No segundo dia','testar',0),k2p=T('No segundo dia','simples',.2);STEPS(k2,k2+1.8,8,.45,-.3);SEALS(k2s+.3,.8);PIN(k2p,1,.4);
-shot('coz',k2,(t,u)=>{KCH();cam([[k2,.06,0,20],[E('No segundo dia'),.16,-60,40]]);const x=lp(-3.2,-.4,eio((GT-k2)/1.8)),wk=GT<k2+1.8;
+shot('coz',k2,(t,u)=>{KCH();cam([[k2,.06,0,20],[E('No segundo dia'),.16,-60,40]]);const x=lp(-2.1,-.4,eio((GT-k2)/1.8)),wk=GT<k2+1.8;
  put('CIB',x,0,-.1,{...(wk?{...walk(GT,8),m:'sleepy',flip:1}:GT>k2s+.2?{...ACT.seal(GT,0,ez((GT-k2s-.2)/.25),1),m:'focus'}:{...ACT.stretch(GT)}),top:1});
  CLN('K0',2.0,0,-1.35,k2p,null,{m:'happy',...SEAT,aR:-110})},'dip');
 // cadeira da mesinha da cozinha (o clone sentado ficava no ar): desenhada em 3D atras de quem senta
@@ -1465,8 +1737,8 @@ mus(St('Mesmo assim, você acaba de descobrir'),'leve');
 const um=T('Você pode transformar momentos','uma',0),ou=T('em oportunidades para avançar','outra',0);sfx(ou,'shine',.8);
 shot('coz',St('Mesmo assim, você acaba de descobrir'),(t,u)=>{cam([[St('Mesmo assim, você acaba de descobrir'),.1,-200,40],[E('em oportunidades para avançar'),.18,-260,60]]);BEAM(1150,250,2.0,.35,1300,'255,236,190',.2);
  put('CIB',.7,0,-.3,{...ACT.drink(GT),m:GT>St('Mesmo assim, você acaba de descobrir')+1?'hope':'calm'});
- const k1=ez((GT-um)/.5),k2=ez((GT-ou)/.6),y=880;if(k1>0){ui(PANEL(960,y,1000,180,k1)+`<g opacity="${R2(k1,2)}"><circle cx="560" cy="${y}" r="38" fill="#ffd23f" stroke="${INK}" stroke-width="6"/>`+TXT('1 momento',560,y+92,30,'#fff',{fw:800})+`<path d="M610 ${y}H${R2(lp(610,1000,k2))}" stroke="#fff" stroke-width="10"/></g>`)}
- if(k2>0)ui(`<g opacity="${R2(k2,2)}"><path d="M1000 ${y}Q1080 ${y} 1120 ${y-50}H1360M1000 ${y}Q1080 ${y} 1120 ${y+50}H1360" stroke="#fff" stroke-width="10" fill="none"/>`+TAG(1300,y-50,'café','#ffd23f',ou)+TAG(1300,y+50,'estudo','#9ff6ff',ou+.15)+TXT('2 avanços',1170,y-100,30,'#9dffb0',{fw:800})+'</g>')},'wr');
+ const k1=ez((GT-um)/.5),k2=ez((GT-ou)/.6),y=880;if(k1>0){ui(PANEL(960,y,1000,250,k1)+`<g opacity="${R2(k1,2)}"><circle cx="560" cy="${y}" r="38" fill="#ffd23f" stroke="${INK}" stroke-width="6"/>`+TXT('1 momento',560,y+80,30,'#fff',{fw:800})+`<path d="M610 ${y}H${R2(lp(610,1000,k2))}" stroke="#fff" stroke-width="10"/></g>`)}
+ if(k2>0)ui(`<g opacity="${R2(k2,2)}"><path d="M1000 ${y}Q1080 ${y} 1120 ${y-50}H1360M1000 ${y}Q1080 ${y} 1120 ${y+50}H1360" stroke="#fff" stroke-width="10" fill="none"/>`+TAG(1300,y-50,'café','#ffd23f',ou)+TAG(1300,y+50,'estudo','#9ff6ff',ou+.15)+TXT('2 avanços',1150,y-80,30,'#9dffb0',{fw:800})+'</g>')},'wr');
 
 // =====================================================================
 //  PLANOS 2/4 — DIA 3, DIA 4, DIA 5, DIA 6
@@ -1483,7 +1755,7 @@ const d3=DAYC(3);mus(d3.t0,'curioso');sfx(d3.t0,'day_whoosh',1);
 shot('sal',d3.t0,(t,u)=>{cam([[d3.t0,.18,0,20],[St('No terceiro dia'),.05,0,0]]);const k=eio((GT-d3.t0)/3.2);FX.dark=.15*(1-k);BEAM(lp(200,900,k),120,lp(.6,1.2,k),.35,1500,'255,236,190',.22);DUST(800,400,700,50);d3.draw();
  ui(`<g opacity="${R2(fade(d3.t0)*fadeO(St('No terceiro dia')),2)}" transform="translate(1690 190) rotate(${R2(-4+8*k)})"><rect x="-110" y="-120" width="220" height="240" rx="16" fill="#fff" stroke="${INK}" stroke-width="8"/><rect x="-110" y="-120" width="220" height="70" rx="16" fill="#ff4d6d" stroke="${INK}" stroke-width="8"/>`+TXT(k<.5?'2':'3',0,70,130,INK,{nost:1})+'</g>')},'dip');
 const c3=St('No terceiro dia');STEPS(c3,c3+1.6,9,.45);
-shot('sal',c3,(t,u)=>{cam([[c3,.05,0,0],[E('No terceiro dia'),.16,0,40]]);const x=lp(-3.6,-.2,eio((GT-c3)/1.6)),wk=GT<c3+1.6;
+shot('sal',c3,(t,u)=>{cam([[c3,.05,0,0],[E('No terceiro dia'),.16,0,40]]);const x=lp(-2.1,-.2,eio((GT-c3)/2.1)),wk=GT<c3+2.1;
  put('CIB',x,0,-1.4,wk?{...walk(GT,9),m:'happy'}:{m:'grin',pose:AP(ST0(GT,0),{shf:[46,46],sab:[8,8],el:[74+8*sn(GT*14),74-8*sn(GT*14)],ain:[24,24]})})},'smoke');
 // cinco clones
 const c5=T('Você decide criar cinco clones','cinco',0),c5t=STAG(c5+.35,5,.1,.9);SEALS(c5,.9);
@@ -1505,8 +1777,8 @@ shot('salS',a5,(t,u)=>{camF(960,560,.1);put('K4',.2,.05,-2.6,{...ACT.tablet(GT,4
 // enquanto isso, voce segue a sua rotina (travelling acompanhando)
 const r3=St('Enquanto isso, você continua cuidando');STEPS(r3+.3,r3+3.2,8,.4);sfx(r3+3.3,'water',.6);
 const BUSY=(o={},x3=-1.65)=>{seat('K0',0,{...ACT.write(GT,0),...o});seat('K1',1,{...ACT.listen(GT,1),...o});seat('K2',2,{...ACT.type(GT,2),...o});put('K3',x3,0,-3.0,{m:'focus',aR:-100+10*sn(GT*5),look:[-6,-4],...o});put('K4',.9,.05,-2.75,{...ACT.tablet(GT,4,'#2a50c8'),sit:30,...o})};
-shot('sal',r3,(t,u)=>{const k=eio((GT-r3)/3.3),x=lp(-3.8,2.6,k);cam([[r3,.25,lp(600,-600,0),20],[r3+3.4,.25,-600,20],[E('Enquanto isso, você continua cuidando'),.22,-560,20]]);
- BUSY();put('CIB',x,0,-2.0,GT<r3+3.3?{...walk(GT,8),m:'happy',flip:1}:{...ACT.basket(GT,0)});
+shot('sal',r3,(t,u)=>{const k=eio((GT-r3)/3.4),x=lp(-2.0,1.4,k);cam([[r3,.25,lp(600,-600,0),20],[r3+3.4,.25,-600,20],[E('Enquanto isso, você continua cuidando'),.22,-560,20]]);
+ BUSY();put('CIB',x,0,-2.0,GT<r3+3.4?{...walk(GT,8),m:'happy',flip:1}:{...ACT.basket(GT,0)});
  const cx=CHS.CIB.sp;if(cx)FX.cpn=[lp(FX.cpn[0],-(cx[0]-CX)*1.25,.9),FX.cpn[1]]},'dip');
 // horas passando (timelapse com a luz mudando)
 const h3=St('Durante algumas horas');sfx(h3,'timelapse',.8);
@@ -1538,7 +1810,9 @@ shot('salE',sp3,(t,u)=>{FX.dof=6;FX.dark=.5;const k=cl((GT-sp3-.4)/6);ui(PANEL(9
 // mente sobrecarregada -> descansar
 const sb=T('sua mente fica sobrecarregada','sobrecarregada',0),ds=T('Você precisa descansar','descansar',0);sfx(sb,'overload',.9);sfx(ds+.2,'sofa',.8);
 shot('salE',St('Só que, ao receber tantas'),(t,u)=>{camKA('CIB',[[St('Só que, ao receber tantas'),.22,0,1.5],[sb,.36,0,1],[ds,.14,0,2]]);const ov=cl((GT-St('Só que, ao receber tantas'))/2)*(1-cl((GT-ds)/.5));FX.shake=ov*5;
- if(GT<ds)put('CIB',-.2,0,-1.0,{m:GT>sb?'blank':'strain',rot:ov*6*sn(GT*9),extra:SWEAT(74,-290,ov)});else put('CIB',.2,.08,-2.55,{m:'sleepy',sit:30,aR:20,aL:-20,rot:-6});
+ if(GT<ds)put('CIB',-.2,0,-1.0,{m:GT>sb?'blank':'strain',rot:ov*6*sn(GT*9),extra:SWEAT(74,-290,ov)});else{const kf=ez((GT-ds)/.6);  // desaba para tras ate o sofa (antes era um salto de 1,6 m num quadro)
+  if(kf<1)put('CIB',lp(-.2,.2,kf),.08*kf+.16*Math.sin(Math.PI*kf),lp(-1.0,-2.55,kf),{m:'sleepy',pose:{...RIG.PO.stand(GT,1),air:4,lean:-14*Math.sin(Math.PI*kf),shf:[lp(4,34,kf),lp(4,34,kf)],sab:[lp(9,30,kf),lp(9,30,kf)],el:[30,30],hnod:-8*Math.sin(Math.PI*kf)},rot:-6*kf});
+  else put('CIB',.2,.08,-2.55,{m:'sleepy',sit:30,aR:20,aL:-20,rot:-6})}
  const h=headP('CIB');if(ov>0)for(let i=0;i<12;i++){const a=GT*4+i/12*6.283;fw(`<g transform="translate(${R2(h[0]+cs(a)*160*ov)} ${R2(h[1]+sn(a)*70*ov)}) scale(${R2(.8*ov,3)})"><circle r="30" fill="#16204a" stroke="#9ff6ff" stroke-width="4"/>${IC[['math','eng','film','org','search','idea'][i%6]](.7)}</g>`)}
  if(GT>ds+.5)fw(THOUGHTK('CIB',CHS.CIB.sp[2]*1.4,'zzz',ds+.5))},'zoom');
 const fp=St('Porque, mesmo sendo clones');
@@ -1717,9 +1991,9 @@ shot('salN',s7,(t,u)=>{cam([[s7,.06,0,10],[E('No sétimo dia'),.16,0,40]]);FX.vi
 const cz=T('Depois de usar clones durante','cansado',0),cc=T('Depois de usar clones durante','concentração',0),lp7=T('e a quantidade de lembranças','pesar',0);sfx(cz,'yawn',.8);sfx(lp7,'weight',.9);
 shot('salNT',St('Depois de usar clones durante'),(t,u)=>{FX.vig=.62;const ph=GT<cc?0:GT<St('e a quantidade de lembranças')?1:2;
  if(ph==0){camK('CIB',.35,1.2);seat('CIB',1,{m:GT>cz?'tired':'sleepy',pose:{...RIG.PO.sit(GT,1),shf:[8,60],el:[14,120],ain:[0,30],hnod:8},mry:GT>cz&&GT<cz+1.4?12:undefined})}
- else if(ph==1){camK('CIB',.3,1.6);seat('CIB',1,{...ACT.read(GT,1),...SEAT,m:'tired'});FX.dof=6*cl((GT-cc)/1.5);const h=headP('CIB');fw(THOUGHT(h[0],h[1],CHS.CIB.sp[2]*1.4,'q',cc+.3))}
- else{const k=cl((GT-St('e a quantidade de lembranças'))/3);camK('CIB',.28,0);seat('CIB',1,{m:'strain',pose:{...RIG.PO.sit(GT,1),lean:10+14*k,hnod:12*k},sy:1-.06*k,sweat:1});const h=headP('CIB');
-  for(let i=0;i<6;i++){const kk=ob(GT,St('e a quantidade de lembranças')+.25+i*.35,.3);if(kk>0)fw(`<g transform="translate(${R2(h[0]+(i%2?-30:30)*CHS.CIB.sp[2]*1.4)} ${R2(h[1]-(20+i*44)*CHS.CIB.sp[2]*1.2*kk)}) scale(${R2(CHS.CIB.sp[2]*1.2,3)}) rotate(${(i%2?-6:5)})"><rect x="-46" y="-26" width="92" height="52" rx="6" fill="#24305e" stroke="#9ff6ff" stroke-width="4"/>${IC[['math','code','lang','film','org','ai'][i]](.65)}</g>`)}}},'dip',{lit:'salN'});
+ else if(ph==1){camK('CIB',.3,1.6);seat('CIB',1,{...ACT.read(GT,1),...SEAT,m:'tired'});FX.dof=6*cl((GT-cc)/1.5);const h=headP('CIB');fw(THOUGHTK('CIB',CHS.CIB.sp[2]*1.4,'q',cc+.3))}
+ else{const k=cl((GT-St('e a quantidade de lembranças'))/3);camK('CIB',.16,-2.0);FX.noauto=1;/* abre para a pilha de lembrancas caber no quadro */seat('CIB',1,{m:'strain',pose:{...RIG.PO.sit(GT,1),lean:10+14*k,hnod:12*k},sy:1-.06*k,sweat:1});const h=headP('CIB');
+  for(let i=0;i<6;i++){const kk=ob(GT,St('e a quantidade de lembranças')+.25+i*.35,.3);if(kk>0)fw(`<g transform="translate(${R2(h[0]+(i%2?-30:30)*CHS.CIB.sp[2]*1.4)} ${R2(h[1]-(14+i*27)*CHS.CIB.sp[2]*1.2*kk)}) scale(${R2(CHS.CIB.sp[2]*1.0,3)}) rotate(${(i%2?-6:5)})"><rect x="-46" y="-26" width="92" height="52" rx="6" fill="#24305e" stroke="#9ff6ff" stroke-width="4"/>${IC[['math','code','lang','film','org','ai'][i]](.65)}</g>`)}}},'dip',{lit:'salN'});
 // 50 clones? existe um limite
 const c50=T('Você percebe que não pode simplesmente','50',0),lim=St('Existe um limite');sfx(c50,'poof_multi',1);for(let i=0;i<20;i++)sfx(c50+.05+i*.04,'poof_in',.3,(rnd(i,2)-.5)*1.4);sfx(lim,'alarm_low',1);sfx(lim+.1,'record_scratch',.7);
 const POS50=[];for(let i=0;i<36;i++)POS50.push([-3.6+(i%9)*.9+(Math.floor(i/9)%2)*.45,-1.0-Math.floor(i/9)*.6]);
@@ -1744,10 +2018,11 @@ const nec=T('está em criar apenas os necessários','necessários',0);sfx(nec,'d
 shot('sal',St('Você começa a entender que o verdadeiro'),(t,u)=>{cam([[St('Você começa a entender que o verdadeiro'),.04,0,10],[E('está em criar apenas os necessários'),.1,0,20]]);const k=cl((GT-nec+.2)/.6);
  POS12.forEach(([x,z],i)=>{const keep=i==1||i==2;if(!keep&&k>=1)return;put('K'+i,x,0,z,{m:keep?'happy':'blank',op:keep?1:1-k,...(keep?ACT.read(GT,i):{})})});put('CIB',0,0,-.9,{m:GT>nec?'happy':'think',...(GT>nec?{}:ACT.think(GT))});
  if(GT>nec)ui(BIG('APENAS OS NECESSÁRIOS',960,160,86,GR,nec,E('está em criar apenas os necessários')+.4))},'dip');
-const esg=T('pode acabar deixando você completamente esgotado','esgotado',0);sfx(esg+.1,'flop',.9);sfx(esg+.6,'lights_off',.7);
+const esg=T('pode acabar deixando você completamente esgotado','esgotado',0);sfx(esg+.4,'flop',.9);sfx(esg+.85,'lights_off',.7);
 shot('qtoN',St('Porque, se exagerar, o poder'),(t,u)=>{cam([[St('Porque, se exagerar, o poder'),.06,0,10],[esg+1,.22,250,60]]);FX.vig=.6;FX.black=cl((GT-esg-1.2)/1.2)*.85;
- if(GT<esg)put('CIB',1.0,0,-.6,{...walk(GT,5),flip:1,m:'tired',sweat:1,pose:{...RIG.PO.walk(GT*5,.6),lean:14,hnod:14}});
- else{const p=P3(3.3,.6,-2.3);put('CIB',3.0,.62,-2.2,{m:'closed',pose:{...RIG.PO.stand(GT,1),lean:80,shf:[150,150],el:[10,10]},rot:-70,dy:-20,sq:SQ(esg+.1,1.2)});const h=headP('CIB');fw(THOUGHT(h[0],h[1],CHS.CIB.sp[2]*1.3,'zzz',esg+.6))}},'dip',{lit:'qtoN'});
+ const t0e=St('Porque, se exagerar, o poder')+.3,ke=eio((GT-t0e)/(esg-.15-t0e));
+ if(GT<esg)put('CIB',lp(0,2.3,ke),0,lp(-.5,-1.5,ke),{...((GT<550.4||GT>551.2)&&GT<esg-.15?walk(GT,5):{yaw:GT<552?38:0,look:[-3,1]}),flip:1,m:'tired',sweat:1,pose:AP(ST0(GT,0),{lean:6,hnod:-2})});
+ else{const p=P3(3.3,.6,-2.3),kf=ez((GT-esg)/.4);put('CIB',lp(2.3,3.0,kf),lp(0,.62,kf)+.22*Math.sin(Math.PI*kf),lp(-1.5,-2.2,kf),{m:'closed',pose:{...RIG.PO.stand(GT,1),lean:lp(8,80,kf),shf:[lp(10,150,kf),lp(10,150,kf)],el:[10,10]},rot:-70*kf,dy:-20*kf,sq:SQ(esg+.4,1.2)});const h=headP('CIB');fw(THOUGHTK('CIB',CHS.CIB.sp[2]*1.3,'zzz',esg+.6))}},'dip',{lit:'qtoN'});
 
 // ===================== DIA 8 =====================
 const d8=DAYC(8);mus(d8.t0,'estrategia');sfx(d8.t0,'day_whoosh',1);sfx(d8.t0+.3,'clock_fast',.7);
@@ -1766,10 +2041,10 @@ shot('sal',St('Alguns estudam'),(t,u)=>{const fo=GT<ot?[-1.25,-.45]:GT<ar?[1.25,
  [['ESTUDO','#ffd23f',al,['K0','K1']],['PROJETOS','#9dffb0',ot,['K4','K5']],['ROTINA','#9ff6ff',ar,['K2','K3']]].forEach(([l,c,t0,ks])=>ks.forEach(k=>{const h=headP(k);fw(TAGW(h[0],h[1]-40,l,c,t0,1,.7))}))},'dip');
 // acompanha tudo em casa, sem revelar o segredo
 const cs8=St('Como todos estão em casa'),sg8=T('sem correr o risco de revelar','segredo',0);sfx(cs8+.2,'curtain',.8);sfx(sg8,'lock',.8);
-shot('sal',cs8,(t,u)=>{const k=eio((GT-cs8)/5),x=lp(-3.6,2.8,k);cam([[cs8,.28,600,20],[cs8+6.5,.28,-600,20]]);const pn=FX.cpn;
+shot('sal',cs8,(t,u)=>{const k=eio((GT-cs8)/6.2),x=lp(-2.4,1.4,k);cam([[cs8,.28,600,20],[cs8+6.5,.28,-600,20]]);const pn=FX.cpn;
  seat('K0',0,ACT.write(GT,0));seat('K1',1,ACT.read(GT,1));seat('K4',2,ACT.type(GT,4));put('K5',.9,.05,-2.75,{...ACT.tablet(GT,5,'#1e2233'),sit:1});put('K2',-2.6,0,-1.8,ACT.clip(GT,2));put('K3',-1.65,0,-3.0,ACT.board(GT,3));
- const wk=(GT-cs8)%2<1.4;put('CIB',x,0,-1.9,wk?{...walk(GT,8),flip:1,m:'happy'}:{m:'happy',yaw:-30,look:[-6,0]});const C0=CHS.CIB.sp;if(C0)FX.cpn=[-(C0[0]-CX)*1.3,pn[1]];
- if(GT>sg8)ui(TAG(1700,140,'🔒 SEGREDO GUARDADO'.replace('🔒 ',''),'#ffd23f',sg8,1,1.1)+`<g transform="translate(1480 140) scale(${R2(pop(GT,sg8),3)})"><rect x="-22" y="-8" width="44" height="34" rx="6" fill="#ffd23f" stroke="${INK}" stroke-width="5"/><path d="M-13-8V-20Q0-36 13-20V-8" fill="none" stroke="${INK}" stroke-width="6"/></g>`)},'wl');
+ const wk=GT-cs8<6.2&&(GT-cs8)%2.2<1.6;put('CIB',x,0,-1.9,wk?{...walk(GT,8),flip:1,m:'happy'}:{m:'happy',yaw:-30,look:[-6,0]});const C0=CHS.CIB.sp;if(C0)FX.cpn=[-(C0[0]-CX)*1.3,pn[1]];
+ if(GT>sg8){const tw=(twidth('SEGREDO GUARDADO',28)+40)*1.54;ui(TAG(1870-tw/2,140,'SEGREDO GUARDADO','#ffd23f',sg8,1,1.1)+`<g transform="translate(${R2(1870-tw-46)} 140) scale(${R2(pop(GT,sg8),3)})"><rect x="-22" y="-8" width="44" height="34" rx="6" fill="#ffd23f" stroke="${INK}" stroke-width="5"/><path d="M-13-8V-20Q0-36 13-20V-8" fill="none" stroke="${INK}" stroke-width="6"/></g>`)}},'wl');
 // desfaz: lembrancas de atividades diferentes
 const dz8=T('Mas, ao desfazê-los','desfazê',.2),dz8t=STAGO(dz8,6,.11,.85);SEALS(dz8-.45,.8);sfx(dz8+.3,'mem_flow',.9);sfx(dz8+1.8,'mem_arrive',.9);sfx(T('acontece algo inesperado','inesperado',0),'sting_small',.6);
 shot('sal',St('Mas, ao desfazê-los'),(t,u)=>{cam([[St('Mas, ao desfazê-los'),.06,0,20],[E('Você começa a receber lembranças de diferentes'),.16,0,40]]);
@@ -1789,7 +2064,7 @@ shot(null,St('Tudo aquilo aconteceu com versões'),(t,u)=>{MINDSET();const k=ez(
 // descanso entre as sessoes, organizar
 const ds8=T('Você percebe que precisa de momentos de descanso','descanso',0),or8=T('Ele apenas oferece mais experiências','organizar',0);sfx(ds8+.2,'sofa',.7);sfx(or8,'paper',.7);
 shot('salES',St('Você percebe que precisa de momentos de descanso'),(t,u)=>{const ph=GT<St('Ele apenas oferece mais experiências');
- if(ph){camK('CIB',.12,2);put('CIB',.2,.05,-2.6,{m:'calm',sit:1,pose:{...RIG.PO.sit(GT,1),lean:-14,shf:[12,12],sab:[24,24],el:[40,40]}});BEAM(300,150,.9,.3,1400,'255,190,120',.2);const h=headP('CIB');if(GT>ds8)fw(THOUGHT(h[0],h[1],CHS.CIB.sp[2]*1.2,'zzz',ds8+.3))}
+ if(ph){camK('CIB',.12,2);put('CIB',.2,.05,-2.6,{m:'calm',sit:1,pose:{...RIG.PO.sit(GT,1),lean:-14,shf:[12,12],sab:[24,24],el:[40,40]}});BEAM(300,150,.9,.3,1400,'255,190,120',.2);const h=headP('CIB');if(GT>ds8)fw(THOUGHTK('CIB',CHS.CIB.sp[2]*1.2,'zzz',ds8+.3))}
  else{camK('CIB',.2,2);put('CIB',.2,.05,-2.6,{...ACT.clip(GT,0,cl((GT-or8+.5)/2)),pose:AP(ST0(GT,0),{shf:[22,22],sab:[8,8],el:[66,66],ain:[22,22],hnod:8}),sit:1});const oe=St('Ele apenas oferece mais experiências')+.5;ui(`<g transform="translate(1500 330)">`+PANEL(0,0,460,300,1,'#f4efe6')+['MATEMÁTICA','PROJETOS','ROTINA'].map((l,i)=>`<rect x="-180" y="${-110+i*80}" width="360" height="60" rx="10" fill="${['#ffd23f','#9dffb0','#9ff6ff'][i]}" stroke="${INK}" stroke-width="5" opacity="${R2(cl((GT-oe-i*.45)/.3),2)}"/>`+TXT(l,0,-70+i*80,30,INK,{nost:1,op:cl((GT-oe-i*.45)/.3)})).join('')+'</g>')}},'dip',{lit:'salE'});
 // vantagem x problema (balanca)
 const SCALE=(x,y,tilt,a=1)=>`<g transform="translate(${x} ${y})" opacity="${R2(a,2)}"><path d="M0 0V260M-90 260H90" stroke="${INK}" stroke-width="16" stroke-linecap="round"/><path d="M0 0V260" stroke="#c9a24a" stroke-width="8"/><g transform="rotate(${R2(tilt)})"><path d="M-300 0H300" stroke="${INK}" stroke-width="16" stroke-linecap="round"/><path d="M-300 0H300" stroke="#c9a24a" stroke-width="8"/>${[-1,1].map(s=>`<g transform="translate(${s*280} 0) rotate(${R2(-tilt)})"><path d="M0 0L-80 120H80Z" fill="none" stroke="${INK}" stroke-width="5"/><path d="M-110 120H110Q100 170 0 170Q-100 170-110 120Z" fill="#e6c56a" stroke="${INK}" stroke-width="7"/>`+TXT(s<0?'VANTAGEM':'PROBLEMA',0,230,36,s<0?GR:RD)+(s>0?[...Array(Math.round(cl(-tilt/14)*6)).keys()].map(i=>`<rect x="${-80+i%3*55}" y="${86-Math.floor(i/3)*40}" width="50" height="34" rx="5" fill="#24305e" stroke="#9ff6ff" stroke-width="3"/>`).join(''):'')+'</g>').join('')}</g></g>`;
@@ -1812,9 +2087,10 @@ const et9=T('Se quer desenvolver um projeto','etapas',0),et9t=STAG(et9,3,.18,.8)
 shot('sal',St('Se quer desenvolver um projeto'),(t,u)=>{cam([[St('Se quer desenvolver um projeto'),.06,0,20]]);put('CIB',-2.6,0,-1.8,{...ACT.clip(GT,0)});TBL.forEach(([x,z],i)=>CLN('K'+i,x,0,z,et9t[i],null,{...ACT.type(GT,i),...SEAT},i));
  TBL.forEach((_,i)=>{const h=headP('K'+i);if(GT>et9t[i]+.1)fw(TAGW(h[0],h[1]-40,['1. PLANEJAR','2. CRIAR','3. REVISAR'][i],['#ffd23f','#9dffb0','#9ff6ff'][i],et9t[i]+.1,1,.8))});
  const k=cl((GT-St('Se quer desenvolver um projeto'))/2.5);ui(`<g transform="translate(960 110)"><rect x="-420" y="-26" width="840" height="52" rx="26" fill="rgba(10,14,40,.8)" stroke="${INK}" stroke-width="6"/>${[0,1,2].map(i=>`<rect x="${-410+i*276}" y="-16" width="${R2(266*cl(k*3-i))}" height="32" rx="16" fill="${['#ffd23f','#9dffb0','#9ff6ff'][i]}"/>`).join('')}</g>`)},'wl');
-const cs9=T('E, se está cansado','cansado',0),np9=T('simplesmente não usa o poder','não',0);sfx(np9+.3,'flop',.8);
+const cs9=T('E, se está cansado','cansado',0),np9=T('simplesmente não usa o poder','não',0);sfx(np9+.63,'flop',.8);
 shot('qto',St('E, se está cansado'),(t,u)=>{camK('CIB',.18,2.5);const k=ez((GT-cs9+.3)/.4)*(1-ez((GT-np9-.1)/.4));
- if(GT<np9+.6)put('CIB',1.4,0,-.8,{...ACT.seal(GT,0,k,0),m:'tired',mry:GT>cs9&&GT<cs9+1?10:undefined});else put('CIB',3.0,.62,-2.3,{m:'calm',pose:{...RIG.PO.stand(GT,1),lean:80,shf:[150,150],el:[10,10]},rot:-70,dy:-20,sq:SQ(np9+.6,1)});
+ if(GT<np9+.3)put('CIB',2.3,0,-1.5,{...ACT.seal(GT,0,k,0),m:'tired',mry:GT>cs9&&GT<cs9+1?10:undefined});
+ else{const kf=ez((GT-np9-.3)/.35);put('CIB',lp(2.3,3.0,kf),lp(0,.62,kf)+.22*Math.sin(Math.PI*kf),lp(-1.5,-2.3,kf),{m:'calm',pose:{...RIG.PO.stand(GT,1),lean:lp(4,80,kf),shf:[lp(10,150,kf),lp(10,150,kf)],el:[10,10]},rot:-70*kf,dy:-20*kf,sq:SQ(np9+.65,1)})}  // cai na cama (antes: salto de 2,2 m)
  if(GT>np9)ui(`<g transform="translate(1660 220) scale(${R2(pop(GT,np9),3)})">`+PANEL(0,0,260,200,1)+`<g transform="translate(0 -10)">${IC.zzz(1.6)}</g>`+TXT('HOJE NÃO',0,70,34,'#fff')+'</g>')},'wr');
 // nao transformar cada minuto em trabalho: descansar, se divertir, aproveitar
 const tb9=T('não precisa transformar cada minuto','trabalho',0),dc9=T('ainda precisa descansar, se divertir','descansar',0),dv9=T('ainda precisa descansar, se divertir','divertir',0),ap9=T('ainda precisa descansar, se divertir','presente',0);[dc9,dv9,ap9].forEach(t=>sfx(t,'pop',.7));
@@ -1846,7 +2122,7 @@ const nw=T('Se alguém descobrir que você consegue','descobrir',0),cp10=T('sua 
 shot('qtoE',St('Se alguém descobrir que você consegue'),(t,u)=>{FX.dof=6;FX.dark=.5;ui(NEWS(eo((GT-nw)/.7),fade(nw)));if(GT>cp10){for(let i=0;i<4;i++){const tt=cp10+i*.35;if(GT>tt&&GT<tt+.25)FX.flash=1-(GT-tt)/.25}}},'dip');
 const ca10=T('Por isso, decide usar os clones apenas','casa',0);sfx(ca10,'lock',.9);
 shot('casaD',St('Por isso, decide usar os clones apenas'),(t,u)=>{CASA(.85,.85,0,1);cam([[St('Por isso, decide usar os clones apenas'),.06,0,10],[E('Por isso, decide usar os clones apenas'),.14,0,30]]);
- if(GT>ca10)ui(`<g transform="translate(960 160) scale(${R2(pop(GT,ca10),3)})">`+PANEL(0,0,600,130,1)+TXT('SÓ DENTRO DE CASA',40,16,52,'#ffd23f')+`<g transform="translate(-240 -4)"><rect x="-26" y="-6" width="52" height="40" rx="7" fill="#ffd23f" stroke="${INK}" stroke-width="5"/><path d="M-15-6V-20Q0-40 15-20V-6" fill="none" stroke="${INK}" stroke-width="7"/></g></g>`)},'wl',{lit:'casa'});
+ if(GT>ca10)ui(`<g transform="translate(960 160) scale(${R2(pop(GT,ca10),3)})">`+PANEL(0,0,720,130,1)+TXT('SÓ DENTRO DE CASA',36,16,52,'#ffd23f')+`<g transform="translate(-298 -4)"><rect x="-26" y="-6" width="52" height="40" rx="7" fill="#ffd23f" stroke="${INK}" stroke-width="5"/><path d="M-15-6V-20Q0-40 15-20V-6" fill="none" stroke="${INK}" stroke-width="7"/></g></g>`)},'wl',{lit:'casa'});
 // tres regras
 const R10=[[St('Nada de aparecer com várias versões'),'NA ESCOLA','school'],[St('Nada de deixar cópias andando'),'NA CIDADE','city'],[St('E nada de criar clones sem pensar'),'SEM PENSAR','boom']];R10.forEach(([t])=>{sfx(t+.2,'card',.7);sfx(t+1.2,'stamp',.9)});
 const RULEPIC=(kind,k)=>{let s=`<rect x="-230" y="-160" width="460" height="300" rx="10" fill="${kind=='school'?'#9fd0ff':kind=='city'?'#ffcf9f':'#d8c8ff'}"/>`;
@@ -1861,7 +2137,7 @@ const tr10=St('Mas, durante uma tarde');
 shot('por',tr10,(t,u)=>{cam([[tr10,.05,0,0],[E('Mas, durante uma tarde'),.14,-60,30]]);LB(1);FX.vig=.55;put('CIB',-1.4,0,-1.3,{...ACT.read(GT,0),sit:1});put('K0',1.3,0,-1.8,ACT.carry(GT,0))},'dip',{lit:'por'});
 const oc10=St('Um clone está organizando algumas');STEPS(oc10+.3,oc10+3,7,.35,.4);
 shot('por',oc10,(t,u)=>{const k=(GT-oc10)/4.4;camM(['CIB','K0'],.12,2);LB(1);const x=lp(1.6,.6,ez(k*1.6)),wk=k<.6;
- put('K0',x,0,-1.8,{...ACT.carry(GT,0),...(wk?{pose:{...RIG.PO.walk(GT*7,.7),shf:[48,48],sab:[12,12],el:[64,64],ain:[8,8]},yaw:-60}:{})});put('CIB',-1.4,0,-1.3,{...ACT.read(GT,0),sit:1});
+ put('K0',x,0,-1.8,{...ACT.carry(GT,0),...(wk?{walking:1,keepArms:1,yaw:-60}:{})});put('CIB',-1.4,0,-1.3,{...ACT.read(GT,0),sit:1});
  const a=headP('CIB'),b=headP('K0');fw(TAGW(b[0],b[1]-40,'CLONE: ORGANIZANDO','#9ff6ff',oc10+.3,1,.8)+TAGW(a[0],a[1]-40,'VOCÊ: LENDO','#ffd23f',oc10+.8,1,.8))},'wl',{lit:'por'});
 // alguem chega perto da porta
 const ap10=T('De repente, alguém chega perto','porta',0);sfx(St('De repente, alguém chega perto'),'steps_out',1);sfx(ap10+.3,'knob',.9);
@@ -1901,7 +2177,7 @@ shot('salEQ',St('Você aprendeu mais'),(t,u)=>{FX.ax=560;camF(900,560,.1);put('C
 const pn11=St('Mas também percebeu que não pode viver');
 shot('salE',pn11,(t,u)=>{cam([[pn11,.06,0,20],[E('Existe algo que nenhuma cópia pode'),.14,-200,40]]);
  TBL.forEach(([x,z],i)=>seat('K'+i,i,ACT.type(GT,i)));put('K3',-2.6,0,-1.8,ACT.clip(GT,3));put('CIB',2.2,0,-1.6,{m:'think',yaw:-30,look:[-8,0]});
- if(GT>St('Existe algo que nenhuma cópia pode')){const h=headP('CIB');fw(THOUGHT(h[0],h[1],CHS.CIB.sp[2]*1.4,'q',St('Existe algo que nenhuma cópia pode')+.2))}},'dip');
+ if(GT>St('Existe algo que nenhuma cópia pode')){const h=headP('CIB');fw(THOUGHTK('CIB',CHS.CIB.sp[2]*1.4,'q',St('Existe algo que nenhuma cópia pode')+.2))}},'dip');
 const pr11=St('A sua própria presença');sfx(pr11+.2,'heartbeat_soft',.8);sfx(pr11+.3,'shine',.7);
 shot('salE',pr11,(t,u)=>{camK('CIB',.55,1.6);put('CIB',1.7,0,-1.6,{m:'calm',pose:{...RIG.PO.stand(GT,0),shf:[4,62],el:[12,100],ain:[0,46]}});const c=chestP('CIB');(FX.gls=FX.gls||[]).push([c[0],c[1],260,'255,200,140',.4*fade(pr11+.2)]);
  ui(BIG('A SUA PRÓPRIA PRESENÇA',960,960,80,'#ffd23f',pr11+.1,E('A sua própria presença')+.6))},'zoom',{lit:'salE'});
@@ -1940,7 +2216,7 @@ shot(null,s12,(t,u)=>{const a=lp(2.8,3.35,u);orbit(a,3.7,1.45,[0,1.05,-1.4],.6);
 // nao ficou perfeito
 const np12=[T('Você não se tornou perfeito','perfeito',0),T('não aprendeu tudo instantaneamente','instantaneamente',0),T('e também não conseguiu eliminar','problemas',0)];np12.forEach(t=>sfx(t,'soft_tick',.6));
 shot(null,St('Você não se tornou perfeito'),(t,u)=>{orbit(lp(3.6,3.9,u),3.2,1.4,[0,1.15,-.5],.6);ROOFSET(.5,{saz:2.9,sel:.06,pool:'255,190,130',pa:.25});put('CIB',0,0,-.5,{m:'calm',yaw:-150});
- ['PERFEITO','SABER TUDO NA HORA','ZERO PROBLEMAS'].forEach((l,i)=>{const t0=np12[i];if(GT<t0-.3)return;const a=cl((GT-t0+.3)/.4),y=260+i*130;ui(`<g opacity="${R2(a*.95,2)}">`+TXT(l,1400,y,50,'#fff',{fw:800})+`<path d="M${R2(1400-l.length*16)} ${y-16}H${R2(1400-l.length*16+l.length*32*cl((GT-t0-.1)/.4))}" stroke="${RD}" stroke-width="10" stroke-linecap="round"/></g>`)})},'dip',{lit:'terE'});
+ ['PERFEITO','SABER TUDO NA HORA','ZERO PROBLEMAS'].forEach((l,i)=>{const t0=np12[i];if(GT<t0-.3)return;const a=cl((GT-t0+.3)/.4),y=260+i*130;ui(`<g opacity="${R2(a*.95,2)}">`+TXT(l,1400,y,50,'#fff',{fw:800})+`<path d="M${R2(1400-twidth(l,50,800)/2-6)} ${y-16}H${R2(1400-twidth(l,50,800)/2-6+(twidth(l,50,800)+12)*cl((GT-t0-.1)/.4))}" stroke="${RD}" stroke-width="10" stroke-linecap="round"/></g>`)})},'dip',{lit:'terE'});
 // a habilidade extraordinaria
 const hb12=T('Mas agora, possui uma habilidade','extraordinária',0),hb12t=STAG(hb12+.3,3,.14,.8),es12=T('Uma habilidade que permite estudar','estudar',0),pj12=T('Uma habilidade que permite estudar','projetos',0),pt12=T('praticar diferentes atividades','praticar',0),op12=T('e aproveitar melhor as oportunidades','oportunidades',0);SEALS(hb12,.8);
 const R3=[[-1.6,-.4],[1.6,-.4],[0,-1.9]],R3L=[[-2.05,-.4],[.65,-.3],[2.05,-.4]];
@@ -1963,8 +2239,8 @@ const R10P=[];for(let i=0;i<10;i++){const a=i/10*6.283;R10P.push([sn(a)*2.6,cs(a
 shot(null,dz12,(t,u)=>{orbit(lp(1.9,2.3,u),7.5,2.6,[0,.8,-.4],.62);ROOFSET(.53,{saz:2.9,sel:.05,pool:'255,190,130',pa:.3});const al=GT>pi12+.4;
  put('CIB',0,0,-.4,al?{...ACT.point(GT,0,1),yaw:60}:{m:'worry'});
  R10P.forEach(([x,z],i)=>{const t0=i<3?null:dz12t[i-3],ang=al?90:(rnd(i,3.3)*360),wk=!al;const dd=(GT-dz12)*.5,xx=x+(al?0:cs(ang*Math.PI/180)*dd*.4),zz=z+(al?0:sn(ang*Math.PI/180)*dd*.4);
-  CLN('K'+i,xx,0,zz,t0,null,{...(wk?{pose:RIG.PO.walk(GT*7+i,.8)}:{m:'happy'}),yaw:al?70:(ang>180?ang-360:ang),m:al?'happy':'blank'},i)});
- if(!al)R10P.slice(0,4).forEach((_,i)=>{const C=CHS['K'+i],h=headP('K'+i);if(h&&C.sp)fw(THOUGHT(h[0],h[1],C.sp[2]*1.2,'q',dz12+.5+i*.2))});
+  CLN('K'+i,xx,0,zz,t0,null,{...(wk?{walking:1}:{}),yaw:al?70:(ang>180?ang-360:ang),m:al?'happy':'blank'},i)});
+ if(!al)R10P.slice(0,4).forEach((_,i)=>{const C=CHS['K'+i],h=headP('K'+i);if(h&&C.sp)fw(THOUGHTK('K'+i,C.sp[2]*1.2,'q',dz12+.5+i*.2))});
  if(al)ui(`<g transform="translate(1560 200) scale(${R2(pop(GT,pi12+.4),3)})">`+PANEL(0,0,360,150,1)+`<path d="M-110 0H90M50-40L100 0L50 40" stroke="#ffd23f" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`)},'dip',{lit:'terE'});
 // aprender, crescer, construir
 const ap12=[T('seria ter mais oportunidades de aprender','aprender',0),T('seria ter mais oportunidades de aprender','crescer',0),T('seria ter mais oportunidades de aprender','construir',0)],fm12=St('No final, o maior benefício'),fm12t=STAGO(fm12+1.2,3,.4,.6);ap12.forEach(t=>sfx(t,'ding',.8));

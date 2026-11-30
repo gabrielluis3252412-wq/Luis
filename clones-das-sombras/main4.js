@@ -12,7 +12,7 @@ const nw=T('Se alguém descobrir que você consegue','descobrir',0),cp10=T('sua 
 shot('qtoE',St('Se alguém descobrir que você consegue'),(t,u)=>{FX.dof=6;FX.dark=.5;ui(NEWS(eo((GT-nw)/.7),fade(nw)));if(GT>cp10){for(let i=0;i<4;i++){const tt=cp10+i*.35;if(GT>tt&&GT<tt+.25)FX.flash=1-(GT-tt)/.25}}},'dip');
 const ca10=T('Por isso, decide usar os clones apenas','casa',0);sfx(ca10,'lock',.9);
 shot('casaD',St('Por isso, decide usar os clones apenas'),(t,u)=>{CASA(.85,.85,0,1);cam([[St('Por isso, decide usar os clones apenas'),.06,0,10],[E('Por isso, decide usar os clones apenas'),.14,0,30]]);
- if(GT>ca10)ui(`<g transform="translate(960 160) scale(${R2(pop(GT,ca10),3)})">`+PANEL(0,0,600,130,1)+TXT('SÓ DENTRO DE CASA',40,16,52,'#ffd23f')+`<g transform="translate(-240 -4)"><rect x="-26" y="-6" width="52" height="40" rx="7" fill="#ffd23f" stroke="${INK}" stroke-width="5"/><path d="M-15-6V-20Q0-40 15-20V-6" fill="none" stroke="${INK}" stroke-width="7"/></g></g>`)},'wl',{lit:'casa'});
+ if(GT>ca10)ui(`<g transform="translate(960 160) scale(${R2(pop(GT,ca10),3)})">`+PANEL(0,0,720,130,1)+TXT('SÓ DENTRO DE CASA',36,16,52,'#ffd23f')+`<g transform="translate(-298 -4)"><rect x="-26" y="-6" width="52" height="40" rx="7" fill="#ffd23f" stroke="${INK}" stroke-width="5"/><path d="M-15-6V-20Q0-40 15-20V-6" fill="none" stroke="${INK}" stroke-width="7"/></g></g>`)},'wl',{lit:'casa'});
 // tres regras
 const R10=[[St('Nada de aparecer com várias versões'),'NA ESCOLA','school'],[St('Nada de deixar cópias andando'),'NA CIDADE','city'],[St('E nada de criar clones sem pensar'),'SEM PENSAR','boom']];R10.forEach(([t])=>{sfx(t+.2,'card',.7);sfx(t+1.2,'stamp',.9)});
 const RULEPIC=(kind,k)=>{let s=`<rect x="-230" y="-160" width="460" height="300" rx="10" fill="${kind=='school'?'#9fd0ff':kind=='city'?'#ffcf9f':'#d8c8ff'}"/>`;
@@ -27,7 +27,7 @@ const tr10=St('Mas, durante uma tarde');
 shot('por',tr10,(t,u)=>{cam([[tr10,.05,0,0],[E('Mas, durante uma tarde'),.14,-60,30]]);LB(1);FX.vig=.55;put('CIB',-1.4,0,-1.3,{...ACT.read(GT,0),sit:1});put('K0',1.3,0,-1.8,ACT.carry(GT,0))},'dip',{lit:'por'});
 const oc10=St('Um clone está organizando algumas');STEPS(oc10+.3,oc10+3,7,.35,.4);
 shot('por',oc10,(t,u)=>{const k=(GT-oc10)/4.4;camM(['CIB','K0'],.12,2);LB(1);const x=lp(1.6,.6,ez(k*1.6)),wk=k<.6;
- put('K0',x,0,-1.8,{...ACT.carry(GT,0),...(wk?{pose:{...RIG.PO.walk(GT*7,.7),shf:[48,48],sab:[12,12],el:[64,64],ain:[8,8]},yaw:-60}:{})});put('CIB',-1.4,0,-1.3,{...ACT.read(GT,0),sit:1});
+ put('K0',x,0,-1.8,{...ACT.carry(GT,0),...(wk?{walking:1,keepArms:1,yaw:-60}:{})});put('CIB',-1.4,0,-1.3,{...ACT.read(GT,0),sit:1});
  const a=headP('CIB'),b=headP('K0');fw(TAGW(b[0],b[1]-40,'CLONE: ORGANIZANDO','#9ff6ff',oc10+.3,1,.8)+TAGW(a[0],a[1]-40,'VOCÊ: LENDO','#ffd23f',oc10+.8,1,.8))},'wl',{lit:'por'});
 // alguem chega perto da porta
 const ap10=T('De repente, alguém chega perto','porta',0);sfx(St('De repente, alguém chega perto'),'steps_out',1);sfx(ap10+.3,'knob',.9);
@@ -67,7 +67,7 @@ shot('salEQ',St('Você aprendeu mais'),(t,u)=>{FX.ax=560;camF(900,560,.1);put('C
 const pn11=St('Mas também percebeu que não pode viver');
 shot('salE',pn11,(t,u)=>{cam([[pn11,.06,0,20],[E('Existe algo que nenhuma cópia pode'),.14,-200,40]]);
  TBL.forEach(([x,z],i)=>seat('K'+i,i,ACT.type(GT,i)));put('K3',-2.6,0,-1.8,ACT.clip(GT,3));put('CIB',2.2,0,-1.6,{m:'think',yaw:-30,look:[-8,0]});
- if(GT>St('Existe algo que nenhuma cópia pode')){const h=headP('CIB');fw(THOUGHT(h[0],h[1],CHS.CIB.sp[2]*1.4,'q',St('Existe algo que nenhuma cópia pode')+.2))}},'dip');
+ if(GT>St('Existe algo que nenhuma cópia pode')){const h=headP('CIB');fw(THOUGHTK('CIB',CHS.CIB.sp[2]*1.4,'q',St('Existe algo que nenhuma cópia pode')+.2))}},'dip');
 const pr11=St('A sua própria presença');sfx(pr11+.2,'heartbeat_soft',.8);sfx(pr11+.3,'shine',.7);
 shot('salE',pr11,(t,u)=>{camK('CIB',.55,1.6);put('CIB',1.7,0,-1.6,{m:'calm',pose:{...RIG.PO.stand(GT,0),shf:[4,62],el:[12,100],ain:[0,46]}});const c=chestP('CIB');(FX.gls=FX.gls||[]).push([c[0],c[1],260,'255,200,140',.4*fade(pr11+.2)]);
  ui(BIG('A SUA PRÓPRIA PRESENÇA',960,960,80,'#ffd23f',pr11+.1,E('A sua própria presença')+.6))},'zoom',{lit:'salE'});
@@ -106,7 +106,7 @@ shot(null,s12,(t,u)=>{const a=lp(2.8,3.35,u);orbit(a,3.7,1.45,[0,1.05,-1.4],.6);
 // nao ficou perfeito
 const np12=[T('Você não se tornou perfeito','perfeito',0),T('não aprendeu tudo instantaneamente','instantaneamente',0),T('e também não conseguiu eliminar','problemas',0)];np12.forEach(t=>sfx(t,'soft_tick',.6));
 shot(null,St('Você não se tornou perfeito'),(t,u)=>{orbit(lp(3.6,3.9,u),3.2,1.4,[0,1.15,-.5],.6);ROOFSET(.5,{saz:2.9,sel:.06,pool:'255,190,130',pa:.25});put('CIB',0,0,-.5,{m:'calm',yaw:-150});
- ['PERFEITO','SABER TUDO NA HORA','ZERO PROBLEMAS'].forEach((l,i)=>{const t0=np12[i];if(GT<t0-.3)return;const a=cl((GT-t0+.3)/.4),y=260+i*130;ui(`<g opacity="${R2(a*.95,2)}">`+TXT(l,1400,y,50,'#fff',{fw:800})+`<path d="M${R2(1400-l.length*16)} ${y-16}H${R2(1400-l.length*16+l.length*32*cl((GT-t0-.1)/.4))}" stroke="${RD}" stroke-width="10" stroke-linecap="round"/></g>`)})},'dip',{lit:'terE'});
+ ['PERFEITO','SABER TUDO NA HORA','ZERO PROBLEMAS'].forEach((l,i)=>{const t0=np12[i];if(GT<t0-.3)return;const a=cl((GT-t0+.3)/.4),y=260+i*130;ui(`<g opacity="${R2(a*.95,2)}">`+TXT(l,1400,y,50,'#fff',{fw:800})+`<path d="M${R2(1400-twidth(l,50,800)/2-6)} ${y-16}H${R2(1400-twidth(l,50,800)/2-6+(twidth(l,50,800)+12)*cl((GT-t0-.1)/.4))}" stroke="${RD}" stroke-width="10" stroke-linecap="round"/></g>`)})},'dip',{lit:'terE'});
 // a habilidade extraordinaria
 const hb12=T('Mas agora, possui uma habilidade','extraordinária',0),hb12t=STAG(hb12+.3,3,.14,.8),es12=T('Uma habilidade que permite estudar','estudar',0),pj12=T('Uma habilidade que permite estudar','projetos',0),pt12=T('praticar diferentes atividades','praticar',0),op12=T('e aproveitar melhor as oportunidades','oportunidades',0);SEALS(hb12,.8);
 const R3=[[-1.6,-.4],[1.6,-.4],[0,-1.9]],R3L=[[-2.05,-.4],[.65,-.3],[2.05,-.4]];
@@ -129,8 +129,8 @@ const R10P=[];for(let i=0;i<10;i++){const a=i/10*6.283;R10P.push([sn(a)*2.6,cs(a
 shot(null,dz12,(t,u)=>{orbit(lp(1.9,2.3,u),7.5,2.6,[0,.8,-.4],.62);ROOFSET(.53,{saz:2.9,sel:.05,pool:'255,190,130',pa:.3});const al=GT>pi12+.4;
  put('CIB',0,0,-.4,al?{...ACT.point(GT,0,1),yaw:60}:{m:'worry'});
  R10P.forEach(([x,z],i)=>{const t0=i<3?null:dz12t[i-3],ang=al?90:(rnd(i,3.3)*360),wk=!al;const dd=(GT-dz12)*.5,xx=x+(al?0:cs(ang*Math.PI/180)*dd*.4),zz=z+(al?0:sn(ang*Math.PI/180)*dd*.4);
-  CLN('K'+i,xx,0,zz,t0,null,{...(wk?{pose:RIG.PO.walk(GT*7+i,.8)}:{m:'happy'}),yaw:al?70:(ang>180?ang-360:ang),m:al?'happy':'blank'},i)});
- if(!al)R10P.slice(0,4).forEach((_,i)=>{const C=CHS['K'+i],h=headP('K'+i);if(h&&C.sp)fw(THOUGHT(h[0],h[1],C.sp[2]*1.2,'q',dz12+.5+i*.2))});
+  CLN('K'+i,xx,0,zz,t0,null,{...(wk?{walking:1}:{}),yaw:al?70:(ang>180?ang-360:ang),m:al?'happy':'blank'},i)});
+ if(!al)R10P.slice(0,4).forEach((_,i)=>{const C=CHS['K'+i],h=headP('K'+i);if(h&&C.sp)fw(THOUGHTK('K'+i,C.sp[2]*1.2,'q',dz12+.5+i*.2))});
  if(al)ui(`<g transform="translate(1560 200) scale(${R2(pop(GT,pi12+.4),3)})">`+PANEL(0,0,360,150,1)+`<path d="M-110 0H90M50-40L100 0L50 40" stroke="#ffd23f" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`)},'dip',{lit:'terE'});
 // aprender, crescer, construir
 const ap12=[T('seria ter mais oportunidades de aprender','aprender',0),T('seria ter mais oportunidades de aprender','crescer',0),T('seria ter mais oportunidades de aprender','construir',0)],fm12=St('No final, o maior benefício'),fm12t=STAGO(fm12+1.2,3,.4,.6);ap12.forEach(t=>sfx(t,'ding',.8));

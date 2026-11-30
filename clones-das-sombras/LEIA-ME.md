@@ -38,6 +38,45 @@ Cibito** com orelhas, focinho e franja no lugar em qualquer ângulo.
 - Os personagens recebem a luz de cada cenário na própria cor (sem filtros de camada), por isso o render ficou
   rápido.
 
+## Animação corporal (`anim.js`): personagens vivos, com peso e passos de verdade
+Antes, a caminhada era um balanço fixo das pernas (mesmo ritmo em qualquer velocidade) enquanto o corpo era
+arrastado pelo cenário, muitas vezes de frente para a câmera andando de lado: os pés patinavam e o corpo parecia
+transportado. As trocas de pose eram instantâneas e o personagem parado ficava quase imóvel. Agora há uma camada de
+movimento entre o roteiro e o desenho (o desenho dos personagens continua o mesmo):
+
+- **Ensaio do plano:** na primeira vez que um plano é desenhado, o roteiro dele roda quadro a quadro (60 qps) só
+  registrando onde cada personagem está e qual pose foi pedida. Com o caminho inteiro (passado e futuro), cada quadro
+  é calculado de forma determinística: sai igual em qualquer processo e em qualquer ordem de render.
+- **Caminhada com pés plantados:** o pé de apoio fica parado no chão (posição fixa no mundo, com correção de
+  perspectiva) e o pé que anda faz um arco, toca com o calcanhar e sai rolando pela ponta. O ritmo vem da distância
+  percorrida (passada maior quando anda mais rápido, sem patinar), e joelho e tornozelo saem de cinemática inversa.
+  Medido no render: **0,00 px de deslize médio do pé de apoio** (antes, ~10 px por quadro).
+- **Corpo:** o quadril sobe e desce (posições de contato, passagem e impulso), transfere o peso para a perna de
+  apoio e gira em oposição aos ombros. Os braços balançam opostos às pernas, com atraso e assentamento de pêndulo, e
+  a cabeça balança com leve atraso (ação sobreposta).
+- **Partida, freada e giro:** o caminho do roteiro é re-temporizado com aceleração e freada naturais (mesmo início,
+  mesmo fim). Ao parar, os pés fazem passos de ajuste até a base, os braços assentam e o tronco estabiliza. O corpo
+  vira na direção do movimento (pernas de perfil), com a cabeça primeiro, depois os ombros e o quadril. A cabeça
+  "rouba" um pouco para a câmera, para o rosto continuar aparecendo.
+- **Vida parada:** respiração (o peito sobe e desce), troca de peso de uma perna para a outra a cada 4–6 s (a perna
+  livre relaxa), pequenas olhadas e movimentos de cabeça. Cada personagem tem o seu ritmo, e os clones nunca ficam
+  sincronizados.
+- **Emoção no corpo:**
+  - feliz: postura aberta, passada com mais quique e braços mais soltos;
+  - triste ou cansado: tronco curvado, cabeça baixa, passos arrastados e respiração pesada;
+  - susto: o corpo recua e os ombros sobem rápido;
+  - concentrado: movimentos contidos.
+- **Transições suaves:** toda troca brusca de pose (sentar, levantar, mudar de atividade, cair na cama ou no sofá)
+  vira uma transição com leve sobra, por inercialização com mola amortecida.
+- **Passos no som:** cada toque de calcanhar vira um efeito de passo na mixagem, com volume pelo tamanho na tela e
+  passos de ajuste mais leves (`MOT.footsteps` → `sfx.json`).
+
+Ajustes de roteiro feitos junto:
+- velocidades de caminhada naturais para estas pernas, ~1,2 m/s (antes chegavam a 6 m/s no meio do trajeto);
+- o cansado que andava sem sair do lugar agora se arrasta até a cama e cai nela;
+- o salto de 1,6 m até o sofá virou uma queda para trás;
+- os dois saltos até a cama viraram quedas.
+
 ## Pesquisa: Kage Bunshin no Jutsu (o que foi respeitado)
 - **Clones físicos e independentes:** não são ilusões (como o Bunshin comum); andam, falam, pensam e trabalham.
 - **Chakra dividido em partes iguais** entre o original e os clones: por isso o cansaço, o "CHAKRA ÷ 2" do Dia 2
@@ -161,6 +200,27 @@ Segunda revisão (um quadro a cada 3 s, filme inteiro):
 - **Render:** `fazer_trechos.sh` limita a 3 codificações ao mesmo tempo (cada uma usa ~1 GB; com 8 juntas o
   Chromium ficou sem memória e o render parou), refaz o render que falhar e só codifica trecho completo;
   `exportar.sh` confere se os 31 trechos estão lá antes de juntar.
+
+## Revisão do vídeo: erros encontrados e corrigidos
+- **Balão de fala:** "Cara, o que acabou de acontecer?" vazava para fora do balão. Agora o balão tem o tamanho do
+  texto, em duas linhas.
+- **Exercícios de álgebra:** apareciam "3(x − 2) = 9 → x = 3" marcado como certo (errado) e a mesma equação
+  repetida. Agora são 5 exercícios diferentes e corretos.
+- **Etiquetas:** a largura era estimada pelo número de letras, então os textos em maiúsculas vazavam
+  ("PROGRAMAÇÃO", "INTELIGÊNCIA ARTIFICIAL"). Agora a largura é medida na fonte real; as etiquetas nunca saem nem
+  encostam na borda do quadro, e quando se sobrepõem sem espaço acima, descem.
+- **Cadeado:** cobria letras em "SEGREDO GUARDADO" e "SÓ DENTRO DE CASA". O painel foi alargado e o ícone vai antes
+  do texto.
+- **Textos em bordas:** os rótulos "1 momento" e "2 avanços" ficavam em cima da borda do painel, e "UMA SÓ
+  CONSCIÊNCIA" colava no topo do quadro.
+- **Balões de pensamento:** "zzz" e "?" saíam por cima do quadro quando a cabeça estava perto da borda.
+- **Pilha de lembranças:** saía do quadro (câmera aberta só nesse trecho).
+- **Teletransportes no meio do plano:** do personagem até o sofá e até a cama, e o clone/personagem que "andava sem
+  sair do lugar".
+- **Verificação automática** do filme inteiro antes do render:
+  - nenhum personagem visível salta mais de 35 cm entre quadros;
+  - nenhuma pose impossível;
+  - nenhum texto fica fora do quadro ou vaza da sua caixa, exceto cartões e ícones que voam de propósito.
 
 ## Como refazer
 ```

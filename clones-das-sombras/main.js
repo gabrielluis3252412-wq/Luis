@@ -2,7 +2,7 @@
 //  PLANOS 1/4 — ABERTURA, TITULO, DIA 1 E DIA 2
 //  Cada corte, efeito e texto esta preso a palavra da narracao: T('frase','palavra',fracao)
 // =====================================================================
-const STEPS=(t0,t1,s=9,v=.5,pan=0)=>{for(let t=t0+Math.PI/s/2;t<t1;t+=Math.PI/s)sfx(t,'step',v,pan)};
+const STEPS=()=>{};  // os passos agora saem da propria animacao (anim.js: MOT.footsteps, no toque de cada calcanhar)
 const LB=(a=1)=>{FX.lbox=a};
 const ROOFSET=(hr,o={})=>{FX.bg=c=>{const cm=CSH.pl.cam;SKY(c,cm,hr,o);if(TER.ok){TER3D(c,hr);POOL(c,hr,o)}else{CITY(c,hr);ROOF(c,hr,o)}};FX.bgfix=1};
 const orbit=(a,R,h,tg=[0,1,0],fov=.62)=>setCam([sn(a)*R,h,cs(a)*R],tg,fov);
@@ -99,7 +99,11 @@ shot('qtoE',St('O clone olha para você'),(t,u)=>{camKA('K0',[[St('O clone olha 
  const tk=GT>St('Cara, o que acabou'),v=vox(GT);
  put('K0',1.95,0,-1.3,{m:tk?'talk':'blank',look:GT>ol?[-10,0]:[0,0],tilt:GT>ol?-5:0,talk:tk?1:0,lip:cl(v*1.6),gest:tk?1:0,aR:tk?-50-20*v:undefined,aL:tk?50+20*v:undefined});
  put('CIB',.85,0,-1.3,{m:'shock',tint:'blur(3px)',still:1});
- if(tk){const w=PWD[PI('Cara, o que acabou')],n=w.filter(x=>x[1]<=GT).length;ui(`<g transform="translate(560 200)">`+PANEL(0,0,640,150,1,'#fff')+TXT(w.slice(0,n).map(x=>x[0]).join(' '),0,18,44,INK,{nost:1})+'</g>')}},'wr');
+ if(tk){const w=PWD[PI('Cara, o que acabou')],n=w.filter(x=>x[1]<=GT).length;
+  // fala em ate duas linhas, com o balao do tamanho do texto (antes a frase inteira vazava para fora do balao)
+  const ws=w.slice(0,n).map(x=>x[0]),L=[[]];ws.forEach(x=>{const cur=L[L.length-1];if(cur.length&&(cur.join(' ')+' '+x).length>19)L.push([x]);else cur.push(x)});
+  const mx=Math.max(...L.map(l=>l.join(' ').length)),pw=Math.max(300,mx*25+90),ph=70+52*L.length;
+  ui(`<g transform="translate(560 ${R2(190+26*(L.length-1))})">`+PANEL(0,0,pw,ph,1,'#fff')+L.map((l,i)=>TXT(l.join(' '),0,16+52*(i-(L.length-1)/2),44,INK,{nost:1})).join('')+'</g>')}},'wr');
 // nao e ilusao: o cutucao
 const ilu=T('Naquele momento, você percebe','ilusão',0);sfx(ilu+.15,'boop',.9);
 shot('qtoE',St('Naquele momento, você percebe'),(t,u)=>{camM(['CIB','K0'],.3,1.6);const pk=ez((GT-ilu+.35)/.35)*(1-ez((GT-ilu-.9)/.3));
@@ -113,11 +117,11 @@ shot('qto',St('Você acabou de criar uma cópia'),(t,u)=>{camM(['CIB','K0'],lp(.
  ui(BIG('CÓPIA FÍSICA',960,975,90,OR,tf+.2,E('Você acabou de criar uma cópia')+.3))},'wr');
 // pensar, falar, andar, tarefas
 const pP=T('E o mais impressionante','pensar',0),pF=T('falar, andar e realizar','falar',0),pA=T('falar, andar e realizar','andar',0),pT=T('falar, andar e realizar','tarefas',0);
-STEPS(pA,pA+1.6,9,.45,-.2);sfx(pT+.3,'book_take',.7);
+sfx(pA+2.25,'book_take',.7);
 shot('qto',St('E o mais impressionante'),(t,u)=>{cam([[St('E o mais impressionante'),.08,0,20],[pA,.12,60,20],[pT+1,.16,160,30]]);
- const wk=GT>pA&&GT<pA+1.6,x=GT<pA?1.7:lp(1.7,-.55,eio((GT-pA)/1.6));
- let o={m:'happy'};if(GT>pP&&GT<pF)o={...ACT.think(GT),m:'think'};if(GT>pF&&GT<pA)o={m:'talk',talk:1,gest:1};if(wk)o={...walk(GT,9),m:'happy',flip:-1};if(GT>pA+1.6)o=GT>pT+.3?{...ACT.read(GT,0),m:'read'}:{m:'happy',aR:-100};
- put('K0',x,0,GT<pA?-.6:lp(-.6,-2.5,eio((GT-pA)/1.6)),o);put('CIB',2.1,0,-.3,{m:'awe',look:[-8,0]});
+ const wk=GT>pA&&GT<pA+2.2,kk=eio((GT-pA)/2.2),x=GT<pA?1.7:lp(1.7,0,kk);
+ let o={m:'happy'};if(GT>pP&&GT<pF)o={...ACT.think(GT),m:'think'};if(GT>pF&&GT<pA)o={m:'talk',talk:1,gest:1};if(wk)o={...walk(GT,9),m:'happy',flip:-1};if(GT>pA+2.2)o=GT>pT+.3?{...ACT.read(GT,0),m:'read'}:{m:'happy',aR:-100};
+ put('K0',x,0,GT<pA?-.6:lp(-.6,-2.0,kk),o);put('CIB',2.1,0,-.3,{m:'awe',look:[-8,0]});
  const h=headP('K0');if(GT>pP&&GT<pF+.2)fw(THOUGHTK('K0',CHS.K0.sp[2]*1.6,'idea',pP));if(GT>pF&&GT<pA)fw(`<g transform="translate(${R2(h[0]+90*CHS.K0.sp[2])} ${R2(h[1]-20)})">`+TXT('blá blá',0,0,40,'#fff')+'</g>');
  [['PENSAR',pP],['FALAR',pF],['ANDAR',pA],['FAZER TAREFAS',pT]].forEach(([s,t0],i)=>ui(TAG(880,170+i*80,s,'#9ff6ff',t0,1,1)))},'wl');
 // a regra: o clone e voce (espaco da mente)
@@ -146,7 +150,7 @@ shot('qto',St('Isso significa que, pela primeira'),(t,u)=>{camF(940,560,.18);FX.
  FX.ax=640;put('CIB',.6,0,-.6,{m:GT>dc?'awe':'focus'});const p=P3(.6,0,-.6),h=headP('CIB'),hs=SC(CHS.CIB.hd||[960,400,60]),ss=(CHS.CIB.hd?CHS.CIB.hd[2]:60)*XF.s/62,sx=1360,sy=hs[1]+320*ss;
  ui(SIL(sx,sy,ss,'#5fd0ff',.85*cl((GT-dt)/.5),0));
  const TK=['Estudar','Arrumar','Pesquisar','Treinar'],k=ez((GT-dt)/.6);TK.forEach((s,i)=>{const x0=560+i*270,y0=975,tx=i%2?Math.min(sx+300,1690):Math.max(hs[0]-300,190),ty=hs[1]-40+(i>>1)*72;ui(TAG(lp(x0,tx,k),lp(y0,ty,k),s,['#ffd23f','#9ff6ff','#ff9ec0','#9dffb0'][i],St('Isso significa que, pela primeira')+.2+i*.15,1,1))});
- if(GT>dc){const h2=SC(h);const g=.5+.5*sn(GT*4);ui(`<circle cx="${R2(h2[0])}" cy="${R2(h2[1]-60)}" r="${R2(46+6*g)}" fill="#bff4ff" stroke="${INK}" stroke-width="7"/><circle cx="${R2(h2[0])}" cy="${R2(h2[1]-60)}" r="22" fill="#fff"/>`+TXT('UMA SÓ CONSCIÊNCIA',h2[0],h2[1]-140,40,'#fff',{sc:pop(GT,dc)}));(FX.gl=FX.gl||[]).push([h[0],h[1]-60,200,'160,230,255',.5])}},'wl');
+ if(GT>dc){const h2=SC(h);const g=.5+.5*sn(GT*4);ui(`<circle cx="${R2(h2[0])}" cy="${R2(h2[1]-60)}" r="${R2(46+6*g)}" fill="#bff4ff" stroke="${INK}" stroke-width="7"/><circle cx="${R2(h2[0])}" cy="${R2(h2[1]-60)}" r="22" fill="#fff"/>`+(h2[1]-140>64?TXT('UMA SÓ CONSCIÊNCIA',h2[0],h2[1]-140,40,'#fff',{sc:pop(GT,dc)}):TXT('UMA SÓ CONSCIÊNCIA',h2[0]+70,h2[1]-46,40,'#fff',{sc:pop(GT,dc),anchor:'start'})));(FX.gl=FX.gl||[]).push([h[0],h[1]-60,200,'160,230,255',.5])}},'wl');
 // a descoberta muda a rotina
 shot('qto',St('E essa descoberta mudaria'),(t,u)=>{camKA('CIB',[[St('E essa descoberta mudaria'),.5,0,2],[E('E essa descoberta mudaria')+.6,.05,0,0]]);
  put('CIB',.9,0,-.6,{...ACT.hands(GT,0)});DUST(700,300,700,40);BEAM(330,180,.75,.3,1400,'255,240,200',.14)},'pull');
@@ -156,7 +160,7 @@ const d2=DAYC(2);mus(d2.t0,'leve');sfx(d2.t0,'day_whoosh',1);sfx(d2.t0+1,'rooste
 shot('casaN',d2.t0,(t,u)=>{CASA(0,.9,d2.t0,St('No segundo dia')+.3,{alt:1});cam([[d2.t0,.05,0,0],[St('No segundo dia'),.18,0,30]]);d2.draw();
  ui(CLOCKF(1700,190,80,lp(22,31,eio((GT-d2.t0)/3)),fade(d2.t0)*fadeO(St('No segundo dia'))))},'dip',{alt:'casaD',lit:'casa'});
 const k2=St('No segundo dia'),k2s=T('No segundo dia','testar',0),k2p=T('No segundo dia','simples',.2);STEPS(k2,k2+1.8,8,.45,-.3);SEALS(k2s+.3,.8);PIN(k2p,1,.4);
-shot('coz',k2,(t,u)=>{KCH();cam([[k2,.06,0,20],[E('No segundo dia'),.16,-60,40]]);const x=lp(-3.2,-.4,eio((GT-k2)/1.8)),wk=GT<k2+1.8;
+shot('coz',k2,(t,u)=>{KCH();cam([[k2,.06,0,20],[E('No segundo dia'),.16,-60,40]]);const x=lp(-2.1,-.4,eio((GT-k2)/1.8)),wk=GT<k2+1.8;
  put('CIB',x,0,-.1,{...(wk?{...walk(GT,8),m:'sleepy',flip:1}:GT>k2s+.2?{...ACT.seal(GT,0,ez((GT-k2s-.2)/.25),1),m:'focus'}:{...ACT.stretch(GT)}),top:1});
  CLN('K0',2.0,0,-1.35,k2p,null,{m:'happy',...SEAT,aR:-110})},'dip');
 // cadeira da mesinha da cozinha (o clone sentado ficava no ar): desenhada em 3D atras de quem senta
@@ -229,5 +233,5 @@ mus(St('Mesmo assim, você acaba de descobrir'),'leve');
 const um=T('Você pode transformar momentos','uma',0),ou=T('em oportunidades para avançar','outra',0);sfx(ou,'shine',.8);
 shot('coz',St('Mesmo assim, você acaba de descobrir'),(t,u)=>{cam([[St('Mesmo assim, você acaba de descobrir'),.1,-200,40],[E('em oportunidades para avançar'),.18,-260,60]]);BEAM(1150,250,2.0,.35,1300,'255,236,190',.2);
  put('CIB',.7,0,-.3,{...ACT.drink(GT),m:GT>St('Mesmo assim, você acaba de descobrir')+1?'hope':'calm'});
- const k1=ez((GT-um)/.5),k2=ez((GT-ou)/.6),y=880;if(k1>0){ui(PANEL(960,y,1000,180,k1)+`<g opacity="${R2(k1,2)}"><circle cx="560" cy="${y}" r="38" fill="#ffd23f" stroke="${INK}" stroke-width="6"/>`+TXT('1 momento',560,y+92,30,'#fff',{fw:800})+`<path d="M610 ${y}H${R2(lp(610,1000,k2))}" stroke="#fff" stroke-width="10"/></g>`)}
- if(k2>0)ui(`<g opacity="${R2(k2,2)}"><path d="M1000 ${y}Q1080 ${y} 1120 ${y-50}H1360M1000 ${y}Q1080 ${y} 1120 ${y+50}H1360" stroke="#fff" stroke-width="10" fill="none"/>`+TAG(1300,y-50,'café','#ffd23f',ou)+TAG(1300,y+50,'estudo','#9ff6ff',ou+.15)+TXT('2 avanços',1170,y-100,30,'#9dffb0',{fw:800})+'</g>')},'wr');
+ const k1=ez((GT-um)/.5),k2=ez((GT-ou)/.6),y=880;if(k1>0){ui(PANEL(960,y,1000,250,k1)+`<g opacity="${R2(k1,2)}"><circle cx="560" cy="${y}" r="38" fill="#ffd23f" stroke="${INK}" stroke-width="6"/>`+TXT('1 momento',560,y+80,30,'#fff',{fw:800})+`<path d="M610 ${y}H${R2(lp(610,1000,k2))}" stroke="#fff" stroke-width="10"/></g>`)}
+ if(k2>0)ui(`<g opacity="${R2(k2,2)}"><path d="M1000 ${y}Q1080 ${y} 1120 ${y-50}H1360M1000 ${y}Q1080 ${y} 1120 ${y+50}H1360" stroke="#fff" stroke-width="10" fill="none"/>`+TAG(1300,y-50,'café','#ffd23f',ou)+TAG(1300,y+50,'estudo','#9ff6ff',ou+.15)+TXT('2 avanços',1150,y-80,30,'#9dffb0',{fw:800})+'</g>')},'wr');

@@ -13,7 +13,7 @@ const d3=DAYC(3);mus(d3.t0,'curioso');sfx(d3.t0,'day_whoosh',1);
 shot('sal',d3.t0,(t,u)=>{cam([[d3.t0,.18,0,20],[St('No terceiro dia'),.05,0,0]]);const k=eio((GT-d3.t0)/3.2);FX.dark=.15*(1-k);BEAM(lp(200,900,k),120,lp(.6,1.2,k),.35,1500,'255,236,190',.22);DUST(800,400,700,50);d3.draw();
  ui(`<g opacity="${R2(fade(d3.t0)*fadeO(St('No terceiro dia')),2)}" transform="translate(1690 190) rotate(${R2(-4+8*k)})"><rect x="-110" y="-120" width="220" height="240" rx="16" fill="#fff" stroke="${INK}" stroke-width="8"/><rect x="-110" y="-120" width="220" height="70" rx="16" fill="#ff4d6d" stroke="${INK}" stroke-width="8"/>`+TXT(k<.5?'2':'3',0,70,130,INK,{nost:1})+'</g>')},'dip');
 const c3=St('No terceiro dia');STEPS(c3,c3+1.6,9,.45);
-shot('sal',c3,(t,u)=>{cam([[c3,.05,0,0],[E('No terceiro dia'),.16,0,40]]);const x=lp(-3.6,-.2,eio((GT-c3)/1.6)),wk=GT<c3+1.6;
+shot('sal',c3,(t,u)=>{cam([[c3,.05,0,0],[E('No terceiro dia'),.16,0,40]]);const x=lp(-2.1,-.2,eio((GT-c3)/2.1)),wk=GT<c3+2.1;
  put('CIB',x,0,-1.4,wk?{...walk(GT,9),m:'happy'}:{m:'grin',pose:AP(ST0(GT,0),{shf:[46,46],sab:[8,8],el:[74+8*sn(GT*14),74-8*sn(GT*14)],ain:[24,24]})})},'smoke');
 // cinco clones
 const c5=T('Você decide criar cinco clones','cinco',0),c5t=STAG(c5+.35,5,.1,.9);SEALS(c5,.9);
@@ -35,8 +35,8 @@ shot('salS',a5,(t,u)=>{camF(960,560,.1);put('K4',.2,.05,-2.6,{...ACT.tablet(GT,4
 // enquanto isso, voce segue a sua rotina (travelling acompanhando)
 const r3=St('Enquanto isso, você continua cuidando');STEPS(r3+.3,r3+3.2,8,.4);sfx(r3+3.3,'water',.6);
 const BUSY=(o={},x3=-1.65)=>{seat('K0',0,{...ACT.write(GT,0),...o});seat('K1',1,{...ACT.listen(GT,1),...o});seat('K2',2,{...ACT.type(GT,2),...o});put('K3',x3,0,-3.0,{m:'focus',aR:-100+10*sn(GT*5),look:[-6,-4],...o});put('K4',.9,.05,-2.75,{...ACT.tablet(GT,4,'#2a50c8'),sit:30,...o})};
-shot('sal',r3,(t,u)=>{const k=eio((GT-r3)/3.3),x=lp(-3.8,2.6,k);cam([[r3,.25,lp(600,-600,0),20],[r3+3.4,.25,-600,20],[E('Enquanto isso, você continua cuidando'),.22,-560,20]]);
- BUSY();put('CIB',x,0,-2.0,GT<r3+3.3?{...walk(GT,8),m:'happy',flip:1}:{...ACT.basket(GT,0)});
+shot('sal',r3,(t,u)=>{const k=eio((GT-r3)/3.4),x=lp(-2.0,1.4,k);cam([[r3,.25,lp(600,-600,0),20],[r3+3.4,.25,-600,20],[E('Enquanto isso, você continua cuidando'),.22,-560,20]]);
+ BUSY();put('CIB',x,0,-2.0,GT<r3+3.4?{...walk(GT,8),m:'happy',flip:1}:{...ACT.basket(GT,0)});
  const cx=CHS.CIB.sp;if(cx)FX.cpn=[lp(FX.cpn[0],-(cx[0]-CX)*1.25,.9),FX.cpn[1]]},'dip');
 // horas passando (timelapse com a luz mudando)
 const h3=St('Durante algumas horas');sfx(h3,'timelapse',.8);
@@ -68,7 +68,9 @@ shot('salE',sp3,(t,u)=>{FX.dof=6;FX.dark=.5;const k=cl((GT-sp3-.4)/6);ui(PANEL(9
 // mente sobrecarregada -> descansar
 const sb=T('sua mente fica sobrecarregada','sobrecarregada',0),ds=T('Você precisa descansar','descansar',0);sfx(sb,'overload',.9);sfx(ds+.2,'sofa',.8);
 shot('salE',St('Só que, ao receber tantas'),(t,u)=>{camKA('CIB',[[St('Só que, ao receber tantas'),.22,0,1.5],[sb,.36,0,1],[ds,.14,0,2]]);const ov=cl((GT-St('Só que, ao receber tantas'))/2)*(1-cl((GT-ds)/.5));FX.shake=ov*5;
- if(GT<ds)put('CIB',-.2,0,-1.0,{m:GT>sb?'blank':'strain',rot:ov*6*sn(GT*9),extra:SWEAT(74,-290,ov)});else put('CIB',.2,.08,-2.55,{m:'sleepy',sit:30,aR:20,aL:-20,rot:-6});
+ if(GT<ds)put('CIB',-.2,0,-1.0,{m:GT>sb?'blank':'strain',rot:ov*6*sn(GT*9),extra:SWEAT(74,-290,ov)});else{const kf=ez((GT-ds)/.6);  // desaba para tras ate o sofa (antes era um salto de 1,6 m num quadro)
+  if(kf<1)put('CIB',lp(-.2,.2,kf),.08*kf+.16*Math.sin(Math.PI*kf),lp(-1.0,-2.55,kf),{m:'sleepy',pose:{...RIG.PO.stand(GT,1),air:4,lean:-14*Math.sin(Math.PI*kf),shf:[lp(4,34,kf),lp(4,34,kf)],sab:[lp(9,30,kf),lp(9,30,kf)],el:[30,30],hnod:-8*Math.sin(Math.PI*kf)},rot:-6*kf});
+  else put('CIB',.2,.08,-2.55,{m:'sleepy',sit:30,aR:20,aL:-20,rot:-6})}
  const h=headP('CIB');if(ov>0)for(let i=0;i<12;i++){const a=GT*4+i/12*6.283;fw(`<g transform="translate(${R2(h[0]+cs(a)*160*ov)} ${R2(h[1]+sn(a)*70*ov)}) scale(${R2(.8*ov,3)})"><circle r="30" fill="#16204a" stroke="#9ff6ff" stroke-width="4"/>${IC[['math','eng','film','org','search','idea'][i%6]](.7)}</g>`)}
  if(GT>ds+.5)fw(THOUGHTK('CIB',CHS.CIB.sp[2]*1.4,'zzz',ds+.5))},'zoom');
 const fp=St('Porque, mesmo sendo clones');

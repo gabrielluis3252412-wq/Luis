@@ -28,7 +28,7 @@ const fillP=p=>{const o={...P0,...p};return o};
 // resolve as juntas em 3D (unidades do personagem; y para cima)
 function solve(p){const L=SK,hy=L.ank+L.th+L.sh+(p.y||0),P=[p.x||0,hy,0];
  const tor=v=>rY(rZ(rX(v,-p.lean*D2R),-p.side*D2R),p.htw*D2R),sho=v=>tor(rY(v,p.twist*D2R));
- const N=add(P,tor([0,L.tor,0])),J={P,N};
+ const N=add(P,tor([0,L.tor*(1+(p.br||0)*.016),0])),J={P,N};  // br = respiracao (o peito sobe e desce)
  [-1,1].forEach((sd,i)=>{const k=sd<0?'L':'R';
   const H=add(P,rY([sd*L.hpw,0,0],p.htw*D2R)),f=p.hip[i]*D2R,ab=sd*p.hab[i]*D2R,kn=p.knee[i]*D2R;
   const th=rY(rZ(rX([0,-L.th,0],-f),ab),p.htw*D2R),K=add(H,th),shv=rY(rZ(rX([0,-L.sh,0],-(f-kn)),ab),p.htw*D2R),A=add(K,shv);
@@ -354,4 +354,6 @@ const DODGE=(p,kind,k)=>{const o={...p};if(kind=='slipL'){o.side=-26*k;o.lean=p.
 // personagens extras deste video (mesmo sistema de desenho)
 CD.MAE={sk:'#c98b5b',hc:'#3a2418',hs:'bun',top:'#7a5cff',bot:'#2b2b3a',sh:'#f2f2f2',sleeve:'long',h:1.04};
 CD.AMG={sk:'#f3cda8',hc:'#d9892b',hs:'pony',top:'#2ec4b6',bot:'#3a3f7a',sh:'#ffffff',sleeve:'short',ic:'#2a8a4a',h:.95};
-return{charSVG,PO,CD,CIBO,setLite,SK,RIGOUT,PUNCH,DODGE,mixP,fillP,solve}})();
+// esqueleto projetado sem desenhar (ensaio dos planos pela camada de movimento): juntas na tela e cabeca
+const skel=(key,o)=>{const d={...CD[key],...(o.outfit||{})},J=solve(fillP(o.pose||{})),yaw=(o.yaw||0)*D2R,cy=Math.cos(yaw),sy=Math.sin(yaw);const Q={};for(const k in J)Q[k]=[J[k][0]*cy+J[k][2]*sy,-J[k][1],J[k][2]*cy-J[k][0]*sy];return{Q,head:[Q.HD[0],Q.HD[1],SK.head*(d.hr||1)]}};
+return{charSVG,PO,CD,CIBO,setLite,SK,RIGOUT,PUNCH,DODGE,mixP,fillP,solve,skel}})();

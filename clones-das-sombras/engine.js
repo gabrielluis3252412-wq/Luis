@@ -23,6 +23,9 @@ const DAY=n=>DIAS.find(d=>d[0]==n);
 const ST=(sz,c=INK)=>`stroke="${c}" stroke-width="${R2(sz*.16)}" paint-order="stroke" stroke-linejoin="round"`;
 const TXT=(s,x,y,sz,c,o={})=>`<text x="0" y="0" transform="translate(${R2(x)} ${R2(y)}) rotate(${o.rot||0}) scale(${R2(o.sc??1,3)})" font-size="${sz}" text-anchor="${o.anchor||'middle'}" fill="${c}" ${o.nost?'':ST(sz,o.sc2||INK)} font-family="Poppins,Arial Black,sans-serif" font-weight="${o.fw||900}" opacity="${R2(o.op??1,3)}" letter-spacing="${o.ls||0}">${s}</text>`;
 const S4=S.replace('"7"','"4"'),S5=S.replace('"7"','"5"');
+// largura real de um texto na fonte do filme (para etiquetas e baloes do tamanho certo; antes era estimada pelo n. de letras)
+const TWC=document.createElement('canvas').getContext('2d'),TWM=new Map();
+const twidth=(txt,sz,fw=900)=>{const k=txt+'|'+sz+'|'+fw;let v=TWM.get(k);if(v!=null)return v;TWC.font=`${fw} ${sz}px Poppins`;v=TWC.measureText(String(txt).replace(/&amp;/g,'&').replace(/<[^>]*>/g,'')).width;if(document.fonts.check(`${fw} ${sz}px Poppins`))TWM.set(k,v);return v};
 // expressoes extras (mesmo desenho, combinacoes novas)
 Object.assign(M,{closed:{lid:.97,br:'f',mo:'l'},strain:{lid:.12,br:'a',mo:'f'},focus:{lid:0,br:'a',mo:'l'},calm:{lid:0,br:'f',mo:'s2'},wow:{lid:0,br:'u',mo:'o'},tired:{lid:.6,br:'d',mo:'f',pd:[0,5]},think:{lid:.25,br:'f',mo:'l',pd:[6,-6]},read:{lid:.35,br:'f',mo:'l',pd:[0,8]},fear:{lid:0,br:'d',mo:'o',big:1}});
 // ---------- personagens ----------
@@ -52,7 +55,10 @@ const KUR=.0031;
 // bracos no estilo antigo (graus: negativo = levantado para fora; positivo = para dentro/frente)
 const armOld=(a,side)=>{if(a==null)return null;const v=side?a:-a;if(v<-40){const k=cl((-v-40)/120);return{shf:lp(12,26,k),sab:lp(72,150,k),el:lp(14,34,k),ain:0}}/* braco erguido para o lado: para a frente ele cruzava o rosto (cabeca grande) */if(v>25)return{shf:Math.min(95,v*.75),sab:6,el:Math.min(120,35+v*.6),ain:25};return null};
 const RIGLIT=L=>({amb:L.amb,rim:'#'+L.rim.map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''),ri:L.ri,ld:(()=>{const n=Math.hypot(L.d[0],L.d[1])||1;return[L.d[0]/n,L.d[1]/n]})()});
-function put(k,x,y,z,o={}){const C=CHS[k],P=CSH.pl,t=GT,id=C.id,p=o.px?[o.px[0],o.px[1],o.px[2]||1]:pj(P.VP,x,y+(o.sit?.22:0),z);if(!o.px&&p[2]<.2)return;
+function put(k,x,y,z,o={}){const C=CHS[k],t=GT,id=C.id;
+ // camada de movimento (anim.js): caminho re-temporizado, passos, respiracao, transicoes suaves
+ const A=MREC?null:MOT.at(k);if(A){if(o.px)o={...o,px:[A.pos[0],A.pos[1],o.px[2]]};else{x=A.pos[0];z=A.pos[1]}}
+ const P=CSH.pl,p=o.px?[o.px[0],o.px[1],o.px[2]||1]:pj(P.VP,x,y+(o.sit?.22:0),z);if(!o.px&&p[2]<.2)return;
  const ku=(o.ku?o.ku*.98:KUR*(H/2)/(P.tf*p[2])*(PLS[CSH.plate]||1.15))*(o.sc||1);
  let mood=o.m||'happy';const f={...(MOODF[mood]||MOODF.happy)};if(o.face)Object.assign(f,o.face);
  if(o.look){f.lx=o.look[0]/7;f.ly=o.look[1]/7}
@@ -67,15 +73,18 @@ function put(k,x,y,z,o={}){const C=CHS[k],P=CSH.pl,t=GT,id=C.id,p=o.px?[o.px[0],
  if(o.sit&&o.pose){const sp=RIG.PO.sit(t,id);pose={...pose,gr:sp.gr,y:sp.y,hip:sp.hip,knee:sp.knee,hab:sp.hab,lean:(pose.lean||0)+sp.lean}}
  if(o.tilt!=null)pose.tilt=(pose.tilt||0)+o.tilt;if(o.nod)pose.hnod=(pose.hnod||0)+o.nod*3;if(o.hyaw!=null)pose.hyaw=o.hyaw;
  if(o.still){pose.tilt=o.tilt||0}
- const def=o.def||{};let yw=o.yaw!=null?o.yaw:(o.walking&&o.flip?o.flip*72:0);let svg=RIG.charSVG(C.rk||'CIB',{pose,yaw:yw,face:f,outfit:C.outfit,hold:o.hold});const Q=RIG.RIGOUT.Q,HR=RIG.RIGOUT.head;
+ const def=o.def||{};let yw=o.yaw!=null?o.yaw:(o.walking&&o.flip?o.flip*72:0);
+ if(MREC){MOT.rec(k,x,y,z,o,pose,yw,p,ku);const Sk=RIG.skel(C.rk||'CIB',{pose,yaw:yw,outfit:C.outfit}),sx=p[0]+(o.dx||0),sy=p[1]+(o.dy||0);C.sp=[sx,sy,ku/.674,p[2]];C.hd=[sx+Sk.head[0]*ku,sy+Sk.head[1]*ku,Sk.head[2]*ku];C.Q=Sk.Q;C.ku=ku;return}
+ const ox=A?A.dx:0,oy=A?A.dy:0,rot=A?A.rot:(o.rot||0);if(A){pose=MOT.pose(A);yw=A.yaw}
+ let svg=RIG.charSVG(C.rk||'CIB',{pose,yaw:yw,face:f,outfit:C.outfit,hold:o.hold});const Q=RIG.RIGOUT.Q,HR=RIG.RIGOUT.head;
  if(o.pr)svg+=o.pr(Q,HR,t);
  // objetos antigos desenhados em coordenadas do boneco antigo: presos na cabeca
  if(o.extra){const s=HR[2]/66;svg+=`<g transform="translate(${R2(HR[0])} ${R2(HR[1])}) scale(${R2(s,3)}) translate(0 235)">${o.extra}</g>`}
  C.in.innerHTML=svg;C.ex.innerHTML='';C.bk.innerHTML=o.back||'';
- const bob=o.bobv!=null?o.bobv*.5:0;
- C.g.setAttribute('transform',`translate(${R2(p[0]+(o.dx||0))} ${R2(p[1]+bob+(o.dy||0))}) scale(${R2(ku*(o.sx||1)*(o.sq?o.sq.sx:1),4)} ${R2(ku*(o.sy||1)*(o.sq?o.sq.sy:1),4)}) rotate(${R2(o.rot||0,2)})`);
+ const bob=A?0:(o.bobv!=null?o.bobv*.5:0);
+ C.g.setAttribute('transform',`translate(${R2(p[0]+(o.dx||0)+ox)} ${R2(p[1]+bob+(o.dy||0)+oy)}) scale(${R2(ku*(o.sx||1)*(o.sq?o.sq.sx:1),4)} ${R2(ku*(o.sy||1)*(o.sq?o.sq.sy:1),4)}) rotate(${R2(rot,2)})`);
  C.g.style.display='';C.g.style.opacity=o.op??1;C.z=o.zz??p[2];C.top=o.top;C.k=k;C.hf=o.hf;C.nolit=1;C.sit=o.sit?1:0;C.tint=o.tint;
- const sx=p[0]+(o.dx||0),sy=p[1]+(o.dy||0);C.sp=[sx,sy,ku/.674,p[2]];C.hd=[sx+HR[0]*ku,sy+HR[1]*ku,HR[2]*ku];C.Q=Q;C.ku=ku;
+ const sx=p[0]+(o.dx||0)+ox,sy=p[1]+(o.dy||0)+oy;C.sp=[sx,sy,ku/.674,p[2]];C.hd=[sx+HR[0]*ku,sy+HR[1]*ku,HR[2]*ku];C.Q=Q;C.ku=ku;
  FR.push(C);if(o.shd||(!o.px&&!o.sit&&y<.4&&!o.noshd&&(o.op??1)>.3))SHD.push([sx,sy,ku/.674,o.op??1])}
 function sprite(svg,x,y,sc,z,sl='C',rot=0,op=1,top=0){const C=CHS[sl];C.in.innerHTML=svg;C.ex.innerHTML='';C.bk.innerHTML='';C.nolit=1;C.hf=0;C.sp=null;C.tint=0;C.g.setAttribute('transform',`translate(${R2(x)} ${R2(y)}) scale(${R2(sc,4)}) rotate(${R2(rot,2)})`);C.g.style.display='';C.g.style.opacity=op;C.z=z;C.k='C';C.top=top;FR.push(C)}
 const sh1=(t,tm,dk=6)=>{let m=0;tm.forEach(b=>{const d=t-b;if(d>=0)m=Math.max(m,Math.exp(-d*dk))});return m};
@@ -165,7 +174,7 @@ window.F=async gt=>{GT=gt;const sh=SH.find(s=>gt>=s.t0&&gt<s.t1)||SH[SH.length-1
  const pre=()=>{const zb=FX.cz||0,pn=FX.cpn||[0,0],Tn=trans(gt,sh),sk=FX.shake||0,z0=(1+zb+(FX.punch||0))*Tn.s-1,
   dx=sk*sn(gt*71)+sk*.5*sn(gt*143+2)+pn[0]+Tn.dx+(FX.still?0:4*sn(gt*.31)+2.5*sn(gt*.77)),dy=sk*sn(gt*59+1)+sk*.5*sn(gt*131)+pn[1]+Tn.dy+(FX.still?0:3*sn(gt*.27+2)),rl=(FX.roll||0)+Tn.r+(FX.still?0:.2*sn(gt*.5));return{zb,Tn,z0,dx,dy,rl}};
  const t=gt-sh.t0,u=cl(t/(sh.t1-sh.t0));
- RIG.setLite(RIGLIT(litOf(sh.lit||sh.plate||'cos')));if(sh.plate&&!sh.wide&&!AUTO.has(sh)){AUTO.set(sh,autoSample(sh));GT=gt}for(let pass=0;pass<3;pass++){FX={};FR=[];SHD=[];for(const k in CHS)CHS[k].g.style.display='none';sh.f(t,u);applyAuto(sh,gt,u);const q=pre(),ra=q.rl*Math.PI/180;XF={s:1+q.z0*1.06,dx:q.dx,dy:q.dy,cr:cs(ra),sr:sn(ra)}}
+ RIG.setLite(RIGLIT(litOf(sh.lit||sh.plate||'cos')));if(window.MOTON&&!MOT.CACHE.has(sh)){MOT.build(sh);GT=gt}if(sh.plate&&!sh.wide&&!AUTO.has(sh)){AUTO.set(sh,autoSample(sh));GT=gt}for(let pass=0;pass<3;pass++){FX={};FR=[];SHD=[];for(const k in CHS)CHS[k].g.style.display='none';sh.f(t,u);applyAuto(sh,gt,u);const q=pre(),ra=q.rl*Math.PI/180;XF={s:1+q.z0*1.06,dx:q.dx,dy:q.dy,cr:cs(ra),sr:sn(ra)}}
  const {zb,Tn,z0,dx,dy,rl}=pre();
  FR.sort((a,b)=>b.z-a.z).forEach(c=>(c.top?cw2:cw).appendChild(c.g));
  const LI=FX.lit||litOf(sh.lit||sh.plate||'cos');setLit(LI);const sdx=-LI.d[0]*.5;
