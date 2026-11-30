@@ -754,7 +754,7 @@ const finalize=()=>{SH.sort((a,b)=>a.t0-b.t0);SH.forEach((s,i)=>{s.t1=i<SH.lengt
 let XF={s:1,dx:0,dy:0,cr:1,sr:0};
 const zpS=(x,y)=>{const X=(x-CX)*XF.s,Y=(y-CY)*XF.s;return[CX+XF.dx+X*XF.cr-Y*XF.sr,CY+XF.dy+X*XF.sr+Y*XF.cr]};
 // ---------- RENDER DE UM QUADRO ----------
-const load=(im,src)=>new Promise(r=>{if(im.getAttribute('src')==src)return r();im.onload=()=>{im.dataset.ok=1;r()};im.onerror=()=>{im.dataset.ok='';r()};im.src=src});
+const load=(im,src)=>new Promise(r=>{if(im.getAttribute('src')==src)return r();im.onload=()=>{im.decode().catch(()=>{}).then(()=>{im.dataset.ok=1;r()})};im.onerror=()=>{im.dataset.ok='';r()};im.src=src});  // decodificada antes do quadro (troca de cenario nunca sai em branco)
 const setOp=(id,a)=>{const e=$(id);if(a<=.002||!e.dataset.ok){e.style.display='none';return}e.style.display='block';e.style.opacity=R2(Math.min(1,a),3)};
 const LITM=new Map();
 // ---------- CAMERA AUTOMATICA: personagens grandes na tela (como no Mahoraga) ----------
