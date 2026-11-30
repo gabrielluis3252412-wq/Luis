@@ -12,6 +12,7 @@ def build(lt='d', seed=5):
     rng = random.Random(seed)
     night = lt == 'n'
     kit.reset()
+    kit.MOOD[0] = 'noite' if night else 'dia'
     kit.layer('A')
     wall = plaster('parede_quarto', (.3, .5, .7), bump=.05)
     wall2 = plaster('parede_quarto2', (.42, .62, .8), bump=.05)

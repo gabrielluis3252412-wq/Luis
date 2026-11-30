@@ -61,40 +61,37 @@ Cibito** com orelhas, focinho e franja no lugar em qualquer ângulo.
 | **Terraço** (ao vivo) | abertura, Dias 6 e 12, final | câmera em órbita real em volta dos clones; cidade com janelas acesas, lua/sol, estrelas |
 | **Espaço da mente** | regras do poder, lembranças, sobrecarga | rede de neurônios, cartões de lembrança |
 
-## Direção de arte 3D (Blender 5.3 / Cycles) — `blender/`
-Os cenários foram refeitos no Blender com renderização por traçado de caminhos (Cycles): luz global de verdade
-(a luz do sol entra pela janela, desenha o chão e rebate nas paredes), sombras suaves, oclusão de ambiente,
-reflexos no piso e materiais físicos (PBR). Os personagens 2D continuam exatamente os mesmos.
+## Direção de arte 3D em estilo desenho (Blender 5.3 / Cycles) — `blender/`
+Os cenários foram refeitos no Blender com muito mais detalhe e renderizados **em estilo desenho animado** (cartoon),
+para combinar com os personagens 2D (que continuam exatamente os mesmos):
 
+- **Visual de desenho:** sombreamento em 2 tons (Toon BSDF) com sombra colorida em vez de luz realista,
+  **contorno de tinta** em todos os objetos (Freestyle, roxo-escuro como o traço dos personagens, um pouco mais fino
+  para eles se destacarem), cores chapadas e saturadas (paleta em sRGB), sem chanfros, sem reflexo e sem veio de
+  madeira realista. Humores de luz: **dia** (sombra azulada), **fim de tarde** (luz laranja, sombra rosada) e
+  **noite** (azul-escuro com poças de luz quente dos abajures, arandelas, pendente e varal de luzes).
+- **Luz de desenho:** uma luz principal que modela todos os objetos (paredes laterais e teto não bloqueiam, como num
+  palco), sombras projetadas simples e a mancha de sol entrando pela janela (spot de fora para dentro).
 - **Mesmo lugar, mesma câmera:** os cenários são escritos nas coordenadas do `sets.js` e as câmeras vêm do próprio
   `sets.js` (`blender/exportcams.js` → `cams.json`). A projeção do Blender bate com a do motor até o centésimo de
-  pixel, então cada personagem continua pisando, sentando e andando no mesmo lugar. Os móveis em que eles sentam
-  (mesas da camada B) ficaram onde estavam; os pontos onde os personagens andam foram medidos plano a plano e
-  ficaram livres.
-- **Materiais procedurais (`kit.py`):** assoalho em tábuas com juntas e veios, gesso com relevo, papel de parede
-  listrado, azulejo metrô, piso xadrez, veludo e tecidos com brilho de fibra (sheen), madeira envernizada, latão,
-  cromo, folhas translúcidas, cortiça, tapetes com estampa, livros e potes com cor sorteada por objeto. Nenhuma
-  superfície chapada: toda cor tem variação e relevo leve.
-- **Modelagem:** caixas chanfradas (bevel com normais endurecidas pegam luz nas arestas), móveis com pés, gavetas,
-  puxadores; arquitetura com rodapé, lambri, sanca, vigas, vão real de janela com caixilho e peitoril; cortinas com
-  dobras; plantas com folhas; varal de luzes; vizinhança lá fora (casas com telhado de telhas, árvores, rua, morros).
-- **Luz cinematográfica por cena:** sol físico + céu físico entrando pela janela (com portal), luz de
-  preenchimento fria do lado da câmera, luzes práticas quentes (abajures, pendentes, arandelas, varal) e contraste
-  quente/frio. Sala em 3 horários (dia, fim de tarde com sol baixo, noite com luar e poças de luz quente), quarto
-  dia/noite, cozinha de manhã, porta fechada/aberta (luz do corredor), fachada dia/tarde/noite.
-- **Pós (`postfx`):** brilho (bloom) em 3 escalas, raios de luz volumétricos saindo da janela (desfoque radial
-  mascarado pela abertura, na direção do sol), leve saturação; AgX "Punchy".
+  pixel, então cada personagem continua pisando, sentando e andando no mesmo lugar. As mesas da camada B ficaram
+  onde estavam; os pontos onde os personagens andam foram medidos plano a plano e ficaram livres.
+- **Detalhe:** arquitetura (rodapé, lambri, sanca, vigas, vão de janela com caixilho e peitoril), cortinas com dobras,
+  sofá com almofadas, estantes cheias, quadro de planejamento com post-its e barbante, plantas, luminárias, tapetes
+  estampados, cozinha com armários shaker, geladeira retrô e piso xadrez, quarto com cama, violão e varal de luzes,
+  porta com corredor iluminado, fachada com telhado de telhas, venezianas, floreiras, cerca e rua com postes.
 - **Camadas:** A = fundo (a camada B nem existe neste passe); B = primeiro plano com a sombra de contato que ele faz
-  no chão (passe extra com piso "shadow catcher"), para a sombra acompanhar a mesa quando a câmera dá zoom com
-  paralaxe. Profundidade de campo: `variantes.py` (desfoque proporcional à largura do cenário).
+  no chão (passe extra com piso "shadow catcher"), para a sombra acompanhar a mesa no zoom com paralaxe.
+  Profundidade de campo: `variantes.py`.
 - **Terraço com cidade 3D (`terraco.py` + `ter3d.js`):** a câmera do terraço é ao vivo (órbitas, grua), então o
-  terraço é desenhado em WebGL a cada quadro com a câmera do plano: a cidade é um panorama equirretangular do
-  Cycles (prédios com janelas acesas ao acaso, letreiros de neon, caixas-d'água, antenas com luz vermelha, ruas como
-  rios de luz, torre de TV, neblina por distância), o piso de ladrilhos e o parapeito são geometria 3D com textura
-  procedural em resolução total, iluminados pelos mapas de luz do Cycles (vista de cima e face interna). Três luzes
-  (noite, fim de tarde, dia) se misturam conforme a hora do plano; o céu animado continua por trás.
-- **Processo:** cada cenário foi primeiro renderizado parado em prévia (960x540), revisado (composição, luz,
-  materiais, profundidade), corrigido, e só então renderizado em 2560x1440 e colocado na animação.
+  terraço é desenhado em WebGL a cada quadro com a câmera do plano: a cidade é um panorama renderizado (prédios com
+  janelas acesas ao acaso, letreiros, caixas-d'água, antenas com luz vermelha, ruas como rios de luz, torre de TV,
+  neblina por distância); piso de ladrilhos e parapeito são 3D, com luz em faixas e contorno escuro. Noite, fim de
+  tarde e dia se misturam conforme a hora do plano; o céu animado continua por trás.
+- **Espaço da mente (`mente.py`):** fundo com neurônios em várias distâncias e desfoque de lente; a rede animada e os
+  cartões continuam por cima e a cor de cada plano tinge o fundo.
+- **Processo:** cada cenário foi renderizado parado em prévia (960x540), revisado e corrigido antes do render final
+  em 2560x1440 e de entrar na animação.
 
 ## Estrutura do vídeo
 | Trecho | O que acontece |

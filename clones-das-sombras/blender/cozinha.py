@@ -58,6 +58,7 @@ def shaker(x, y, z, w, h, col_mat, handle, face=+1, axis='z', L=None, knob=False
 def build(lt='d', seed=7):
     rng = random.Random(seed)
     kit.reset()
+    kit.MOOD[0] = 'dia'
     kit.layer('A')
     wall = plaster('parede_coz', (.97, .9, .76))
     trim = solid('moldura', (.97, .95, .9), .38, var=.02)

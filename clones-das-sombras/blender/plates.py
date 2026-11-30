@@ -29,5 +29,5 @@ for st, ks in groups.items():
     m.build(var)
     print(f'[cena] {st}: {len(kit.bpy.data.objects)} objetos, montada em {time.time() - t:.1f} s', flush=True)
     for k in ks:
-        kit.render(k, out, res=res, spp=spp, transparent_A=st in TRANSP, layers='F' if prev else 'AB', tag=tag)
+        kit.render(k, out, res=res, spp=spp, transparent_A=st in TRANSP, layers='F' if prev else 'AB', tag=tag, interior=st not in TRANSP)
 print(f'[total] {time.time() - T0:.0f} s')

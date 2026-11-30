@@ -14,6 +14,15 @@ ROOT = os.path.dirname(HERE)
 CAMS = json.load(open(os.path.join(HERE, 'cams.json')))
 LAYER = 'A'
 _M = {}
+# MODO DESENHO (cartoon): sombreamento em 2 tons (Toon BSDF) + cor ambiente chapada, contorno de tinta (Freestyle),
+# luz principal que modela tudo (as paredes laterais/teto nao fazem sombra nela) e mancha de sol da janela por spot.
+TOON = True
+TOONCFG = dict(amb=.56, tint=(.8, .78, 1.0), size=.62, smooth=.03, line=2.4, line_col=(.012, .006, .02), crease=134)
+# humor da luz no desenho: luz ambiente (sombra) e luz principal por hora do dia
+MOODS = {'dia': dict(amb=.56, tint=(.8, .78, 1.0), key=((-.42, .78, .62), (1, .95, .86), 1.15)),
+         'tarde': dict(amb=.4, tint=(.9, .6, .75), key=((-.75, .35, .55), (1, .6, .32), 1.5)),
+         'noite': dict(amb=.15, tint=(.42, .5, 1.0), key=((-.4, .75, .5), (.5, .62, 1.0), .5))}
+MOOD = ['dia']
 
 
 def V(x, y, z):
@@ -24,6 +33,7 @@ def V(x, y, z):
 def reset():
     global _M, LAYER
     RAYS.clear()
+    MOOD[0] = 'dia'
     bpy.ops.wm.read_factory_settings(use_empty=True)
     _M = {}
     LAYER = 'A'
@@ -256,6 +266,8 @@ def wood(name, light, dark, rough=.42, scale=1.0, planks=None, axis='X', coat=.1
     _in(w, 'Distortion').default_value = 3.5
     _in(w, 'Detail').default_value = 2
     g = t.math('ADD', t.math('MULTIPLY', _out(fib, 'Fac'), .75), t.math('MULTIPLY', _out(w, 'Fac'), .25))
+    if TOON:   # desenho: tabua chapada (sem veio), so a variacao de tom por tabua e as juntas
+        dark = light
     col = t.ramp(g, [(.3, dark), (.7, light)])
     hgt = t.math('MULTIPLY', g, .3)
     if planks:
@@ -942,6 +954,8 @@ def _shadow_pass(rp):
     sc.cycles.samples = max(8, spp // 2)
     sc.render.film_transparent = True
     sc.render.filepath = rp
+    fsw = sc.render.use_freestyle
+    sc.render.use_freestyle = False
     mo = bpy.data.materials.get('_fosco') or bpy.data.materials.new('_fosco')
     nb = next(n for n in mo.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
     nb.inputs['Roughness'].default_value = 1
@@ -950,6 +964,7 @@ def _shadow_pass(rp):
     vl.material_override = mo
     bpy.ops.render.render(write_still=True)
     vl.material_override = None
+    sc.render.use_freestyle = fsw
     sc.cycles.samples = spp
     sc.world = w0
     for ob, h in keep:
@@ -989,8 +1004,22 @@ def screen_pts(key, pts, res):
 RAYS = []   # [(poligono 3D da abertura, vetor para o sol, intensidade, cor)]
 
 
-def render(key, outdir, res=(2560, 1440), spp=28, transparent_A=False, bloom=.14, thr=.88, sat=1.08, raw=None, layers='AB', post=True, tag=''):
+_TOONED = [None]
+
+
+def render(key, outdir, res=(2560, 1440), spp=28, transparent_A=False, bloom=.14, thr=.88, sat=1.08, raw=None, layers='AB', post=True, tag='', interior=True, key_light=None):
     sc = bpy.context.scene
+    if TOON and not sc.get('desenho'):
+        toonize(interior, key_light)
+        sc['desenho'] = 1
+        sc.view_settings.view_transform = 'Standard'
+        sc.view_settings.look = 'None'
+        sc.cycles.diffuse_bounces = 0
+        sc.cycles.glossy_bounces = 1
+        sc.cycles.max_bounces = 3
+    if TOON:
+        spp = min(spp, 14)
+        bloom, thr = bloom * .6, max(thr, .9)
     camera(key)
     sc.render.resolution_x, sc.render.resolution_y = res
     sc.cycles.samples = spp
@@ -1003,6 +1032,8 @@ def render(key, outdir, res=(2560, 1440), spp=28, transparent_A=False, bloom=.14
             _empty(os.path.join(outdir, f'{key}_B.png'), res)
             continue
         _vis(L)
+        if TOON:
+            freestyle(L, res[0])
         sc.render.film_transparent = (L == 'B') or transparent_A
         rp = os.path.join(raw, f'{key}{tag}_{L}.png')
         sc.render.filepath = rp
@@ -1016,7 +1047,7 @@ def render(key, outdir, res=(2560, 1440), spp=28, transparent_A=False, bloom=.14
         op = os.path.join(outdir, f'{key}{tag}_{L}.png')
         if post:
             rays = []
-            if L in 'AF':
+            if L in 'AF' and not TOON:
                 for poly, ts, k, col in RAYS:
                     sp = screen_pts(key, poly, res)
                     c = [sum(p[i] for p in poly) / len(poly) for i in range(3)]
@@ -1058,6 +1089,170 @@ def godrays(rgb, poly, light, k, col):
     acc = cv2.GaussianBlur(acc / n, (0, 0), 2.0)
     acc = cv2.resize(acc, (w, h), interpolation=cv2.INTER_LINEAR) * k
     return 1 - (1 - rgb) * (1 - np.clip(acc, 0, 1))
+
+
+def toonize(interior=True, key=None):
+    """converte a cena para desenho: materiais toon, sem chanfros, luz principal e mancha de sol da janela"""
+    mood = MOODS[MOOD[0]]
+    cfg = dict(TOONCFG, amb=mood['amb'], tint=mood['tint'])
+    sc = bpy.context.scene
+    for m in list(bpy.data.materials):
+        if m.name.startswith('_') or not m.node_tree:
+            continue
+        nt = m.node_tree
+        for p in [n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED']:
+            if not p.outputs['BSDF'].links:
+                continue
+            def src(sock):
+                return sock.links[0].from_socket if sock.is_linked else None
+            bc = p.inputs['Base Color']
+            tb = nt.nodes.new('ShaderNodeBsdfToon')
+            tb.component = 'DIFFUSE'
+            tb.inputs['Size'].default_value = cfg['size']
+            tb.inputs['Smooth'].default_value = cfg['smooth']
+            mx = nt.nodes.new('ShaderNodeMix')
+            mx.data_type = 'RGBA'
+            mx.blend_type = 'MULTIPLY'
+            mx.inputs[0].default_value = 1
+            mx.inputs[7].default_value = (*cfg['tint'], 1)
+            gm = nt.nodes.new('ShaderNodeGamma')
+            gm.inputs['Gamma'].default_value = 2.2
+            if src(bc):
+                nt.links.new(src(bc), gm.inputs['Color'])
+            else:
+                gm.inputs['Color'].default_value = bc.default_value
+            nt.links.new(gm.outputs[0], tb.inputs['Color'])
+            nt.links.new(gm.outputs[0], mx.inputs[6])
+            em = nt.nodes.new('ShaderNodeEmission')
+            nt.links.new(mx.outputs[2], em.inputs['Color'])
+            em.inputs['Strength'].default_value = cfg['amb']
+            ad = nt.nodes.new('ShaderNodeAddShader')
+            nt.links.new(tb.outputs[0], ad.inputs[0])
+            nt.links.new(em.outputs[0], ad.inputs[1])
+            out = ad.outputs[0]
+            es, ec = p.inputs['Emission Strength'], p.inputs['Emission Color']
+            if es.is_linked or es.default_value > 0:
+                e2 = nt.nodes.new('ShaderNodeEmission')
+                g2 = nt.nodes.new('ShaderNodeGamma')
+                g2.inputs['Gamma'].default_value = 2.2
+                if src(ec):
+                    nt.links.new(src(ec), g2.inputs['Color'])
+                else:
+                    g2.inputs['Color'].default_value = ec.default_value
+                nt.links.new(g2.outputs[0], e2.inputs['Color'])
+                if src(es):
+                    nt.links.new(src(es), e2.inputs['Strength'])
+                else:
+                    e2.inputs['Strength'].default_value = es.default_value
+                a2 = nt.nodes.new('ShaderNodeAddShader')
+                nt.links.new(out, a2.inputs[0])
+                nt.links.new(e2.outputs[0], a2.inputs[1])
+                out = a2.outputs[0]
+            if p.inputs['Metallic'].default_value > .5 or p.inputs['Coat Weight'].default_value > .3:
+                tg = nt.nodes.new('ShaderNodeBsdfToon')
+                tg.component = 'GLOSSY'
+                tg.inputs['Size'].default_value = .12
+                tg.inputs['Smooth'].default_value = .05
+                tg.inputs['Color'].default_value = (.35, .35, .35, 1)
+                a3 = nt.nodes.new('ShaderNodeAddShader')
+                nt.links.new(out, a3.inputs[0])
+                nt.links.new(tg.outputs[0], a3.inputs[1])
+                out = a3.outputs[0]
+            for l in list(p.outputs['BSDF'].links):
+                nt.links.new(out, l.to_socket)
+    # sem chanfro (aresta viva = contorno limpo)
+    for ob in sc.objects:
+        if any(m.type == 'SUBSURF' for m in ob.modifiers):
+            continue
+        for md in [m for m in ob.modifiers if m.type == 'BEVEL']:
+            ob.modifiers.remove(md)
+    # ceu: aparece igual para a camera, mas quase nao ilumina (a luz e desenhada)
+    w = sc.world
+    if w and w.node_tree:
+        t = w.node_tree
+        bg = next((n for n in t.nodes if n.type == 'BACKGROUND'), None)
+        ow = next((n for n in t.nodes if n.type == 'OUTPUT_WORLD'), None)
+        if bg and ow:
+            lp = t.nodes.new('ShaderNodeLightPath')
+            b2 = t.nodes.new('ShaderNodeBackground')
+            b2.inputs['Color'].default_value = (.5, .55, .7, 1)
+            b2.inputs['Strength'].default_value = .15
+            ms = t.nodes.new('ShaderNodeMixShader')
+            t.links.new(lp.outputs['Is Camera Ray'], ms.inputs[0])
+            t.links.new(b2.outputs[0], ms.inputs[1])
+            t.links.new(bg.outputs[0], ms.inputs[2])
+            t.links.new(ms.outputs[0], ow.inputs['Surface'])
+    if interior:
+        # paredes laterais, da frente e teto nao bloqueiam a luz principal (como num palco)
+        for ob in sc.objects:
+            if ob.type != 'MESH':
+                continue
+            bb = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
+            xs, ys, zs = [b.x for b in bb], [b.y for b in bb], [b.z for b in bb]
+            cx, cy, cz = sum(xs) / 8, sum(ys) / 8, sum(zs) / 8
+            dx, dz = max(xs) - min(xs), max(zs) - min(zs)
+            if (dx < .5 and abs(cx) > 5.2 and dz > 2.5) or (-cy > 5.5 and dz > 2.5) or (min(zs) > 3.0 and dx > 6):
+                ob.visible_shadow = False
+        suns = [o for o in sc.objects if o.type == 'LIGHT' and o.data.type == 'SUN']
+        scol = tuple(suns[0].data.color) if suns else (1, .95, .85)
+        sstr = suns[0].data.energy if suns else 3
+        for o in suns:
+            bpy.data.objects.remove(o, do_unlink=True)
+        for o in [o for o in sc.objects if o.type == 'LIGHT' and o.name.split('.')[0] in ('preenchimento', 'ceu_janela', 'portal')]:
+            bpy.data.objects.remove(o, do_unlink=True)
+        night = MOOD[0] == 'noite'
+        k = key or mood['key']
+        ks = sun(k[0], k[1], k[2], angle=2.5)
+        ks.name = 'luz_principal'
+        # mancha de sol pela janela: spot de fora para dentro (a parede do fundo recorta)
+        for poly, ts, kk, col in RAYS:
+            c = [sum(p[i] for p in poly) / len(poly) for i in range(3)]
+            d = Vector(ts).normalized()
+            pos = tuple(c[i] + d[i] * 7 for i in range(3))
+            tgt = tuple(c[i] - d[i] * 3 for i in range(3))
+            spot_light(pos, tgt, col=scol, energy=(5200 if not night else 900) * (sstr / 9 if not night else 1), angle=34, blend=.05, radius=.02, name='sol_janela')
+
+
+def freestyle(L, res_x):
+    """contorno de tinta (Freestyle); na camada B so os objetos de B"""
+    sc = bpy.context.scene
+    vl = bpy.context.view_layer
+    sc.render.use_freestyle = True
+    sc.render.line_thickness_mode = 'ABSOLUTE'
+    sc.render.line_thickness = 1.0
+    vl.use_freestyle = True
+    fs = vl.freestyle_settings
+    fs.crease_angle = math.radians(TOONCFG['crease'])
+    ls = fs.linesets[0] if len(fs.linesets) else fs.linesets.new('tinta')
+    ls.select_by_visibility = True
+    ls.visibility = 'VISIBLE'
+    ls.select_by_edge_types = True
+    ls.select_silhouette = True
+    ls.select_border = True
+    ls.select_crease = True
+    ls.select_external_contour = True
+    ls.select_material_boundary = False
+    if ls.linestyle is None:
+        ls.linestyle = bpy.data.linestyles.get('tinta') or bpy.data.linestyles.new('tinta')
+    st = ls.linestyle
+    st.color = TOONCFG['line_col']
+    st.alpha = .92
+    st.thickness = TOONCFG['line'] * res_x / 2560
+    st.thickness_position = 'CENTER'
+    if L == 'B':
+        cb = bpy.data.collections.get('camadaB')
+        if cb is None:
+            cb = bpy.data.collections.new('camadaB')
+            sc.collection.children.link(cb)
+            sc.view_layers[0].layer_collection.children['camadaB'].exclude = False
+            for ob in sc.objects:
+                if ob.get('L') == 'B' and ob.type in ('MESH', 'CURVE'):
+                    cb.objects.link(ob)
+        ls.select_by_collection = True
+        ls.collection = cb
+        ls.collection_negation = 'INCLUSIVE'
+    else:
+        ls.select_by_collection = False
 
 
 def postfx(src, dst, bloom=.14, thr=.88, sat=1.08, alpha=False, rays=()):

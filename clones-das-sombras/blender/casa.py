@@ -28,6 +28,7 @@ def build(lt='d', seed=13):
     rng = random.Random(seed)
     night, eve = lt == 'n', lt == 'e'
     kit.reset()
+    kit.MOOD[0] = {'d': 'dia', 'e': 'tarde', 'n': 'noite'}[lt]
     kit.layer('A')
     grass = solid(f'grama{int(night)}', (.25, .5, .18) if not night else (.05, .09, .06), .9, var=.18, bump=.5, bscale=20)
     plane(0, 0, -20, 120, 60, grass, name='gramado')

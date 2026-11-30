@@ -235,6 +235,7 @@ def string_lights(v):
 def build(v='n', seed=17, part='cid'):
     rng = random.Random(seed)
     kit.reset()
+    kit.MOOD[0] = {'n': 'noite', 'e': 'tarde', 'd': 'dia'}[v]
     sc = bpy.context.scene
     ts, scol, sstr = SUNS[v]
     if v == 'n':
@@ -302,6 +303,12 @@ def render_all(v, out, res_pano=8192, spp=20, quick=False):
     os.makedirs(out, exist_ok=True)
     # 1) panorama da cidade (sem o terraco), ceu transparente
     sc = build(v, part='cid')
+    if kit.TOON:
+        kit.toonize(interior=False)
+        sc.view_settings.view_transform = 'Standard'
+        sc.view_settings.look = 'None'
+        sc.cycles.diffuse_bounces = 0
+        sc.render.use_freestyle = False
     sc.cycles.samples = spp
     sc.render.film_transparent = True
     pano_camera(1.4, -62, 38, res_pano if not quick else 2048)

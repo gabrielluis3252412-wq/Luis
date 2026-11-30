@@ -99,6 +99,7 @@ def outside(lt, rng):
 def build(lt='d', seed=3):
     rng = random.Random(seed)
     kit.reset()
+    kit.MOOD[0] = {'d': 'dia', 'e': 'tarde', 'n': 'noite'}[lt]
     kit.layer('A')
     # ------------------------------------------------ materiais
     wall = plaster('parede_sala', (.93, .74, .55))

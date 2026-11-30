@@ -10,6 +10,7 @@ PI = math.pi
 def build(open_=0, seed=11):
     rng = random.Random(seed)
     kit.reset()
+    kit.MOOD[0] = 'dia'
     kit.layer('A')
     wall = plaster('parede_quarto', (.3, .5, .7), bump=.05)
     trim = solid('moldura', (.97, .95, .9), .38, var=.02)
