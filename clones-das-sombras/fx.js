@@ -182,7 +182,13 @@ const ROOF=(c,hr,o={})=>{const VP=CSH.pl.VP;const R=o.R||9,N=72,pts=[];for(let i
 // poca de luz no centro do terraco (desenhada por cima do terraco 3D)
 const POOL=(c,hr,o={})=>{const VP=CSH.pl.VP;const p0=pj(VP,0,0,0),px=pj(VP,3.2,0,0),pz=pj(VP,0,0,3.2);if(p0[2]>0){const rx=Math.hypot(px[0]-p0[0],px[1]-p0[1]),ry=Math.max(8,Math.hypot(pz[0]-p0[0],pz[1]-p0[1]));c.save();c.translate(p0[0],p0[1]);c.scale(1,ry/Math.max(rx,1));const g=c.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,`rgba(${o.pool||'170,200,255'},${o.pa??.42})`);g.addColorStop(1,'rgba(170,200,255,0)');c.fillStyle=g;c.fillRect(-rx,-rx,2*rx,2*rx);c.restore()}};
 // espaco da mente (memorias): rede de neuronios + cartoes de lembranca
-const MIND=(c,t,o={})=>{const g=c.createRadialGradient(CX,CY,0,CX,CY,1200);g.addColorStop(0,o.c0||'#1b2f7a');g.addColorStop(.5,o.c1||'#0b1240');g.addColorStop(1,'#02030e');c.fillStyle=g;c.fillRect(0,0,W,H);
+const MIMG=new Image();MIMG.src=PDIR+'/mente.png';
+const MIND=(c,t,o={})=>{if(MIMG.complete&&MIMG.naturalWidth){
+  // fundo 3D (Cycles): neuronios em varias distancias com desfoque de lente; deriva lenta (camera "respirando")
+  const s=1.08+.03*sn(t*.05),dx=18*sn(t*.031),dy=10*sn(t*.023);c.drawImage(MIMG,CX-W*s/2+dx,CY-H*s/2+dy,W*s,H*s);
+  if(o.c0&&o.c0!='#1b2f7a'){c.save();c.globalCompositeOperation='color';c.globalAlpha=.6;c.fillStyle=o.c0;c.fillRect(0,0,W,H);c.restore()}
+  const g=c.createRadialGradient(CX,CY,0,CX,CY,1100);g.addColorStop(0,'rgba(70,120,255,.12)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}
+ else{const g=c.createRadialGradient(CX,CY,0,CX,CY,1200);g.addColorStop(0,o.c0||'#1b2f7a');g.addColorStop(.5,o.c1||'#0b1240');g.addColorStop(1,'#02030e');c.fillStyle=g;c.fillRect(0,0,W,H)}
  const N=[];for(let i=0;i<44;i++)N.push([CX+(rnd(i,3.1)-.5)*2000+40*sn(t*.3+i),CY+(rnd(i,7.7)-.5)*1100+30*cs(t*.25+i*2)]);
  c.globalCompositeOperation='lighter';for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const d=Math.hypot(N[i][0]-N[j][0],N[i][1]-N[j][1]);if(d>300)continue;const pulse=.5+.5*sn(t*3-(i+j)*.7);c.strokeStyle=`rgba(110,190,255,${R2((1-d/300)*.35*(o.k??1)*(.4+.6*pulse),3)})`;c.lineWidth=1.5+2*pulse;c.beginPath();c.moveTo(...N[i]);c.lineTo(...N[j]);c.stroke()}
  N.forEach((p,i)=>{const r=4+5*rnd(i,2.2),q=c.createRadialGradient(p[0],p[1],0,p[0],p[1],r*6);q.addColorStop(0,'rgba(180,230,255,.8)');q.addColorStop(1,'rgba(80,150,255,0)');c.fillStyle=q;c.fillRect(p[0]-r*6,p[1]-r*6,r*12,r*12)});

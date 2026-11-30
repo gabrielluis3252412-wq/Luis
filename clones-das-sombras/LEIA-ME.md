@@ -61,6 +61,41 @@ Cibito** com orelhas, focinho e franja no lugar em qualquer ângulo.
 | **Terraço** (ao vivo) | abertura, Dias 6 e 12, final | câmera em órbita real em volta dos clones; cidade com janelas acesas, lua/sol, estrelas |
 | **Espaço da mente** | regras do poder, lembranças, sobrecarga | rede de neurônios, cartões de lembrança |
 
+## Direção de arte 3D (Blender 5.3 / Cycles) — `blender/`
+Os cenários foram refeitos no Blender com renderização por traçado de caminhos (Cycles): luz global de verdade
+(a luz do sol entra pela janela, desenha o chão e rebate nas paredes), sombras suaves, oclusão de ambiente,
+reflexos no piso e materiais físicos (PBR). Os personagens 2D continuam exatamente os mesmos.
+
+- **Mesmo lugar, mesma câmera:** os cenários são escritos nas coordenadas do `sets.js` e as câmeras vêm do próprio
+  `sets.js` (`blender/exportcams.js` → `cams.json`). A projeção do Blender bate com a do motor até o centésimo de
+  pixel, então cada personagem continua pisando, sentando e andando no mesmo lugar. Os móveis em que eles sentam
+  (mesas da camada B) ficaram onde estavam; os pontos onde os personagens andam foram medidos plano a plano e
+  ficaram livres.
+- **Materiais procedurais (`kit.py`):** assoalho em tábuas com juntas e veios, gesso com relevo, papel de parede
+  listrado, azulejo metrô, piso xadrez, veludo e tecidos com brilho de fibra (sheen), madeira envernizada, latão,
+  cromo, folhas translúcidas, cortiça, tapetes com estampa, livros e potes com cor sorteada por objeto. Nenhuma
+  superfície chapada: toda cor tem variação e relevo leve.
+- **Modelagem:** caixas chanfradas (bevel com normais endurecidas pegam luz nas arestas), móveis com pés, gavetas,
+  puxadores; arquitetura com rodapé, lambri, sanca, vigas, vão real de janela com caixilho e peitoril; cortinas com
+  dobras; plantas com folhas; varal de luzes; vizinhança lá fora (casas com telhado de telhas, árvores, rua, morros).
+- **Luz cinematográfica por cena:** sol físico + céu físico entrando pela janela (com portal), luz de
+  preenchimento fria do lado da câmera, luzes práticas quentes (abajures, pendentes, arandelas, varal) e contraste
+  quente/frio. Sala em 3 horários (dia, fim de tarde com sol baixo, noite com luar e poças de luz quente), quarto
+  dia/noite, cozinha de manhã, porta fechada/aberta (luz do corredor), fachada dia/tarde/noite.
+- **Pós (`postfx`):** brilho (bloom) em 3 escalas, raios de luz volumétricos saindo da janela (desfoque radial
+  mascarado pela abertura, na direção do sol), leve saturação; AgX "Punchy".
+- **Camadas:** A = fundo (a camada B nem existe neste passe); B = primeiro plano com a sombra de contato que ele faz
+  no chão (passe extra com piso "shadow catcher"), para a sombra acompanhar a mesa quando a câmera dá zoom com
+  paralaxe. Profundidade de campo: `variantes.py` (desfoque proporcional à largura do cenário).
+- **Terraço com cidade 3D (`terraco.py` + `ter3d.js`):** a câmera do terraço é ao vivo (órbitas, grua), então o
+  terraço é desenhado em WebGL a cada quadro com a câmera do plano: a cidade é um panorama equirretangular do
+  Cycles (prédios com janelas acesas ao acaso, letreiros de neon, caixas-d'água, antenas com luz vermelha, ruas como
+  rios de luz, torre de TV, neblina por distância), o piso de ladrilhos e o parapeito são geometria 3D com textura
+  procedural em resolução total, iluminados pelos mapas de luz do Cycles (vista de cima e face interna). Três luzes
+  (noite, fim de tarde, dia) se misturam conforme a hora do plano; o céu animado continua por trás.
+- **Processo:** cada cenário foi primeiro renderizado parado em prévia (960x540), revisado (composição, luz,
+  materiais, profundidade), corrigido, e só então renderizado em 2560x1440 e colocado na animação.
+
 ## Estrutura do vídeo
 | Trecho | O que acontece |
 |---|---|
@@ -133,7 +168,12 @@ Segunda revisão (um quadro a cada 3 s, filme inteiro):
 ```
 python3 transcrever.py audio/narracao-parte1.mp3 MODELO audio/parte1.json   # (e parte2) tempos das palavras
 python3 roteiro.py                  # linha do tempo -> roteiro.js, env.js, audio/narracao.wav
-node plates.js --ss 3 --out 6336x3564 qto qtoN ...   # cenarios 3D;  python3 variantes.py (desfoque)
+pip install bpy==5.3.0 opencv-python-headless    # Blender como modulo Python (render Cycles no CPU)
+node blender/exportcams.js          # cameras do sets.js -> blender/cams.json
+python blender/plates.py --preview --out previa sal qto ...   # previa parada de cada cenario (960x540)
+python blender/plates.py sal salT ... qto ... coz ... por ... casaD ...   # cenarios finais 2560x1440 (A e B)
+python blender/terraco.py -- n e d  # cidade (panorama) + mapas de luz do terraco
+python3 variantes.py                # profundidade de campo (versoes desfocadas)
 node build.js                       # monta story.html
 node pvt.js 12.5 40 300             # previa de quadros -> pvt.jpg (--hd = 2K)
 node sfxexport.js && python3 audio.py   # efeitos + trilha + mixagem -> audio/mix_final.wav

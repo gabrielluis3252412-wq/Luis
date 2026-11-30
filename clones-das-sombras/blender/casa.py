@@ -143,14 +143,17 @@ def build(lt='d', seed=13):
         box(s * .95, .5, 1.6, .12, 1.0, .12, fence, bev=.01)
     kit.layer('A')
     # ---------------------------------------------- luz
+    sc = bpy.context.scene
     if lt == 'd':
         ts = (.55, .7, .5)
-        kit.world_sky(ts, strength=1.0)
-        kit.sun(ts, (1, .93, .8), 5.5, angle=1.0)
+        kit.world_sky(ts, strength=.28)
+        kit.sun(ts, (1, .9, .74), 4.5, angle=1.0)
+        sc.view_settings.exposure = -.5
     elif eve:
         ts = (-.85, .18, .4)
-        kit.world_sky(ts, strength=.9, air=1.8, dust=2.6)
-        kit.sun(ts, (1, .55, .28), 5.5, angle=1.4)
+        kit.world_sky(ts, strength=.22, air=1.8, dust=2.6)
+        kit.sun(ts, (1, .5, .22), 5.5, angle=1.4)
+        sc.view_settings.exposure = -.3
         kit.point_light((-.75, 1.72, .3), (1, .72, .42), 15, radius=.06)
     else:
         kit.world_night(strength=1.6)

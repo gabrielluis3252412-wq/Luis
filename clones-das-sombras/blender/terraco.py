@@ -297,7 +297,7 @@ def white_override():
     return mo
 
 
-def render_all(v, out, res_pano=8192, spp=28, quick=False):
+def render_all(v, out, res_pano=8192, spp=20, quick=False):
     import json
     os.makedirs(out, exist_ok=True)
     # 1) panorama da cidade (sem o terraco), ceu transparente

@@ -57,7 +57,7 @@ def build(open_=0, seed=11):
     plane(0, .001, -4.9, 3, 2.6, floor)
     box(-.6, 1.6, -6.08, .5, .4, .03, oak, bev=.006)
     panel(-.6, 1.6, -6.062, .42, .32, poster('arte_corr', (.95, .6, .35), (.98, .9, .6), (.3, .2, .2), kind=0, vax=1))
-    kit.point_light((0, 2.3, -4.9), (1, .74, .45), 260 if open_ else 140, radius=.15, name='luz_corredor')
+    kit.point_light((0, 2.3, -4.9), (1, .72, .42), 420 if open_ else 140, radius=.15, name='luz_corredor')
     sph(0, 2.52, -4.9, .08, emissive('lamp_bulb', (1, .78, .5), 30))
     # ---------------------------------------------- estante (esquerda), planta, poster, prateleira, cabideiro
     bookm = palette('livros', [(.75, .18, .2), (.18, .36, .7), (.92, .7, .2), (.2, .55, .38), (.55, .28, .6), (.92, .88, .78), (.15, .2, .3), (.88, .45, .25)], rough=.6, band=(.78, .84))
@@ -109,6 +109,6 @@ def build(open_=0, seed=11):
     kit.area_light((-5.4, 1.6, -1.2), (0, .8, -1.2), 1.6, 1.4, col=(.7, .8, 1), energy=110, name='ceu_janela')
     kit.area_light((2.5, 3.0, 4.0), (0, .8, -2.5), 4, 2.5, col=(.86, .9, 1), energy=150, name='preenchimento')
     if open_:
-        kit.area_light((0, 1.3, -4.0), (0, .6, -1.0), .9, 1.8, col=(1, .72, .42), energy=110, name='porta_aberta')
+        kit.area_light((0, 1.2, -3.9), (0, .3, -1.0), .9, 1.9, col=(1, .7, .4), energy=260, name='porta_aberta')
     else:
         box(0, .012, -3.5, .96, .006, .03, emissive('fresta_luz', (1, .8, .5), 6), bev=0)

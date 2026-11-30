@@ -67,7 +67,7 @@ def sky_for(lt, to_sun):
         kit.world_night(strength=1.0)
 
 
-def bairro(lt, rng, y0=0., zmin=-9., side=0.):
+def bairro(lt, rng, y0=0., zmin=-9., side=0., low=False):
     """terreno + casas + arvores + morros atras da parede do fundo (z < zmin)"""
     night = lt == 'n'
     grass = solid(f'grama{int(night)}', (.22, .42, .15) if not night else (.04, .07, .05), .9, var=.15, bump=.4, bscale=25)
@@ -81,8 +81,9 @@ def bairro(lt, rng, y0=0., zmin=-9., side=0.):
         x = side - 22 + rng.uniform(-2, 2)
         while x < side + 22:
             w = rng.uniform(5, 7.5)
-            h = rng.uniform(3.8, 5.6)
-            house(x + w / 2, y0, zz - rng.uniform(0, 2) - row, w, 5, h, cols[k % len(cols)], roofs[k % len(roofs)], lt, rng, ry=0, floors=2)
+            fl = 1 if low else 2
+            h = rng.uniform(2.8, 3.4) if low else rng.uniform(3.8, 5.6)
+            house(x + w / 2, y0, zz - rng.uniform(0, 2) - row, w, 5, h, cols[k % len(cols)], roofs[k % len(roofs)], lt, rng, ry=0, floors=fl)
             k += 1
             x += w + rng.uniform(1.5, 4)
             if rng.random() < .7:

@@ -175,6 +175,7 @@ def build(lt='d', seed=5):
     lh = lathe([(.03, 0), (.08, .12)], -2.45, 1.08, -1.08, lm, cap_bot=False, name='cabeca_lum')
     lh.rotation_euler = (math.radians(180 - 25), 0, 0)
     lh.modifiers.new('sol', 'SOLIDIFY').thickness = .006
+    lh.visible_shadow = False
     bookm2 = bookm
     for k in range(3):
         box(-1.35, .785 + k * .034, -1.0, .24, .032, .18, bookm2, bev=.003, ry=.15 * k - .1)
@@ -192,7 +193,7 @@ def build(lt='d', seed=5):
     smooth_tube([kit.V(-2.25, .82, -.95), kit.V(-2.15, .88, -.95), kit.V(-2.05, .82, -.95)], .012, hp)
     kit.layer('A')
     # ---------------------------------------------- exterior (andar de cima: telhados e copas) e luzes
-    exterior.bairro(lt, rng, y0=-3.2, zmin=-9, side=-2.9)
+    exterior.bairro(lt, rng, y0=-3.4, zmin=-13, side=-2.9, low=True)
     kit.area_light((-2.9, 1.85, -3.9), (-2.9, 1.85, 0), 1.5, 1.4, energy=0, portal=True, name='portal')
     if not night:
         ts = (-.5, .55, -.67)
@@ -206,11 +207,11 @@ def build(lt='d', seed=5):
         exterior.sky_for('n', ts)
         kit.sun(ts, (.5, .62, 1.0), .5, angle=.6)
         # lua no ceu
-        sph(-14, 16, -38, 1.6, emissive('lua', (.9, .93, 1), 6))
-        kit.area_light((3.5, 3.0, 5.0), (0, .8, -2.5), 4, 2.5, col=(.5, .58, 1.0), energy=14, name='preenchimento')
-        kit.area_light((-2.9, 1.9, -2.9), (-2.0, .8, 0), 1.4, 1.3, col=(.45, .55, 1.0), energy=18, name='ceu_janela')
+        sph(-9, 7, -38, 1.5, emissive('lua', (.9, .93, 1), 6))
+        kit.area_light((3.5, 3.0, 5.0), (0, .8, -2.5), 4, 2.5, col=(.5, .58, 1.0), energy=6, name='preenchimento')
+        kit.area_light((-2.9, 1.9, -2.9), (-2.0, .8, 0), 1.4, 1.3, col=(.45, .55, 1.0), energy=12, name='ceu_janela')
         # luminaria da mesa (spot quente) + lampada
-        kit.spot_light((-2.45, 1.06, -1.06), (-1.9, .76, -1.0), (1, .74, .45), 45, angle=80, blend=.6, radius=.03, name='lum_mesa')
+        kit.spot_light((-2.45, 1.04, -1.07), (-1.9, .76, -1.0), (1, .72, .42), 70, angle=95, blend=.6, radius=.03, name='lum_mesa')
         sph(-2.45, 1.05, -1.07, .025, emissive('lamp_bulb', (1, .78, .5), 30), L='B')
         # abajures
         kit.point_light((2.15, .86, -3.2), (1, .7, .42), 22, radius=.05)

@@ -44,11 +44,11 @@ def shaker(x, y, z, w, h, col_mat, handle, face=+1, axis='z', L=None, knob=False
     f = frame
     if axis == 'z':
         zz = z + face * .012
-        box(x, y + h / 2 - f / 2, zz, w, f, .024, col_mat, L=L)
-        box(x, y - h / 2 + f / 2, zz, w, f, .024, col_mat, L=L)
-        box(x - w / 2 + f / 2, y, zz, f, h, .024, col_mat, L=L)
-        box(x + w / 2 - f / 2, y, zz, f, h, .024, col_mat, L=L)
-        box(x, y, z + face * .004, w - 2 * f, h - 2 * f, .008, col_mat, L=L)
+        box(x, y + h / 2 - f / 2, zz, w, f, .024, col_mat, L=L, bev=.004)
+        box(x, y - h / 2 + f / 2, zz, w, f, .024, col_mat, L=L, bev=.004)
+        box(x - w / 2 + f / 2, y, zz, f, h - 2 * f, .024, col_mat, L=L, bev=.004)
+        box(x + w / 2 - f / 2, y, zz, f, h - 2 * f, .024, col_mat, L=L, bev=.004)
+        box(x, y, z + face * .004, w - 2 * f, h - 2 * f, .008, col_mat, L=L, bev=0)
         if knob:
             sph(x, y, zz + face * .025, .018, handle, L=L)
         else:
@@ -77,7 +77,6 @@ def build(lt='d', seed=7):
     # azulejos (metro branco-menta) atras da bancada
     tile = kit.tiles('azulejo_metro', (.82, .93, .9), (.62, .66, .64), size=.075, rough=.12, plane='XZ', offset=.5, w=.15)
     box(-.6, 1.45, -3.442, 5.3, .98, .01, tile, bev=0, name='azulejos')
-    box(2.85, 1.45, -3.442, 1.4, .98, .01, tile, bev=0)
     # ---------------------------------------------- bancada do fundo (x -3.2..2.0) + gabinetes shaker
     box(-.6, .47, -3.15, 5.2, .82, .6, teal, bev=.004, name='gabinete')
     box(-.6, .04, -2.87, 5.2, .08, .04, solid('rodape_escuro', (.08, .2, .22), .5))
@@ -94,20 +93,20 @@ def build(lt='d', seed=7):
     box(-1.4, 2.3, -3.3, 3.4, .7, .34, teal, bev=.004)
     for i in range(4):
         shaker(-3.1 + (i + .5) * .85, 2.3, -3.13, .83, .68, teal, brass, knob=True)
-    # prateleiras abertas a direita dos armarios (pratos, potes, plantas)
+    # prateleiras abertas na parede da direita (pratos, potes, planta)
     shelf = butcher
-    for y in (1.95, 2.42):
-        box(1.0 + 1.2, y, -3.3, .0001 + 1.4, .035, .26, shelf, bev=.004) if False else None
-    for y in (2.15, 2.6):
-        box(-.25 + .55, y, -3.3, .9, .035, .25, shelf, bev=.004)
+    for y in (1.45, 1.9):
+        box(2.65, y, -3.3, .95, .035, .25, shelf, bev=.004)
+        for dx in (-.4, .4):
+            box(2.65 + dx, y - .06, -3.4, .03, .1, .06, brass)
     plate = solid('prato', (.96, .95, .92), .2, coat=.5)
     for k in range(5):
-        cyl(-.05 + k * .05, 2.26, -3.32, .1, .1, .015, plate, rx=PI / 2 - .25, seg=32)
+        cyl(2.35 + k * .05, 1.57, -3.32, .1, .1, .015, plate, rx=PI / 2 - .25, seg=32)
     jars = palette('potes', [(.95, .8, .4), (.85, .45, .3), (.55, .7, .4), (.95, .92, .85)], .3)
     for k in range(3):
-        lathe([(.05, 0), (.055, .14), (.045, .16)], .42 + k * .13, 2.62, -3.3, jars)
-        cyl(.42 + k * .13, 2.79, -3.3, .047, .047, .02, butcher, seg=16)
-    kit.pot_plant(.7, -3.3, .32, solid('vaso_branco', (.95, .94, .9), .35), kit.leaf('hera', (.2, .52, .28)), rng, y=2.17, kind='bush')
+        lathe([(.05, 0), (.055, .14), (.045, .16)], 2.55 + k * .13, 1.92, -3.3, jars)
+        cyl(2.55 + k * .13, 2.09, -3.3, .047, .047, .02, butcher, seg=16)
+    kit.pot_plant(2.88, -3.3, .32, solid('vaso_branco', (.95, .94, .9), .35), kit.leaf('hera', (.2, .52, .28)), rng, y=1.47, kind='bush')
     # trilho com panelas/utensilios pendurados
     cyl(-1.6, 1.78, -3.4, .008, .008, 1.4, brass, rz=PI / 2)
     for k, (dx, kind) in enumerate(((-.5, 'esp'), (-.25, 'con'), (0, 'esp'), (.3, 'pan'))):
@@ -159,10 +158,10 @@ def build(lt='d', seed=7):
         box(x, y, -2.71, .12, .12, .012, mags, bev=.01)
     box(-3.95, 1.7, -2.715, .2, .26, .004, poster('desenho', (.98, .98, .95), (.95, .6, .2), (.3, .5, .9), kind=1, vax=2), rz=.06)
     # ---------------------------------------------- relogio, quadro, calendario
-    cyl(2.9, 2.2, -3.42, .2, .2, .04, solid('relogio_aro', (.85, .3, .25), .3), rx=PI / 2, seg=40)
-    cyl(2.9, 2.2, -3.4, .18, .18, .01, solid('relogio_face', (.98, .97, .94), .5), rx=PI / 2, seg=40)
-    box(2.9, 2.25, -3.39, .012, .11, .004, solid('ponteiro', (.1, .1, .1), .4), rz=-.4)
-    box(2.94, 2.2, -3.388, .1, .012, .004, solid('ponteiro', (.1, .1, .1), .4))
+    cyl(2.65, 2.5, -3.42, .2, .2, .04, solid('relogio_aro', (.85, .3, .25), .3), rx=PI / 2, seg=40)
+    cyl(2.65, 2.5, -3.4, .18, .18, .01, solid('relogio_face', (.98, .97, .94), .5), rx=PI / 2, seg=40)
+    box(2.65, 2.55, -3.39, .012, .11, .004, solid('ponteiro', (.1, .1, .1), .4), rz=-.4)
+    box(2.69, 2.5, -3.388, .1, .012, .004, solid('ponteiro', (.1, .1, .1), .4))
     box(3.9, 1.8, -3.43, .64, .84, .03, wood('nogueira', (.52, .32, .18), (.3, .17, .09)), bev=.006)
     panel(3.9, 1.8, -3.412, .56, .76, poster('arte_coz', (.98, .65, .45), (.98, .9, .55), (.35, .25, .2), kind=0, vax=1))
     kit.pot_plant(4.4, -3.15, 1.0, solid('vaso_terracota', (.78, .42, .26), .7), kit.leaf('costela', (.16, .45, .24)), rng, kind='mon')

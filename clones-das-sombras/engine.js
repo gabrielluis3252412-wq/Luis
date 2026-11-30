@@ -115,7 +115,7 @@ const trans=(gt,sh)=>{const R={dx:0,dy:0,s:1,fl:0,col:'255,255,255',r:0,blk:0,wi
 const LIT={qto:{amb:[1,.98,1],rim:[255,240,210],d:[-1,-.6],sh:.28,ri:.75},qtoN:{amb:[.62,.6,.86],rim:[255,190,120],d:[-1,-.4],sh:.42,ri:.9},
  coz:{amb:[1,.98,.94],rim:[255,236,200],d:[1,-.7],sh:.26,ri:.8},sal:{amb:[1,.97,.94],rim:[255,236,205],d:[-1,-.6],sh:.27,ri:.75},
  salE:{amb:[1,.86,.78],rim:[255,170,95],d:[-1,-.35],sh:.36,ri:1},salN:{amb:[.6,.6,.84],rim:[255,185,120],d:[.3,-1],sh:.42,ri:.85},
- por:{amb:[.98,.98,1],rim:[255,230,190],d:[0,-1],sh:.3,ri:.7},porA:{amb:[.98,.96,.96],rim:[255,214,150],d:[0,-.6],sh:.3,ri:1},
+ por:{amb:[.98,.98,1],rim:[255,230,190],d:[-1,-.5],sh:.3,ri:.75},porA:{amb:[.98,.96,.96],rim:[255,214,150],d:[0,-.6],sh:.3,ri:1},
  ter:{amb:[.78,.78,.98],rim:[150,190,255],d:[-1,-.7],sh:.45,ri:1},terE:{amb:[1,.84,.78],rim:[255,160,90],d:[1,-.4],sh:.36,ri:1},
  casa:{amb:[1,1,1],rim:[255,240,200],d:[1,-.8],sh:.3,ri:.6},mind:{amb:[.85,.9,1.05],rim:[140,220,255],d:[0,-1],sh:.2,ri:1},cos:{amb:[.86,.92,1.08],rim:[110,200,255],d:[0,-1],sh:.3,ri:1}};
 const litOf=k=>LIT[k]||LIT[k&&k.replace(/[A-Z]$/,'')]||LIT[k&&k.replace(/[A-Z]+$/,'')]||LIT.cos;
@@ -161,7 +161,7 @@ window.F=async gt=>{GT=gt;const sh=SH.find(s=>gt>=s.t0&&gt<s.t1)||SH[SH.length-1
  if(sh!=CSH){CSH=sh;sh.pl=sh.plate?getPl(sh.plate):{VP:getPl('qto').VP,tf:Math.tan(.31),cam:{}};
   if(sh.plate){const P=`${PDIR}/${sh.plate}`,al=sh.alt;const L=[];for(const y of 'AB'){L.push(load($('i'+y),`${P}_${y}.png`),load($('i'+y+'b'),`${P}_${y}b.webp`));
     if(al)L.push(load($('i'+y+'x'),`${PDIR}/${al}_${y}.png`),load($('i'+y+'xb'),`${PDIR}/${al}_${y}b.webp`));else{$('i'+y+'x').dataset.ok='';$('i'+y+'xb').dataset.ok=''}}
-   await Promise.all(L);$('LA').style.display=$('LB').style.display=''}else{$('LA').style.display=$('LB').style.display='none';if(/ROOFSET/.test(sh.f.toString())&&!TER.ok&&!window.NOTER)await TER.load()}}
+   await Promise.all(L);$('LA').style.display=$('LB').style.display=''}else{$('LA').style.display=$('LB').style.display='none';if(/ROOFSET/.test(sh.f.toString())&&!TER.ok&&!window.NOTER)await TER.load();if(/MINDSET/.test(sh.f.toString())&&!MIMG.complete)await MIMG.decode().catch(()=>{})}}
  const pre=()=>{const zb=FX.cz||0,pn=FX.cpn||[0,0],Tn=trans(gt,sh),sk=FX.shake||0,z0=(1+zb+(FX.punch||0))*Tn.s-1,
   dx=sk*sn(gt*71)+sk*.5*sn(gt*143+2)+pn[0]+Tn.dx+(FX.still?0:4*sn(gt*.31)+2.5*sn(gt*.77)),dy=sk*sn(gt*59+1)+sk*.5*sn(gt*131)+pn[1]+Tn.dy+(FX.still?0:3*sn(gt*.27+2)),rl=(FX.roll||0)+Tn.r+(FX.still?0:.2*sn(gt*.5));return{zb,Tn,z0,dx,dy,rl}};
  const t=gt-sh.t0,u=cl(t/(sh.t1-sh.t0));

@@ -561,8 +561,8 @@ def tube(pts, r, mat, L=None, name='tube', res=2):
 
 
 def smooth_tube(pts, r, mat, L=None, name='stube', n=12):
-    """tubo por curva suave (catmull-rom amostrada)"""
-    P = [Vector(p) for p in pts]
+    """tubo por curva suave (catmull-rom amostrada). Pontos em coords do sets.js; Vector = ja convertido com V()"""
+    P = [Vector((p.x, p.z, -p.y)) if isinstance(p, Vector) else Vector(p) for p in pts]
     out = []
     for i in range(len(P) - 1):
         p0, p1, p2, p3 = P[max(i - 1, 0)], P[i], P[i + 1], P[min(i + 2, len(P) - 1)]
