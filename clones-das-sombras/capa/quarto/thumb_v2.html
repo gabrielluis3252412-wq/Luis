@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:P;font-weight:900;src:url(file:///home/user/Luis/clones-das-sombras/fonts/poppins-900.woff)}
+html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#1d2a5a}
+canvas,svg{position:absolute;left:0;top:0;width:1280px;height:720px}
+#room{filter:saturate(1.05) brightness(.74) contrast(1.05) blur(1.1px)}
+#clones{filter:brightness(1.14) contrast(1.08) saturate(1.12) drop-shadow(0 0 1.5px rgba(255,255,255,.95)) drop-shadow(0 0 7px rgba(110,205,255,.75))}
+#hero{filter:contrast(1.06) saturate(1.1) drop-shadow(0 0 2.5px #f4ffff) drop-shadow(0 0 9px #8fe9ff) drop-shadow(0 0 24px rgba(30,140,255,1))}
+</style></head><body>
+<canvas id="room" width="2560" height="1440"></canvas>
+<canvas id="clones" width="2560" height="1440"></canvas>
+<canvas id="shade" width="2560" height="1440"></canvas>
+<canvas id="aura" width="2560" height="1440"></canvas>
+<canvas id="hero" width="2560" height="1440"></canvas>
+<canvas id="fx" width="2560" height="1440"></canvas>
+<svg id="txt" viewBox="0 0 1280 720"></svg>
+<script>
+const W=1280,H=720,HS=.86,DYH=40;const HERO={x:645,y:720-(720-280)*HS+DYH,r:160*HS};
+let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const CTX={};const ctxOf=id=>{if(!CTX[id]){const c=document.getElementById(id).getContext('2d');c.setTransform(2,0,0,2,0,0);CTX[id]=c}return CTX[id]};
+const load=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src});
+function shade(){ // escurece as bordas e o topo (texto), deixa o centro aceso
+ const c=ctxOf('shade');const t=c.createLinearGradient(0,0,0,250);t.addColorStop(0,'rgba(10,12,42,.72)');t.addColorStop(1,'rgba(12,16,50,0)');c.fillStyle=t;c.fillRect(0,0,W,250);
+ const v=c.createRadialGradient(W/2,H*.55,H*.3,W/2,H*.55,W*.72);v.addColorStop(0,'rgba(8,10,40,0)');v.addColorStop(1,'rgba(8,10,40,.55)');c.fillStyle=v;c.fillRect(0,0,W,H)}
+function aura(heroC){const au=ctxOf('aura');
+ const off=document.createElement('canvas');off.width=2560;off.height=1440;const o=off.getContext('2d');o.drawImage(heroC,0,0);o.globalCompositeOperation='source-in';o.fillStyle='#46c3ff';o.fillRect(0,0,2560,1440);
+ au.save();au.globalCompositeOperation='lighter';
+ for(let k=0;k<16;k++){au.save();au.filter=`blur(${3+k*1.8}px)`;au.globalAlpha=.3-.016*k;const sc=1+k*.012,cx=HERO.x,cy=HERO.y+120;au.translate(cx,cy-k*6);au.scale(sc,sc);au.translate(-cx,-cy);au.drawImage(off,0,0,W,H);au.restore()}
+ au.restore();
+ {const hh=au.createRadialGradient(HERO.x,HERO.y,HERO.r*.6,HERO.x,HERO.y,HERO.r*2.1);hh.addColorStop(0,'rgba(140,225,255,.45)');hh.addColorStop(1,'rgba(60,150,255,0)');au.globalCompositeOperation='lighter';au.fillStyle=hh;au.fillRect(0,0,W,H)}
+ const r=au.createRadialGradient(HERO.x,HERO.y+110,20,HERO.x,HERO.y+110,330);r.addColorStop(0,'rgba(120,215,255,.38)');r.addColorStop(1,'rgba(40,120,255,0)');au.globalCompositeOperation='lighter';au.fillStyle=r;au.fillRect(0,0,W,H);
+ for(let i=0;i<26;i++){const a=-Math.PI/2+(rnd()-.5)*2.4,d=150+rnd()*60,x0=HERO.x+Math.cos(a)*d*.85,y0=HERO.y+150+Math.sin(a)*d*.6,L=60+rnd()*90;
+  const g=au.createLinearGradient(x0,y0,x0,y0-L);g.addColorStop(0,'rgba(130,225,255,.5)');g.addColorStop(1,'rgba(130,225,255,0)');au.strokeStyle=g;au.lineWidth=4+rnd()*6;au.lineCap='round';
+  au.beginPath();au.moveTo(x0,y0);au.quadraticCurveTo(x0+(rnd()-.5)*40,y0-L*.5,x0+(rnd()-.5)*30,y0-L);au.stroke()}
+ au.globalCompositeOperation='source-over'}
+function puff(c,x,y,r){const P=[[0,0,1],[-.85,.25,.72],[.85,.2,.75],[-.42,-.5,.7],[.45,-.46,.68],[-1.35,.5,.52],[1.35,.5,.55],[0,.45,.8]];
+ P.forEach(([dx,dy,k])=>{c.fillStyle='#2a2550';c.beginPath();c.arc(x+dx*r,y+dy*r,r*k+3,0,7);c.fill()});
+ P.forEach(([dx,dy,k])=>{const g=c.createRadialGradient(x+dx*r-r*k*.3,y+dy*r-r*k*.35,1,x+dx*r,y+dy*r,r*k);g.addColorStop(0,'#ffffff');g.addColorStop(.7,'#e9eef8');g.addColorStop(1,'#bcc7de');c.fillStyle=g;c.beginPath();c.arc(x+dx*r,y+dy*r,r*k,0,7);c.fill()})}
+function front(){const fx=ctxOf('fx');
+ const hx=HERO.x+4,hy=720-(720-542)*HS+DYH;fx.save();fx.globalCompositeOperation='lighter';
+ for(let j=0;j<3;j++){fx.save();fx.translate(hx,hy);fx.rotate(-.35+j*.12);fx.scale(1,.32);fx.strokeStyle=`rgba(160,235,255,${.6-j*.13})`;fx.lineWidth=5-j;fx.shadowColor='#4cf';fx.shadowBlur=14;
+  fx.beginPath();fx.arc(0,0,110+j*26,Math.PI*.05,Math.PI*1.05);fx.stroke();fx.restore()}
+ const b=fx.createRadialGradient(hx,hy-6,4,hx,hy-6,85);b.addColorStop(0,'rgba(235,252,255,.8)');b.addColorStop(.35,'rgba(110,210,255,.35)');b.addColorStop(1,'rgba(60,150,255,0)');fx.fillStyle=b;fx.fillRect(hx-100,hy-100,200,200);
+ for(let i=0;i<24;i++){const x=HERO.x+(rnd()-.5)*380,y=HERO.y+(rnd()*.9-.1)*420,r=1+rnd()*2.4;fx.fillStyle=`rgba(180,238,255,${.35+rnd()*.5})`;fx.shadowColor='#5cf';fx.shadowBlur=8;fx.beginPath();fx.arc(x,y,r,0,7);fx.fill()}
+ fx.restore();
+ // fumaca do jutsu aos pes (primeiro plano)
+ 
+}
+// titulo numa linha: CLONES (laranja) + NA VIDA REAL?! (branco); encolhe sozinho para caber
+function texto(){const s=document.getElementById('txt');const fs0=128,y=112,maxW=1000;
+ s.innerHTML=`<defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff36b"/><stop offset=".5" stop-color="#ffb21a"/><stop offset="1" stop-color="#ff5200"/></linearGradient></defs>
+ <g id="tb" transform="rotate(-2 640 80)" font-family="P" font-weight="900" letter-spacing="-2"><text id="m" font-size="${fs0}" x="0" y="${y}"><tspan>CLONES </tspan><tspan>REAIS?!</tspan></text></g>`;
+ const w=document.getElementById('m').getComputedTextLength(),fs=Math.min(fs0,fs0*maxW/w),ww=w*fs/fs0,x=(W-ww)/2,sw=22*fs/fs0;
+ const line=(fill,extra='')=>`<text x="${x}" y="${y}" font-size="${fs}" ${extra}><tspan fill="${fill?'url(#tg)':'inherit'}">CLONES </tspan><tspan fill="${fill?'#ffffff':'inherit'}">REAIS?!</tspan></text>`;
+ document.getElementById('tb').innerHTML=
+  `<text x="${x+5}" y="${y+7}" font-size="${fs}" fill="#141038" stroke="#141038" stroke-width="${sw}" stroke-linejoin="round">CLONES REAIS?!</text>`+
+  `<text x="${x}" y="${y}" font-size="${fs}" fill="none" stroke="#141038" stroke-width="${sw}" stroke-linejoin="round">CLONES REAIS?!</text>`+
+  `<text x="${x}" y="${y}" font-size="${fs}" fill="none" stroke="#ff2a1a" stroke-width="${sw*.34}" stroke-linejoin="round"><tspan>CLONES </tspan><tspan stroke="none">REAIS?!</tspan></text>`+
+  line(1)}
+Promise.all(['r_shadows.png','hero.png','clonesL.png'].map(load)).then(([room,h,cl])=>{
+ ctxOf('room').drawImage(room,0,0,W,H);ctxOf('clones').drawImage(cl,0,0,W,H);shade();
+ const hc=ctxOf('hero');hc.save();hc.translate(645,720+DYH);hc.scale(HS,HS);hc.translate(-645,-720);hc.drawImage(h,0,0,W,H);hc.restore();
+ aura(document.getElementById('hero'));front();texto();document.title='pronto'});
+</script></body></html>
