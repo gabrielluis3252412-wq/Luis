@@ -86,7 +86,7 @@ void main(){${CUT}
  }else if(md==7){ // vaso sanguineo / tubo com fluxo
   float st=sin(vUV.x*uMat.x-uT*uMat.y)*.5+.5;b=mix(b*.8,b*1.15,st);
  }else if(md==8){ // holograma (corpo em raio-x): borda forte, aditivo
-  float fr=pow(1.-abs(dot(N,V)),1.6);o0=vec4(b*(.15+1.4*fr)*al,0.);o1=vec4(vD,0.,0.,1.);return;
+  float fr=pow(clamp(1.-abs(dot(N,V)),0.,1.),1.6);o0=vec4(b*(.15+1.4*fr)*al,0.);o1=vec4(vD,0.,0.,1.);return;
  }else if(md==9){ // fibra muscular: estrias (sarcomeros) que encurtam na contracao
   float k=uMat.x;float s=sin(vO.y*uMat.y*(1.+k*.6)*6.2831)*.5+.5;b=mix(b*.62,b*1.1,smoothstep(.35,.65,s));em+=uMat.z*(.5+.5*s);emc=vec3(1.,.55,.6);
  }else if(md==10){ // so emissivo (sol, lua, luzes)
@@ -111,7 +111,7 @@ void main(){${CUT}
  for(int i=0;i<4;i++){if(float(i)>=uNPL)break;vec3 d=uPL[i].xyz-vW;float r=length(d);vec3 l=d/r;float a=uPLc[i].a/(1.+r*r/(uPL[i].w*uPL[i].w));
   float k=smoothstep(-.1,.25,dot(N,l));col+=b*uPLc[i].rgb*a*(.35+.65*k);rimk+=0.;}
  // borda iluminada (rim) do lado da luz + leve contraluz
- float fr=pow(1.-max(dot(N,V),0.),3.);col+=uRim*fr*rimk*(.4+.6*smoothstep(-.3,.4,dot(N,uSunD)+.3));
+ float fr=pow(clamp(1.-dot(N,V),0.,1.),3.);col+=uRim*fr*rimk*(.4+.6*smoothstep(-.3,.4,dot(N,uSunD)+.3));
  col+=emc*em;
  // neblina (perspectiva aerea): distancia + altura
  float fd=max(0.,length(vW-uEye)-uFog.z);float fh=exp(-max(0.,vW.y)*uFog.y);float f=(1.-exp(-fd*uFog.x))*mix(1.,fh,step(.0001,uFog.y));f=min(f,uFog.w);
@@ -186,14 +186,14 @@ void main(){${CUT}float u=vUV.x,v=vUV.y;int m=int(uRM+.5);vec3 col;float a;
   float e=abs(v*2.-1.);float n=texture(uNz,vec2(u*.6-uT*.5,v*.2)).r;a=exp(-e*e*5.)*vC.a*(.75+.5*n);col=vC.rgb;o0=vec4(col*a,0.);o1=vec4(vD,0.,0.,1.);return;}}`;
 // ---- pos: brilho e composicao ----
 const VS_Q=`layout(location=0)in vec2 aQ;out vec2 vUV;void main(){vUV=aQ*.5+.5;gl_Position=vec4(aQ,0.,1.);}`;
-const FS_BRT=`in vec2 vUV;out vec4 o;uniform sampler2D uTex;uniform float uThr;void main(){vec4 c=texture(uTex,vUV);float l=max(c.r,max(c.g,c.b));o=vec4(c.rgb*smoothstep(uThr,uThr+.6,l),1.);}`;
+const FS_BRT=`in vec2 vUV;out vec4 o;uniform sampler2D uTex;uniform float uThr;void main(){vec4 c=texture(uTex,vUV);if(any(isnan(c))||any(isinf(c)))c=vec4(0.);float l=max(c.r,max(c.g,c.b));o=vec4(c.rgb*smoothstep(uThr,uThr+.6,l),1.);}`;
 const FS_BLR=`in vec2 vUV;out vec4 o;uniform sampler2D uTex;uniform vec2 uDir;void main(){vec2 d=uDir/vec2(textureSize(uTex,0));vec3 c=texture(uTex,vUV).rgb*.227;
  c+=(texture(uTex,vUV+d*1.385).rgb+texture(uTex,vUV-d*1.385).rgb)*.316;c+=(texture(uTex,vUV+d*3.231).rgb+texture(uTex,vUV-d*3.231).rgb)*.07;o=vec4(c,1.);}`;
 const FS_CMP=`in vec2 vUV;out vec4 o;uniform sampler2D uTex,uDep,uB1,uB2,uB3,uBlur,uNz;uniform float uBk,uFocus,uDofK,uHaze,uExp,uSat,uFront;uniform vec3 uLift,uGain;uniform vec4 uHazeR;
 void main(){vec2 uv=vUV;
  // ar quente (distorcao) numa regiao da tela
  if(uHaze>0.){vec2 hp=(uv-uHazeR.xy)/uHazeR.zw;float m=smoothstep(1.,.3,length(hp));vec2 dn=texture(uNz,uv*vec2(3.,5.)+vec2(0.,-uT*.6)).rg-.5;uv+=dn*uHaze*m*.012;}
- vec4 c=texture(uTex,uv);float d=texture(uDep,uv).r;
+ vec4 c=texture(uTex,uv);if(any(isnan(c))||any(isinf(c)))c=vec4(0.,0.,0.,1.);float d=texture(uDep,uv).r;
  // profundidade de campo: mistura com a versao desfocada conforme a distancia do foco
  if(uDofK>0.){float coc=clamp(abs(1./max(d,.05)-1./uFocus)*uDofK,0.,1.);vec4 bl=texture(uBlur,uv);if(uFront<.5)c=mix(c,vec4(bl.rgb,c.a),coc);}
  vec3 bloom=texture(uB1,uv).rgb*.5+texture(uB2,uv).rgb*.35+texture(uB3,uv).rgb*.3;

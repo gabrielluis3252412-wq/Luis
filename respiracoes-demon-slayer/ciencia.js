@@ -77,7 +77,8 @@ shot(ps(9)-.04,(t,u)=>{FX.bg=c=>INKBG(c,GT,{sx:540,sy:520,sr:180,sa:.95});FX.bgf
  const pl={a:td-.55,b:td-.12,c:td+.25,d:td+.6},tg=Math.min(GT,pl.c),pz=KEN.body(tg,pl);INKMAN('K0',[CX,1600],{ku:1.15,pose:pz,sword:KEN.spec(KEN.cut(tg,pl).key,pz),coat:1,yaw:-70});
  ui(TINTA.kanji('決',240,520,300,cl(kk*1.5),{w:9})+TINTA.kanji('め',240,820,240,cl(kk*1.5-.9),{w:9}));
  ui(UI.card(800,520,'KIME',80,'#16110e',ob(GT,tk+.3,.3),{tc:'#f3e9d2'}));
- if(fr){const q=cl((GT-td-.25)/.35);ui(TINTA.focus(CX-40,1150,q,{n:80,r0:170}));ui(`<circle cx="${CX-40}" cy="1150" r="${R2(40+20*sn(GT*20))}" fill="#c8301e" opacity="${R2(q,2)}" filter="url(#ink)"/>`);ui(UI.card(800,690,'O INSTANTE DECISIVO',42,'#c8301e',q));FX.flash=.35*Math.exp(-(GT-td-.25)*10)}
+ // impacto: o ponto vermelho fica no monouchi (parte da lamina que corta, perto da ponta); as linhas de foco pegam ele e a silhueta
+ if(fr){const q=cl((GT-td-.25)/.35);ui(TINTA.focus(390,1250,q,{n:80,r0:215}));{const r=34+5*sn(GT*20);ui(`<g opacity="${R2(q,2)}" filter="url(#ink)" stroke="#c8301e" stroke-linecap="round" fill="none"><circle cx="262" cy="1296" r="${R2(r)}" stroke-width="9"/>${[...Array(8)].map((_,i)=>{const a=i*Math.PI/4+.39;return`<path d="M${R2(262+Math.cos(a)*(r+12))} ${R2(1296+Math.sin(a)*(r+12))}L${R2(262+Math.cos(a)*(r+30))} ${R2(1296+Math.sin(a)*(r+30))}" stroke-width="8"/>`}).join('')}</g>`)}ui(UI.card(800,690,'O INSTANTE DECISIVO',42,'#c8301e',q));FX.flash=.35*Math.exp(-(GT-td-.25)*10)}
  FX.vig=.3;FX.capy=1840},{lit:'tinta',tin:'wr'});
 // ---------- G1) bambuzal: movimento controlado, corte limpo no bambu ----------
 shot(ps(10)-.05,(t,u)=>{const P_=[.1,0,-3.2],B=[-.55,0,-4.05];const k=eio(u),c=CAMS([lp(2.2,1.9,k),1.25,lp(-6.4,-6.1,k)],[-.22,1.3,-3.62],.8);
