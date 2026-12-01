@@ -5,13 +5,32 @@ desenho, rig `rigpack.js` do Clones das Sombras) dentro de **cenários 3D desenh
 desenho), efeitos de fogo, partículas e caligrafia, tudo gerado por código.
 
 - **Vídeo:** `respiracoes-demon-slayer.mp4`: 1440×2560 (2K), 60 fps, 5.591 quadros, H.264 High nível 5.1
-  (~7,3 Mbit/s), AAC 48 kHz, **85 MB** (cabe no GitHub inteiro, sem partes), **−14,0 LUFS**, pico −2,0 dBFS.
+  (~7,4 Mbit/s), AAC 48 kHz, **85,9 MB** (cabe no GitHub inteiro, sem partes), **−13,9 LUFS**, pico −0,9 dBFS.
 - **Conferido no arquivo final:** decodificação completa sem erro; vídeo 93,18 s e áudio 93,16 s; nenhum quadro
   faltando; `verificar.py` (luminância e diferença quadro a quadro): nenhum flash de 1 quadro isolado, os únicos
   clarões são os impactos (CLANG e "desbloqueado"), que entram num quadro e somem suavemente em ~10 quadros.
   Na revisão foram refeitos 4 trechos: o título e a barra "FORÇA?" que encostavam no rosto/capuz, o rótulo do nervo
   sob o gráfico e o fim da pausa dramática, em que a câmera recuava para dentro da pedra (quadros escuros).
-- `quadros-principais.jpg`: 12 quadros do render 2K.
+- **Versão 2 (golpes realistas, pedido "veja como um samurai bate com a espada"):** todos os golpes seguem o
+  kendo/kenjutsu (seção *Movimentos de espada*); `espada-golpes.jpg` mostra 16 momentos (saque, men, kesa-giri,
+  física, golpe de fogo, nōtō). Na revisão quadro a quadro desta versão foram corrigidos:
+  - saque: a mão esquerda pulava para a frente por 3 quadros → fica na bainha e depois desliza até o cabo;
+  - nōtō: a lâmina girava 133° de um quadro para o outro → 4 fases contínuas (chiburi, dorso na mão esquerda,
+    desliza, entra) e a mão direita fica no cabo depois do clique; os sons seguem as fases;
+  - física: o holograma estava de costas para a pedra (já na versão 1) → agora encara o alvo e o arco "v" fica
+    na frente, no caminho da lâmina;
+  - kime: o ponto vermelho ficava na cabeça da silhueta → marca de impacto em tinta na ponta da lâmina;
+  - raio-X: 2 quadros com um retângulo preto (um pixel NaN no brilho de borda, `pow` de base negativa, espalhado
+    pelo bloom) → base limitada a 0..1 e NaN/Inf zerados no pós; `blocos.py` varre o filme todo atrás disso;
+  - textos: a barra "FORÇA?" saiu de cima das mãos; a legenda do nōtō desceu para baixo das mãos; a palavra longa
+    em destaque (ex.: DESESPERADAMENTE) não encosta mais na vizinha (cresce menos).
+  - Conferido de novo no arquivo final: decodificação completa sem erro; `verificar.py` só aponta os clarões dos
+    impactos (CLANG e "desbloqueado") e a órbita rápida da câmera em 75,5 s (contínua); `blocos.py` só aponta
+    cortes e transições.
+- **Limitação conhecida:** o boneco é desenhado espelhado (eixo x do rig): de frente, a bainha aparece no quadril
+  direito dele, e a mão do cabo é a esquerda. Para ele ficar destro (bainha à esquerda) é preciso espelhar o
+  personagem (projeção do rig, da katana e da bainha) e rever todos os planos.
+- `quadros-principais.jpg`: 12 quadros do render 2K (versão 2).
 - **Duração:** o prompt pedia 90 s; o roteiro tem 260 palavras e, mesmo com a fala rápida de Shorts, a narração
   ocupa ~82 s. Somando as pausas dramáticas pedidas (3 s só de música no campo de chamas, o "E então..."), o vídeo
   ficou com **93 s**. Nada do texto foi cortado nem trocado.
@@ -126,6 +145,10 @@ python3 audio.py                        # trilha, efeitos e mixagem -> audio/mix
 node build.js                           # monta story.html
 node pvt.js 12.5 40 75                  # previa de quadros -> pvt.jpg (--hd = 2K)
 node render.js 3                        # quadros 1440x2560 em frames/ (~2 h em 4 nucleos)
+python3 verificar.py                    # flashes e saltos quadro a quadro
+python3 blocos.py                       # retangulos pretos (NaN) que aparecem num quadro so
 ./exportar.sh                           # MP4 final
 ```
+Para refazer só alguns trechos: apague os quadros em `frames/` e rode `node render.js 3 60 1.333333333333 inicio fim`
+(ele só renderiza os que faltam); `refazer_espada.sh` e `refazer_extra.sh` são os trechos refeitos na versão 2.
 Os tracos dos kanji vêm do **KanjiVG** (© Ulrich Apel, CC BY-SA 3.0).
