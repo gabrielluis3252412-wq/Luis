@@ -2073,7 +2073,7 @@ shot(ps(7)-.05,(t,u)=>{const k=cl((GT-ps(7))/1.1);FX.bg=c=>SCROLL(c,k);FX.bgfix=
  const a=cl((k-.55)/.3);// samurai meditando (seiza) com elmo
  INKMAN('K0',[CX-60,1500],{ku:1.05,pose:{gr:0,y:-128,hip:[96,96],knee:[172,172],hab:[9,9],lean:-4,shf:[30,30],sab:[8,8],el:[70,70],ain:[30,30],br:2*sn(GT*1.1)},helmet:1,yaw:62,op:a});
  ui(`<g opacity="${R2(a,2)}">`+TINTA.kanji('侍',880,1300,150,cl((GT-ps(7)-.9)/1.2),{w:9})+`<rect x="830" y="1430" width="90" height="90" rx="10" fill="#c8301e" opacity=".9" filter="url(#ink)"/>${TXT('侍',875,1494,60,'#f3e9d2',{nost:1})}</g>`);
- ui(UI.card(CX,1720,'SAMURAIS',60,'#16110e',ob(GT,T(7,'samurais',0),.3),{tc:'#f3e9d2'}));FX.vig=.35;FX.capy=1840;FX.nocap=0},{lit:'tinta',tin:'dip',tind:.35});
+ ui(UI.card(CX,1720,'SAMURAIS',60,'#16110e',ob(GT,T(7,'samurais',0),.3),{tc:'#f3e9d2'}));FX.vig=.35;FX.capy=1840;FX.nocap=GT>=T(7,'samurais',0)-.05?1:0},{lit:'tinta',tin:'dip',tind:.35});   // o cartao ja diz SAMURAIS: sem legenda repetida
 shot(ps(8)-.04,(t,u)=>{FX.bg=c=>INKBG(c,GT,{sx:300,sy:330,sr:110,mdx:10*u});FX.bgfix=1;FX.lite=LIT.tinta;
  const tz=T(8,'Zanshin',0)-.1,kz=cl((GT-tz)/1.3),ta=T(8,'atenção',0)-.2,ka=cl((GT-ta)/1.6);
  // depois do corte, a postura se mantem (zanshin): espada estendida, olhar atento; ondas de atencao em volta

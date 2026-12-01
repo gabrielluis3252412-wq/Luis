@@ -1,11 +1,14 @@
 # E se você usasse as respirações de Demon Slayer na vida real? — Short animado
 
-Short vertical **1440 × 2560 (2K), 9:16, 60 fps, ~93 s, H.264 + AAC (−14 LUFS)**, com o **Cibito** (o mesmo
+Short vertical **1440 × 2560 (2K), 9:16, 60 fps, ~105 s, H.264 + AAC (−14 LUFS)**, com o **Cibito** (o mesmo
 desenho, rig `rigpack.js` do Clones das Sombras) dentro de **cenários 3D desenhados ao vivo** (WebGL2, estilo
 desenho), efeitos de fogo, partículas e caligrafia, tudo gerado por código.
 
-- **Vídeo:** `respiracoes-demon-slayer.mp4`: 1440×2560 (2K), 60 fps, 5.591 quadros, H.264 High nível 5.1
-  (~7,4 Mbit/s), AAC 48 kHz, **85,9 MB** (cabe no GitHub inteiro, sem partes), **−14,1 LUFS**, pico −1,1 dBFS.
+- **Vídeo:** `respiracoes-demon-slayer.mp4`: 1440×2560 (2K), 60 fps, 6.325 quadros, 105,4 s, H.264 High nível 5.1
+  (CRF 19, ~7,1 Mbit/s), AAC 48 kHz, **94,1 MB** (cabe no GitHub inteiro, sem partes), **−14,0 LUFS**, pico −1,2 dBFS.
+  Versão 3: narração da ElevenLabs (seção *Narração*), render completo de novo e revisado: decodificação sem erro,
+  vídeo 105,42 s / áudio 105,41 s, `verificar.py` só aponta o CLANG, o "desbloqueado" e a órbita rápida da câmera;
+  `blocos.py` só cortes/transições; folhas de contato a cada 1 s conferidas (legenda repetida "SAMURAIS" corrigida).
 - **Conferido no arquivo final:** decodificação completa sem erro; vídeo 93,18 s e áudio 93,16 s; nenhum quadro
   faltando; `verificar.py` (luminância e diferença quadro a quadro): nenhum flash de 1 quadro isolado, os únicos
   clarões são os impactos (CLANG e "desbloqueado"), que entram num quadro e somem suavemente em ~10 quadros.
@@ -30,7 +33,7 @@ desenho), efeitos de fogo, partículas e caligrafia, tudo gerado por código.
 - **Limitação conhecida:** o boneco é desenhado espelhado (eixo x do rig): de frente, a bainha aparece no quadril
   direito dele, e a mão do cabo é a esquerda. Para ele ficar destro (bainha à esquerda) é preciso espelhar o
   personagem (projeção do rig, da katana e da bainha) e rever todos os planos.
-- `quadros-principais.jpg`: 12 quadros do render 2K (versão 2).
+- `quadros-principais.jpg`: 12 quadros do render 2K (versão 3). `espada-golpes.jpg` é da versão 2 (tempos da voz antiga).
 - **Duração:** o prompt pedia 90 s; o roteiro tem 260 palavras e, mesmo com a fala rápida de Shorts, a narração
   ocupa ~82 s. Somando as pausas dramáticas pedidas (3 s só de música no campo de chamas, o "E então..."), o vídeo
   ficou com **93 s**. Nada do texto foi cortado nem trocado.
