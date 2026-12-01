@@ -25,7 +25,9 @@ function swirls(t,C,k,o={}){if(k<=0)return;const n=o.n||8;for(let j=0;j<n;j++){c
   const len=.3+.2*R(sd,3),u0=ph*(1+len)-len,turns=1.05+.45*R(sd,4),base=R(sd,5)*Math.PI*2+t*(o.om||1.15)*(R(sd,6)<.5?1:1.3);
   const rA=(o.r0||1.95)*(.82+.32*R(sd,7)),rB=(o.r1||.75)*(.8+.4*R(sd,8));const pts=[];
   for(let s=0;s<=26;s++){const u=u0+len*s/26;if(u<0||u>1)continue;const an=base+u*Math.PI*2*turns,r=lp(rA,rB,u)+.08*sn(u*11+t*4+j),y=(o.y0||.1)+u*(o.hh||3.2);pts.push([C[0]+Math.cos(an)*r,y,C[2]+Math.sin(an)*r])}
-  if(pts.length<3)continue;const fade=Math.min(1,k*1.4)*(1-.55*Math.max(0,u0));
+  if(pts.length<3)continue;let fade=Math.min(1,k*1.4)*(1-.55*Math.max(0,u0));
+  // traco entre a camera e o personagem: mais fino e transparente (nao esconde o rosto)
+  if(o.eye){const md=pts[pts.length>>1],a=[o.eye[0]-C[0],o.eye[2]-C[2]],b=[md[0]-C[0],md[2]-C[2]];if(a[0]*b[0]+a[1]*b[1]>0&&md[1]>.9)fade*=.35}
   GL3.ribbon(pts,{mode:1,w:q=>(o.w||.24)*k*Math.sin(Math.PI*q)**.75*(1-.45*Math.max(0,u0)),a:q=>fade*(o.a||.95),col:[1,.5,.1]})}}
 const smoothstep=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)};
 // brasas subindo com turbulencia (aditivas, esticadas na direcao do movimento)
@@ -55,6 +57,6 @@ function debris(t,t0,n,o={}){if(!CHK){CHK=GL3.mesh(chunkMesh());}const inst=[];c
  GL3.setInst(CHK,inst);GL3.draw(CHK,{mode:2,base:[.9,.9,.92],out:2.2,mat2:[0,0,0,0],rimK:.3})}
 // poeira do impacto: nuvem que se espalha rente ao chao + coluna
 function dust(t,t0,o={}){const L=[];const dt=t-t0;if(dt<0)return L;const C=o.c||[0,0,0],n=o.n||80,k=Math.exp(-dt*.35)*(o.k||1);
- for(let i=0;i<n;i++){const sd=i*2.91+3;const an=R(sd,1)*6.283,sp=(3+5*R(sd,2))*(o.pow||1),r=(o.r0||1.4)+sp*(1-Math.exp(-dt*1.6))/1.6,h=.3+R(sd,3)*1.8*(1-Math.exp(-dt*1.2));
-  const c=o.col||[.62,.55,.48];L.push(PT(C[0]+Math.cos(an)*r,h,C[2]+Math.sin(an)*r,(.6+1.4*R(sd,4))*(1+dt*.9),c,.55*k*(o.a||1)*cl(dt*6),2,R(sd,5)*6,1,R(sd,6)))}return L}
+ for(let i=0;i<n;i++){const sd=i*2.91+3;const an=R(sd,1)*6.283,sp=(1.4+2.2*R(sd,2))*(o.pow||1),r=(o.r0||1.6)+sp*(1-Math.exp(-dt*1.6))/1.6,h=.2+R(sd,3)*1.1*(1-Math.exp(-dt*1.2));
+  const c=o.col||[.62,.55,.48];L.push(PT(C[0]+Math.cos(an)*r,h,C[2]+Math.sin(an)*r,(.35+.7*R(sd,4))*(1+dt*.6),c,.32*k*(o.a||1)*cl(dt*6),2,R(sd,5)*6,1,R(sd,6)))}return L}
 return{field,swirls,embers,smoke,arc,debris,dust,PT}})();

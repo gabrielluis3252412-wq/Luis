@@ -129,7 +129,7 @@ const CAPS=(y=1390,o={})=>{const g=CAPG.find(c=>GT>=c.t0-.04&&GT<c.t1e);if(!g)re
  const ws=txt.map(s=>twidth(s,sz)+s.length*1),sp=sz*.42,tot=ws.reduce((a,b)=>a+b,0)+sp*(ws.length-1);let x=CX-tot/2;const k=ob(GT,g.t0-.04,.18);let s='';
  txt.forEach((w,j)=>{const on=GT>=g.w[j][1]-.03,cur=on&&(j==txt.length-1||GT<g.w[j+1][1]-.03);const col=cur?(o.hi||'#ffd23f'):on?'#ffffff':'rgba(255,255,255,.9)';
   s+=`<text x="${R2(x)}" y="${R2(y)}" font-size="${sz}" font-family="Poppins" font-weight="900" fill="${col}" stroke="#120a14" stroke-width="${R2(sz*.2)}" paint-order="stroke" stroke-linejoin="round" letter-spacing="1"${cur?` transform="translate(${R2(x+ws[j]/2)} ${R2(y-sz*.35)}) scale(1.08) translate(${R2(-x-ws[j]/2)} ${R2(-y+sz*.35)})"`:''}>${w}</text>`;x+=ws[j]+sp});
- return`<g opacity="${R2(cl(k)*(o.op??1),3)}" transform="translate(${CX} ${y}) scale(${R2(.85+.15*k,3)}) translate(${-CX} ${-y})">${s}</g>`};
+ const fit=Math.min(1,960/tot);return`<g opacity="${R2(cl(k)*(o.op??1),3)}" transform="translate(${CX} ${y}) scale(${R2((.85+.15*k)*fit,3)}) translate(${-CX} ${-y})">${s}</g>`};
 // ---------- RENDER DE UM QUADRO ----------
 const setOp=(id,a)=>{const e=$(id);e.style.display=a<=.002?'none':'block';e.style.opacity=R2(Math.min(1,a),3)};
 let FONTOK=0;window.F=async gt=>{if(!FONTOK){FONTOK=1;await Promise.all(['800','900'].map(w=>document.fonts.load(w+' 60px Poppins')));TWM.clear()}GT=gt;const sh=SH.find(s=>gt>=s.t0&&gt<s.t1)||SH[SH.length-1];

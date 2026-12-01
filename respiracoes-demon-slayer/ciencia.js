@@ -11,7 +11,7 @@ shot(ps(3)-.05,(t,u)=>{// pulmoes respirando rapido (hiperventilacao), camera se
  ui(UI.card(CX,300,'PULMÕES',52,'#e2557a',ob(GT,ps(3)+.15,.3)*(1-cl((GT-T(3,'rápido',0)+.1)/.2))));
  ui(UI.breathWave(80,1530,560,90,ph,3.2,'RESPIRAÇÃO','RÁPIDA',ob(GT,ps(3)+.3,.3),'#ff7a5a'));FX.capy=1380;FX.vig=.55},{lit:'holo',tin:'zoom'});
 shot(T(3,'rápido',0)-.05,(t,u)=>{// alveolos: o CO2 (laranja) sai em excesso; o O2 (ciano) entra
- const k=eio(u),an=lp(-.4,.35,k),c=CAMS([Math.sin(an)*2.3,lp(.55,.35,k),Math.cos(an)*2.3],[-.05,.15,0],.78);const hv=cl((GT-T(3,'elimina',0)+.3)/.6);
+ const k=eio(u),an=lp(-.4,.35,k),c=CAMS([Math.sin(an)*3.3,lp(.75,.5,k),Math.cos(an)*3.3],[-.15,.2,0],.78);const hv=cl((GT-T(3,'elimina',0)+.3)/.6);
  GLS_(CORPO.alveoli(GT,{hv,br:.5+.5*sn(GT*20),extra:s=>GL3.parts(CORPO.bokeh(GT,[0,0,-1.5],30,3,[1,.5,.6],{a:.2}))}),c,{post:{bloom:.8}});
  ui(UI.tag3(.1,.55,.25,'O₂ entra','#1aa7d9',{a:ob(GT,T(3,'rápido',0)+.2,.3),dx:220,dy:-260,sz:44}));
  ui(UI.tag3(-.8,.8,0,'CO₂ sai','#ff7a1a',{a:ob(GT,T(3,'CO₂',0)-.1,.3),dx:-120,dy:-330,sz:52}));
@@ -22,8 +22,8 @@ shot(T(3,'do',0)-.05,(t,u)=>{// dentro do vaso: pouco CO2 no sangue -> pH sobe (
  ui(UI.bar(80,330,560,lp(.75,.12,lo),'CO₂ NO SANGUE','#ff7a1a',ob(GT,T(3,'do',0)+.05,.3)));
  ui(UI.gauge(CX,1300,210,lp(.48,.86,lo),'pH DO SANGUE',{a:ob(GT,T(3,'sangue',0),.3),lo:'ÁCIDO',hi:'ALCALINO',mid:lo<.5?'7,4':'7,6 ↑',midc:lo<.5?'#fff':'#ff8a7a'}));FX.capy=1690;FX.vig=.5},{lit:'holo',tin:'wd'});
 shot(T(3,'funcionamento',0)-.35,(t,u)=>{// cerebro: arterias se estreitam (vasoconstricao), menos sangue -> tontura
- const k=eio(u),an=lp(.5,-.2,k),c=CAMS([Math.sin(an)*2.4,lp(.6,.35,k),Math.cos(an)*2.4],[0,.05,0],.72);const vc=cl((GT-T(3,'funcionamento',0)+.2)/.9);
- GLS_(CORPO.brain(GT,{vc,glow:1-vc*.7,extra:s=>GL3.parts(CORPO.bokeh(GT,[0,0,-1],30,2.5,[.7,.6,1],{a:.2}))}),c,{post:{bloom:.7}});
+ const k=eio(u),an=lp(1.25,.95,k),c=CAMS([Math.sin(an)*3.9,lp(.9,.6,k),Math.cos(an)*3.9],[0,.05,0],.72);const vc=cl((GT-T(3,'funcionamento',0)+.2)/.9);
+ GLS_(CORPO.brain(GT,{vc,glow:1-vc*.7,extra:s=>GL3.parts(CORPO.bokeh(GT,[0,0,-1],30,2.5,[.7,.6,1],{a:.2}))}),c,{post:{bloom:.35,thr:1}});
  ui(UI.card(CX,320,'VASOS DO CÉREBRO SE ESTREITAM',44,'#8a4dff',ob(GT,T(3,'funcionamento',0)-.2,.3)));
  ui(UI.card(CX,1560,'MENOS SANGUE = TONTURA',54,'#e8452a',ob(GT,T(3,'organismo',0)-.1,.3)));FX.capy=1400;FX.vig=.55},{lit:'holo',tin:'flashB'});
 // ---------- D) os cacadores respiram com controle (rolo de tinta) ----------
@@ -31,22 +31,22 @@ const INKBG=(c,t,o={})=>{c.drawImage(TINTA.paper(),0,0,W,H);TINTA.sun(c,o.sx||76
 // silhueta de tinta de um espadachim (o mesmo rig, pintado de preto) com manto
 const COAT=(Q,HR,t,pose,yw)=>{const L=Q.SL,Rr=Q.SR,P=Q.P,KL=Q.KL,KR=Q.KR;const sw=4*sn(t*2);return`<path d="M${R2(L[0]-14)} ${R2(L[1]-4)}L${R2(Rr[0]+14)} ${R2(Rr[1]-4)}L${R2(Math.max(KR[0],KL[0])+46+sw)} ${R2((KL[1]+KR[1])/2+30)}L${R2(Math.min(KR[0],KL[0])-46+sw)} ${R2((KL[1]+KR[1])/2+30)}Z" fill="#000"/>`};
 const KABUTO=(Q,HR)=>{const x=HR[0],y=HR[1],r=HR[2];return`<path d="M${R2(x-r*1.25)} ${R2(y-r*.05)}Q${R2(x)} ${R2(y-r*1.75)} ${R2(x+r*1.25)} ${R2(y-r*.05)}L${R2(x+r*1.5)} ${R2(y+r*.35)}L${R2(x-r*1.5)} ${R2(y+r*.35)}Z" fill="#000"/><path d="M${R2(x-r*.15)} ${R2(y-r*.9)}L${R2(x-r*.9)} ${R2(y-r*2.1)}L${R2(x-r*.35)} ${R2(y-r*1.05)}M${R2(x+r*.15)} ${R2(y-r*.9)}L${R2(x+r*.9)} ${R2(y-r*2.1)}L${R2(x+r*.35)} ${R2(y-r*1.05)}" stroke="#000" stroke-width="${R2(r*.16)}" fill="#000"/>`};
-const INKMAN=(k,px,o)=>put(k,0,0,0,{px,ku:o.ku||.9,pose:o.pose,sword:o.sword,m:'closedF',yaw:o.yaw||0,nomot:1,noshd:1,filter:'url(#sil)',prBack:o.coat?COAT:null,pr:o.helmet?((Q,HR)=>KABUTO(Q,HR)):null,op:o.op??1});
+const INKMAN=(k,px,o)=>{CHS[k].rk=o.rk||'SAM';CHS[k].outfit=null;put(k,0,0,0,{px,ku:o.ku||.9,pose:o.pose,sword:o.sword,m:'closedF',yaw:o.yaw||0,nomot:1,noshd:1,filter:'url(#sil)',prBack:o.coat?COAT:null,pr:o.helmet?((Q,HR)=>KABUTO(Q,HR)):null,op:o.op??1});CHS[k].rk='CIB';CHS[k].outfit=RIG.CIBO.casual};
 shot(ps(4)-.04,(t,u)=>{FX.bg=c=>INKBG(c,GT,{sx:820,sy:300,sr:100,mdx:-20*u});FX.bgfix=1;FX.lite=LIT.tinta;
  const a=ob(GT,ps(4),.3),b=ob(GT,T(4,'não',0)-.05,.3);
  // em cima: respiracao desesperada (onda serrilhada, X vermelho); embaixo: o cacador calmo (onda lenta, check)
  const P=PANT(GT,ps(4)-1,ps(5),2.5,3.5);put('K0',0,0,0,{px:[300,760],ku:.82,pose:{...STANCE.idle(GT,1),br:4*P.s,hnod:-3},m:'pant',yaw:20,nomot:1,noshd:1,filter:'url(#sil)'});
- INKMAN('K1',[300,1560],{ku:.92,pose:{...STANCE.guard(GT,1,.6),br:2.5*sn(GT*1.1)},sword:{...SW.chudan},coat:1,yaw:25});
+ INKMAN('K1',[300,1560],{ku:.92,pose:{...STANCE.guard(GT,1,.6),br:2.5*sn(GT*1.1)},sword:{...SW.chudan},coat:1,yaw:25,rk:'CAC'});
  let jag='',smooth='';for(let i=0;i<=60;i++){const x=520+i*8;jag+=(i?'L':'M')+x+' '+R2(560+((i%2)?-1:1)*(30+20*rnd(i,3))*a);smooth+=(i?'L':'M')+x+' '+R2(1360+60*sn(i*.18+GT*1.2))}
  ui(`<path d="${jag}" stroke="#16110e" stroke-width="9" fill="none" stroke-linejoin="round" filter="url(#ink)" opacity="${R2(a,2)}"/><path d="${smooth}" stroke="#16110e" stroke-width="11" fill="none" stroke-linecap="round" filter="url(#ink)" opacity="${R2(ob(GT,ps(4)+.4,.4),2)}"/>`);
- ui(UI.boom('✕',860,700,230,T(4,'não',0),'#e8452a',{dur:5,shake:3,rot:0}));
+ {const xa=ob(GT,T(4,'não',0),.25);if(xa>0)ui(`<g transform="translate(880 690) scale(${R2(xa,3)})"><path d="M-70-70L70 70M70-70L-70 70" stroke="#e8452a" stroke-width="34" stroke-linecap="round" filter="url(#ink)"/></g>`)}
  ui(TXT('DESESPERADO',760,860,48,'#e8452a',{op:a,sc2:'#f3e9d2'})+TXT('CONTROLADO',760,1520,52,'#1f8a4c',{op:b,sc2:'#f3e9d2'}));
  if(b>0)ui(`<g transform="translate(900 1260) scale(${R2(b,3)})"><path d="M-60 0L-15 45L70-55" stroke="#1f8a4c" stroke-width="30" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#ink)"/></g>`);
  ui(TINTA.enso(300,1360,250,cl((GT-T(4,'caçadores',0))/1.2),{w:20}));FX.vig=.25;FX.grade2=[60,40,20,.06,90,50,20,.05];FX.capy=1780},{lit:'tinta',tin:'dip',tind:.3});
 shot(ps(5)-.04,(t,u)=>{// de volta a clareira: respiracao lenta e controlada, movimento coordenado com o ar
  const P0_=[2.1,0,3.3];const k=eio(u),an=lp(.7,.35,k),R=lp(3.6,3.1,k),c=CAMS([P0_[0]+Math.sin(an)*R,1.35,P0_[2]+Math.cos(an)*R],[P0_[0],1.2,P0_[2]],.7);
  const bph=(GT-ps(5))*2*Math.PI/3.6,inh=.5-.5*Math.cos(bph);const mv=cl((GT-T(5,'coordenar',0)+.1)/1.4);
- put('CIB',P0_[0],0,P0_[2],{pose:{...STANCE.guard(GT,1,.6),br:-2+6*inh,lean:2-2*inh},sword:{...swl('chudan','jodan',ez(mv)*.8)},saya:{},m:'closedF',yaw:yawW(toRock(P0_)+.6,P0_,c.eye),nomot:1});
+ put('CIB',P0_[0],0,P0_[2],{pose:{...STANCE.guard(GT,1,.6),br:-2+6*inh,lean:2-2*inh},sword:{...swl('chudan','jodan',ez(mv)*.8)},saya:{},m:'closedF',yaw:15,nomot:1});
  CLR(c,{tod:'dia',wind:.3,dof:1.2,extra:s=>GL3.parts(MOTES(GT,P0_,50))});
  fw(AIRIN(GT,.55+.45*inh,{dx:.1}));
  const h=CHS.CIB.hd;if(h){const r=h[2]*(2.6+1.6*inh);aw(`<circle cx="${R2(h[0])}" cy="${R2(h[1]+h[2]*2.6)}" r="${R2(r)}" fill="none" stroke="rgba(160,240,255,.55)" stroke-width="6" filter="url(#gw)"/>`)}
@@ -54,12 +54,12 @@ shot(ps(5)-.04,(t,u)=>{// de volta a clareira: respiracao lenta e controlada, mo
  ui(UI.breathWave(80,1560,560,90,bph,.35,'RESPIRAÇÃO','CALMA',ob(GT,ps(5)+.2,.3),'#7fe3ff'));FX.capy=1400},{lit:'dia',tin:'dip',tind:.3});
 // ---------- F) samurais: rolo pendurado que se desenrola; zanshin; kime ----------
 const SCROLL=(c,k)=>{// moldura do rolo (kakejiku): faixa de papel que desce com a vara de madeira
- const top=120,bot=lp(160,1800,ez(k)),x0=110,x1=W-110;c.save();c.fillStyle='#2a2238';c.fillRect(0,0,W,H);c.beginPath();c.rect(x0,top,x1-x0,bot-top);c.clip();INKBG(c,GT,{sx:760,sy:380,sr:120});c.restore();
+ const top=120,bot=lp(160,1800,ez(k)),x0=110,x1=W-110;c.save();const wg=c.createLinearGradient(0,0,W,0);wg.addColorStop(0,'#1d120b');wg.addColorStop(.5,'#3a2616');wg.addColorStop(1,'#1d120b');c.fillStyle=wg;c.fillRect(0,0,W,H);c.globalAlpha=.25;for(let i=0;i<40;i++){c.fillStyle=i%2?'#2a1a0e':'#4a301a';c.fillRect(0,i*48,W,2)}c.globalAlpha=1;const lg=c.createRadialGradient(CX,700,50,CX,700,1100);lg.addColorStop(0,'rgba(255,190,110,.25)');lg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=lg;c.fillRect(0,0,W,H);c.beginPath();c.rect(x0,top,x1-x0,bot-top);c.clip();INKBG(c,GT,{sx:760,sy:380,sr:120});c.restore();
  c.fillStyle='#6b4a2a';c.fillRect(x0-40,top-26,x1-x0+80,30);c.fillStyle='#4a3018';c.fillRect(x0-40,bot,x1-x0+80,34);c.fillStyle='#c8a24a';[x0-52,x1+28].forEach(x=>{c.fillRect(x,bot-2,24,38)});
  c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=6;c.strokeRect(x0,top,x1-x0,bot-top)};
 shot(ps(7)-.05,(t,u)=>{const k=cl((GT-ps(7))/1.1);FX.bg=c=>SCROLL(c,k);FX.bgfix=1;FX.lite=LIT.tinta;
  const a=cl((k-.55)/.3);// samurai meditando (seiza) com elmo
- INKMAN('K0',[CX-60,1500],{ku:1.05,pose:{gr:0,y:-150,hip:[10,10],knee:[165,165],hab:[10,10],lean:2,shf:[30,30],sab:[8,8],el:[70,70],ain:[30,30],br:2*sn(GT*1.1)},helmet:1,yaw:30,op:a});
+ INKMAN('K0',[CX-60,1500],{ku:1.05,pose:{gr:0,y:-128,hip:[96,96],knee:[172,172],hab:[9,9],lean:-4,shf:[30,30],sab:[8,8],el:[70,70],ain:[30,30],br:2*sn(GT*1.1)},helmet:1,yaw:62,op:a});
  ui(`<g opacity="${R2(a,2)}">`+TINTA.kanji('侍',880,1300,150,cl((GT-ps(7)-.9)/1.2),{w:9})+`<rect x="830" y="1430" width="90" height="90" rx="10" fill="#c8301e" opacity=".9" filter="url(#ink)"/>${TXT('侍',875,1494,60,'#f3e9d2',{nost:1})}</g>`);
  ui(UI.card(CX,1720,'SAMURAIS',60,'#16110e',ob(GT,T(7,'samurais',0),.3),{tc:'#f3e9d2'}));FX.vig=.35;FX.capy=1840;FX.nocap=0},{lit:'tinta',tin:'dip',tind:.35});
 shot(ps(8)-.04,(t,u)=>{FX.bg=c=>INKBG(c,GT,{sx:300,sy:330,sr:110,mdx:10*u});FX.bgfix=1;FX.lite=LIT.tinta;
@@ -79,7 +79,7 @@ shot(ps(9)-.04,(t,u)=>{FX.bg=c=>INKBG(c,GT,{sx:540,sy:520,sr:180,sa:.95});FX.bgf
  if(fr){const q=cl((GT-td-.25)/.35);ui(TINTA.focus(CX-40,1150,q,{n:80,r0:170}));ui(`<circle cx="${CX-40}" cy="1150" r="${R2(40+20*sn(GT*20))}" fill="#c8301e" opacity="${R2(q,2)}" filter="url(#ink)"/>`);ui(UI.card(800,690,'O INSTANTE DECISIVO',42,'#c8301e',q));FX.flash=.35*Math.exp(-(GT-td-.25)*10)}
  FX.vig=.3;FX.capy=1840},{lit:'tinta',tin:'wr'});
 // ---------- G1) bambuzal: movimento controlado, corte limpo no bambu ----------
-shot(ps(10)-.05,(t,u)=>{const P_=[.1,0,-3.2],B=[-.55,0,-4.05];const k=eio(u),c=CAMS([lp(2.3,1.9,k),1.3,lp(-.2,-.6,k)],[-.2,1.4,-3.8],.72);
+shot(ps(10)-.05,(t,u)=>{const P_=[.1,0,-3.2],B=[-.55,0,-4.05];const k=eio(u),c=CAMS([lp(2.2,1.9,k),1.25,lp(-6.4,-6.1,k)],[-.22,1.3,-3.62],.8);
  const tc=T(10,'controlar',0),sl=cl((GT-tc)/.4);const sw=sl<=0?swl('chudan','jodan',ez(cl((GT-ps(10))/(tc-ps(10)))),{}):{...SLASH(Math.min(1,sl*1.1))};
  put('CIB',P_[0],0,P_[2],{pose:{...STANCE.lunge(GT,sl),hnod:5},sword:sw,saya:{},m:sl>0?'focus':'calm',yaw:yawW(Math.atan2(B[0]-P_[0],B[2]-P_[2]),P_,c.eye),nomot:1});
  const cut=GT>tc+.18,fall=cl((GT-tc-.18)/1.3);
@@ -89,8 +89,8 @@ shot(ps(10)-.05,(t,u)=>{const P_=[.1,0,-3.2],B=[-.55,0,-4.05];const k=eio(u),c=C
  FX.beams=[[700,-60,1.95,.22,1700,'255,250,220',.18]];FX.lite=LIT.bambu},{lit:'bambu',tin:'dip',tind:.3});
 // ---------- H) pesquisa sobre o corpo (acampamento a noite) -> raio-x -> fibras -> coordenacao ----------
 const PH=[5.2,0,6.4];
-shot(ps(12)-.06,(t,u)=>{const k=eio(u),c=CAMS([PH[0]-lp(1.3,1.1,k),.95,PH[2]+lp(1.9,1.5,k)],[PH[0],.65,PH[2]],.7);const F0=[PH[0]+1,0,PH[2]+.2];
- put('CIB',PH[0],0,PH[2],{pose:{gr:0,y:-150,hip:[88,88],knee:[150,150],hab:[35,35],lean:12,shf:[38,38],sab:[8,8],el:[70,70],ain:[20,20],hnod:12,br:1.5*sn(GT*1.2)},saya:{},m:'read',yaw:yawW(-2.2,PH,c.eye),nomot:1,noshd:1,pr:(Q)=>BOOK(Q)});
+shot(ps(12)-.06,(t,u)=>{const k=eio(u),c=CAMS([PH[0]-lp(2.4,2.1,k),1.15,PH[2]+lp(2.9,2.5,k)],[PH[0]+.2,.6,PH[2]],.72);const F0=[PH[0]+1,0,PH[2]+.2];
+ put('CIB',PH[0],0,PH[2],{pose:{gr:0,y:-128,hip:[96,96],knee:[172,172],hab:[9,9],lean:6,shf:[42,42],sab:[8,8],el:[78,78],ain:[22,22],hnod:14,br:1.5*sn(GT*1.2)},saya:{},m:'read',yaw:28,nomot:1,noshd:1,pr:(Q)=>BOOK(Q)});
  CLR(c,{tod:'noite',wind:.2,pl:[[F0[0],.5,F0[2],2.6,1,.55,.25,1.4*(.85+.15*sn(GT*11))]],dof:1.4,extra:s=>{GL3.parts([...FOGO.field(GT,F0,.6,{rings:[[.12,9,.55],[.25,12,.4]],om:.2}),...FOGO.embers(GT,F0,.4,30,.7,{h:2.5,s:.02})])}});
  FX.lite={...LIT.acampa}},{lit:'acampa',tin:'dip',tind:.3});
 // livro de anatomia aberto nas maos (desenho de musculos)
@@ -107,7 +107,7 @@ shot(T(12,'e',0)-.1,(t,u)=>{const k=eio(u),an=lp(-.6,.5,k),c=CAMS([XR[0]+Math.si
  const W0=X.W('WR'),tp=vadd(W0,vsc(norm([r.sw.D[0]*Math.cos(.52)+r.sw.D[2]*Math.sin(.52),r.sw.D[1],r.sw.D[2]*Math.cos(.52)-r.sw.D[0]*Math.sin(.52)]),.78));const ex=FX.gl.scene;FX.gl.scene=s=>{ex(s);GL3.ribbon([W0,tp],{mode:0,w:.03,col:[.7,.95,1],a:.9})};
  ui(UI.card(CX,300,'CÉREBRO → MEDULA → MÚSCULOS',40,'#1a8fd0',ob(GT,T(12,'descobre',0),.3)));FX.capy=1560;FX.vig=.5},{lit:'holo',tin:'flashB'});
 shot(ps(13)-.06,(t,u)=>{// fibras musculares: o sinal chega pela juncao neuromuscular e elas encurtam juntas
- const k=eio(u),c=CAMS([lp(-1.2,-.6,k),lp(1.6,1.1,k),lp(3.6,2.6,k)],[-.6,.3,0],.8);const ts=ps(13)+.1,sig=(GT-ts)/.55,burst=cl((GT-ts-.55)/.6),con=ez(cl((GT-ts-.6)/.5))*(1-ez(cl((GT-ts-2.2)/.6)));
+ const k=eio(u),c=CAMS([lp(-2.6,-1.9,k),lp(1.9,1.4,k),lp(4.6,3.8,k)],[0,.35,0],.8);const ts=ps(13)+.1,sig=(GT-ts)/.55,burst=cl((GT-ts-.55)/.6),con=ez(cl((GT-ts-.6)/.5))*(1-ez(cl((GT-ts-2.2)/.6)));
  GLS_(CORPO.fibers(GT,{c:con,sig,burst:burst>0&&burst<1?burst:0,glow:con*.9,extra:s=>GL3.parts(CORPO.bokeh(GT,[-1,0,-1],30,3,[1,.5,.6],{a:.2}))}),c,{post:{bloom:.8}});
  ui(UI.tag3(.3,.62,.25,'sinal do nervo','#1aa7d9',{a:ob(GT,ts+.3,.3),dx:200,dy:-260,sz:40}));
  ui(UI.card(CX,1560,'FIBRAS CONTRAEM JUNTAS',50,'#e2557a',ob(GT,ts+.9,.3)));FX.capy=1400;FX.vig=.55;
@@ -118,7 +118,7 @@ shot(ps(13)-.06,(t,u)=>{// fibras musculares: o sinal chega pela juncao neuromus
 // ---------- I) fisica do golpe: velocidade, massa, transferencia de energia (holograma) ----------
 shot(ps(14)-.06,(t,u)=>{FX.bg=c=>TINTA.holoBG(c,GT);FX.bgfix=1;FX.lite=LIT.holo;
  const tv=T(14,'velocidade',0),tm=T(14,'massa',0),te=T(14,'energia',0);const sl=GT<tv-.1?0:cl((GT-tv+.1)/.8),sl2=GT>te-.2?cl((GT-te+.2)/.7):0;const k=GT>te-.2?sl2:sl*(1-cl((GT-tm+.3)/.3));
- const pos=[380,1500];put('CIB',0,0,0,{px:pos,ku:1.05,pose:{...STANCE.lunge(GT,k),hnod:5},sword:{...SLASH(k)},m:'focus',yaw:-75,nomot:1,noshd:1,filter:'url(#holo)'});
+ const pos=[340,1560];put('CIB',0,0,0,{px:pos,ku:1.55,pose:{...STANCE.lunge(GT,k),hnod:5},sword:{...SLASH(k)},m:'focus',yaw:-75,nomot:1,noshd:1,filter:'url(#holo)'});
  // pedra (contorno) a direita
  ui(`<path d="M720 1500C660 1500 640 1380 680 1300C720 1210 860 1200 930 1260C1000 1320 1010 1450 960 1500Z" fill="rgba(80,190,255,.08)" stroke="#5fd0ff" stroke-width="5" stroke-dasharray="14 10"/>`);
  const C=CHS.CIB;const J=k=>jointS('CIB',k);
@@ -134,11 +134,11 @@ shot(ps(14)-.06,(t,u)=>{FX.bg=c=>TINTA.holoBG(c,GT);FX.bgfix=1;FX.lite=LIT.holo;
  ui(UI.card(300,330,'FÍSICA DO GOLPE',56,'#1a8fd0',ob(GT,ps(14)+.1,.3)));FX.vig=.35;FX.capy=1840},{lit:'holo',tin:'flashB'});
 // ---------- J) imaginando o desbloqueio da Respiracao da Concentracao Total ----------
 shot(ps(15)-.06,(t,u)=>{FX.bg=c=>TINTA.dreamBG(c,GT,1);FX.bgfix=1;const k=cl((GT-ps(15))/2.2),ul=cl((GT-T(15,'desbloqueando',0))/.5);
- FX.lite={...LIT.sonho,ri:1+ul*.5};put('CIB',0,0,0,{px:[CX,1500],ku:1.25,pose:{...STANCE.guard(GT,1,.5),br:3*sn(GT*1.4)},sword:{...SW.ver,glow:ul,heat:ul*.6},saya:{},m:ul>.5?'fireS':'closedF',yaw:-15,nomot:1,noshd:1});
+ FX.lite={...LIT.sonho,ri:1+ul*.5};put('CIB',0,0,0,{px:[CX,1640],ku:1.85,pose:{...STANCE.guard(GT,1,.5),br:3*sn(GT*1.4)},sword:{...SW.ver,glow:ul,heat:ul*.6},saya:{},m:ul>.5?'fireS':'closedF',yaw:-15,nomot:1,noshd:1});
  const h=CHS.CIB.hd,cx=CX,cy=h?h[1]+h[2]*2:1100;
  // os tres aprendizados voando para dentro dele
  const IC=[ [LUNGICON(0,0,1.3),'RESPIRAÇÃO'],[TXT('残心',0,30,90,'#fff',{nost:1}),'ZANSHIN · KIME'],[`<path d="M-50 20C-60-30-20-60 10-40L30-60L50-40L30-20C50 0 40 40 0 40Z" fill="#ff8a6a" stroke="${INK}" stroke-width="6"/>`,'MÚSCULOS · ENERGIA'] ];
  IC.forEach(([g,lab],i)=>{const a0=-Math.PI/2+i*2.09+GT*.6,R0=lp(380,0,ez(cl((k-.15*i)/.8)));const x=cx+Math.cos(a0)*R0,y=cy-200+Math.sin(a0)*R0*.8;const op=1-cl((k-.8-.05*i)/.15);if(op<=0)return;
-  ui(`<g transform="translate(${R2(x)} ${R2(y)}) scale(${R2(.9*op+.1,3)})" opacity="${R2(op,2)}"><circle r="110" fill="rgba(20,10,40,.85)" stroke="#ffd23f" stroke-width="8"/>${g}</g>`+TXT(lab,x,y+160,34,'#fff',{op}))});
+  ui(`<g transform="translate(${R2(x)} ${R2(y)}) scale(${R2(.9*op+.1,3)})" opacity="${R2(op,2)}"><circle r="110" fill="rgba(20,10,40,.85)" stroke="#ffd23f" stroke-width="8"/>${g}</g>`+(R0>140?TXT(lab,x,y+160,34,'#fff',{op:op*op}):''))});
  if(ul>0){FX.gls=[[cx,cy-150,600*ul,'255,150,60',.45*ul]];FX.flash=.4*Math.exp(-(GT-T(15,'desbloqueando',0))*6);ui(UI.card(CX,560,'DESBLOQUEADO!',70,'#ff6a1a',ob(GT,T(15,'desbloqueando',0)+.1,.3)))}
  ui(UI.title('RESPIRAÇÃO DA','CONCENTRAÇÃO TOTAL',250,T(15,'Respiração',0),T(15,'Concentração',0),{sh:2}));FX.vig=.45;FX.capy=1790},{lit:'sonho',tin:'flashO'});

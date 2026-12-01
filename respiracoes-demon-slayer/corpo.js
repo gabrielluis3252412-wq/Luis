@@ -8,8 +8,8 @@ const CORPO=(()=>{const M_=MESH,TRS=M_.TRS;const R=(i,a)=>rnd(i,a);const O={};le
 const PT=FOGO.PT;
 // ---------- arvore bronquica (tubos que se dividem) ----------
 function bronchi(){const L=[];const rec=(p,d,len,r,gen,side)=>{const e=vadd(p,vsc(d,len));const m=vadd(vlp(p,e,.5),vsc(norm(cross(d,[0,0,1])),.02*side));L.push([M_.tube([p,m,e],[r,r*.92,r*.85],8,0),I4()]);
-  if(gen>=6)return;const ax=norm(cross(d,[0,0,1])),ax2=norm(cross(d,ax));for(const s of [-1,1]){const tw=gen*1.3;const nd=norm(vadd(vadd(d,vsc(ax,s*.62)),vsc(ax2,.35*sn(tw+s))));rec(e,nd,len*.74,r*.72,gen+1,s)}};
- const T0=[0,2.3,0],T1=[0,1.25,0];L.push([M_.tube([T0,[0,1.8,.02],T1],.105,12,0),I4()]);rec(T1,norm([-.75,-.62,0]),.42,.075,1,-1);rec(T1,norm([.68,-.7,0]),.4,.07,1,1);return M_.merge(L)}
+  if(gen>=6)return;const ax=norm(cross(d,[0,0,1])),ax2=norm(cross(d,ax));for(const s of [-1,1]){const tw=gen*1.3;const nd=norm(vadd(vadd(d,vsc(ax,s*.62)),vsc(ax2,.35*sn(tw+s))));rec(e,nd,len*.72,r*.7,gen+1,s)}};
+ const T0=[0,2.3,0],T1=[0,1.4,0];L.push([M_.tube([T0,[0,1.85,.02],T1],.085,12,0),I4()]);rec(T1,norm([-.75,-.62,0]),.3,.07,1,-1);rec(T1,norm([.68,-.7,0]),.29,.066,1,1);return M_.merge(L)}
 function lung(side){// side -1 = direito do corpo (esquerda da tela), +1 = esquerdo (com a incisura do coracao)
  return M_.displace(M_.icos(4),(x,y,z)=>{let r=1+.06*(M_.fbm3(x*3+side,y*3,z*3,3)-.5);let X=x,Y=y,Z=z;
   // base larga e plana (diafragma), apice arredondado, face interna concava
@@ -19,20 +19,21 @@ function lung(side){// side -1 = direito do corpo (esquerda da tela), +1 = esque
 // ---------- alveolos (cacho) + capilares ----------
 const ALV=[];function alvCluster(){const C=[[0,0,0]];for(let i=0;i<17;i++){const a=R(i,1.1)*6.283,b=Math.acos(2*R(i,2.2)-1),rr=.42+.08*R(i,3.3);C.push([Math.cos(a)*Math.sin(b)*rr,Math.cos(b)*rr*.8,Math.sin(a)*Math.sin(b)*rr])}
  C.forEach((c,i)=>ALV.push([...c,.2+.06*R(i,4.4)]));const L=ALV.map(([x,y,z,r],i)=>[M_.displace(M_.icos(3),(a,b,c)=>{const q=1+.05*(M_.fbm3(a*3+i,b*3,c*3,2)-.5);return[a*q,b*q,c*q]}),TRS([x,y,z],[0,0,0],[r])]);return M_.merge(L)}
-function capillaries(){const P=[];ALV.forEach(([x,y,z,r],i)=>{for(let k=0;k<3;k++){const pts=[];const a0=R(i*3+k,5.5)*6.283,tilt=R(i*3+k,6.6)*3;for(let s=0;s<=18;s++){const an=a0+s/18*Math.PI*1.6,v=[Math.cos(an),Math.sin(an)*Math.cos(tilt),Math.sin(an)*Math.sin(tilt)],w=1.06+.03*sn(s*2);pts.push([x+v[0]*r*w,y+v[1]*r*w,z+v[2]*r*w])}P.push(pts)}});return P}
+function capillaries(){const P=[];ALV.forEach(([x,y,z,r],i)=>{for(let k=0;k<2;k++){const pts=[];const a0=R(i*3+k,5.5)*6.283,tilt=R(i*3+k,6.6)*3;for(let s=0;s<=18;s++){const an=a0+s/18*Math.PI*1.6,v=[Math.cos(an),Math.sin(an)*Math.cos(tilt),Math.sin(an)*Math.sin(tilt)],w=1.06+.03*sn(s*2);pts.push([x+v[0]*r*w,y+v[1]*r*w,z+v[2]*r*w])}P.push(pts)}});return P}
 // hemacia (disco bicôncavo)
 const rbcMesh=()=>M_.displace(M_.icos(2),(x,y,z)=>{const r=Math.hypot(x,z);const th=.38*(.55+.9*r*r)*(1-.15*Math.exp(-r*r*8));return[x,y*th,z]});
 const sph=(r,c=[0,0,0])=>[M_.icos(2),TRS(c,[0,0,0],[r])];
 function build(){if(ok)return;ok=1;
  O.br=GL3.mesh(bronchi());O.lungR=GL3.mesh(lung(-1));O.lungL=GL3.mesh(lung(1));
- O.alv=GL3.mesh(alvCluster());O.cap=capillaries();O.capM=GL3.mesh(M_.merge(O.cap.map(p=>[M_.tube(p,.022,6,0),I4()])));
+ O.alv=GL3.mesh(alvCluster());O.cap=capillaries();O.capM=GL3.mesh(M_.merge(O.cap.map(p=>[M_.tube(p,.013,6,0),I4()])));
  O.bronchiole=GL3.mesh(M_.tube([[-1.6,1.4,0],[-1.,.95,.05],[-.45,.45,0]],[.16,.15,.14],12,0));
  O.rbc=GL3.mesh(rbcMesh());O.o2=GL3.mesh(M_.merge([sph(.05,[-.04,0,0]),sph(.05,[.04,0,0])]));O.co2=GL3.mesh(M_.merge([sph(.045,[0,0,0]),sph(.05,[-.075,0,0]),sph(.05,[.075,0,0])]));
  O.co2c=GL3.mesh(M_.merge([sph(.047,[0,0,0])]));
  // vaso (tunel) e cerebro
  const vp=[];for(let i=0;i<=40;i++){const z=-i*1.2;vp.push([.25*sn(i*.35),.18*sn(i*.27+1),z])}O.vesP=vp;O.ves=GL3.mesh(M_.tube(vp,1.1,24,0));
- O.brain=GL3.mesh(M_.displace(M_.icos(5),(x,y,z)=>{const g=M_.fbm3(x*4,y*4,z*4,3),ridge=1-Math.abs(g*2-1);let q=1+.07*ridge*ridge-.03;if(Math.abs(x)<.06)q-=.06*(1-Math.abs(x)/.06);if(y<-.3)q*=.92;return[x*q*.72,y*q*.62,z*q*.95]}));
- const art=[];for(let k=0;k<7;k++){const pts=[];const a0=-1.2+k*.42;for(let s=0;s<=16;s++){const u=s/16,an=a0+.25*sn(u*6+k),el=lp(-.15,.95,u);pts.push([Math.cos(el)*Math.sin(an)*.78*.74,Math.sin(el)*.66+.02*sn(u*9+k),Math.cos(el)*Math.cos(an)*.98])}art.push(pts)}O.artP=art;O.art=GL3.mesh(M_.merge(art.map(p=>[M_.tube(p,.032,8,1),I4()])));
+ {const bm=M_.displace(M_.icos(5),(x,y,z)=>{const g=M_.fbm3(x*4,y*4,z*4,3),ridge=1-Math.abs(g*2-1);let q=1+.07*ridge*ridge-.03;if(Math.abs(x)<.06)q-=.08*(1-Math.abs(x)/.06);if(y<-.3)q*=.92;return[x*q*.72,y*q*.62,z*q*.95]});
+  const v=[];for(let k=0;k<bm.p.length;k+=3){const x=bm.p[k]/.72,y=bm.p[k+1]/.62,z=bm.p[k+2]/.95;const g=M_.fbm3(x*4,y*4,z*4,3),ridge=1-Math.abs(g*2-1);v.push(ridge,Math.abs(bm.p[k])<.05?0:1,0,0)}bm.v4=v;O.brain=GL3.mesh(bm)}
+ const art=[];for(let k=0;k<7;k++){const pts=[];const a0=-1.2+k*.42;for(let s=0;s<=16;s++){const u=s/16,an=a0+.25*sn(u*6+k),el=lp(-.15,.95,u);pts.push([Math.cos(el)*Math.sin(an)*.77,Math.sin(el)*.665+.02*sn(u*9+k),Math.cos(el)*Math.cos(an)*1.01])}art.push(pts)}O.artP=art;O.art=GL3.mesh(M_.merge(art.map(p=>[M_.tube(p,.022,8,1),I4()])));
  // raio-x: capsula unitaria (y de 0 a 1) e esfera
  O.cap1=GL3.mesh(M_.cyl(1,1,1,14,1));O.ball=GL3.mesh(M_.icos(2));O.fib=GL3.mesh(M_.cyl(1,1,1,16,1));
  O.axon=GL3.mesh(M_.tube([[0,2.2,-.2],[0,1.4,.1],[.1,.9,.2],[.3,.62,.25]],[.07,.06,.05,.05],10,1));}
@@ -44,8 +45,8 @@ const bokeh=(t,C,n,R0,col,o={})=>{const L=[];for(let i=0;i<n;i++){const sd=i*1.7
 // ---------- 1) pulmoes: k = respiracao (0..1), fast = hiperventilacao ----------
 function lungs(t,o={}){build();const br=o.br??0;const fn=side=>{
   GL3.draw(O.br,{mode:7,base:[.95,.78,.8],mat:[40,1.5,0,0],out:2.2,rimK:.4,soft:.3});
-  GL3.draw(O.lungR,{mode:6,base:[.98,.55,.6],mat:[.75,.25,.3,.85],alpha:o.alpha??.55,def:[1,br*.11,0,0],rimK:.9,rim:[1,.8,.85],out:0});
-  GL3.draw(O.lungL,{mode:6,base:[.98,.55,.6],mat:[.75,.25,.3,.85],alpha:o.alpha??.55,def:[1,br*.11,0,0],rimK:.9,rim:[1,.8,.85],out:0});
+  GL3.draw(O.lungR,{mode:6,base:[.98,.55,.6],mat:[.75,.25,.3,.85],alpha:o.alpha??.72,def:[1,br*.11,0,0],rimK:.9,rim:[1,.8,.85],out:0});
+  GL3.draw(O.lungL,{mode:6,base:[.98,.55,.6],mat:[.75,.25,.3,.85],alpha:o.alpha??.72,def:[1,br*.11,0,0],rimK:.9,rim:[1,.8,.85],out:0});
   GL3.skyNow();if(o.extra)o.extra(side)};
  return{sky:SKYC([.03,.05,.12],[.12,.08,.2]),env:ENVC([.1,.07,.18],{fog:[.03,0,2,.8]}),scene:fn}}
 // ar entrando (O2, ciano) e saindo (CO2, laranja) pela traqueia: ph = fase da respiracao (sobe = inspira)
@@ -55,16 +56,16 @@ function airFlow(t,ph,rate,o={}){const L=[];const n=o.n||60;for(let i=0;i<n;i++)
 function alveoli(t,o={}){build();const hv=o.hv??0,brt=o.br??0;const fn=side=>{
   GL3.draw(O.bronchiole,{mode:6,base:[.95,.62,.66],mat:[.8,.3,.35,.6],alpha:.85,rimK:.8,out:2});
   GL3.draw(O.alv,{mode:6,base:[1,.62,.66],mat:[.8,.35,.4,.9],alpha:.42,rimK:1.1,rim:[1,.85,.9],def:[1,brt*.06,0,0],out:0,two:1});
-  GL3.draw(O.capM,{mode:7,base:[.85,.2,.25],mat:[18,6,0,0],rimK:.5,out:1.5});
+  GL3.draw(O.capM,{mode:14,base:[1,1,1],mat:[18,6,1.9,0],rimK:.5,out:1.2});
   // hemacias andando nos capilares (azuladas na entrada, vermelhas na saida)
   const inst=[];O.cap.forEach((pts,ci)=>{for(let j=0;j<3;j++){const u=((t*.18+j/3+R(ci,7.7))%1),f=u*(pts.length-1),i0=Math.floor(f),fr=f-i0,p=vlp(pts[i0],pts[Math.min(pts.length-1,i0+1)],fr);
    const c=vlp([.55,.25,.55],[1,.25,.25],u);inst.push({M:TRS(p,[R(ci+j,1)*360,R(ci+j,2)*360,0],[.05]),c:[...c,0]})}});GL3.setInst(O.rbc,inst);GL3.draw(O.rbc,{mode:0,base:[1,1,1],rimK:.6,out:1.2});
   // moleculas: O2 (ciano) do ar para o sangue; CO2 (laranja) do sangue para o ar e para fora pelo bronquiolo
-  const io2=[],ico2=[];const nO=26,nC=Math.round(lp(18,70,hv));
-  for(let i=0;i<nO;i++){const a=ALV[i%ALV.length],sd=i*2.3,u=(t*.35+R(sd,1))%1;const dir=norm([R(sd,2)-.5,R(sd,3)-.5,R(sd,4)-.5]);const r=lp(a[3]*.4,a[3]*1.12,u);io2.push({M:TRS([a[0]+dir[0]*r,a[1]+dir[1]*r,a[2]+dir[2]*r],[t*90+sd*40,sd*60,0],[1]),c:[.35,.85,1,0]})}
+  const io2=[],ico2=[];const nO=16,nC=Math.round(lp(10,42,hv));
+  for(let i=0;i<nO;i++){const a=ALV[i%ALV.length],sd=i*2.3,u=(t*.35+R(sd,1))%1;const dir=norm([R(sd,2)-.5,R(sd,3)-.5,R(sd,4)-.5]);const r=lp(a[3]*.4,a[3]*1.12,u);io2.push({M:TRS([a[0]+dir[0]*r,a[1]+dir[1]*r,a[2]+dir[2]*r],[t*90+sd*40,sd*60,0],[.8]),c:[.25,.8,1,0]})}
   for(let i=0;i<nC;i++){const a=ALV[i%ALV.length],sd=i*1.9+7,sp=lp(.3,1.1,hv),u=(t*sp+R(sd,1))%1;const dir=norm([R(sd,2)-.5,R(sd,3)-.5,R(sd,4)-.5]);let p;
    if(u<.45){const r=lp(a[3]*1.12,a[3]*.3,u/.45);p=[a[0]+dir[0]*r,a[1]+dir[1]*r,a[2]+dir[2]*r]}else{const w=(u-.45)/.55;const q=vlp([a[0],a[1],a[2]],[-.45,.45,0],Math.min(1,w*1.6));p=w>.62?vlp([-.45,.45,0],[-1.7,1.5,0],(w-.62)/.38):q;p=vadd(p,[(R(sd,5)-.5)*.12,(R(sd,6)-.5)*.12,(R(sd,7)-.5)*.12])}
-   ico2.push({M:TRS(p,[sd*50,t*120+sd*30,0],[1]),c:[1,.55,.12,0]})}
+   ico2.push({M:TRS(p,[sd*50,t*120+sd*30,0],[.8]),c:[1,.42,.08,0]})}
   GL3.setInst(O.o2,io2);GL3.draw(O.o2,{mode:0,base:[1,1,1],rimK:.8,rim:[.7,1,1],em:[0,0,0],out:1.2});GL3.setInst(O.co2,ico2);GL3.draw(O.co2,{mode:0,base:[1,1,1],rimK:.8,rim:[1,.9,.6],out:1.2});
   GL3.skyNow();if(o.extra)o.extra(side)};
  return{sky:SKYC([.04,.03,.1],[.16,.07,.16]),env:ENVC([.12,.06,.14],{fog:[.06,0,1.5,.85],pl:[[0,.2,1.2,2.5,1,.7,.75,.6]]}),scene:fn}}
@@ -77,8 +78,8 @@ function vessel(t,o={}){build();const fn=side=>{GL3.draw(O.ves,{mode:7,base:[.75
   GL3.skyNow();if(o.extra)o.extra(side)};
  return{sky:SKYC([.25,.02,.04],[.4,.04,.06]),env:ENVC([.22,.02,.05],{fog:[.09,0,1,.92],ambT:[.6,.35,.4],ambB:[.4,.15,.2],pl:[[0,0,-2,6,1,.6,.6,.8]]}),scene:fn}}
 // ---------- 4) cerebro: vc = vasoconstricao (0..1), glow = atividade ----------
-function brain(t,o={}){build();const vc=o.vc??0;const fn=side=>{GL3.draw(O.brain,{mode:6,base:[.98,.68,.72],mat:[.8,.4,.5,.25],alpha:1,rimK:.7,em:[1,.6,.8],mat2:[0,0,0,0],out:3,soft:.35});
-  GL3.draw(O.art,{mode:7,base:[.9,.1,.12],mat:[30,lp(5,1.2,vc),0,0],def:[3,.02*vc,0,0],rimK:.5,out:1.6});
+function brain(t,o={}){build();const vc=o.vc??0;const fn=side=>{GL3.draw(O.brain,{mode:15,base:[.86,.52,.58],alpha:1,rimK:.5,out:3,soft:.35,mat:[(o.glow??1),0,0,0]});
+  GL3.draw(O.art,{mode:7,base:[.9,.1,.12],mat:[30,lp(5,1.2,vc),0,0],def:[3,.018*vc,0,0],rimK:.5,out:1.4});
   // fluxo de sangue nas arterias (pontos que ficam mais lentos e raros com a constricao)
   const L=[];O.artP.forEach((pts,k)=>{const n=Math.round(lp(9,3,vc));for(let j=0;j<n;j++){const u=((t*lp(.5,.15,vc)+j/n+R(k,3))%1),f=u*(pts.length-1),i0=Math.floor(f),p=vlp(pts[i0],pts[Math.min(pts.length-1,i0+1)],f-i0);L.push(PT(p[0],p[1],p[2],.05,[1,.3,.25],-.9,0))}});GL3.parts(L);
   GL3.skyNow();if(o.extra)o.extra(side)};
@@ -113,8 +114,8 @@ function xray(t,pose,yaw,root,o={}){build();const J=RIG.solve(RIG.fillP(pose)),c
   GL3.parts(L);GL3.skyNow();if(o.extra)o.extra(side)};
  return{sky:SKYC([.01,.04,.08],[.03,.1,.16]),env:ENVC([.02,.08,.14],{fog:[.02,0,2,.6]}),scene:fn,W}}
 // ---------- 6) fibras musculares + juncao neuromuscular: c = contracao (0..1), sig = pulso (0..1 ao longo do axonio) ----------
-function fibers(t,o={}){build();const c=o.c??0;const fn=side=>{const inst=[];for(let i=0;i<19;i++){const a=i<1?0:i<7?(i-1)/6*6.283:(i-7)/12*6.283+.26,r=i<1?0:i<7?.32:.62;inst.push({M:MESH.TRS([0,Math.sin(a)*r,Math.cos(a)*r],[0,0,90],[.15,6,.15]),c:[1,1,1,0]})}
-  GL3.setInst(O.fib,inst);GL3.draw(O.fib,{mode:9,base:[.95,.35,.4],mat:[c,26,(o.glow||0),0],def:[2,c*.18,0,0],rimK:.6,out:1.6,M:MESH.TRS([-3+c*.25,0,0])});
+function fibers(t,o={}){build();const c=o.c??0;const fn=side=>{const inst=[];for(let i=0;i<19;i++){const a=i<1?0:i<7?(i-1)/6*6.283:(i-7)/12*6.283+.26,r=i<1?0:i<7?.32:.62;inst.push({M:MESH.TRS([0,Math.sin(a)*r*.75,Math.cos(a)*r*.75],[0,0,90],[.11,6,.11]),c:[1,1,1,0]})}
+  GL3.setInst(O.fib,inst);GL3.draw(O.fib,{mode:9,base:[.95,.35,.4],mat:[c,26,(o.glow||0),0],def:[2,c*.18,0,0],rimK:.6,out:1.6,M:MESH.TRS([3.2-c*.4,0,0])});
   GL3.draw(O.axon,{mode:7,base:[.95,.85,.6],mat:[12,3,0,0],rimK:.6,out:1.6});
   const L=[];if(o.sig!=null&&o.sig>=0&&o.sig<=1.3){const pts=[[0,2.2,-.2],[0,1.4,.1],[.1,.9,.2],[.3,.62,.25]];const q=Math.min(1,o.sig),f=q*3,i0=Math.floor(f),p=vlp(pts[i0],pts[Math.min(3,i0+1)],f-i0);L.push(PT(p[0],p[1],p[2],.18,[.6,.95,1],-1.6,0))}
   if(o.burst>0){for(let i=0;i<40;i++){const sd=i*1.7,u=o.burst,an=R(sd,1)*6.283,rr=u*.5*R(sd,2);L.push(PT(.3+Math.cos(an)*rr,.55-u*.2*R(sd,3),.25+Math.sin(an)*rr,.03,[.7,1,.9],-(1-u)*1.4,0))}}

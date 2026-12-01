@@ -131,4 +131,7 @@ function bamboo(o={}){build();const fn=side=>{GL3.draw(O.ground,{mode:1,base:[.8
   GL3.draw(O.leaf,{mode:0,base:[.9,1,.6],two:1,rimK:0});GL3.draw(O.grass,{mode:0,base:[.45,.68,.3],two:1,rimK:.25,soft:.5,sway:.12,wind:o.wind||0,nosh:1});
   if(o.extra)o.extra(side)};
  return{sky:SKYB,env:{...ENVB,pl:o.pl||[]},scene:fn,shadow:{c:[0,0,-4],r:16,d:30}}}
-return{scene,bamboo,build,O,HGT,ROCK,SKY,ENV,mixO}})();
+// ponto da face da frente da pedra (+z) por onde passa o plano do corte, na altura y (para a camera seguir a rachadura)
+const CRK=[];function crackPt(y){build();if(!CRK.length){const P=O.rockSrc.p,n=O.cutN,d=O.cutD;for(let k=0;k<P.length;k+=3){const p=[P[k],P[k+1],P[k+2]];if(Math.abs(dot(p,n)-d)<.06&&p[2]>0)CRK.push(p)}CRK.sort((a,b)=>a[1]-b[1])}
+ let best=null,bd=1e9;for(const p of CRK){const dy=Math.abs(p[1]-y);if(dy<.08&&(!best||p[2]>best[2])){best=p;bd=dy}}if(!best)for(const p of CRK){const dy=Math.abs(p[1]-y);if(dy<bd){bd=dy;best=p}}return best||[0,y,1.4]}
+return{scene,bamboo,build,O,HGT,ROCK,SKY,ENV,mixO,crackPt}})();

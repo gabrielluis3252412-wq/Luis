@@ -96,6 +96,8 @@ const CD={
  REF:{sk:'#e9b48e',hc:'#555',hs:'side',top:'stripes',bot:'#1a1a1f',sh:'#111',sleeve:'short',bow:1,h:1.04},
  STR:{sk:'#c98b5b',hc:'#222',hs:'cap',top:'#203a7a',bot:'#203a7a',sh:'#fff',sleeve:'long',h:1.0},  // juiz de largada
  COA:{sk:'#d9a27a',hc:'#3a2a20',hs:'cap',top:'#c8202c',bot:'#222',sh:'#222',sleeve:'short',h:1.0,towel:1},
+ // silhuetas de tinta (samurai com coque, cacador com rabo de cavalo)
+ SAM:{sk:'#222',hc:'#111',hs:'bun',top:'#222',bot:'#222',sh:'#222',sleeve:'long',h:1.05},CAC:{sk:'#222',hc:'#111',hs:'pony',top:'#222',bot:'#222',sh:'#222',sleeve:'long',h:1.03},
 };
 // roupas do protagonista por cenario
 const CIBO={escola:{top:'#1c1620',bot:'#2a1c18',sh:'#3a2418',sleeve:'short'},corrida:{top:'#1c1620',trim:'#e8b33a',bot:'#1a1418',sh:'#e8b33a',sleeve:'tank',num:'8'},

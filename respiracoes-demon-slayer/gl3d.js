@@ -71,9 +71,9 @@ void main(){${CUT}
   // corte: uCut = plano (normal xyz, d), uMat = (progresso, largura, x0,y0) da rachadura
   if(uMat.x>0.){float d=dot(vO,uCut.xyz)-uCut.w;float wob=(tri3(vO,N,2.2,1)-.5)*.22+(f-.5)*.06;float dd=abs(d+wob);
    vec3 ax=normalize(cross(uCut.xyz,vec3(0.,0.,1.)));float along=length(vO-uCut.xyz*dot(vO,uCut.xyz));float pr=uMat.x;
-   float grow=smoothstep(pr*2.6,pr*2.6-.3,length(vO.xy-uMat.zw));float w=uMat.y*(.5+.8*f)*grow;
-   float crack=smoothstep(w,w*.3,dd);b=mix(b,vec3(.05,.03,.03),crack);em+=crack*uMat2.y*(.6+.6*f);emc=vec3(1.,.48,.12);
-   float glow=smoothstep(w*5.,0.,dd)*grow*uMat2.y;em+=glow*.35;}
+   float grow=1.-smoothstep(pr*2.6-.3,pr*2.6,length(vO.xy-uMat.zw));float w=uMat.y*(.5+.8*f)*grow;
+   float crack=w>1e-4?1.-smoothstep(w*.3,w,dd):0.;b=mix(b,vec3(.05,.03,.03),crack);em+=crack*uMat2.y*(.6+.6*f);emc=vec3(1.,.48,.12);
+   float glow=w>1e-4?(1.-smoothstep(0.,w*5.,dd))*grow*uMat2.y:0.;em+=glow*.35;}
  }else if(md==3){ // casca de arvore / madeira
   float s=nz(vec2(vO.x*1.5+vO.z*1.5,vO.y*.12)*3.);b*=.75+.4*s;
  }else if(md==4){ // folhagem: variacao por instancia, luz atravessando
@@ -95,6 +95,10 @@ void main(){${CUT}
   b*=.9+.15*nz(vUV*vec2(3.,1.));soft=.25;
  }else if(md==13){ // corda torcida (shimenawa)
   float s=sin(vUV.x*uMat.x+vUV.y*6.2831*2.)*.5+.5;b*=.86+.18*smoothstep(.15,.85,s);soft=.3;
+ }else if(md==14){ // capilar: azul (chega com CO2) -> vermelho (sai com O2), com fluxo
+  float u=clamp(vUV.x/uMat.z,0.,1.);b=mix(vec3(.35,.3,.85),vec3(.95,.18,.2),smoothstep(.2,.8,u));float st=sin(vUV.x*uMat.x-uT*uMat.y)*.5+.5;b*=.85+.25*st;
+ }else if(md==15){ // cerebro: sulcos escuros entre os giros, fissura central; brilho = atividade
+  float s=smoothstep(.42,.68,vV.x);b=mix(b*.38,b*1.05,s);b*=mix(.35,1.,vV.y);em+=.12*uMat.x*s;emc=vec3(1.,.55,.7);
  }else if(md==12){ // brasa/metal quente (lamina): uMat.x = calor
   float h=uMat.x;b=mix(b,vec3(1.,.5,.15),h*.8);em+=h*1.4;emc=vec3(1.,.6,.25);
  }
@@ -274,7 +278,7 @@ function draw(m,o={}){if(Array.isArray(m)){m.forEach(q=>draw(q,o));return}const 
  setU(p,'uAlpha','1f',o.alpha??1);setU(p,'uSoft','1f',o.soft??.12);setU(p,'uEm','3fv',o.em||[0,0,0]);setU(p,'uMat','4fv',o.mat||[0,0,0,0]);setU(p,'uMat2','4fv',o.mat2||[0,0,0,0]);setU(p,'uCut','4fv',o.cut||[1,0,0,0]);
  setU(p,'uDef','4fv',o.def||[0,0,0,0]);setU(p,'uSway','1f',o.sway||0);setU(p,'uWind','1f',o.wind||0);setU(p,'uShOn','1f',SHON&&!o.noshr?1:0);setU(p,'uInk','3fv',o.ink||[.11,.07,.14]);
  g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,tS);setU(p,'uSh','1i',1);if(SVP)setU(p,'uSVP','Matrix4fv',false,SVP);
- g.bindVertexArray(m.v);const tr=(o.alpha??1)<1||o.mode==8;
+ const tr=(o.alpha??1)<1||o.mode==8;if(tr&&!SKYD&&CURS&&CURS.sky&&SPL.side!=2){sky(CURS.sky);common(p);envU(p);g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,tS);setU(p,'uSh','1i',1)}g.bindVertexArray(m.v);
  g.enable(g.DEPTH_TEST);g.depthMask(!tr);if(tr){g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA)}else g.disable(g.BLEND);
  const dr=()=>{if(m.ni)g.drawElementsInstanced(g.TRIANGLES,m.n,m.it,0,m.ni);else g.drawElements(g.TRIANGLES,m.n,m.it,0)};
  g.enable(g.CULL_FACE);g.cullFace(g.BACK);if(o.two)g.disable(g.CULL_FACE);setU(p,'uOut','1f',0);dr();
@@ -282,11 +286,11 @@ function draw(m,o={}){if(Array.isArray(m)){m.forEach(q=>draw(q,o));return}const 
  g.disable(g.CULL_FACE);g.depthMask(true);if(window.PROFD){const RP=new Uint8Array(4);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,RP);const t=performance.now();const k=(o.lab||('modo'+(o.mode||0)))+(m.ni?'i':'');PROFD[k]=(PROFD[k]||0)+t-(PROFD._t||t);PROFD._t=t}}
 let DRAWSH=0;const ID=new Float32Array(ID16);
 // particulas: lista de [x,y,z,tam, r,g,b,a(<0 aditivo), tipo,rot,aspecto,semente, vx,vy,vz,estica]
-function parts(L,o={}){if(DRAWSH||!L||!L.length)return;const n=L.length,d=new Float32Array(n*16);L.forEach((q,i)=>d.set(q,i*16));const p=P.pt;common(p);g.bindVertexArray(PTV.v);g.bindBuffer(g.ARRAY_BUFFER,PTV.b);g.bufferData(g.ARRAY_BUFFER,d,g.DYNAMIC_DRAW);
+function parts(L,o={}){if(DRAWSH||!L||!L.length)return;if(!SKYD&&CURS&&CURS.sky&&SPL.side!=2)sky(CURS.sky);const n=L.length,d=new Float32Array(n*16);L.forEach((q,i)=>d.set(q,i*16));const p=P.pt;common(p);g.bindVertexArray(PTV.v);g.bindBuffer(g.ARRAY_BUFFER,PTV.b);g.bufferData(g.ARRAY_BUFFER,d,g.DYNAMIC_DRAW);
  g.enable(g.DEPTH_TEST);g.depthMask(false);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.disable(g.CULL_FACE);if(o.side=='back'&&SPL.side==2)return;if(o.side=='back')setU(p,'uSide','1f',0);if(o.nodepth)g.disable(g.DEPTH_TEST);
  g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,n);g.depthMask(true)}
 // fita: pts = [[x,y,z],...], o = {w (largura ou funcao u->w), col [r,g,b], a (ou funcao u->alfa), mode 1 chama | 2 rastro | 0 brilho}
-function ribbon(pts,o={}){if(DRAWSH||pts.length<2)return;const n=pts.length,d=new Float32Array(n*2*14);let L=0;const acc=[0];for(let i=1;i<n;i++){L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1],pts[i][2]-pts[i-1][2]);acc.push(L)}
+function ribbon(pts,o={}){if(DRAWSH||pts.length<2)return;if(!SKYD&&CURS&&CURS.sky&&SPL.side!=2)sky(CURS.sky);const n=pts.length,d=new Float32Array(n*2*14);let L=0;const acc=[0];for(let i=1;i<n;i++){L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1],pts[i][2]-pts[i-1][2]);acc.push(L)}
  for(let i=0;i<n;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)],T=norm([b[0]-a[0],b[1]-a[1],b[2]-a[2]]),u=i/(n-1),w=typeof o.w=='function'?o.w(u):(o.w||.1),al=typeof o.a=='function'?o.a(u):(o.a??1),c=o.col||[1,1,1];
   for(let s=0;s<2;s++)d.set([...pts[i],...T,s?1:-1,(o.uL?acc[i]*o.uL:u),s,w,c[0],c[1],c[2],al],(i*2+s)*14)}
  const p=P.rb;common(p);setU(p,'uRM','1f',o.mode||0);g.bindVertexArray(RBV.v);g.bindBuffer(g.ARRAY_BUFFER,RBV.b);g.bufferData(g.ARRAY_BUFFER,d,g.DYNAMIC_DRAW);
