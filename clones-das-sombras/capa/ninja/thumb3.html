@@ -1,0 +1,185 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:P;font-weight:900;src:url(file:///home/user/Luis/clones-das-sombras/fonts/poppins-900.woff)}
+html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#20103a}
+canvas,img,svg{position:absolute;left:0;top:0;width:1280px;height:720px}
+#sil{filter:brightness(0) drop-shadow(0 0 1px #000);opacity:.92}
+#clones{filter:saturate(.95) brightness(.9) contrast(1.05)}
+#hero{filter:drop-shadow(0 0 2px #e8ffff) drop-shadow(0 0 6px #7fe6ff) drop-shadow(0 0 16px rgba(40,150,255,.85))}
+</style></head><body>
+<canvas id="bg" width="2560" height="1440"></canvas>
+<canvas id="sil" width="2560" height="1440"></canvas>
+<canvas id="smokeB" width="2560" height="1440"></canvas>
+<canvas id="clones" width="2560" height="1440"></canvas>
+<canvas id="aura" width="2560" height="1440"></canvas>
+<canvas id="hero" width="2560" height="1440"></canvas>
+<svg id="band" viewBox="0 0 1280 720"></svg>
+<canvas id="fx" width="2560" height="1440"></canvas>
+<svg id="txt" viewBox="0 0 1280 720"></svg>
+<canvas id="vig" width="2560" height="1440"></canvas>
+<script>
+const W=1280,H=720;const HS=.88;const HERO={x:787,y:720-(720-280)*HS,r:160*HS};  // cabeca do heroi (px da capa), depois da escala
+const BAND=location.hash.includes('band');
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const CTX={};const ctxOf=id=>{if(!CTX[id]){const c=document.getElementById(id).getContext('2d');c.setTransform(2,0,0,2,0,0);CTX[id]=c}return CTX[id]};
+// ---------------- fundo ----------------
+const g=ctxOf('bg');
+{ // ceu de por do sol
+ const s=g.createLinearGradient(0,0,0,560);s.addColorStop(0,'#1d0d3f');s.addColorStop(.32,'#5b1f6e');s.addColorStop(.58,'#c8325a');s.addColorStop(.8,'#ff7a2c');s.addColorStop(1,'#ffc449');
+ g.fillStyle=s;g.fillRect(0,0,W,H);
+ // raios atras do heroi
+ g.save();g.translate(HERO.x,HERO.y+40);for(let i=0;i<36;i++){const a=i/36*Math.PI*2,w=.05;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a-w)*1400,Math.sin(a-w)*1400);g.lineTo(Math.cos(a+w)*1400,Math.sin(a+w)*1400);g.closePath();
+  g.fillStyle=`rgba(255,220,150,${i%2?.07:.03})`;g.fill()}g.restore();
+ // estrelas no alto
+ for(let i=0;i<90;i++){const x=rnd()*W,y=rnd()*200;g.fillStyle=`rgba(255,240,255,${.25+rnd()*.5})`;g.beginPath();g.arc(x,y,.6+rnd()*1.1,0,7);g.fill()}
+}
+const SUN={x:1092,y:236,r:112};
+{ // sol grande
+ const h=g.createRadialGradient(SUN.x,SUN.y,SUN.r*.6,SUN.x,SUN.y,SUN.r*3.2);h.addColorStop(0,'rgba(255,214,120,.75)');h.addColorStop(.35,'rgba(255,140,60,.28)');h.addColorStop(1,'rgba(255,90,60,0)');
+ g.fillStyle=h;g.fillRect(0,0,W,H);
+ const d=g.createRadialGradient(SUN.x-20,SUN.y-25,10,SUN.x,SUN.y,SUN.r);d.addColorStop(0,'#fffbe0');d.addColorStop(.7,'#ffe08a');d.addColorStop(1,'#ffb347');
+ g.fillStyle=d;g.beginPath();g.arc(SUN.x,SUN.y,SUN.r,0,7);g.fill();
+ // faixas de nuvem cruzando o sol (estilo anime)
+ [[SUN.y+30,7,.55],[SUN.y+58,4,.45],[SUN.y-48,3,.3]].forEach(([y,h2,a])=>{g.fillStyle=`rgba(200,60,90,${a})`;g.beginPath();g.ellipse(SUN.x+10,y,SUN.r*1.6,h2,0,0,7);g.fill()});
+}
+{ // nuvens longas
+ const cl=(x,y,w,h,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,0,0,7);g.fill()};
+ cl(250,330,260,10,'rgba(255,150,120,.35)');cl(420,350,180,7,'rgba(255,170,120,.3)');cl(980,402,300,9,'rgba(255,190,120,.35)');cl(160,260,150,6,'rgba(240,120,140,.3)');
+}
+{ // montanhas ao longe
+ const mt=(pts,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(0,H);pts.forEach(([x,y])=>g.lineTo(x,y));g.lineTo(W,H);g.closePath();g.fill()};
+ mt([[0,470],[90,430],[200,455],[330,400],[460,450],[560,430],[700,462],[840,420],[980,455],[1110,415],[1280,450]],'#6a2a6e');
+ mt([[0,500],[140,470],[260,492],[400,462],[560,495],[720,470],[900,498],[1060,472],[1280,492]],'#7e3270');
+}
+// vila ninja: casas com telhado curvo (pontas viradas para cima), janelas acesas, lanternas
+function house(c,x,base,w,h,roof,wall,win,lv){
+ c.fillStyle=wall;c.fillRect(x,base-h,w,h);
+ // janelas
+ const nw=Math.max(1,Math.floor(w/26));for(let i=0;i<nw;i++){if(rnd()<.62){c.fillStyle=win;const ww=w/nw;c.fillRect(x+i*ww+ww*.28,base-h*.72,ww*.44,h*.3)}}
+ // telhado curvo
+ const ov=w*.16,rh=Math.max(10,w*.26),y=base-h;c.fillStyle=roof;c.beginPath();
+ c.moveTo(x-ov,y+2);c.quadraticCurveTo(x+w*.12,y-rh*.25,x+w*.22,y-rh);c.lineTo(x+w*.78,y-rh);c.quadraticCurveTo(x+w*.88,y-rh*.25,x+w+ov,y+2);
+ c.quadraticCurveTo(x+w/2,y-rh*.12,x-ov,y+2);c.fill();
+ if(lv>1){c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=1.2;c.stroke()}
+}
+function pagoda(c,x,base,w,levels,roof,wall,win){let b=base,ww=w;for(let i=0;i<levels;i++){const h=ww*.55;house(c,x+(w-ww)/2,b,ww,h,roof,wall,win,2);b-=h+ww*.18;ww*=.78}
+ c.strokeStyle=roof;c.lineWidth=3;c.beginPath();c.moveTo(x+w/2,b+6);c.lineTo(x+w/2,b-26);c.stroke()}
+{ // fileira de tras (silhuetas roxas)
+ let x=-20;while(x<W){const w=40+rnd()*70,h=22+rnd()*50;house(g,x,532,w,h,'#4c1f5c','#5d2a66','rgba(255,200,110,.85)',1);x+=w+8+rnd()*16}
+ pagoda(g,1150,532,70,4,'#3f1850','#4d2160','rgba(255,200,110,.9)');
+ // torre d'agua
+ g.fillStyle='#4a1d59';g.fillRect(64,420,8,112);g.fillRect(118,420,8,112);g.beginPath();g.ellipse(95,404,44,30,0,0,7);g.fill();g.fillRect(51,376,88,30);
+ g.beginPath();g.moveTo(46,378);g.quadraticCurveTo(95,330,144,378);g.fill();
+}
+{ // fileira da frente (telhados vermelhos, paredes no contraluz)
+ let x=-30;while(x<W){const w=70+rnd()*90,h=30+rnd()*46;house(g,x,600+rnd()*14,w,h,'#9a2a36','#5a2546','#ffcf6a',2);x+=w+4+rnd()*10}
+ // lanternas penduradas
+ g.strokeStyle='rgba(40,10,30,.7)';g.lineWidth=1.5;g.beginPath();g.moveTo(0,548);g.quadraticCurveTo(300,575,620,552);g.stroke();
+ for(let i=0;i<9;i++){const t=i/8,lx=20+t*580,ly=552+Math.sin(t*Math.PI)*20;g.fillStyle='rgba(255,170,80,.25)';g.beginPath();g.arc(lx,ly+10,13,0,7);g.fill();
+  g.fillStyle=i%2?'#ff5a3a':'#ffb04a';g.beginPath();g.ellipse(lx,ly+10,6,8,0,0,7);g.fill()}
+ // neblina quente sobre a vila
+ const f=g.createLinearGradient(0,520,0,720);f.addColorStop(0,'rgba(255,150,90,.0)');f.addColorStop(.4,'rgba(255,120,90,.18)');f.addColorStop(1,'rgba(40,10,50,.55)');g.fillStyle=f;g.fillRect(0,520,W,200);
+}
+{ // galhos com folhas no canto (a vila "escondida nas folhas")
+ const leaf=(c,x,y,s,a,col)=>{c.save();c.translate(x,y);c.rotate(a);c.fillStyle=col;c.beginPath();c.moveTo(0,-s);c.quadraticCurveTo(s*.62,-s*.2,0,s);c.quadraticCurveTo(-s*.62,-s*.2,0,-s);c.fill();
+  c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=s*.08;c.beginPath();c.moveTo(0,-s*.8);c.lineTo(0,s*.8);c.stroke();c.restore()};
+ window.leaf=leaf;
+ g.strokeStyle='#2a1030';g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(1290,40);g.quadraticCurveTo(1180,70,1080,40);g.stroke();g.lineWidth=5;g.beginPath();g.moveTo(1180,62);g.quadraticCurveTo(1150,100,1120,118);g.stroke();
+ for(let i=0;i<34;i++){const t=rnd();const x=1080+t*210+(rnd()-.5)*30,y=40+Math.sin(t*3)*20+(rnd()-.5)*60;leaf(g,x,y,12+rnd()*10,rnd()*6.3,['#1f5a2c','#2c7a36','#173f22'][i%3])}
+}
+// ---------------- fumaca dos clones (atras) ----------------
+const sb=ctxOf('smokeB');
+function puff(c,x,y,r,a=1){const P=[[0,0,1],[-.85,.25,.72],[.85,.2,.75],[-.42,-.5,.7],[.45,-.46,.68],[-1.35,.5,.52],[1.35,.5,.55],[0,.45,.8]];
+ c.save();c.globalAlpha=a;P.forEach(([dx,dy,k])=>{c.fillStyle='#4a2240';c.beginPath();c.arc(x+dx*r,y+dy*r,r*k+3,0,7);c.fill()});
+ P.forEach(([dx,dy,k])=>{const gr=c.createRadialGradient(x+dx*r-r*k*.3,y+dy*r-r*k*.35,1,x+dx*r,y+dy*r,r*k);gr.addColorStop(0,'#fff8ec');gr.addColorStop(.7,'#f3dccf');gr.addColorStop(1,'#d8b6b8');c.fillStyle=gr;c.beginPath();c.arc(x+dx*r,y+dy*r,r*k,0,7);c.fill()});c.restore()}
+puff(sb,1000,640,62,.95);puff(sb,1150,690,70,.95);puff(sb,120,640,52,.9);puff(sb,300,700,64,.95);
+// ---------------- aura de chakra atras do heroi ----------------
+const au=ctxOf('aura');const heroImg=document.getElementById('hero');
+function aura(){
+ const off=document.createElement('canvas');off.width=2560;off.height=1440;const o=off.getContext('2d');o.drawImage(heroImg,0,0);o.globalCompositeOperation='source-in';o.fillStyle='#38b6ff';o.fillRect(0,0,2560,1440);
+ au.save();au.globalCompositeOperation='lighter';
+ for(let k=0;k<14;k++){au.save();au.filter=`blur(${3+k*1.6}px)`;au.globalAlpha=.20-.011*k;const sc=1+k*.012,cx=HERO.x,cy=HERO.y+120;
+  au.translate(cx,cy-k*6);au.scale(sc,sc);au.translate(-cx,-cy);au.drawImage(off,0,0,W,H);au.restore()}
+ au.restore();
+ // brilho central
+ const r=au.createRadialGradient(HERO.x,HERO.y+120,20,HERO.x,HERO.y+120,330);r.addColorStop(0,'rgba(90,200,255,.35)');r.addColorStop(1,'rgba(40,120,255,0)');au.fillStyle=r;au.fillRect(0,0,W,H);
+ // linguas de chakra subindo (chamas)
+ for(let i=0;i<26;i++){const a=-Math.PI/2+(rnd()-.5)*2.4,d=150+rnd()*60,x0=HERO.x+Math.cos(a)*d*.9,y0=HERO.y+150+Math.sin(a)*d*.6;const L=60+rnd()*90;
+  const gr=au.createLinearGradient(x0,y0,x0,y0-L);gr.addColorStop(0,'rgba(120,220,255,.5)');gr.addColorStop(1,'rgba(120,220,255,0)');au.strokeStyle=gr;au.lineWidth=4+rnd()*6;au.lineCap='round';
+  au.beginPath();au.moveTo(x0,y0);au.quadraticCurveTo(x0+(rnd()-.5)*40,y0-L*.5,x0+(rnd()-.5)*30,y0-L);au.stroke()}
+}
+// ---------------- efeitos na frente ----------------
+const fx=ctxOf('fx');
+function front(){
+ // espiral de chakra em volta das maos do selo
+ const hx=HERO.x+4,hy=720-(720-542)*HS;fx.save();fx.globalCompositeOperation='lighter';
+ for(let j=0;j<3;j++){fx.save();fx.translate(hx,hy);fx.rotate(-.35+j*.12);fx.scale(1,.32);fx.strokeStyle=`rgba(150,230,255,${.55-j*.12})`;fx.lineWidth=5-j;fx.shadowColor='#4cf';fx.shadowBlur=14;
+  fx.beginPath();fx.arc(0,0,120+j*28,Math.PI*.05,Math.PI*1.05);fx.stroke();fx.restore()}
+ const b=fx.createRadialGradient(hx,hy-6,4,hx,hy-6,90);b.addColorStop(0,'rgba(230,250,255,.75)');b.addColorStop(.35,'rgba(110,210,255,.35)');b.addColorStop(1,'rgba(60,150,255,0)');fx.fillStyle=b;fx.fillRect(hx-100,hy-100,200,200);
+ // particulas subindo
+ for(let i=0;i<70;i++){const x=HERO.x+(rnd()-.5)*420,y=HERO.y+(rnd()*.9-.1)*430,r=1+rnd()*2.6;fx.fillStyle=`rgba(170,235,255,${.35+rnd()*.5})`;fx.shadowColor='#5cf';fx.shadowBlur=8;fx.beginPath();fx.arc(x,y,r,0,7);fx.fill()}
+ fx.restore();
+ // folhas caindo
+ for(let i=0;i<14;i++){const x=rnd()*W,y=rnd()*H;if(x>560&&x<1010&&y<480)continue;leaf(fx,x,y,7+rnd()*7,rnd()*6.3,['#3d9a46','#2f7d39','#7bc24f'][i%3])}
+ // shurikens e kunais voando (com rastro)
+ const shur=(x,y,s,a,trail)=>{fx.save();for(let k=trail;k>=0;k--){fx.save();fx.globalAlpha=k?.12:1;fx.translate(x+k*s*.9,y-k*s*.25);fx.rotate(a+k*.4);
+   fx.fillStyle='#c9d1df';fx.strokeStyle='#1a1530';fx.lineWidth=s*.12;fx.beginPath();for(let i=0;i<4;i++){const b=i*Math.PI/2;fx.lineTo(Math.cos(b)*s,Math.sin(b)*s);fx.lineTo(Math.cos(b+Math.PI/4)*s*.28,Math.sin(b+Math.PI/4)*s*.28)}fx.closePath();fx.fill();fx.stroke();
+   fx.fillStyle='#1a1530';fx.beginPath();fx.arc(0,0,s*.14,0,7);fx.fill();fx.restore()}fx.restore()};
+ const kunai=(x,y,s,a)=>{fx.save();fx.translate(x,y);fx.rotate(a);
+  fx.strokeStyle='rgba(255,255,255,.35)';fx.lineWidth=2;for(let i=0;i<3;i++){fx.beginPath();fx.moveTo(-s*1.2,-4+i*4);fx.lineTo(-s*3.6,-4+i*4);fx.stroke()}
+  fx.fillStyle='#d5dbe6';fx.strokeStyle='#1a1530';fx.lineWidth=s*.08;fx.beginPath();fx.moveTo(s,0);fx.lineTo(0,-s*.22);fx.lineTo(-s*.1,0);fx.lineTo(0,s*.22);fx.closePath();fx.fill();fx.stroke();
+  fx.fillStyle='#3a2a40';fx.fillRect(-s*.75,-s*.07,s*.66,s*.14);fx.strokeStyle='#1a1530';fx.strokeRect(-s*.75,-s*.07,s*.66,s*.14);fx.beginPath();fx.arc(-s*.9,0,s*.15,0,7);fx.stroke();fx.restore()};
+ shur(1210,560,26,.3,5);shur(560,620,20,.9,4);shur(980,120,16,.2,3);kunai(1060,470,46,-.35);kunai(80,600,40,.25);
+}
+// ---------------- texto ----------------
+// linhas com tamanho maximo; cada uma encolhe sozinha se passar da largura livre (o rosto do heroi comeca em x~630)
+const LINES=[
+ {t:'E SE VOCÊ PUDESSE USAR',y:104,fs:40,kind:'w',sw:11,ls:0},
+ {t:'OS CLONES',y:204,fs:104,kind:'g',sw:24,ls:-3},
+ {t:'DAS SOMBRAS',y:280,fs:70,kind:'g',sw:19,ls:-2},
+ {t:'NA VIDA REAL?',y:362,fs:58,kind:'w',sw:14,ls:-1,brush:1}];
+const X0=34,MAXW=548;
+function texto(){const s=document.getElementById('txt');
+ let h=`<defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff36b"/><stop offset=".5" stop-color="#ffb21a"/><stop offset="1" stop-color="#ff5200"/></linearGradient></defs>
+ <g id="tb" transform="rotate(-4 300 250)" font-family="P" font-weight="900">`;
+ LINES.forEach((L,i)=>{if(L.brush)h+=`<path id="br${i}" fill="#8e0f1e" opacity=".94"/>`;h+=`<g id="ln${i}" letter-spacing="${L.ls}"></g>`});
+ s.innerHTML=h+'</g>';
+ LINES.forEach((L,i)=>{const g=document.getElementById('ln'+i);
+  // mede no tamanho pedido e encolhe se nao couber
+  g.innerHTML=`<text id="m${i}" x="${X0}" y="${L.y}" font-size="${L.fs}">${L.t}</text>`;const w=document.getElementById('m'+i).getComputedTextLength();
+  const fs=Math.min(L.fs,L.fs*MAXW/w),sw=L.sw*fs/L.fs,ww=w*fs/L.fs;
+  const fill=L.kind=='g'?'url(#tg)':'#ffffff';
+  g.innerHTML=`<text x="${X0+5}" y="${L.y+6}" font-size="${fs}" fill="#1b1036" stroke="#1b1036" stroke-width="${sw}" stroke-linejoin="round">${L.t}</text>
+   <text x="${X0}" y="${L.y}" font-size="${fs}" fill="none" stroke="#1b1036" stroke-width="${sw}" stroke-linejoin="round">${L.t}</text>
+   ${L.kind=='g'?`<text x="${X0}" y="${L.y}" font-size="${fs}" fill="none" stroke="#ff2a1a" stroke-width="${sw*.36}" stroke-linejoin="round">${L.t}</text>`:''}
+   <text x="${X0}" y="${L.y}" font-size="${fs}" fill="${fill}">${L.t}</text>`;
+  if(L.brush)document.getElementById('br'+i).setAttribute('d',brush(X0-22,L.y-fs*.86,ww+52,fs*1.12));
+ })}
+function stroked(t,x,y,fs,col,sw){return `<text x="${x+4}" y="${y+5}" font-size="${fs}" fill="#1b1036" stroke="#1b1036" stroke-width="${sw}" stroke-linejoin="round">${t}</text>
+ <text x="${x}" y="${y}" font-size="${fs}" fill="none" stroke="#1b1036" stroke-width="${sw}" stroke-linejoin="round">${t}</text><text x="${x}" y="${y}" font-size="${fs}" fill="${col}">${t}</text>`}
+function brush(x,y,w,h){ // contorno irregular de pincelada
+ let d='';const n=26;for(let i=0;i<=n;i++){const t=i/n,xx=x+t*w,yy=y+(rnd()-.5)*8+Math.sin(t*3)*4;d+=(i?'L':'M')+xx.toFixed(1)+' '+yy.toFixed(1)}
+ d+=`L${x+w+18} ${y+h*.4}L${x+w-6} ${y+h*.75}`;for(let i=n;i>=0;i--){const t=i/n,xx=x+t*w*(.96+.04*t),yy=y+h+(rnd()-.5)*12-t*10;d+='L'+xx.toFixed(1)+' '+yy.toFixed(1)}
+ return d+`L${x-14} ${y+h*.45}Z`}
+// ---------------- vinheta ----------------
+{const v=ctxOf('vig');const r=v.createRadialGradient(W*.55,H*.45,H*.35,W*.55,H*.45,W*.78);r.addColorStop(0,'rgba(10,0,25,0)');r.addColorStop(1,'rgba(10,0,25,.55)');v.fillStyle=r;v.fillRect(0,0,W,H)}
+const load=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src});
+const place=(id,img,cx,cy,sc,tx,ty)=>{const c=ctxOf(id);c.save();c.translate(tx,ty);c.scale(sc,sc);c.translate(-cx,-cy);c.drawImage(img,0,0,W,H);c.restore()};
+Promise.all(['hero.png','clones.png','clone3.png','sil.png'].map(load)).then(([h,cl,c3,si])=>{
+ place('hero',h,787,720,HS,787,720);
+ place('clones',cl,0,0,1,0,0);
+ place('clones',c3,612,464,.8,170,566);
+ place('sil',si,719,331,.5,1100,224);
+ aura();front();texto();if(BAND)band();document.title='pronto'});
+// bandana ninja na testa (placa de metal com uma folha simples; teste)
+function band(){const cx=HERO.x+2,r=HERO.r,y0=HERO.y-.56*r;const L=cx-1.0*r,R=cx+1.0*r;
+ const top=`M${L} ${y0+.12*r} Q${cx} ${y0-.13*r} ${R} ${y0+.12*r}`,bot=`L${R} ${y0+.31*r} Q${cx} ${y0+.06*r} ${L} ${y0+.31*r} Z`;
+ const pw=.74*r,ph=.27*r,px=cx-pw/2,py=y0-.1*r;
+ document.getElementById('band').innerHTML=`<defs><linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#d6dbe6"/><stop offset="1" stop-color="#8d96aa"/></linearGradient></defs>
+ <path d="M${R-6} ${y0+.16*r} q${.5*r} ${-.05*r} ${.75*r} ${.16*r} q${-.3*r} ${.02*r} ${-.42*r} ${.1*r} Z" fill="#262a55" stroke="#120c26" stroke-width="3"/>
+ <path d="M${R-6} ${y0+.22*r} q${.42*r} ${.12*r} ${.6*r} ${.4*r} q${-.25*r} ${-.12*r} ${-.42*r} ${-.12*r} Z" fill="#262a55" stroke="#120c26" stroke-width="3"/>
+ <path d="${top} ${bot}" fill="#262a55" stroke="#120c26" stroke-width="3.5" stroke-linejoin="round"/>
+ <rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="${.05*r}" fill="url(#mt)" stroke="#120c26" stroke-width="3.5"/>
+ ${[[.07,.18],[.93,.18],[.07,.82],[.93,.82]].map(([a,b])=>`<circle cx="${px+a*pw}" cy="${py+b*ph}" r="${.018*r}" fill="#6b7387"/>`).join('')}
+ <g transform="translate(${cx} ${py+ph/2}) rotate(-30)" fill="none" stroke="#4a5266" stroke-width="3" stroke-linecap="round">
+  <path d="M0 ${-.1*r} Q${.075*r} 0 0 ${.1*r} Q${-.075*r} 0 0 ${-.1*r} Z"/><path d="M0 ${-.07*r} L0 ${.13*r}"/></g>`}
+</script></body></html>
