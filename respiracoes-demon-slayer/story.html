@@ -535,7 +535,9 @@ const CAPG=(()=>{const G=[];PWD.forEach((ws,i)=>{let cur=[];ws.forEach((w,j)=>{c
 const CAPS=(y=1390,o={})=>{const g=CAPG.find(c=>GT>=c.t0-.04&&GT<c.t1e);if(!g)return'';const sz=o.sz||66;const txt=g.w.map(w=>w[0].replace(/\.\.\.|…/g,'…').toUpperCase());
  const ws=txt.map(s=>twidth(s,sz)+s.length*1),sp=sz*.42,tot=ws.reduce((a,b)=>a+b,0)+sp*(ws.length-1);let x=CX-tot/2;const k=ob(GT,g.t0-.04,.18);let s='';
  txt.forEach((w,j)=>{const on=GT>=g.w[j][1]-.03,cur=on&&(j==txt.length-1||GT<g.w[j+1][1]-.03);const col=cur?(o.hi||'#ffd23f'):on?'#ffffff':'rgba(255,255,255,.9)';
-  s+=`<text x="${R2(x)}" y="${R2(y)}" font-size="${sz}" font-family="Poppins" font-weight="900" fill="${col}" stroke="#120a14" stroke-width="${R2(sz*.2)}" paint-order="stroke" stroke-linejoin="round" letter-spacing="1"${cur?` transform="translate(${R2(x+ws[j]/2)} ${R2(y-sz*.35)}) scale(1.08) translate(${R2(-x-ws[j]/2)} ${R2(-y+sz*.35)})"`:''}>${w}</text>`;x+=ws[j]+sp});
+  // a palavra falada cresce 8%, mas nunca a ponto de encostar nas vizinhas (palavras longas crescem menos)
+  const sc=Math.min(1.08,1+2*(sp-8)/ws[j]);
+  s+=`<text x="${R2(x)}" y="${R2(y)}" font-size="${sz}" font-family="Poppins" font-weight="900" fill="${col}" stroke="#120a14" stroke-width="${R2(sz*.2)}" paint-order="stroke" stroke-linejoin="round" letter-spacing="1"${cur?` transform="translate(${R2(x+ws[j]/2)} ${R2(y-sz*.35)}) scale(${R2(sc,3)}) translate(${R2(-x-ws[j]/2)} ${R2(-y+sz*.35)})"`:''}>${w}</text>`;x+=ws[j]+sp});
  const fit=Math.min(1,960/tot);return`<g opacity="${R2(cl(k)*(o.op??1),3)}" transform="translate(${CX} ${y}) scale(${R2((.85+.15*k)*fit,3)}) translate(${-CX} ${-y})">${s}</g>`};
 // ---------- RENDER DE UM QUADRO ----------
 const setOp=(id,a)=>{const e=$(id);e.style.display=a<=.002?'none':'block';e.style.opacity=R2(Math.min(1,a),3)};
@@ -1776,16 +1778,22 @@ function draw(q,pose,ex={}){const K0=kOf(pose,DS0,0),G0=sub(K0,vsc(DS0,13));
  if(q<.72){const k=ez((q-.64)/.08),pull=lp(14,34,k),G=vlp(GX,[96,250,118],k),D=lineD(pose,G,pull,Dx);    // saya-biki: a ponta sai
   return{spec:{G,D,two:false,leftT:vadd(kOf(pose,Dx,pull),[4,6,8]),sheath:k<.7?1:0,hintR:[75,40,40,20],hintL:[25,25,75,30],...ex},saya:{D:Dx,pull,front:1}}}
  // corte horizontal: a lamina varre de tras/esquerda, pela frente, ate a direita; a bainha volta ao lugar
- const k=ez((q-.72)/.28),a0=Math.atan2(Dx[0],Dx[2]),a=lp(a0,.55,k),y=lp(Dx[1],.04,k),c=Math.sqrt(1-y*y);
- return{spec:{G:vlp([96,250,118],[28,246,124],k),D:[Math.sin(a)*c,y,Math.cos(a)*c],E:[0,-1,0],two:false,left:[lp(30,10,k),lp(25,15,k),lp(70,25,k),0],hintR:[85,40,20,10],...ex},saya:{D:norm(vlp(Dx,DS0,k)),pull:lp(34,0,k),front:k<.5?1:0}}}
-// noto: q 0..1 -> chiburi, dorso da lamina sobre a mao esquerda, desliza, entra na bainha (clique em q=1)
-function noto(q,pose,ex={}){const K0=kOf(pose,DS0,0),Dn=lineD(pose,GX,10,DS0);
- if(q<.2){const k=q/.2,s=k<.55?ez(k/.55):1;const G=vlp([24,230,118],[74,196,108],s),D=norm(vlp([.15,.45,.88],[.5,-.55,.67],s));   // chiburi: sobe a direita e estala para baixo
-  return{spec:{G,D,two:false,leftT:vadd(K0,[4,6,8]),hintR:[60,40,20,10],hintL:[25,25,75,30],...ex},saya:{D:DS0}}}
- if(q<.64){const k=ez((q-.2)/.44),Ds=norm(vlp(DS0,Dn,ez(cl((q-.3)/.3)))),pull=lp(0,10,k),G=vlp([74,196,108],GX,k),D=lineD(pose,G,pull,Ds);  // o dorso desliza na mao esquerda
-  return{spec:{G,D,two:false,leftT:vadd(kOf(pose,Ds,pull),[4,6,8]),hintR:[70,40,40,20],hintL:[25,25,75,30],...ex},saya:{D:Ds,pull}}}
- const k=ez((q-.64)/.36),pull=lp(10,0,k),Kk=kOf(pose,Dn,pull),G=vadd(Kk,vsc(Dn,-lp(Math.hypot(...sub(Kk,GX)),13,k)));   // a lamina entra devagar
- return{spec:{G,D:Dn,two:false,leftT:vadd(Kk,[4,6,8]),sheath:1,hintR:[55,30,60,30],hintL:[25,25,75,30],...ex},saya:{D:Dn,pull,front:1}}}
+ // a mao esquerda continua na boca da bainha (saya-biki) e volta com ela para a cintura
+ const k=ez((q-.72)/.28),a0=Math.atan2(Dx[0],Dx[2]),a=lp(a0,.55,k),y=lp(Dx[1],.04,k),c=Math.sqrt(1-y*y),Ds=norm(vlp(Dx,DS0,k)),pull=lp(34,0,k);
+ return{spec:{G:vlp([96,250,118],[28,246,124],k),D:[Math.sin(a)*c,y,Math.cos(a)*c],E:[0,-1,0],two:false,leftT:vadd(kOf(pose,Ds,pull),[4,6,8]),hintR:[85,40,20,10],hintL:[25,25,75,30],...ex},saya:{D:Ds,pull,front:k<.5?1:0}}}
+// noto (como no iaido): q 0..1 -> chiburi (sacudida para a direita) -> a lamina vem ate a mao esquerda na boca da bainha
+//  (apontando para a esquerda) -> o dorso desliza pela mao enquanto a direita vai para a frente/direita e a bainha gira
+//  para receber a ponta -> a lamina entra devagar ate o clique (q=1). Sem saltos entre as fases.
+function noto(q,pose,ex={}){const K0=kOf(pose,DS0,0),PE=25,Dn=lineD(pose,GX,PE,DS0),hL=[25,25,75,30];
+ const Dc=norm([.5,-.55,.67]),Gc=[74,196,108],D0=norm([-1,-.08,-.1]),Gs=sub(K0,vsc(D0,24));
+ if(q<.16){const k=q/.16,s=k<.6?ez(k/.6):1;const G=vlp([24,230,118],Gc,s),D=norm(vlp([.15,.45,.88],Dc,s));   // chiburi: estala para baixo, a direita
+  return{spec:{G,D,two:false,leftT:vadd(K0,[4,6,8]),hintR:[60,40,20,10],hintL:hL,...ex},saya:{D:DS0}}}
+ if(q<.36){const k=ez((q-.16)/.2),ac=Math.atan2(Dc[0],Dc[2]),as=Math.atan2(D0[0],D0[2]),a=lp(ac,as,k),y=lp(Dc[1],D0[1],k),c=Math.sqrt(1-y*y);   // a ponta passa pela frente e o dorso pousa na mao esquerda
+  return{spec:{G:vlp(Gc,Gs,k),D:[Math.sin(a)*c,y,Math.cos(a)*c],two:false,leftT:vadd(K0,[4,6,8]),hintR:[60,40,20,10].map((v,i)=>lp(v,[40,30,70,20][i],k)),hintL:hL,...ex},saya:{D:DS0}}}
+ if(q<.72){const k=ez((q-.36)/.36),Ds=norm(vlp(DS0,Dn,ez(cl((q-.46)/.26)))),pull=lp(0,PE,k),G=vlp(Gs,GX,k),K=kOf(pose,Ds,pull);   // o dorso desliza pela mao
+  return{spec:{G,D:norm(sub(K,G)),two:false,leftT:vadd(K,[4,6,8]),hintR:[40,30,70,20].map((v,i)=>lp(v,[55,30,60,30][i],k)),hintL:hL,...ex},saya:{D:Ds,pull}}}
+ const k=ez((q-.72)/.28),pull=lp(PE,0,k),Kk=kOf(pose,Dn,pull),G=sub(Kk,vsc(Dn,lp(Math.hypot(...sub(kOf(pose,Dn,PE),GX)),13,k)));   // a lamina entra devagar; a bainha vem ao encontro
+ return{spec:{G,D:Dn,two:false,leftT:vadd(Kk,[4,6,8]),sheath:1,hintR:[55,30,60,30],hintL:hL,...ex},saya:{D:Dn,pull,front:1}}}
 return{K,get,mix,spec,cut,body,step,draw,noto}})();
 
 // =====================================================================
@@ -1849,7 +1857,9 @@ shot(T(0,'para',0)-.05,(t,u)=>{// a pedra: linha de corte "ao meio"
 shot(T(0,'com',0)-.1,(t,u)=>{// saca a katana (nukitsuke): a mao esquerda segura a bainha, a lamina desliza para fora e varre na horizontal; guarda apontando para a pedra
  const c=CAMS([PA[0]-2.9,1.22,PA[2]+.3],[PA[0]-.1,1.14,PA[2]-.25],.72);const t0=T(0,'com',0)-.05,q=cl((GT-t0)/.5),j=ez((GT-t0-.5)/.35);
  const pose=KAMAE(GT);const r=KEN.draw(q,pose);let sw=r.spec;
- if(j>0){const ch=KEN.spec('chudan',pose);sw={...ch,G:vlp(r.spec.G,ch.G,j),D:norm(vlp(r.spec.D,ch.D,j)),E:undefined,two:j>.5,left:r.spec.left}}
+ // depois do corte a mao esquerda sai da bainha e desliza ate o cabo (sem saltos): as duas maos fecham a guarda
+ if(j>0){const ch=KEN.spec('chudan',pose),e=ez(j),G=vlp(r.spec.G,ch.G,e),D=norm(vlp(r.spec.D,ch.D,e));
+  sw={...ch,G,D,E:undefined,two:j>=1,leftT:vlp(r.spec.leftT,sub(G,vsc(D,40)),e),hintR:r.spec.hintR.map((v,i)=>lp(v,ch.hintR[i],e)),hintL:r.spec.hintL.map((v,i)=>lp(v,ch.hintL[i],e))}}
  put('CIB',PA[0],0,PA[2],{pose,sword:sw,saya:r.saya,m:'focus',yaw:yawW(toRock(PA),PA,c.eye),nomot:1});
  CLR(c,{tod:'dia',wind:.4});
  const h=CHS.CIB.hd,gl=q>.6&&q<.82?Math.sin(Math.PI*(q-.6)/.22):0;FX.flare=[[h?h[0]-h[2]*1.4:CX,h?h[1]+h[2]*2.6:980,gl,'200,230,255']];
@@ -1866,7 +1876,7 @@ shot(ps(1)-.02,(t,u)=>{const tA=ps(1),tB=ps(3);const P=PANT(GT,T(1,'respirar',0)
  CLR(c,{tod:'dia',wind:.4,dof:1});
  fw(PUFF(1,GT,P.ph,cl(P.k*3)));
  const rate=Math.round(lp(14,62,P.k));ui(UI.breathWave(80,250,560,110,P.ph,lp(1,4.2,P.k),'RESPIRAÇÕES/MIN',String(rate),cl((GT-T(1,'respirar',0))/.3),P.k>.6?'#ff7a5a':'#7fe3ff'));
- ui(UI.bar(80,1230,560,ez(fz)*.95+.05*sn(GT*30)*fz,'FORÇA?','#ffd23f',fz));},{lit:'dia',tin:'wr'});
+ ui(UI.bar(80,430,320,ez(fz)*.95+.05*sn(GT*30)*fz,'FORÇA?','#ffd23f',fz));},{lit:'dia',tin:'wr'});
 shot(ps(2)-.05,(t,u)=>{// tontura: olhos em espiral, cabeca balanca, mundo gira, visao dupla
  const P=PANT(GT,T(1,'respirar',0),ps(3),.7,3.6),dz=cl((GT-T(2,'tontura',0)+.35)/.5);const br=4+3.5*P.s;
  const c=CAMS([3.3,1.42,4.55],[2.28,1.38,2.9],.55,dz*6*sn(GT*2.2));
@@ -1968,9 +1978,9 @@ shot(ps(21)-.08,(t,u)=>{const t0=ps(21)-.08,q=cl((GT-t0)/1.9);const ty=lp(2.75,.
 // K8: "E entao..." de costas para a pedra, guarda a katana devagar (silencio) -> clique
 shot(ps(22)-.1,(t,u)=>{const t0=ps(22)-.1,tn=ps(23)-.4,q=cl((GT-t0)/(tn-t0));const c=CAMS([PK[0]+.9,1.25,PK[2]+3.3],[PK[0],1.3,PK[2]-1],.62);
  const pose={...KAMAE(GT),lean:1},r=KEN.noto(q,pose,{heat:.3*(1-q)}),done=q>=1;
- put('CIB',PK[0],0,PK[2],{pose,sword:done?null:r.spec,saya:done?{sheathed:1,D:r.saya.D}:r.saya,m:'closedF',yaw:yawW(toRock(PK)+Math.PI,PK,c.eye),nomot:1});
+ put('CIB',PK[0],0,PK[2],{pose,sword:r.spec,saya:r.saya,m:'closedF',yaw:yawW(toRock(PK)+Math.PI,PK,c.eye),nomot:1});
  CLR(c,{tod:'noite',wind:.2,pl:PLF(.15,GT),rock:{crack:1.25,cw:.06,cx:0,cy:2.9,glow:1.2,burn:.8,burnR:6},dof:1.2,extra:s=>GL3.parts(FOGO.embers(GT,PK,3,30,.4,{h:3}))});
- FX.lbox=.5;FX.vig=.6;FX.lite={...LIT.noite,rim:[255,170,90]}},{lit:'noite',tin:'dip',tind:.2});
+ FX.lbox=.5;FX.vig=.6;FX.lite={...LIT.noite,rim:[255,170,90]};FX.capy=1700},{lit:'noite',tin:'dip',tind:.2});
 // K9: CRAAAACK! a pedra se parte: metades se afastam, fragmentos, poeira, onda de choque, clarao
 shot(ps(23)-.06,(t,u)=>{const t0=ps(23)-.03,q=GT-t0,k=ez(cl(q/1.6));const c=CAMS([-1.9+q*.25,.9,8.6-q*.4],[0,1.5,0],.86,4*Math.exp(-q*3)*sn(q*50));
  put('CIB',PK[0],0,PK[2],{pose:{...STANCE.idle(GT,1),lean:1},saya:{sheathed:1},m:'smirk',yaw:yawW(toRock(PK)+Math.PI,PK,c.eye),nomot:1});

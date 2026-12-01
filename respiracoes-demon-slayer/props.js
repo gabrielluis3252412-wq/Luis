@@ -150,14 +150,20 @@ function draw(q,pose,ex={}){const K0=kOf(pose,DS0,0),G0=sub(K0,vsc(DS0,13));
  if(q<.72){const k=ez((q-.64)/.08),pull=lp(14,34,k),G=vlp(GX,[96,250,118],k),D=lineD(pose,G,pull,Dx);    // saya-biki: a ponta sai
   return{spec:{G,D,two:false,leftT:vadd(kOf(pose,Dx,pull),[4,6,8]),sheath:k<.7?1:0,hintR:[75,40,40,20],hintL:[25,25,75,30],...ex},saya:{D:Dx,pull,front:1}}}
  // corte horizontal: a lamina varre de tras/esquerda, pela frente, ate a direita; a bainha volta ao lugar
- const k=ez((q-.72)/.28),a0=Math.atan2(Dx[0],Dx[2]),a=lp(a0,.55,k),y=lp(Dx[1],.04,k),c=Math.sqrt(1-y*y);
- return{spec:{G:vlp([96,250,118],[28,246,124],k),D:[Math.sin(a)*c,y,Math.cos(a)*c],E:[0,-1,0],two:false,left:[lp(30,10,k),lp(25,15,k),lp(70,25,k),0],hintR:[85,40,20,10],...ex},saya:{D:norm(vlp(Dx,DS0,k)),pull:lp(34,0,k),front:k<.5?1:0}}}
-// noto: q 0..1 -> chiburi, dorso da lamina sobre a mao esquerda, desliza, entra na bainha (clique em q=1)
-function noto(q,pose,ex={}){const K0=kOf(pose,DS0,0),Dn=lineD(pose,GX,10,DS0);
- if(q<.2){const k=q/.2,s=k<.55?ez(k/.55):1;const G=vlp([24,230,118],[74,196,108],s),D=norm(vlp([.15,.45,.88],[.5,-.55,.67],s));   // chiburi: sobe a direita e estala para baixo
-  return{spec:{G,D,two:false,leftT:vadd(K0,[4,6,8]),hintR:[60,40,20,10],hintL:[25,25,75,30],...ex},saya:{D:DS0}}}
- if(q<.64){const k=ez((q-.2)/.44),Ds=norm(vlp(DS0,Dn,ez(cl((q-.3)/.3)))),pull=lp(0,10,k),G=vlp([74,196,108],GX,k),D=lineD(pose,G,pull,Ds);  // o dorso desliza na mao esquerda
-  return{spec:{G,D,two:false,leftT:vadd(kOf(pose,Ds,pull),[4,6,8]),hintR:[70,40,40,20],hintL:[25,25,75,30],...ex},saya:{D:Ds,pull}}}
- const k=ez((q-.64)/.36),pull=lp(10,0,k),Kk=kOf(pose,Dn,pull),G=vadd(Kk,vsc(Dn,-lp(Math.hypot(...sub(Kk,GX)),13,k)));   // a lamina entra devagar
- return{spec:{G,D:Dn,two:false,leftT:vadd(Kk,[4,6,8]),sheath:1,hintR:[55,30,60,30],hintL:[25,25,75,30],...ex},saya:{D:Dn,pull,front:1}}}
+ // a mao esquerda continua na boca da bainha (saya-biki) e volta com ela para a cintura
+ const k=ez((q-.72)/.28),a0=Math.atan2(Dx[0],Dx[2]),a=lp(a0,.55,k),y=lp(Dx[1],.04,k),c=Math.sqrt(1-y*y),Ds=norm(vlp(Dx,DS0,k)),pull=lp(34,0,k);
+ return{spec:{G:vlp([96,250,118],[28,246,124],k),D:[Math.sin(a)*c,y,Math.cos(a)*c],E:[0,-1,0],two:false,leftT:vadd(kOf(pose,Ds,pull),[4,6,8]),hintR:[85,40,20,10],hintL:[25,25,75,30],...ex},saya:{D:Ds,pull,front:k<.5?1:0}}}
+// noto (como no iaido): q 0..1 -> chiburi (sacudida para a direita) -> a lamina vem ate a mao esquerda na boca da bainha
+//  (apontando para a esquerda) -> o dorso desliza pela mao enquanto a direita vai para a frente/direita e a bainha gira
+//  para receber a ponta -> a lamina entra devagar ate o clique (q=1). Sem saltos entre as fases.
+function noto(q,pose,ex={}){const K0=kOf(pose,DS0,0),PE=25,Dn=lineD(pose,GX,PE,DS0),hL=[25,25,75,30];
+ const Dc=norm([.5,-.55,.67]),Gc=[74,196,108],D0=norm([-1,-.08,-.1]),Gs=sub(K0,vsc(D0,24));
+ if(q<.16){const k=q/.16,s=k<.6?ez(k/.6):1;const G=vlp([24,230,118],Gc,s),D=norm(vlp([.15,.45,.88],Dc,s));   // chiburi: estala para baixo, a direita
+  return{spec:{G,D,two:false,leftT:vadd(K0,[4,6,8]),hintR:[60,40,20,10],hintL:hL,...ex},saya:{D:DS0}}}
+ if(q<.36){const k=ez((q-.16)/.2),ac=Math.atan2(Dc[0],Dc[2]),as=Math.atan2(D0[0],D0[2]),a=lp(ac,as,k),y=lp(Dc[1],D0[1],k),c=Math.sqrt(1-y*y);   // a ponta passa pela frente e o dorso pousa na mao esquerda
+  return{spec:{G:vlp(Gc,Gs,k),D:[Math.sin(a)*c,y,Math.cos(a)*c],two:false,leftT:vadd(K0,[4,6,8]),hintR:[60,40,20,10].map((v,i)=>lp(v,[40,30,70,20][i],k)),hintL:hL,...ex},saya:{D:DS0}}}
+ if(q<.72){const k=ez((q-.36)/.36),Ds=norm(vlp(DS0,Dn,ez(cl((q-.46)/.26)))),pull=lp(0,PE,k),G=vlp(Gs,GX,k),K=kOf(pose,Ds,pull);   // o dorso desliza pela mao
+  return{spec:{G,D:norm(sub(K,G)),two:false,leftT:vadd(K,[4,6,8]),hintR:[40,30,70,20].map((v,i)=>lp(v,[55,30,60,30][i],k)),hintL:hL,...ex},saya:{D:Ds,pull}}}
+ const k=ez((q-.72)/.28),pull=lp(PE,0,k),Kk=kOf(pose,Dn,pull),G=sub(Kk,vsc(Dn,lp(Math.hypot(...sub(kOf(pose,Dn,PE),GX)),13,k)));   // a lamina entra devagar; a bainha vem ao encontro
+ return{spec:{G,D:Dn,two:false,leftT:vadd(Kk,[4,6,8]),sheath:1,hintR:[55,30,60,30],hintL:hL,...ex},saya:{D:Dn,pull,front:1}}}
 return{K,get,mix,spec,cut,body,step,draw,noto}})();

@@ -59,7 +59,9 @@ shot(T(0,'para',0)-.05,(t,u)=>{// a pedra: linha de corte "ao meio"
 shot(T(0,'com',0)-.1,(t,u)=>{// saca a katana (nukitsuke): a mao esquerda segura a bainha, a lamina desliza para fora e varre na horizontal; guarda apontando para a pedra
  const c=CAMS([PA[0]-2.9,1.22,PA[2]+.3],[PA[0]-.1,1.14,PA[2]-.25],.72);const t0=T(0,'com',0)-.05,q=cl((GT-t0)/.5),j=ez((GT-t0-.5)/.35);
  const pose=KAMAE(GT);const r=KEN.draw(q,pose);let sw=r.spec;
- if(j>0){const ch=KEN.spec('chudan',pose);sw={...ch,G:vlp(r.spec.G,ch.G,j),D:norm(vlp(r.spec.D,ch.D,j)),E:undefined,two:j>.5,left:r.spec.left}}
+ // depois do corte a mao esquerda sai da bainha e desliza ate o cabo (sem saltos): as duas maos fecham a guarda
+ if(j>0){const ch=KEN.spec('chudan',pose),e=ez(j),G=vlp(r.spec.G,ch.G,e),D=norm(vlp(r.spec.D,ch.D,e));
+  sw={...ch,G,D,E:undefined,two:j>=1,leftT:vlp(r.spec.leftT,sub(G,vsc(D,40)),e),hintR:r.spec.hintR.map((v,i)=>lp(v,ch.hintR[i],e)),hintL:r.spec.hintL.map((v,i)=>lp(v,ch.hintL[i],e))}}
  put('CIB',PA[0],0,PA[2],{pose,sword:sw,saya:r.saya,m:'focus',yaw:yawW(toRock(PA),PA,c.eye),nomot:1});
  CLR(c,{tod:'dia',wind:.4});
  const h=CHS.CIB.hd,gl=q>.6&&q<.82?Math.sin(Math.PI*(q-.6)/.22):0;FX.flare=[[h?h[0]-h[2]*1.4:CX,h?h[1]+h[2]*2.6:980,gl,'200,230,255']];
@@ -76,7 +78,7 @@ shot(ps(1)-.02,(t,u)=>{const tA=ps(1),tB=ps(3);const P=PANT(GT,T(1,'respirar',0)
  CLR(c,{tod:'dia',wind:.4,dof:1});
  fw(PUFF(1,GT,P.ph,cl(P.k*3)));
  const rate=Math.round(lp(14,62,P.k));ui(UI.breathWave(80,250,560,110,P.ph,lp(1,4.2,P.k),'RESPIRAÇÕES/MIN',String(rate),cl((GT-T(1,'respirar',0))/.3),P.k>.6?'#ff7a5a':'#7fe3ff'));
- ui(UI.bar(80,1230,560,ez(fz)*.95+.05*sn(GT*30)*fz,'FORÇA?','#ffd23f',fz));},{lit:'dia',tin:'wr'});
+ ui(UI.bar(80,430,320,ez(fz)*.95+.05*sn(GT*30)*fz,'FORÇA?','#ffd23f',fz));},{lit:'dia',tin:'wr'});
 shot(ps(2)-.05,(t,u)=>{// tontura: olhos em espiral, cabeca balanca, mundo gira, visao dupla
  const P=PANT(GT,T(1,'respirar',0),ps(3),.7,3.6),dz=cl((GT-T(2,'tontura',0)+.35)/.5);const br=4+3.5*P.s;
  const c=CAMS([3.3,1.42,4.55],[2.28,1.38,2.9],.55,dz*6*sn(GT*2.2));
@@ -178,9 +180,9 @@ shot(ps(21)-.08,(t,u)=>{const t0=ps(21)-.08,q=cl((GT-t0)/1.9);const ty=lp(2.75,.
 // K8: "E entao..." de costas para a pedra, guarda a katana devagar (silencio) -> clique
 shot(ps(22)-.1,(t,u)=>{const t0=ps(22)-.1,tn=ps(23)-.4,q=cl((GT-t0)/(tn-t0));const c=CAMS([PK[0]+.9,1.25,PK[2]+3.3],[PK[0],1.3,PK[2]-1],.62);
  const pose={...KAMAE(GT),lean:1},r=KEN.noto(q,pose,{heat:.3*(1-q)}),done=q>=1;
- put('CIB',PK[0],0,PK[2],{pose,sword:done?null:r.spec,saya:done?{sheathed:1,D:r.saya.D}:r.saya,m:'closedF',yaw:yawW(toRock(PK)+Math.PI,PK,c.eye),nomot:1});
+ put('CIB',PK[0],0,PK[2],{pose,sword:r.spec,saya:r.saya,m:'closedF',yaw:yawW(toRock(PK)+Math.PI,PK,c.eye),nomot:1});
  CLR(c,{tod:'noite',wind:.2,pl:PLF(.15,GT),rock:{crack:1.25,cw:.06,cx:0,cy:2.9,glow:1.2,burn:.8,burnR:6},dof:1.2,extra:s=>GL3.parts(FOGO.embers(GT,PK,3,30,.4,{h:3}))});
- FX.lbox=.5;FX.vig=.6;FX.lite={...LIT.noite,rim:[255,170,90]}},{lit:'noite',tin:'dip',tind:.2});
+ FX.lbox=.5;FX.vig=.6;FX.lite={...LIT.noite,rim:[255,170,90]};FX.capy=1700},{lit:'noite',tin:'dip',tind:.2});
 // K9: CRAAAACK! a pedra se parte: metades se afastam, fragmentos, poeira, onda de choque, clarao
 shot(ps(23)-.06,(t,u)=>{const t0=ps(23)-.03,q=GT-t0,k=ez(cl(q/1.6));const c=CAMS([-1.9+q*.25,.9,8.6-q*.4],[0,1.5,0],.86,4*Math.exp(-q*3)*sn(q*50));
  put('CIB',PK[0],0,PK[2],{pose:{...STANCE.idle(GT,1),lean:1},saya:{sheathed:1},m:'smirk',yaw:yawW(toRock(PK)+Math.PI,PK,c.eye),nomot:1});

@@ -75,6 +75,30 @@ remonta a narração com as mesmas pausas do vídeo. Depois `python3 audio.py &&
 | E então... / CRAAACK! | de costas, guarda a katana: clique → **a pedra se parte**: metades se afastam, fragmentos com quique, poeira, onda de choque, clarão | clareira |
 | Final | as duas metades no chão · "qual Respiração você tentaria desbloquear?" com Água / Chamas / Trovão / Vento e "comenta aqui!" | clareira |
 
+## Movimentos de espada (como no kendo/kenjutsu)
+Os golpes seguem a mecânica real da espada japonesa (`KEN` em `props.js`); os braços seguem a katana por
+cinemática inversa:
+- **Kamae (chudan):** pé direito à frente, calcanhar esquerdo levantado, tronco reto, mão esquerda a um punho
+  do umbigo e a ponta na altura da garganta do alvo.
+- **Furikaburi:** a espada sobe por cima da cabeça com a lâmina para trás; o peso vai um pouco para trás.
+- **Golpe:** o pé da frente avança e bate (fumikomi), o quadril empurra, os braços estendem; a lâmina começa
+  devagar, acelera, "atrasa" em relação às mãos e estala no fim (te-no-uchi), parando firme com um tranco curto.
+  O tronco fica ereto (não se curva).
+- **Zanshin:** depois do corte a postura e o olhar continuam; no rolo de tinta, a ponta volta devagar para o alvo.
+- **Kesa-giri:** corte diagonal do lado da cabeça até o quadril oposto (bambu e o corte lento da respiração).
+- **Nukitsuke (saque):** a mão esquerda segura a boca da bainha; a lâmina desliza para fora em linha reta enquanto
+  a bainha gira e recua (saya-biki) e, quando a ponta sai, varre na horizontal. A mão esquerda continua na bainha
+  durante o corte e só depois desliza até o cabo (as duas mãos fecham a guarda), sem saltos.
+- **Nōtō (guardar):** chiburi (sacudida para a direita) → a ponta passa pela frente e o dorso da lâmina pousa na
+  mão esquerda, na boca da bainha, apontando para a esquerda → a mão direita vai para a frente/direita e o dorso
+  desliza pela mão até a ponta encontrar a boca, que gira para receber a lâmina → ela entra devagar até o clique
+  (a bainha vem ao encontro). Depois do clique a mão direita fica no cabo (zanshin).
+- Cada fase começa exatamente onde a anterior termina (conferido por quadro: direção da lâmina e posição das mãos
+  sem saltos; os giros mais rápidos são o estalo do chiburi e a varrida do saque, ~15–28° por quadro, de propósito).
+- Na pausa da respiração calma, ele **inspira subindo a espada** e **solta o ar cortando**, como no treino real.
+- Como o boneco tem braços curtos (proporção de desenho), o saque e o nōtō usam o giro da bainha para a lâmina
+  inteira sair/entrar, e nos planos de frente o golpe é visto de lado ou em 3/4 para as mãos não cobrirem o rosto.
+
 ## Como funciona
 - **Motor (`motor.js`)**: personagem 2D articulado (rig, expressões, olhos em espiral e em brasa), câmera 3D,
   transições, legendas (palavra falada em destaque, cabem sempre na largura), luz do personagem por cenário.
