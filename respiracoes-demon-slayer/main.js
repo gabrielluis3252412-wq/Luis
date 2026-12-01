@@ -137,7 +137,7 @@ shot(ps(18)-.05,(t,u)=>{const tg=T(18,'brilhar',0),kg=cl((GT-tg+.2)/2.2),tc=T(18
 shot(T(18,'Chamas',0)+.15,(t,u)=>{const t0=T(18,'Chamas',0)+.15,te=ps(19)-.05,D=te-t0;const q=GT-t0;
  const tOpen=t0+D*.55,tHold=t0+D*.74,tRaise=t0+D*.87;
  const k1=eio(q/(D*.42)),k2=eio((q-D*.4)/(D*.32)),k3=eio((q-D*.87)/(D*.13));
- const an=lp(.9,2.3,k1)+lp(0,2*Math.PI-2.15,k2),R=lp(lp(4.4,6.2,k1),1.6,k2)+2.2*k3,hy=lp(lp(1.4,3.2,Math.sin(Math.PI*cl(k1+k2*.5))),1.52,k2)+.35*k3;
+ const an=lp(.9,2.3,k1)+lp(0,2*Math.PI-2.15,k2)+.9*k3,R=lp(lp(4.4,6.2,k1),1.6,k2)+1.2*k3,hy=lp(lp(1.4,3.2,Math.sin(Math.PI*cl(k1+k2*.5))),1.52,k2)+.5*k3;
  const eye=ORB(PK2,an,R,hy),tg=[PK2[0],lp(1.05,1.5,k2)-.2*k3,PK2[2]],c=CAMS(eye,tg,lp(.8,.56,k2)+.22*k3,lp(0,-4,k1*(1-k2)));
  const op=cl((GT-tOpen)/.5),raise=cl((GT-tRaise)/(te-tRaise));
  const sw=raise>0?{...swl('ver','jodan',ez(raise)),glow:1,fire:1,heat:.9}:SWV(1);
