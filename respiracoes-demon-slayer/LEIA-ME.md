@@ -4,7 +4,14 @@ Short vertical **1440 × 2560 (2K), 9:16, 60 fps, ~93 s, H.264 + AAC (−14 LUFS
 desenho, rig `rigpack.js` do Clones das Sombras) dentro de **cenários 3D desenhados ao vivo** (WebGL2, estilo
 desenho), efeitos de fogo, partículas e caligrafia, tudo gerado por código.
 
-- **Vídeo:** `respiracoes-demon-slayer.mp4` (se passar de 95 MB, também em `partes/`; junte com `./juntar.sh`).
+- **Vídeo:** `respiracoes-demon-slayer.mp4`: 1440×2560 (2K), 60 fps, 5.591 quadros, H.264 High nível 5.1
+  (~7,3 Mbit/s), AAC 48 kHz, **85 MB** (cabe no GitHub inteiro, sem partes), **−14,0 LUFS**, pico −2,0 dBFS.
+- **Conferido no arquivo final:** decodificação completa sem erro; vídeo 93,18 s e áudio 93,16 s; nenhum quadro
+  faltando; `verificar.py` (luminância e diferença quadro a quadro): nenhum flash de 1 quadro isolado, os únicos
+  clarões são os impactos (CLANG e "desbloqueado"), que entram num quadro e somem suavemente em ~10 quadros.
+  Na revisão foram refeitos 4 trechos: o título e a barra "FORÇA?" que encostavam no rosto/capuz, o rótulo do nervo
+  sob o gráfico e o fim da pausa dramática, em que a câmera recuava para dentro da pedra (quadros escuros).
+- `quadros-principais.jpg`: 12 quadros do render 2K.
 - **Duração:** o prompt pedia 90 s; o roteiro tem 260 palavras e, mesmo com a fala rápida de Shorts, a narração
   ocupa ~82 s. Somando as pausas dramáticas pedidas (3 s só de música no campo de chamas, o "E então..."), o vídeo
   ficou com **93 s**. Nada do texto foi cortado nem trocado.
