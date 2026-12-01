@@ -109,7 +109,7 @@ shot(T(12,'e',0)-.1,(t,u)=>{const k=eio(u),an=lp(-.6,.5,k),c=CAMS([XR[0]+Math.si
 shot(ps(13)-.06,(t,u)=>{// fibras musculares: o sinal chega pela juncao neuromuscular e elas encurtam juntas
  const k=eio(u),c=CAMS([lp(-2.6,-1.9,k),lp(1.9,1.4,k),lp(4.6,3.8,k)],[0,.35,0],.8);const ts=ps(13)+.1,sig=(GT-ts)/.55,burst=cl((GT-ts-.55)/.6),con=ez(cl((GT-ts-.6)/.5))*(1-ez(cl((GT-ts-2.2)/.6)));
  GLS_(CORPO.fibers(GT,{c:con,sig,burst:burst>0&&burst<1?burst:0,glow:con*.9,extra:s=>GL3.parts(CORPO.bokeh(GT,[-1,0,-1],30,3,[1,.5,.6],{a:.2}))}),c,{post:{bloom:.8}});
- ui(UI.tag3(.3,.62,.25,'sinal do nervo','#1aa7d9',{a:ob(GT,ts+.3,.3),dx:200,dy:-260,sz:40}));
+ ui(UI.tag3(.3,.62,.25,'sinal do nervo','#1aa7d9',{a:ob(GT,ts+.3,.3)*(1-ob(GT,T(13,'essencial',0)-.55,.25)),dx:200,dy:-260,sz:40}));
  ui(UI.card(CX,1560,'FIBRAS CONTRAEM JUNTAS',50,'#e2557a',ob(GT,ts+.9,.3)));FX.capy=1400;FX.vig=.55;
  // grafico da coordenacao (sequencia: pernas -> quadril -> tronco -> bracos)
  const g0=T(13,'essencial',0)-.4,ga=ob(GT,g0,.3);if(ga>0){const L=['PERNAS','QUADRIL','TRONCO','BRAÇOS'],cols=['#35d07f','#ffd23f','#ff9a3d','#ff5a4a'];let s=`<g opacity="${R2(ga,2)}"><rect x="70" y="200" width="940" height="430" rx="30" fill="rgba(8,10,30,.82)" stroke="#140a12" stroke-width="7"/>${TXT('COORDENAÇÃO',CX,262,46,'#fff')}`;
