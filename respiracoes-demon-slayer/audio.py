@@ -388,6 +388,28 @@ def hole(a, b, f=.05, depth=.04):
     mask[i1:i1 + n0] = np.minimum(mask[i1:i1 + n0], np.linspace(depth, 1, len(mask[i1:i1 + n0])))
 hole(tHold, tRaise - .05, .12, .03); hole(ps(22) + .05, tK - .02, .2, .05)
 mus = MUS * dk * mask * .36; amb = AMB * dk * (mask * .7 + .3) * .5; fx = FXB * .6 * dkf
+# ---- prioridade da voz (loudness com ponderacao K, como o ouvido): com fala, efeitos >= 8 dB abaixo da voz e
+# musica+ambiente >= 10 dB abaixo; nas pausas, nada passa do volume medio da narracao (+1 dB)
+KB1, KA1 = [1.53512485958697, -2.69169618940638, 1.19839281085285], [1.0, -1.69065929318241, 0.73248077421585]
+KB2, KA2 = [1.0, -2.0, 1.0], [1.0, -1.99004745483398, 0.99007225036621]
+def kw(x): return signal.lfilter(KB2, KA2, signal.lfilter(KB1, KA1, x, axis=-1), axis=-1)
+HOP = SR // 100   # grade de 10 ms
+def lvl(x, win):  # loudness (LUFS) em janela centrada de win s, na grade de 10 ms
+    y = kw(x); e = 2 * y ** 2 if y.ndim == 1 else (y ** 2).sum(0)
+    c = np.concatenate([[0], np.cumsum(e)]); n = len(e) // HOP; ctr = np.arange(n) * HOP + HOP // 2; h = int(win * SR / 2)
+    a = np.clip(ctr - h, 0, len(e)); b = np.clip(ctr + h, 0, len(e)); return -0.691 + 10 * np.log10((c[b] - c[a]) / np.maximum(1, b - a) + 1e-12)
+from scipy.ndimage import maximum_filter1d, minimum_filter1d
+Lv = lvl(V, .4); falaV = Lv > -45; MED = np.median(Lv[falaV])
+ativa = Lv > MED - 15
+S = maximum_filter1d(np.where(ativa, Lv, -200.), 50)      # nivel da fala, segurado 0,5 s (cobre o espaco entre palavras)
+def prioridade(x, margem, teto):
+    T = np.where(S > -100, S - margem, MED + teto); T = np.minimum(T, MED + teto)
+    g = np.minimum(0, T - lvl(x, .1)); g = minimum_filter1d(g, 7)                                  # segura 70 ms (pega o ataque)
+    w = np.hanning(9); g = np.convolve(np.pad(g, 4, mode='edge'), w / w.sum(), 'valid')             # suaviza (sem cliques)
+    gs = np.interp(np.arange(x.shape[-1]), np.arange(len(g)) * HOP + HOP // 2, 10 ** (g / 20)); return x * gs, g
+fx, gfx = prioridade(fx, 8, 1); bgm, gbg = prioridade(mus + amb, 10, 0)
+mus = bgm; amb = np.zeros_like(amb)
+print('prioridade da voz: efeitos baixaram ate %.1f dB, musica ate %.1f dB (voz mediana %.1f LUFS)' % (gfx.min(), gbg.min(), MED))
 mix = np.stack([V, V]) * 1.0 + mus + amb + fx
 if os.environ.get('STEMS'):
     def rms(x):
@@ -396,6 +418,7 @@ if os.environ.get('STEMS'):
     print('fala: voz %.1f dB | musica %.1f | efeitos %.1f | ambiente %.1f (medias nos trechos com voz)' % (rv[sp].mean(), rm[sp].mean(), rf[sp].mean(), ra[sp].mean()))
     print('sem fala: musica %.1f | efeitos %.1f' % (rm[~sp].mean(), rf[~sp].mean()))
     for t0 in range(0, int(TOT), 3): i = t0 * 10; print(f'{t0:3d}s voz {rv[i:i+30].max():6.1f} mus {rm[i:i+30].max():6.1f} fx {rf[i:i+30].max():6.1f}')
+if os.environ.get('DUMP'): np.savez('audio/_stems.npz', V=V.astype(np.float32), mus=mus.astype(np.float32), amb=amb.astype(np.float32), fx=fx.astype(np.float32))
 mix = np.tanh(mix * .9) / .9   # limitador suave
 os.makedirs('audio', exist_ok=True); mix.T.astype(np.float32).tofile('audio/_mix.raw')
 r = subprocess.run(['ffmpeg', '-hide_banner', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', 'audio/_mix.raw', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr

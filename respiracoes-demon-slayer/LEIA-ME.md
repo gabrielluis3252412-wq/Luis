@@ -5,7 +5,7 @@ desenho, rig `rigpack.js` do Clones das Sombras) dentro de **cenários 3D desenh
 desenho), efeitos de fogo, partículas e caligrafia, tudo gerado por código.
 
 - **Vídeo:** `respiracoes-demon-slayer.mp4`: 1440×2560 (2K), 60 fps, 5.591 quadros, H.264 High nível 5.1
-  (~7,4 Mbit/s), AAC 48 kHz, **85,9 MB** (cabe no GitHub inteiro, sem partes), **−13,9 LUFS**, pico −0,9 dBFS.
+  (~7,4 Mbit/s), AAC 48 kHz, **85,9 MB** (cabe no GitHub inteiro, sem partes), **−14,1 LUFS**, pico −1,1 dBFS.
 - **Conferido no arquivo final:** decodificação completa sem erro; vídeo 93,18 s e áudio 93,16 s; nenhum quadro
   faltando; `verificar.py` (luminância e diferença quadro a quadro): nenhum flash de 1 quadro isolado, os únicos
   clarões são os impactos (CLANG e "desbloqueado"), que entram num quadro e somem suavemente em ~10 quadros.
@@ -133,7 +133,12 @@ cinemática inversa:
 - **Áudio (`audio.py`)**: trilha original sintetizada (taiko, koto, shakuhachi, cordas, coro; escala japonesa
   *in*), por seção: suspense, investigação, atmosfera japonesa, crescendo das chamas, silêncio dramático, impacto
   e final heroico. ~150 efeitos presos às palavras (respiração no ritmo do arfar, vento, espada, CLANG, pincel,
-  sinos, zaps dos nervos, fogo, rachadura, CRAAACK, fragmentos). Música ~10 dB abaixo da voz quando há fala.
+  sinos, zaps dos nervos, fogo, rachadura, CRAAACK, fragmentos).
+  **A voz tem prioridade** (medido em loudness com ponderação K, como o ouvido): enquanto ele fala, os efeitos
+  ficam pelo menos 8 dB abaixo da voz e a música/ambiente 10 dB abaixo; nas pausas, nada passa do volume médio
+  da narração (+1 dB). Antes disso os efeitos encostavam ou passavam da voz em 60% das falas (até +36 dB no golpe
+  de fogo) e o CRAAACK ficava 15 dB acima da narração. `DUMP=1 python3 audio.py` grava as trilhas separadas
+  (`audio/_stems.npz`) para conferir; `SOAUDIO=1 ./exportar.sh` troca só o áudio do MP4.
 
 ## Como refazer
 ```

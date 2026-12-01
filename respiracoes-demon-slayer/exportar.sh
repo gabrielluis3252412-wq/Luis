@@ -4,6 +4,12 @@
 # Se passar de 95 MB (limite de 100 MB por arquivo do GitHub), tambem grava partes/ cortadas nos quadros-chave;
 # ./juntar.sh refaz o arquivo inteiro a partir delas sem perder qualidade.
 cd "$(dirname "$0")"; set -e
+# SOAUDIO=1 ./exportar.sh : so troca o audio do MP4 existente (o video e copiado sem recodificar)
+if [ -n "$SOAUDIO" ]; then
+  ffmpeg -v error -y -i respiracoes-demon-slayer.mp4 -i audio/mix_final.wav -map 0:v -map 1:a -c:v copy \
+    -c:a aac -b:a 192k -ar 48000 -shortest -movflags +faststart _tmp.mp4 && mv _tmp.mp4 respiracoes-demon-slayer.mp4
+  ffprobe -v error -show_entries format=duration,size,bit_rate -of default=nw=1 respiracoes-demon-slayer.mp4; exit 0
+fi
 n=$(ls frames | grep -c '\.jpg$'); echo "$n quadros"
 # quadro-chave a cada 4 s; ipratio/pbratio parecidos e aq-mode 3: sem "pulso" do fundo a cada quadro-chave
 ffmpeg -v error -y -framerate 60 -i frames/%05d.jpg -i audio/mix_final.wav \
