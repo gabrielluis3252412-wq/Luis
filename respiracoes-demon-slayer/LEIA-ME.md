@@ -1,0 +1,100 @@
+# E se você usasse as respirações de Demon Slayer na vida real? — Short animado
+
+Short vertical **1440 × 2560 (2K), 9:16, 60 fps, ~93 s, H.264 + AAC (−14 LUFS)**, com o **Cibito** (o mesmo
+desenho, rig `rigpack.js` do Clones das Sombras) dentro de **cenários 3D desenhados ao vivo** (WebGL2, estilo
+desenho), efeitos de fogo, partículas e caligrafia, tudo gerado por código.
+
+- **Vídeo:** `respiracoes-demon-slayer.mp4` (se passar de 95 MB, também em `partes/`; junte com `./juntar.sh`).
+- **Duração:** o prompt pedia 90 s; o roteiro tem 260 palavras e, mesmo com a fala rápida de Shorts, a narração
+  ocupa ~82 s. Somando as pausas dramáticas pedidas (3 s só de música no campo de chamas, o "E então..."), o vídeo
+  ficou com **93 s**. Nada do texto foi cortado nem trocado.
+
+## Narração (importante)
+A voz é **provisória**: voz neural offline **Piper "cadu" (pt-BR, dados CC0)**, escolhida entre três vozes por
+ser a mais clara e expressiva (transcrição perfeita e maior variação de entonação). O tempo de cada palavra vem do
+faster-whisper, casado com o texto exato, e **cada corte, efeito, texto e som está preso à palavra**.
+Para usar a **voz definitiva (ElevenLabs, voz "Will")**, grave o texto de `NARRACAO-PARA-IA.md` e rode
+`python3 alinhar.py audio/narracao-elevenlabs.mp3`: ele acha cada palavra na gravação nova, recorta as frases e
+remonta a narração com as mesmas pausas do vídeo. Depois `python3 audio.py && node build.js`, render e `./exportar.sh`.
+
+## Pesquisa (o que foi conferido)
+- **Demon Slayer:** a *Respiração da Concentração Total* é a base de todos os estilos (o espadachim controla a
+  respiração para levar mais ar ao corpo); os estilos elementais (Chamas, Água...) são, no anime, representações
+  visuais dos golpes. A equipe do anime citou as gravuras **ukiyo-e de Hokusai** como inspiração dos efeitos.
+  Aqui o fogo é **original** (espirais e línguas de chama em faixas recortadas, inspiradas na estética ukiyo-e);
+  nenhum personagem, uniforme, brinco ou símbolo da obra aparece.
+- **Hiperventilação:** respirar rápido demais elimina CO₂ (hipocapnia), o pH do sangue sobe (alcalose
+  respiratória) e os **vasos do cérebro se estreitam**, chegando menos sangue → tontura, formigamento.
+  No vídeo: pulmões arfando, alvéolos com o CO₂ saindo em excesso, medidor de CO₂ caindo, pH de 7,4 para 7,6
+  e as artérias do cérebro se estreitando.
+- **Samurais e Zen:** o Zen ganhou patronos entre os guerreiros no período Kamakura (1185–1333), e o zazen
+  (meditação sentada) atraía pela disciplina e concentração. O vídeo só mostra isso (samurai meditando no
+  rolo de pintura); nada de poderes nem feitos inventados.
+- **Zanshin (残心, "mente que permanece"):** atenção e prontidão que continuam depois da técnica (kendo,
+  karatê, kyudo). **Kime (決め, de *kimeru*, decidir):** a concentração de toda a técnica no instante decisivo.
+  Os caracteres são traçados pincelada a pincelada na ordem correta (dados do KanjiVG).
+- **Corpo:** o córtex motor manda o sinal pela medula até os neurônios motores; na junção neuromuscular o
+  sinal faz as fibras contraírem juntas. Num golpe eficiente a sequência vai do chão para a ponta:
+  pernas → quadril → tronco → braços (cadeia cinética; estudos de esgrima e karatê mostram esse padrão).
+- **Física:** energia do golpe = ½·m·v² (dobrar a velocidade quadruplica a energia); a força depende de
+  massa, velocidade e de como a energia é transferida pela cadeia até o fio da lâmina.
+- Fontes: [Hypocapnia (Wikipedia)](https://en.wikipedia.org/wiki/Hypocapnia),
+  [Hypocapnia and cerebral hypoperfusion (PubMed)](https://pubmed.ncbi.nlm.nih.gov/9731612/),
+  [Zanshin (Wikipedia)](https://en.wikipedia.org/wiki/Zanshin), [残心 (Jisho)](https://jisho.org/word/%E6%AE%8B%E5%BF%83),
+  [Japanese Zen (Wikipedia)](https://en.wikipedia.com/wiki/Japanese_Zen),
+  [Reconsidering Zen, Samurai and the Martial Arts](https://core-prod.cambridgecore.org/core/services/aop-cambridge-core/content/view/93EC86B75F215192CD2FAC74831DAC82/S1557466016012857a.pdf/reconsidering-zen-samurai-and-the-martial-arts.pdf),
+  [Kinematic chain in the fencing lunge (PMC)](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7857475/),
+  [Demon Slayer: Fire Breathing FX (80.lv)](https://80.lv/articles/demon-slayer-s-fire-breathing-fx-recreated-in-after-effects),
+  [Are Demon Slayer's elemental effects canon? (Game Rant)](https://gamerant.com/are-demon-slayers-elemental-effects-canon/).
+
+## Planos (presos à narração)
+| Trecho | O que acontece | Onde |
+|---|---|---|
+| Gancho | guindaste do chão revelando a pedra gigante com a corda sagrada · close: ele puxa o ar, título "Respiração da Concentração Total" · linha de corte "ao meio?" · saca a katana (brilho) | clareira, manhã |
+| Respirar rápido | arfando cada vez mais rápido (sons presos à fase da respiração), medidor de respirações/min, barra "FORÇA?" | clareira |
+| Tontura | olhos em espiral, estrelinhas, câmera girando, "TONTURA!" | clareira |
+| CO₂ | pulmões 3D arfando (ar entrando/saindo) · alvéolos com capilares (azul → vermelho), O₂ entrando e **CO₂ saindo em excesso** · dentro do vaso: CO₂ no sangue caindo, pH subindo · cérebro com as artérias se estreitando | dentro do corpo |
+| Caçadores | pintura em tinta: respiração desesperada ✕ e o caçador calmo ✓ com enso · ele de volta à clareira respirando devagar (círculo da respiração) e movendo a espada junto | papel / clareira |
+| A espada bate | golpe, **CLANG!**, faíscas, a pedra intacta | clareira |
+| Samurais | rolo pendurado se desenrolando (samurai meditando, kanji 侍 e carimbo) · **残心 Zanshin** traçado + ondas de atenção em volta do samurai · **決め Kime** + linhas de foco no instante decisivo | tinta sumi-e |
+| Controla melhor | corte limpo num bambu (a ponta desliza e cai) | bambuzal com névoa |
+| Falta alguma coisa | fim de tarde diante da pedra: respiração ✓, zanshin ✓, ? | clareira |
+| Corpo humano | acampamento à noite lendo um livro de anatomia · **raio-x 3D** que segue a pose: cérebro → medula → nervos, músculos acendendo em sequência · **fibras musculares** e junção neuromuscular · gráfico da coordenação | acampamento / corpo |
+| Física | holograma: velocidade (setas), massa (m), energia subindo pela cadeia do chão até a lâmina, gráfico E = ½·m·v² | holograma |
+| Desbloqueio | respiração, zanshin/kime e músculos/energia entram nele, "DESBLOQUEADO!" | sonho |
+| **Absolut cinema** | chega à pedra à noite · olhos fechados, respiração calma, vento · a lâmina esquenta e brilha (reflexo no rosto) · **o campo de chamas acende em onda** · órbita revelando as chamas em espiral, passando por trás dele · mergulho no rosto, **olhos se abrem em brasa**, pausa dramática | clareira à noite |
+| O golpe | avanço e golpe em câmera lenta com **arco de fogo** seguindo a ponta da lâmina | clareira |
+| A pedra treme / rachadura | tremor e poeira · close na **rachadura brilhante** descendo pela pedra (a câmera segue a fenda) | clareira |
+| E então... / CRAAACK! | de costas, guarda a katana: clique → **a pedra se parte**: metades se afastam, fragmentos com quique, poeira, onda de choque, clarão | clareira |
+| Final | as duas metades no chão · "qual Respiração você tentaria desbloquear?" com Água / Chamas / Trovão / Vento e "comenta aqui!" | clareira |
+
+## Como funciona
+- **Motor (`motor.js`)**: personagem 2D articulado (rig, expressões, olhos em espiral e em brasa), câmera 3D,
+  transições, legendas (palavra falada em destaque, cabem sempre na largura), luz do personagem por cenário.
+- **3D ao vivo (`gl3d.js`)**: WebGL2 com sombreamento de desenho (2 tons, sombra colorida, borda iluminada),
+  **contorno de tinta**, sombra do sol, neblina, céu com montanhas em camadas, partículas instanciadas, fitas 3D,
+  brilho (bloom), profundidade de campo e ar quente. Cada quadro é desenhado **atrás e na frente** do personagem
+  (corte pela profundidade dele): as chamas o envolvem de verdade.
+- **Cenários (`mundo.js`)**: clareira com pedra gigante (cortes planos de pedra lascada, musgo, estratos), corda
+  sagrada com papéis, lanterna de pedra, pinheiros/bordos/cedros, grama que balança, folhas; dia, fim de tarde e
+  noite com lua e estrelas; bambuzal. A pedra é cortada de verdade em duas metades fechadas para o final.
+- **Fogo (`fogo.js`)**, **corpo (`corpo.js`)**, **tinta/holograma/interface (`tinta.js`)**, **katana e poses
+  (`props.js`)**: a katana é desenhada por código e os braços seguem a espada por **cinemática inversa**.
+- **Áudio (`audio.py`)**: trilha original sintetizada (taiko, koto, shakuhachi, cordas, coro; escala japonesa
+  *in*), por seção: suspense, investigação, atmosfera japonesa, crescendo das chamas, silêncio dramático, impacto
+  e final heroico. ~150 efeitos presos às palavras (respiração no ritmo do arfar, vento, espada, CLANG, pincel,
+  sinos, zaps dos nervos, fogo, rachadura, CRAAACK, fragmentos). Música ~10 dB abaixo da voz quando há fala.
+
+## Como refazer
+```
+apt-get install mesa-vulkan-drivers libegl-mesa0   # WebGL no Mesa llvmpipe: ~3x mais rapido que o padrao
+pip install piper-tts faster-whisper librosa        # so para gerar/alinhar a narracao
+python3 narracao.py /pasta/modelos      # (voz provisoria) narracao + tempos das palavras -> roteiro.js
+python3 alinhar.py voz.mp3 /pasta/modelos   # (voz definitiva) no lugar do passo acima
+python3 audio.py                        # trilha, efeitos e mixagem -> audio/mix_final.wav (-14 LUFS)
+node build.js                           # monta story.html
+node pvt.js 12.5 40 75                  # previa de quadros -> pvt.jpg (--hd = 2K)
+node render.js 3                        # quadros 1440x2560 em frames/ (~2 h em 4 nucleos)
+./exportar.sh                           # MP4 final
+```
+Os tracos dos kanji vêm do **KanjiVG** (© Ulrich Apel, CC BY-SA 3.0).

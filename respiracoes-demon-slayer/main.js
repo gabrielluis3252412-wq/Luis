@@ -89,7 +89,7 @@ shot(ps(2)-.05,(t,u)=>{// tontura: olhos em espiral, cabeca balanca, mundo gira,
 // =====================================================================
 const PE=[1.15,0,2.7];
 shot(ps(6)-.04,(t,u)=>{const tb=T(6,'bate',.2);const ws=cl((GT-ps(6))/(tb-ps(6)-.35)),sl=cl((GT-(tb-.32))/.32),rb=cl((GT-tb)/.6);
- const c=CAMS([5.2,1.25,1.6],[.6,1.35,1.9],.74,rb>0?3*Math.exp(-rb*4)*sn(GT*60):0);
+ const c=CAMS([3.9,1.3,.1],[1.0,1.25,2.35],.84,rb>0?3*Math.exp(-rb*4)*sn(GT*60):0);
  let sw=sl<=0?swl('chudan','jodan',ez(ws)):sl<1?SLASH(sl*.55):swl('mid','mid',0);if(rb>0){const kb=Math.exp(-rb*5)*sn(rb*40);sw={...SW.mid,G:vadd(SW.mid.G,[0,30*kb+40*ez(rb),-25*ez(rb)]),D:norm(vadd(SW.mid.D,[0,.5*kb+.4*ez(rb),0]))}}
  const pose={...STANCE.lunge(GT,sl>0?Math.min(1,sl+rb):ws*.3),hnod:6};
  put('CIB',PE[0],0,PE[2],{pose,sword:{...sw,glow:0},saya:{},m:rb>0?(rb<.6?'hurt':'worry'):'angry',yaw:yawW(toRock(PE),PE,c.eye),nomot:1});
