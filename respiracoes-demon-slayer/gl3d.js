@@ -34,7 +34,8 @@ out vec3 vW,vN,vO;out vec2 vUV;out vec4 vC,vV;out float vD;
 void main(){mat4 M=uM*mat4(iM0,iM1,iM2,iM3);vec3 p=aP;
  // deformacao (respiracao dos pulmoes, tremor da pedra, contracao da fibra): uDef = (tipo, k, a, b)
  if(uDef.x==1.){p*=1.+uDef.y*vec3(1.,.55,1.);}
- else if(uDef.x==2.){float s=uDef.y;p.x*=1.-s*.5;p.yz*=1.+s*.22;}
+ else if(uDef.x==2.){float s=uDef.y;p.y*=1.-s*.5;p.xz*=1.+s*.25;}
+ else if(uDef.x==3.){p-=aN*uDef.y;}
  vec4 w=M*vec4(p,1.);vec3 n=normalize(mat3(M)*aN);
  // vento (grama, folhas): a ponta balanca mais que a base
  if(uSway>0.){float h=clamp(aUV.y,0.,1.);float ph=dot(w.xz,vec2(.31,.23))+iC.a*6.2831;float s=sin(uT*1.7+ph)*.5+sin(uT*2.9+ph*1.7)*.25+uWind*(.9+.35*sin(uT*6.+ph*3.));w.x+=s*uSway*h*h;w.z+=s*uSway*.5*h*h;}
@@ -87,7 +88,7 @@ void main(){${CUT}
  }else if(md==8){ // holograma (corpo em raio-x): borda forte, aditivo
   float fr=pow(1.-abs(dot(N,V)),1.6);o0=vec4(b*(.15+1.4*fr)*al,0.);o1=vec4(vD,0.,0.,1.);return;
  }else if(md==9){ // fibra muscular: estrias (sarcomeros) que encurtam na contracao
-  float k=uMat.x;float s=sin(vUV.x*uMat.y*(1.+k*.6)*6.2831)*.5+.5;b=mix(b*.62,b*1.1,smoothstep(.35,.65,s));em+=uMat.z*(.5+.5*s);emc=vec3(1.,.55,.6);
+  float k=uMat.x;float s=sin(vO.y*uMat.y*(1.+k*.6)*6.2831)*.5+.5;b=mix(b*.62,b*1.1,smoothstep(.35,.65,s));em+=uMat.z*(.5+.5*s);emc=vec3(1.,.55,.6);
  }else if(md==10){ // so emissivo (sol, lua, luzes)
   o0=vec4(b*uEm.r*al,al);o1=vec4(vD,0.,0.,1.);return;
  }else if(md==11){ // papel / tecido (barraca, papel do shimenawa)
@@ -154,8 +155,8 @@ void main(){${CUT}int ty=int(vX.x+.5);float r=length(vQ);vec4 c=vC;float a=0.;
  else if(ty==4){ // lingua de chama: base larga, ponta fina, ondula; nucleo claro -> laranja -> vermelho
   float y=(vQ.y+1.)*.5;float n=texture(uNz,vec2(vQ.x*.35+vX.w,y*.5-c.a*.0+vX.w*3.)).r;float n2=texture(uNz,vec2(vQ.x*.8+vX.w*7.,y*1.2-vX.w)).g;
   float wdt=(1.-y)*(.75+.25*sin(y*3.+vX.w*20.))+.06;float x=abs(vQ.x+(n-.5)*.9*y);float sh=smoothstep(wdt,wdt*.55,x)*smoothstep(1.,.55+.35*n2,y)*smoothstep(0.,.08,y);
-  float core=smoothstep(wdt*.55,0.,x)*smoothstep(.75,.0,y);vec3 col=mix(vec3(.95,.2,.04),vec3(1.,.55,.1),smoothstep(.0,.5,sh));col=mix(col,vec3(1.,.93,.6),core*.9);
-  o0=vec4(col*sh*c.a*1.6,0.);o1=vec4(vD,0.,0.,1.);return;}
+  float core=smoothstep(wdt*.45,0.,x)*smoothstep(.6,.0,y);vec3 col=mix(vec3(.85,.12,.03),vec3(1.,.42,.06),smoothstep(.0,.6,sh));col=mix(col,vec3(1.,.8,.4),core*.75);
+  o0=vec4(col*sh*c.a*1.3,0.);o1=vec4(vD,0.,0.,1.);return;}
  else if(ty==5){a=smoothstep(1.,.0,r);a*=a;}                          // poeira macia (alfa)
  else if(ty==6){float rr=abs(r-.75);a=smoothstep(.25,.0,rr);}          // anel
  else if(ty==7){a=exp(-vQ.x*vQ.x*30.)*smoothstep(1.,.0,abs(vQ.y));}   // faisca
@@ -171,7 +172,7 @@ void main(){vec3 side=normalize(cross(aT,uEye-aP));vec3 p=aP+side*aS.x*aS.w;vUV=
 const FS_RB=`in vec2 vUV;in vec4 vC;in float vD;layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;uniform sampler2D uNz;uniform float uRM;
 void main(){${CUT}float u=vUV.x,v=vUV.y;int m=int(uRM+.5);vec3 col;float a;
  if(m==1){ // chama estilizada (ukiyo-e): faixas nitidas amarelo/laranja/vermelho com bordas recortadas e contorno escuro
-  float n=texture(uNz,vec2(u*.9-uT*.9,v*.35)).r,n2=texture(uNz,vec2(u*2.3-uT*1.6,v*.8+.4)).g;float e=abs(v*2.-1.)+(n-.5)*.75+(n2-.5)*.3;
+  float n=texture(uNz,vec2(u*1.7-uT*1.3,v*.4)).r,n2=texture(uNz,vec2(u*4.2-uT*2.6,v*.9+.4)).g;float e=abs(v*2.-1.)*(1.+.3*sin(u*23.-uT*13.))+(n-.5)*.85+(n2-.5)*.4;
   float tip=smoothstep(0.,.12,vC.a)*1.;float body=smoothstep(1.,.92,e);float mid=smoothstep(.78,.7,e),core=smoothstep(.45,.35,e);
   col=mix(vec3(.55,.05,.03),vec3(.98,.3,.05),mid);col=mix(col,vec3(1.,.66,.18),core);col=mix(col,vec3(1.,.95,.7),smoothstep(.22,.12,e));
   float edge=smoothstep(.92,1.,e)*body;col=mix(col,vec3(.18,.02,.02),edge*.8);a=body*vC.a;o0=vec4(col*a,a*.92);o1=vec4(vD,0.,0.,1.);return;}
