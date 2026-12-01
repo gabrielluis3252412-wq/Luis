@@ -72,7 +72,7 @@ shot(ps(1)-.02,(t,u)=>{const tA=ps(1),tB=ps(3);const P=PANT(GT,T(1,'respirar',0)
  CLR(c,{tod:'dia',wind:.4,dof:1});
  fw(PUFF(1,GT,P.ph,cl(P.k*3)));
  const rate=Math.round(lp(14,62,P.k));ui(UI.breathWave(80,250,560,110,P.ph,lp(1,4.2,P.k),'RESPIRAÇÕES/MIN',String(rate),cl((GT-T(1,'respirar',0))/.3),P.k>.6?'#ff7a5a':'#7fe3ff'));
- ui(UI.bar(80,520,560,ez(fz)*.95+.05*sn(GT*30)*fz,'FORÇA?','#ffd23f',fz));},{lit:'dia',tin:'wr'});
+ ui(UI.bar(80,1230,560,ez(fz)*.95+.05*sn(GT*30)*fz,'FORÇA?','#ffd23f',fz));},{lit:'dia',tin:'wr'});
 shot(ps(2)-.05,(t,u)=>{// tontura: olhos em espiral, cabeca balanca, mundo gira, visao dupla
  const P=PANT(GT,T(1,'respirar',0),ps(3),.7,3.6),dz=cl((GT-T(2,'tontura',0)+.35)/.5);const br=4+3.5*P.s;
  const c=CAMS([3.3,1.42,4.55],[2.28,1.38,2.9],.55,dz*6*sn(GT*2.2));
