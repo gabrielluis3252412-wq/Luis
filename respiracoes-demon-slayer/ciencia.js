@@ -14,18 +14,18 @@ shot(T(3,'rápido',0)-.05,(t,u)=>{// alveolos: o CO2 (laranja) sai em excesso; o
  const k=eio(u),an=lp(-.4,.35,k),c=CAMS([Math.sin(an)*3.3,lp(.75,.5,k),Math.cos(an)*3.3],[-.15,.2,0],.78);const hv=cl((GT-T(3,'elimina',0)+.3)/.6);
  GLS_(CORPO.alveoli(GT,{hv,br:.5+.5*sn(GT*20),extra:s=>GL3.parts(CORPO.bokeh(GT,[0,0,-1.5],30,3,[1,.5,.6],{a:.2}))}),c,{post:{bloom:.8}});
  ui(UI.tag3(.1,.55,.25,'O₂ entra','#1aa7d9',{a:ob(GT,T(3,'rápido',0)+.2,.3),dx:220,dy:-260,sz:44}));
- ui(UI.tag3(-.8,.8,0,'CO₂ sai','#ff7a1a',{a:ob(GT,T(3,'CO₂',0)-.1,.3),dx:-120,dy:-330,sz:52}));
- ui(UI.card(CX,1560,'CO₂ EM EXCESSO',60,'#ff5a1a',ob(GT,T(3,'excesso',0),.3)));FX.capy=1380;FX.vig=.55},{lit:'holo',tin:'zoom'});
-shot(T(3,'do',0)-.05,(t,u)=>{// dentro do vaso: pouco CO2 no sangue -> pH sobe (alcalose)
- const k=eio(u),c=CAMS([.1*sn(GT),.05,lp(2,-4,k)],[0,0,lp(-6,-12,k)],.95);const lo=cl((GT-T(3,'do',0))/1.1);
+ ui(UI.tag3(-.8,.8,0,'CO₂ sai','#ff7a1a',{a:ob(GT,T(3,'carbônico',0)-.1,.3),dx:-120,dy:-330,sz:52}));
+ ui(UI.card(CX,1560,'CO₂ EM EXCESSO',60,'#ff5a1a',ob(GT,T(3,'elimina',0)+.15,.3)));FX.capy=1380;FX.vig=.55},{lit:'holo',tin:'zoom'});
+shot(T(3,'demais',0,1)-.05,(t,u)=>{// dentro do vaso: pouco CO2 no sangue -> pH sobe (alcalose)
+ const k=eio(u),c=CAMS([.1*sn(GT),.05,lp(2,-4,k)],[0,0,lp(-6,-12,k)],.95);const lo=cl((GT-T(3,'demais',0,1))/1.3);
  GLS_(CORPO.vessel(GT,{co2:lp(.7,.08,lo),flow:1.4}),c,{post:{bloom:.7}});
- ui(UI.bar(80,330,560,lp(.75,.12,lo),'CO₂ NO SANGUE','#ff7a1a',ob(GT,T(3,'do',0)+.05,.3)));
+ ui(UI.bar(80,330,560,lp(.75,.12,lo),'CO₂ NO SANGUE','#ff7a1a',ob(GT,T(3,'demais',0,1)+.05,.3)));
  ui(UI.gauge(CX,1300,210,lp(.48,.86,lo),'pH DO SANGUE',{a:ob(GT,T(3,'sangue',0),.3),lo:'ÁCIDO',hi:'ALCALINO',mid:lo<.5?'7,4':'7,6 ↑',midc:lo<.5?'#fff':'#ff8a7a'}));FX.capy=1690;FX.vig=.5},{lit:'holo',tin:'wd'});
-shot(T(3,'funcionamento',0)-.35,(t,u)=>{// cerebro: arterias se estreitam (vasoconstricao), menos sangue -> tontura
- const k=eio(u),an=lp(1.25,.95,k),c=CAMS([Math.sin(an)*3.9,lp(.9,.6,k),Math.cos(an)*3.9],[0,.05,0],.72);const vc=cl((GT-T(3,'funcionamento',0)+.2)/.9);
+shot(T(3,'corpo',0)-.35,(t,u)=>{// cerebro: arterias se estreitam (vasoconstricao), menos sangue -> tontura
+ const k=eio(u),an=lp(1.25,.95,k),c=CAMS([Math.sin(an)*3.9,lp(.9,.6,k),Math.cos(an)*3.9],[0,.05,0],.72);const vc=cl((GT-T(3,'corpo',0)+.2)/.9);
  GLS_(CORPO.brain(GT,{vc,glow:1-vc*.7,extra:s=>GL3.parts(CORPO.bokeh(GT,[0,0,-1],30,2.5,[.7,.6,1],{a:.2}))}),c,{post:{bloom:.35,thr:1}});
- ui(UI.card(CX,320,'VASOS DO CÉREBRO SE ESTREITAM',44,'#8a4dff',ob(GT,T(3,'funcionamento',0)-.2,.3)));
- ui(UI.card(CX,1560,'MENOS SANGUE = TONTURA',54,'#e8452a',ob(GT,T(3,'organismo',0)-.1,.3)));FX.capy=1400;FX.vig=.55},{lit:'holo',tin:'flashB'});
+ ui(UI.card(CX,320,'VASOS DO CÉREBRO SE ESTREITAM',44,'#8a4dff',ob(GT,T(3,'corpo',0)-.2,.3)));
+ ui(UI.card(CX,1560,'MENOS SANGUE = TONTURA',54,'#e8452a',ob(GT,T(3,'hora',0)-.1,.3)));FX.capy=1400;FX.vig=.55},{lit:'holo',tin:'flashB'});
 // ---------- D) os cacadores respiram com controle (rolo de tinta) ----------
 const INKBG=(c,t,o={})=>{c.drawImage(TINTA.paper(),0,0,W,H);TINTA.sun(c,o.sx||760,o.sy||420,o.sr||120,o.sa??.9);TINTA.mountains(c,t,{a:o.ma??1,dx:o.mdx||0});TINTA.mist(c,t,1100,.6)};
 // silhueta de tinta de um espadachim (o mesmo rig, pintado de preto) com manto
@@ -82,7 +82,7 @@ shot(ps(9)-.04,(t,u)=>{FX.bg=c=>INKBG(c,GT,{sx:540,sy:520,sr:180,sa:.95});FX.bgf
  FX.vig=.3;FX.capy=1840},{lit:'tinta',tin:'wr'});
 // ---------- G1) bambuzal: movimento controlado, corte limpo no bambu ----------
 shot(ps(10)-.05,(t,u)=>{const P_=[.1,0,-3.2],B=[-.55,0,-4.05];const k=eio(u),c=CAMS([lp(2.2,1.9,k),1.25,lp(-6.4,-6.1,k)],[-.22,1.3,-3.62],.8);
- const tc=T(10,'controlar',0),pl={a:ps(10)+.05,b:tc-.25,c:tc+.18,d:tc+.55,from:'chudan',top:'kesaTop',hit:'kesaHit',end:'kesaEnd'},pz=KEN.body(GT,pl),sw=KEN.spec(KEN.cut(GT,pl).key,pz),sl=cl((GT-tc)/.4);
+ const tc=T(10,'melhoram',0),pl={a:ps(10)+.05,b:tc-.25,c:tc+.18,d:tc+.55,from:'chudan',top:'kesaTop',hit:'kesaHit',end:'kesaEnd'},pz=KEN.body(GT,pl),sw=KEN.spec(KEN.cut(GT,pl).key,pz),sl=cl((GT-tc)/.4);
  put('CIB',P_[0],0,P_[2],{pose:pz,sword:sw,saya:{},m:sl>0?'focus':'calm',yaw:yawW(Math.atan2(B[0]-P_[0],B[2]-P_[2]),P_,c.eye),nomot:1});
  const cut=GT>tc+.18,fall=cl((GT-tc-.18)/1.3);
  FX.gl={...WLD.bamboo({wind:.3,extra:s=>{const h=1.15;GL3.draw(WLD.O.bcut,{M:MESH.TRS(B,[0,0,0],[1,cut?h:6,1]),mode:5,base:[.75,.95,.5],mat:[6,0,0,0],out:2.6,rimK:.5});
@@ -102,8 +102,8 @@ const BOOK=Q=>{const a=Q.WL,b=Q.WR,cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2-14;return`<
 // raio-x: ele comeca o golpe e a camera "entra" no corpo: cerebro -> medula -> musculos em sequencia
 const XR=[0,0,0];const XACT=(t0,stag=.22)=>{const G=['pernas','quadril','tronco','bracos'];return g=>{const i=G.indexOf(g),q=GT-(t0+i*stag);return q<0?0:Math.exp(-q*1.6)*cl(q/.12)}};
 const XSIG=(t0,stag=.22)=>['pernas','quadril','tronco','bracos'].map((g,i)=>[g,t0+i*stag-.45]);
-shot(T(12,'e',0)-.1,(t,u)=>{const k=eio(u),an=lp(-.6,.5,k),c=CAMS([XR[0]+Math.sin(an)*2.8,1.15,XR[2]+Math.cos(an)*2.8],[XR[0],.95,XR[2]],.78);
- const t0=T(12,'músculos',0)-.1,pl={a:t0-.2,b:t0+.35,c:t0+.95,d:t0+1.4},pose=KEN.body(GT,pl),r=KAT.hold(pose,KEN.spec(KEN.cut(GT,pl).key,pose));
+shot(T(12,'humano',0)-.1,(t,u)=>{const k=eio(u),an=lp(-.6,.5,k),c=CAMS([XR[0]+Math.sin(an)*2.8,1.15,XR[2]+Math.cos(an)*2.8],[XR[0],.95,XR[2]],.78);
+ const t0=T(12,'descobre',0)-.05,pl={a:t0-.2,b:t0+.35,c:t0+.95,d:t0+1.4},pose=KEN.body(GT,pl),r=KAT.hold(pose,KEN.spec(KEN.cut(GT,pl).key,pose));
  const X=CORPO.xray(GT,r.pose,30,XR,{act:XACT(pl.b-.05),sig:XSIG(pl.b-.05),brain:cl((GT-t0+.4)/.3)});GLS_(X,c,{post:{bloom:1}});
  // lamina em holograma
  const W0=X.W('WR'),tp=vadd(W0,vsc(norm([r.sw.D[0]*Math.cos(.52)+r.sw.D[2]*Math.sin(.52),r.sw.D[1],r.sw.D[2]*Math.cos(.52)-r.sw.D[0]*Math.sin(.52)]),.78));const ex=FX.gl.scene;FX.gl.scene=s=>{ex(s);GL3.ribbon([W0,tp],{mode:0,w:.03,col:[.7,.95,1],a:.9})};
@@ -111,14 +111,14 @@ shot(T(12,'e',0)-.1,(t,u)=>{const k=eio(u),an=lp(-.6,.5,k),c=CAMS([XR[0]+Math.si
 shot(ps(13)-.06,(t,u)=>{// fibras musculares: o sinal chega pela juncao neuromuscular e elas encurtam juntas
  const k=eio(u),c=CAMS([lp(-2.6,-1.9,k),lp(1.9,1.4,k),lp(4.6,3.8,k)],[0,.35,0],.8);const ts=ps(13)+.1,sig=(GT-ts)/.55,burst=cl((GT-ts-.55)/.6),con=ez(cl((GT-ts-.6)/.5))*(1-ez(cl((GT-ts-2.2)/.6)));
  GLS_(CORPO.fibers(GT,{c:con,sig,burst:burst>0&&burst<1?burst:0,glow:con*.9,extra:s=>GL3.parts(CORPO.bokeh(GT,[-1,0,-1],30,3,[1,.5,.6],{a:.2}))}),c,{post:{bloom:.8}});
- ui(UI.tag3(.3,.62,.25,'sinal do nervo','#1aa7d9',{a:ob(GT,ts+.3,.3)*(1-ob(GT,T(13,'essencial',0)-.55,.25)),dx:200,dy:-260,sz:40}));
+ ui(UI.tag3(.3,.62,.25,'sinal do nervo','#1aa7d9',{a:ob(GT,ts+.3,.3)*(1-ob(GT,T(13,'juntos',0)-.55,.25)),dx:200,dy:-260,sz:40}));
  ui(UI.card(CX,1560,'FIBRAS CONTRAEM JUNTAS',50,'#e2557a',ob(GT,ts+.9,.3)));FX.capy=1400;FX.vig=.55;
  // grafico da coordenacao (sequencia: pernas -> quadril -> tronco -> bracos)
- const g0=T(13,'essencial',0)-.4,ga=ob(GT,g0,.3);if(ga>0){const L=['PERNAS','QUADRIL','TRONCO','BRAÇOS'],cols=['#35d07f','#ffd23f','#ff9a3d','#ff5a4a'];let s=`<g opacity="${R2(ga,2)}"><rect x="70" y="200" width="940" height="430" rx="30" fill="rgba(8,10,30,.82)" stroke="#140a12" stroke-width="7"/>${TXT('COORDENAÇÃO',CX,262,46,'#fff')}`;
+ const g0=T(13,'juntos',0)-.5,ga=ob(GT,g0,.3);if(ga>0){const L=['PERNAS','QUADRIL','TRONCO','BRAÇOS'],cols=['#35d07f','#ffd23f','#ff9a3d','#ff5a4a'];let s=`<g opacity="${R2(ga,2)}"><rect x="70" y="200" width="940" height="430" rx="30" fill="rgba(8,10,30,.82)" stroke="#140a12" stroke-width="7"/>${TXT('COORDENAÇÃO',CX,262,46,'#fff')}`;
   L.forEach((nm,i)=>{const y=330+i*76,x0=330;s+=TXT(nm,300,y+14,32,cols[i],{anchor:'end',fw:900});let d='';for(let j=0;j<=80;j++){const x=x0+j*8,tt=j/80,pk=Math.exp(-(((tt-.2-i*.17)/.07)**2));d+=(j?'L':'M')+x+' '+R2(y+14-pk*48)}
-   const prog=cl((GT-g0-.2)/1.4);s+=`<path d="${d}" stroke="${cols[i]}" stroke-width="7" fill="none" stroke-dasharray="${R2(1400*prog)} 2000" stroke-linejoin="round"/>`});s+='</g>';ui(s)}},{lit:'holo',tin:'zoom'});
+   const prog=cl((GT-g0-.2)/1.1);s+=`<path d="${d}" stroke="${cols[i]}" stroke-width="7" fill="none" stroke-dasharray="${R2(1400*prog)} 2000" stroke-linejoin="round"/>`});s+='</g>';ui(s)}},{lit:'holo',tin:'zoom'});
 // ---------- I) fisica do golpe: velocidade, massa, transferencia de energia (holograma) ----------
-shot(ps(14)-.06,(t,u)=>{FX.bg=c=>TINTA.holoBG(c,GT);FX.bgfix=1;FX.lite=LIT.holo;
+shot(T(14,'golpe',0)-.25,(t,u)=>{FX.bg=c=>TINTA.holoBG(c,GT);FX.bgfix=1;FX.lite=LIT.holo;
  const tv=T(14,'velocidade',0),tm=T(14,'massa',0),te=T(14,'energia',0);const sl=GT<tv-.1?0:cl((GT-tv+.1)/.8),sl2=GT>te-.2?cl((GT-te+.2)/.7):0;const k=GT>te-.2?sl2:sl*(1-cl((GT-tm+.3)/.3));
  const pl1={a:tv-.7,b:tv-.2,c:tv+.15,d:tv+.45},pl2={a:te-.75,b:te-.25,c:te+.15,d:te+.5},PLx=GT<tm?pl1:pl2,pz=KEN.body(GT,PLx);let ky=KEN.cut(GT,PLx).key;if(GT<tm&&GT>pl1.d+.25)ky=KEN.mix('kiri','chudan',ez((GT-pl1.d-.25)/.5));
  const pos=[340,1560];put('CIB',0,0,0,{px:pos,ku:1.55,pose:pz,sword:KEN.spec(ky,pz),m:'focus',yaw:75,nomot:1,noshd:1,filter:'url(#holo)'});   // de frente para a pedra (a direita)
@@ -134,7 +134,7 @@ shot(ps(14)-.06,(t,u)=>{FX.bg=c=>TINTA.holoBG(c,GT);FX.bgfix=1;FX.lite=LIT.holo;
   ui(UI.card(CX,1720,'ENERGIA: DO CHÃO ATÉ A LÂMINA',44,'#ff9a1a',ea))}
  // grafico discreto: energia cresce com o quadrado da velocidade
  const ga=ob(GT,tv+.4,.3);if(ga>0){let d='';for(let i=0;i<=40;i++){const x=i/40;d+=(i?'L':'M')+R2(720+x*260)+' '+R2(420-x*x*200)}ui(`<g opacity="${R2(ga,2)}"><rect x="690" y="180" width="320" height="290" rx="20" fill="rgba(3,18,42,.85)" stroke="#5fd0ff" stroke-width="4"/>${TXT('E = ½·m·v²',850,240,40,'#fff',{fw:800})}<path d="M720 420H990M720 420V260" stroke="#5fd0ff" stroke-width="4"/><path d="${d}" stroke="#ffd23f" stroke-width="7" fill="none"/>${TXT('v',990,455,28,'#5fd0ff',{fw:800})}${TXT('E',705,270,28,'#5fd0ff',{fw:800})}</g>`)}
- ui(UI.card(300,330,'FÍSICA DO GOLPE',56,'#1a8fd0',ob(GT,ps(14)+.1,.3)));FX.vig=.35;FX.capy=1840},{lit:'holo',tin:'flashB'});
+ ui(UI.card(300,330,'FÍSICA DO GOLPE',56,'#1a8fd0',ob(GT,T(14,'golpe',0)-.15,.3)));FX.vig=.35;FX.capy=1840},{lit:'holo',tin:'flashB'});
 // ---------- J) imaginando o desbloqueio da Respiracao da Concentracao Total ----------
 shot(ps(15)-.06,(t,u)=>{FX.bg=c=>TINTA.dreamBG(c,GT,1);FX.bgfix=1;const k=cl((GT-ps(15))/2.2),ul=cl((GT-T(15,'desbloqueando',0))/.5);
  FX.lite={...LIT.sonho,ri:1+ul*.5};put('CIB',0,0,0,{px:[CX,1640],ku:1.85,pose:{...KAMAE(GT),br:3*sn(GT*1.4)},sword:KEN.spec('ver',{...KAMAE(GT),br:3*sn(GT*1.4)},{glow:ul,heat:ul*.6}),saya:{},m:ul>.5?'fireS':'closedF',yaw:-15,nomot:1,noshd:1});

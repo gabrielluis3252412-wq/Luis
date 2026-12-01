@@ -40,15 +40,15 @@ const tipW=(pose,sw,pos,yawDeg,camAz)=>{const J=RIG.solve(RIG.fillP(pose)),W0=J.
 // =====================================================================
 const PA=[.6,0,3.5];
 shot(0,(t,u)=>{// guindaste do chao ate revelar a pedra; Cibito de costas (3/4) com a katana na cintura
- const k=eio(t/1.25),c=CAMS([lp(1.9,1.35,k),lp(.32,1.45,k),lp(6.9,6.4,k)],[lp(.5,0,k),lp(.9,1.95,k),lp(3,0,k)],.78);
+ const k=eio(cl(t/2.6)),k2=ez(cl((t-1.8)/Math.max(1,t/Math.max(u,1e-3)-1.8))),c=CAMS([lp(1.9,1.35,k)-.25*k2,lp(.32,1.45,k)-.05*k2,lp(6.9,6.4,k)-1*k2],[lp(.5,0,k),lp(.9,1.95,k)-.15*k2,lp(3,0,k)],.78);
  put('CIB',PA[0],0,PA[2],{pose:{...STANCE.idle(GT,1),hnod:-4},saya:{sheathed:1,front:1},m:'focus',yaw:-148,nomot:1});
  CLR(c,{tod:'dia',wind:.5,extra:s=>{GL3.parts([...LEAVES(GT,[0,0,2],26,1),...MOTES(GT,[0,0,2.5],60)])}});
  FX.lbox=.6*(1-k);FX.flare=[[250,300,.5]]},{lit:'dia'});
 shot(T(0,'Respiração',0)-.08,(t,u)=>{// close: ele puxa o ar fundo; titulo no terco de baixo
- const c=CAMS([1.45,1.5,2.15],[.58,1.47,3.5],.62);const br=6*ez((GT-1.2)/1.6);
- put('CIB',PA[0],0,PA[2],{pose:{...STANCE.idle(GT,1),br,lean:-2*ez((GT-1.2)/1.6),hnod:-3},saya:{sheathed:1},m:GT<2.9?'closedF':'focus',yaw:18,nomot:1});
+ const c=CAMS([1.45,1.5,2.15],[.58,1.47,3.5],.62);const br=6*ez((t-.05)/1.6);
+ put('CIB',PA[0],0,PA[2],{pose:{...STANCE.idle(GT,1),br,lean:-2*ez((t-.05)/1.6),hnod:-3},saya:{sheathed:1},m:t<1.75?'closedF':'focus',yaw:18,nomot:1});
  CLR(c,{tod:'dia',wind:.4,dof:1.4,extra:s=>{GL3.parts(MOTES(GT,PA,50))}});
- fw(AIRIN(GT,cl((GT-1.25)/.3)*(1-cl((GT-3.1)/.3))));
+ fw(AIRIN(GT,cl((t-.1)/.3)*(1-cl((t-1.95)/.3))));
  ui(UI.title('RESPIRAÇÃO DA','CONCENTRAÇÃO TOTAL',1560,T(0,'Respiração',0),T(0,'Concentração',0)));FX.nocap=1},{lit:'dia',tin:'flash'});
 shot(T(0,'para',0)-.05,(t,u)=>{// a pedra: linha de corte "ao meio"
  const k=eio(t/1.2),c=CAMS([lp(-1.5,-1.2,k),1.05,lp(6.4,5.9,k)],[.25,1.85,0],.82);
@@ -70,17 +70,17 @@ shot(T(0,'com',0)-.1,(t,u)=>{// saca a katana (nukitsuke): a mao esquerda segura
 //  B) RESPIRAR CADA VEZ MAIS RAPIDO -> TONTURA (6 - 13,2 s)
 // =====================================================================
 const PB=[2.3,0,2.9];
-shot(ps(1)-.02,(t,u)=>{const tA=ps(1),tB=ps(3);const P=PANT(GT,T(1,'respirar',0),tB,.7,3.6);const br=4+3.5*P.s*(.4+.6*P.k);
- const k=eio(t/(tB-tA)),c=CAMS([lp(4.4,3.7,k),1.32,lp(6.3,5.2,k)],[2.25,1.25,2.9],.72);const fz=cl((GT-T(1,'aumentar',0))/.3);
+shot(ps(1)-.02,(t,u)=>{const tA=ps(1),tB=ps(3);const P=PANT(GT,T(1,'respira',0),tB,.7,3.6);const br=4+3.5*P.s*(.4+.6*P.k);
+ const k=eio(t/(tB-tA)),c=CAMS([lp(4.4,3.7,k),1.32,lp(6.3,5.2,k)],[2.25,1.25,2.9],.72);const fz=cl((GT-T(1,'deixar',0))/.3);
  const pose={...KAMAE(GT),br,hnod:-2+3*P.s*P.k,lean:1+2*P.s*P.k,side:0};
  const flex=fz>0&&GT<ps(2);
  put('CIB',PB[0],0,PB[2],{pose,sword:(sp=>({...sp,G:vadd(sp.G,[0,7*P.s*P.k,0])}))(KEN.spec('chudan',pose)),saya:{},m:P.k>.15?'pant':'focus',yaw:18,nomot:1,sweat:P.k>.5?1:0});
  CLR(c,{tod:'dia',wind:.4,dof:1});
  fw(PUFF(1,GT,P.ph,cl(P.k*3)));
- const rate=Math.round(lp(14,62,P.k));ui(UI.breathWave(80,250,560,110,P.ph,lp(1,4.2,P.k),'RESPIRAÇÕES/MIN',String(rate),cl((GT-T(1,'respirar',0))/.3),P.k>.6?'#ff7a5a':'#7fe3ff'));
+ const rate=Math.round(lp(14,62,P.k));ui(UI.breathWave(80,250,560,110,P.ph,lp(1,4.2,P.k),'RESPIRAÇÕES/MIN',String(rate),cl((GT-T(1,'respira',0))/.3),P.k>.6?'#ff7a5a':'#7fe3ff'));
  ui(UI.bar(80,430,320,ez(fz)*.95+.05*sn(GT*30)*fz,'FORÇA?','#ffd23f',fz));},{lit:'dia',tin:'wr'});
 shot(ps(2)-.05,(t,u)=>{// tontura: olhos em espiral, cabeca balanca, mundo gira, visao dupla
- const P=PANT(GT,T(1,'respirar',0),ps(3),.7,3.6),dz=cl((GT-T(2,'tontura',0)+.35)/.5);const br=4+3.5*P.s;
+ const P=PANT(GT,T(1,'respira',0),ps(3),.7,3.6),dz=cl((GT-T(2,'tontura',0)+.35)/.5);const br=4+3.5*P.s;
  const c=CAMS([3.3,1.42,4.55],[2.28,1.38,2.9],.55,dz*6*sn(GT*2.2));
  const sway=dz*(6*sn(GT*2.3)),pose={...KAMAE(GT),br,side:sway,lean:3+2*dz*sn(GT*1.7),tilt:dz*8*sn(GT*2.1+1)};
  put('CIB',PB[0],0,PB[2],{pose,sword:KEN.spec(KEN.mix('chudan','gedan',ez(dz)),pose),saya:{},m:dz>.3?'dizzy':'pant',yaw:12,nomot:1,sweat:1});

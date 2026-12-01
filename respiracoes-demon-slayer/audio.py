@@ -111,7 +111,7 @@ for i, (m, d) in enumerate([(74, .5), (75, .4), (81, 1.2), (79, .6), (74, 1.4)])
     put(MUS, verb(flute(hz(m), d + .3, seed=i), 'grande', .45), .4 + sum(x[1] for x in [(74, .5), (75, .4), (81, 1.2), (79, .6), (74, 1.4)][:i]), .32, -.2)
 put(MUS, verb(taiko(70, 1.5, .7), 'grande', .3), 3.0, .5); put(MUS, verb(taiko(60, 1.5), 'grande', .3), 5.0, .65)
 # 1) tensao: pulso que acelera junto com a respiracao + acorde que sobe
-tA, tB = T(1, 'respirar'), ps(3)
+tA, tB = T(1, 'respira'), ps(3)
 t = ps(1); k = 0
 while t < tB - .05:
     f = (t - ps(1)) / (tB - ps(1)); put(MUS, sub(70, 45, .35) * .9, t, .55 + .3 * f); put(MUS, verb(koto(hz([50, 57, 62][k % 3]), .5), 'curta', .2), t + .02, .18)
@@ -248,13 +248,13 @@ put(FXB, verb(M(tok(1800) * .5, bp(noise(.3, 61), 3000, 9000) * np.linspace(.3, 
 put(FXB, verb(shing(1.3, 2600), 'sala', .3), td0 + .3, .55, -.2); put(FXB, verb(whoosh(.35, 600, 4500, 62), 'curta', .2), td0 + .36, .45)
 put(FXB, verb(pop(1200), 'curta', .2), T(0, 'katana') + .15, .5)
 # --- respiracao acelerada (sons de ar presos a fase do arfar) ---
-t0, t1 = T(1, 'respirar'), ps(3); TT_ = t1 - t0; f0_, f1_ = .7, 3.6
+t0, t1 = T(1, 'respira'), ps(3); TT_ = t1 - t0; f0_, f1_ = .7, 3.6
 def phase(t): d = t - t0; return 2 * np.pi * (f0_ * d + (f1_ - f0_) * d * d / (2 * TT_))
 ts_ = np.arange(t0, t1, .001); ph_ = phase(ts_); idx = np.where(np.diff(np.floor(ph_ / np.pi)) > 0)[0]
 for j, i in enumerate(idx):
     t = ts_[i]; nxt = ts_[idx[j + 1]] if j + 1 < len(idx) else t + .2; d = max(.12, (nxt - t) * .95); inn = int(np.floor(ph_[i + 1] / np.pi)) % 2 == 0
     k = (t - t0) / TT_; put(FXB, verb(breath(d, inn, 30 + j, 1 + .3 * k), 'curta', .15), t, .35 + .35 * k, .1)
-put(FXB, riser(.9, 300, 2400, 21) * .5, T(1, 'aumentar') - .1, .45)
+put(FXB, riser(.9, 300, 2400, 21) * .5, T(1, 'deixar') - .1, .45)
 tz = T(2, 'tontura')
 put(FXB, verb(np.sin(2 * np.pi * np.cumsum(300 + 120 * np.sin(2 * np.pi * 3 * tt(1.6))) / SR) * env(int(1.6 * SR), .05, 1.6, 2), 'sala', .35), tz - .3, .3)
 for i in range(6): put(FXB, verb(bell(hz(88 + (i % 3) * 3), .8, 5), 'sala', .3), tz - .2 + i * .17, .12, -.5 + .2 * i)
@@ -270,11 +270,11 @@ while t < T(3, 'do'):
 put(FXB, verb(whoosh(.4, 150, 1200, 7), 'sala', .3), T(3, 'do') - .2, .45)
 for i in range(4): put(FXB, heartbeat(), T(3, 'do') + i * .55, .55)
 put(FXB, verb(sweep(300, 900, .8) * np.exp(-tt(.8) * 2) * .4, 'curta', .2), T(3, 'sangue'), .35)
-put(FXB, verb(sweep(200, 90, 1.2) * env(int(1.2 * SR), .1, 1.2, 1.5), 'sala', .3), T(3, 'funcionamento') - .2, .4)
+put(FXB, verb(sweep(200, 90, 1.2) * env(int(1.2 * SR), .1, 1.2, 1.5), 'sala', .3), T(3, 'corpo') - .2, .4)
 # --- tinta: cacadores ---
 put(FXB, verb(brush(.5, 40), 'sala', .3), ps(4) - .1, .45)
 put(FXB, verb(sweep(220, 160, .35) * np.exp(-tt(.35) * 6), 'curta', .2), T(4, 'não'), .35)
-put(FXB, verb(bell(hz(84), 1.2, 4), 'sala', .3), T(4, 'desesperadamente') + .3, .3)
+put(FXB, verb(bell(hz(84), 1.2, 4), 'sala', .3), T(4, 'desesperados') + .3, .3)
 # respiracao calma (inspira 1,8 s / solta 1,8 s)
 t = ps(5); k = 0
 while t < ps(6) - .5:
@@ -298,25 +298,25 @@ td = T(9, 'momento') - .15
 put(FXB, verb(whoosh(.3, 500, 4000, 12), 'curta', .2), td, .55); put(FXB, verb(M(taiko(50, 2), shing(1., 3200) * .4), 'grande', .4), td + .25, .8)
 # --- bambuzal ---
 put(AMB, verb(M(*[dl(bell(rng.uniform(2500, 4200), .25, 9) * .25, rng.uniform(0, 2.4)) for _ in range(10)]), 'sala', .4), ps(10), .3)
-tc = T(10, 'controlar')
+tc = T(10, 'melhoram')
 put(FXB, verb(whoosh(.4, 600, 5000, 13), 'curta', .2), tc - .2, .55); put(FXB, verb(M(sub(110, 50, .25), lpf(noise(.08, 64), 1200) * env(int(.08 * SR), .001, .06, 4)), 'curta', .2), tc + .15, .45); put(FXB, verb(tok(620) * 1.2, 'sala', .3), tc + .18, .6)
 put(FXB, verb(M(lpf(noise(.3, 14), 600) * env(int(.3 * SR), .005, .25, 3), tok(260)), 'sala', .3), tc + 1.35, .45)
 for i in range(3): put(FXB, verb(pop(900 + 250 * i, .14), 'curta', .2), ps(11) + .25 + .08 * i, .3)
 put(FXB, verb(sweep(260, 200, .3) * np.exp(-tt(.3) * 6), 'curta', .2), ps(11) + .45, .25)
 # --- acampamento, raio-x, fibras, grafico ---
-put(AMB, crackle(T(12, 'e') - ps(12) + .3, 18, 3) * .5 + lpf(noise(T(12, 'e') - ps(12) + .3, 4), 400) * .3, ps(12) - .06, .35)
-put(FXB, verb(bp(noise(.4, 15), 2000, 7000) * env(int(.4 * SR), .02, .35, 3), 'curta', .2), ps(12) + .3, .3)
-tx = T(12, 'músculos') - .1
-put(FXB, verb(sweep(200, 2400, .9) * env(int(.9 * SR), .1, .9, 1.5) * .5, 'sala', .3), T(12, 'e') - .1, .35)
+put(AMB, crackle(T(12, 'humano') - .1 - ps(12) + .3, 18, 3) * .5 + lpf(noise(T(12, 'humano') - .1 - ps(12) + .3, 4), 400) * .3, ps(12) - .06, .35)
+put(FXB, verb(bp(noise(.4, 15), 2000, 7000) * env(int(.4 * SR), .02, .35, 3), 'curta', .2), ps(12) + .1, .3)
+tx = T(12, 'descobre') - .05
+put(FXB, verb(sweep(200, 2400, .9) * env(int(.9 * SR), .1, .9, 1.5) * .5, 'sala', .3), T(12, 'humano') - .3, .35)
 put(FXB, verb(zap(.3, 4000, 800), 'curta', .2), tx - .4, .4)
 for i in range(4): put(FXB, verb(M(zap(.22, 2600 - 300 * i, 500), sub(90, 60, .2) * .5), 'curta', .2), tx + .3 + i * .22 - .25, .4, -.3 + .2 * i)
 ts2 = ps(13) + .1
 put(FXB, verb(zap(.55, 3500, 600), 'curta', .2), ts2, .45); put(FXB, verb(M(*[dl(pop(rng.uniform(2000, 4000), .06), rng.uniform(0, .4)) for _ in range(14)]), 'curta', .2), ts2 + .55, .3)
 put(FXB, verb(sweep(120, 70, .6) * env(int(.6 * SR), .05, .6, 2), 'sala', .3), ts2 + .6, .5)
-g0 = T(13, 'essencial') - .4
+g0 = T(13, 'juntos') - .4
 for i in range(4): put(FXB, blip(1200 + 200 * i), g0 + .2 + i * .3, .3)
 # --- fisica ---
-put(FXB, verb(M(*[dl(blip(rng.uniform(1500, 3000), .06), i * .06) for i in range(6)]), 'curta', .2), ps(14), .3)
+put(FXB, verb(M(*[dl(blip(rng.uniform(1500, 3000), .06), i * .06) for i in range(6)]), 'curta', .2), T(14, 'golpe') - .2, .3)
 tv = T(14, 'velocidade'); put(FXB, verb(whoosh(.8, 300, 3500, 16), 'sala', .3), tv - .1, .5); put(FXB, riser(.8, 400, 2400, 17) * .4, tv - .1, .35)
 put(FXB, verb(M(sub(90, 50, .4), hpf(noise(.05, 18), 2000) * env(int(.05 * SR), .001, .04, 4)), 'sala', .3), T(14, 'massa'), .6)
 te = T(14, 'energia')

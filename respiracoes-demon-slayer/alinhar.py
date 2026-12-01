@@ -8,10 +8,10 @@
 import ast, json, os, re, subprocess, sys, unicodedata, wave, difflib, numpy as np
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SRC = sys.argv[1]; MD = sys.argv[2] if len(sys.argv) > 2 else os.environ.get('MODELOS', '/tmp/modelos-voz'); OUT = sys.argv[3] if len(sys.argv) > 3 else '.'
-FW = os.path.join(MD, 'faster-whisper-small')
+FW = os.path.join(MD, os.environ.get('WHISPER', 'faster-whisper-medium'))   # medium: tempos e texto mais precisos que o small
 for f in ['config.json', 'model.bin', 'tokenizer.json', 'vocabulary.txt']:
     p = os.path.join(FW, f)
-    if not os.path.exists(p): os.makedirs(FW, exist_ok=True); subprocess.run(['curl', '-sL', '-o', p, f'https://huggingface.co/Systran/faster-whisper-small/resolve/main/{f}'], check=True)
+    if not os.path.exists(p): os.makedirs(FW, exist_ok=True); subprocess.run(['curl', '-sL', '-o', p, f'https://huggingface.co/Systran/{os.path.basename(FW)}/resolve/main/{f}'], check=True)
 src = open('narracao.py').read(); R = ast.literal_eval(src[src.index('R = [') + 4:src.index('\n]', src.index('R = [')) + 2])
 LEAD, TAIL, SR = .15, 1.2, 48000
 def load(f, sr):
@@ -19,7 +19,7 @@ def load(f, sr):
 y48 = load(SRC, SR); y16 = load(SRC, 16000)
 from faster_whisper import WhisperModel
 wm = WhisperModel(FW, device='cpu', compute_type='int8', cpu_threads=4)
-segs, _ = wm.transcribe(y16, language='pt', word_timestamps=True, beam_size=5)
+segs, _ = wm.transcribe(y16, language='pt', word_timestamps=True, beam_size=5, condition_on_previous_text=False)
 hyp = [[w.word.strip(), w.start, w.end] for s in segs for w in s.words]
 def nrm(s): return re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFD', s.lower()).encode('ascii', 'ignore').decode())
 ref = [(i, w) for i, r in enumerate(R) for w in r[0].split()]
@@ -40,15 +40,51 @@ for k in range(n):
     if tw[k] is None:
         a = next((tw[q][1] for q in range(k - 1, -1, -1) if tw[q]), 0.); b = next((tw[q][0] for q in range(k + 1, n) if tw[q]), len(y16) / 16000)
         tw[k] = [a, a + (b - a) * .9]
-# monta: cada frase recortada da gravacao + a pausa do video
-FR, WD, parts, t, k0 = [], [], [], LEAD, 0
+# conferencia: frase a frase, o que foi ouvido x roteiro (palavras com diferenca marcadas com *)
+k0 = 0
+for fi, r in enumerate(R):
+    ws = r[0].split(); ouv = []
+    for q, w in enumerate(ws):
+        k = k0 + q; h = hyp[MT[k]][0] if k in MT else '—'; ouv.append(h if cost(w, h) < .34 else '*' + h + '*')
+    k0 += len(ws); print(f'{fi:2d} | ' + ' '.join(ouv))
+# envelope de energia (10 ms) para cortar no silencio real entre as frases
+H = SR // 100; nE = len(y48) // H; Edb = 10 * np.log10((y48[:nE * H].reshape(nE, H) ** 2).mean(1) + 1e-12)
+THR = np.percentile(Edb, 95) - 38
+# pausas: a natural da gravacao (limitada a 0,1-0,4 s, ritmo de Short); as dramaticas do video (lista R, >= 0,45 s)
+# valem como minimo; MIN_PAUSA da mais tempo onde a imagem precisa (frase -> s). Onde a fala e colada (sem
+# silencio entre as frases), corta no vale de energia e emenda sem pausa e sem fade: soa continuo.
+MIN_PAUSA = {10: .75}   # "Seus movimentos melhoram," -> o bambu precisa de tempo para cair
+def emenda(t1, t2):   # fim da ultima palavra, inicio da proxima -> (corte_fim, corte_ini, silencio_s) ou colada
+    i1, i2 = int(t1 * 100) - 5, int(t2 * 100) + 6; seg = Edb[i1:i2]; sil = seg <= THR
+    best, run, st = (0, 0), 0, 0
+    for k, v in enumerate(sil):
+        if v: run += 1; best = max(best, (run, k - run + 1))
+        else: run = 0
+    if best[0] >= 6:   # >= 60 ms de silencio
+        s0 = (i1 + best[1]) / 100; s1 = s0 + best[0] / 100; return min(s1, s0 + .05), max(s0, s1 - .04), best[0] / 100
+    v = (i1 + int(np.argmin(seg))) / 100; return v, v, 0.
+nf = len(R); bord = []; k0 = 0
+for fi in range(nf):
+    nw = len(R[fi][0].split()); bord.append((k0, k0 + nw - 1)); k0 += nw
+ini = [max(0, tw[0][0] - .25)] + [0] * (nf - 1); fim = [0] * nf; pz = [0.] * nf; cola = [False] * nf
+for fi in range(nf - 1):
+    a1, b1, sl = emenda(tw[bord[fi][1]][1], tw[bord[fi + 1][0]][0]); fim[fi], ini[fi + 1] = a1, b1
+    if sl == 0: cola[fi] = True; pz[fi] = 0.
+    else: pz[fi] = max(min(max(sl - .07, .1), .4), R[fi][3] if R[fi][3] >= .45 else 0, MIN_PAUSA.get(fi, 0))
+i = int(tw[-1][1] * 100)
+while i < nE - 1 and not all(Edb[i:i + 7] <= THR): i += 1
+fim[-1] = min(len(y48) / SR, i / 100 + .05)
+# monta
+FR, WD, parts, t = [], [], [], LEAD
 for fi, (txt, fal, ls, pausa) in enumerate(R):
-    nw = len(txt.split()); W = tw[k0:k0 + nw]; k0 += nw
-    a, b = max(0, W[0][0] - .05), W[-1][1] + .08
-    seg = y48[int(a * SR):int(b * SR)].astype(np.float64); f = int(.01 * SR); seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f)
+    W = tw[bord[fi][0]:bord[fi][1] + 1]; a, b = ini[fi], fim[fi]
+    seg = y48[int(round(a * SR)):int(round(b * SR))].astype(np.float64); f = int(.012 * SR)
+    if not (fi > 0 and cola[fi - 1]): seg[:f] *= np.linspace(0, 1, f)
+    if not cola[fi]: seg[-f:] *= np.linspace(1, 0, f)
     d = len(seg) / SR; FR.append([txt, round(t, 3), round(t + d, 3)])
     WD.append([[w, round(t + max(0, s - a), 3), round(t + min(d, e - a), 3)] for w, (s, e) in zip(txt.split(), W)])
-    parts.append((t, seg)); t += d + pausa
+    parts.append((t, seg)); t += d + pz[fi]
+print('pausas (s): ' + ' '.join(('cola' if cola[fi] else '%.2f' % pz[fi]) for fi in range(nf - 1)))
 TOT = t + TAIL; out = np.zeros(int(TOT * SR) + 1)
 for t0, s in parts: i = int(round(t0 * SR)); out[i:i + len(s)] += s
 out *= .89 / max(1e-6, np.abs(out).max())
