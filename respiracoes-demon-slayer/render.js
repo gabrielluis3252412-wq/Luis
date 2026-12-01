@@ -7,7 +7,7 @@ const VW=1080,VH=1920;let N=0,I0=0,done=0,T0=Date.now();
 async function work(w){let i=I0+w;while(i<N){const b=await chromium.launch({args:NV.args,env:NV.env});const pg=await b.newPage({viewport:{width:VW,height:VH},deviceScaleFactor:D});
  await pg.addInitScript(d=>{window.RS=d},D);pg.on('pageerror',e=>console.log('ERR',e.message));
  await pg.goto('file://'+__dirname+'/story.html');await pg.evaluate(()=>document.fonts.ready);const cdp=await pg.context().newCDPSession(pg);
- let n=0;while(i<N&&n<150){const f=`${OUT}/${String(i).padStart(5,'0')}.jpg`;if(!fs.existsSync(f)){await pg.evaluate(t=>F(t),i/FPS);await pg.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,0)))));
+ let n=0;while(i<N&&n<150){const f=`${OUT}/${String(i).padStart(5,'0')}.jpg`;if(!fs.existsSync(f)){try{await pg.evaluate(t=>F(t),i/FPS)}catch(e){console.log('ERRO no quadro',i,e.message.split('\n')[0]);i+=NW;n++;continue}await pg.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,0)))));
    const r=await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:100,clip:{x:0,y:0,width:VW,height:VH,scale:D}});fs.writeFileSync(f+'.tmp',Buffer.from(r.data,'base64'));fs.renameSync(f+'.tmp',f);done++}
   i+=NW;n++}
  await b.close();const el=(Date.now()-T0)/1000;console.log(`processo ${w} ate ${i} | ${done} quadros em ${el.toFixed(0)} s (${(el/Math.max(1,done)).toFixed(2)} s/quadro)`)}}

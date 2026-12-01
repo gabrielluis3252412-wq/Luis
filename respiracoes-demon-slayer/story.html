@@ -1365,7 +1365,7 @@ const R=(i,a)=>rnd(i,a);
 const PT=(x,y,z,s,c,a,ty,rot=0,asp=1,sd=0,v=[0,0,0],st=0)=>[x,y,z,s,c[0],c[1],c[2],a,ty,rot,asp,sd,v[0],v[1],v[2],st];
 // ---------- campo de chamas: k = intensidade 0..1, C = centro, om = giro (rad/s) ----------
 function field(t,C,k,o={}){const L=[];if(k<=0)return L;const E=o.eye;const om=o.om??.55,nR=o.rings||[[2.1,46,.9],[3.1,64,1.25],[4.3,80,1.55],[5.6,70,1.2]];
- nR.forEach(([r0,n,hm],ri)=>{for(let i=0;i<n;i++){const sd=ri*131+i;const life=.7+.7*R(sd,1.3),ph=(t/life+R(sd,2.1))%1,cyc=Math.floor(t/life+R(sd,2.1));
+ nR.forEach(([r0,n,hm],ri)=>{for(let i=0;i<n;i++){const sd=ri*131+i;const life=.7+.7*R(sd,1.3),ph=(((t/life+R(sd,2.1))%1)+1)%1,cyc=Math.floor(t/life+R(sd,2.1));
   const an=i/n*Math.PI*2+R(sd+cyc,3.7)*.12+t*om*(ri%2?1:.8),r=r0+(R(sd+cyc,4.9)-.5)*.6;
   // a chama cresce do chao em ondas (a frente da onda percorre o anel quando o campo acende)
   const wave=o.wave!=null?cl((o.wave*Math.PI*2-((an-t*om)%(Math.PI*2)+Math.PI*2)%(Math.PI*2))/1.2+1):1;
@@ -2049,7 +2049,7 @@ shot(ps(14)-.06,(t,u)=>{FX.bg=c=>TINTA.holoBG(c,GT);FX.bgfix=1;FX.lite=LIT.holo;
  const ma=ob(GT,tm-.05,.3);if(ma>0)ui(UI.card(800,640,'MASSA (m)',56,'#3d6ad6',ma)+`<g transform="translate(800 820) scale(${R2(ma,3)})" opacity="${R2(ma,2)}"><path d="M-80 60L-55-40H55L80 60Z" fill="#1c2a5a" stroke="#5fd0ff" stroke-width="6"/><circle cy="-52" r="20" fill="none" stroke="#5fd0ff" stroke-width="6"/>${TXT('m',0,40,64,'#fff',{nost:1})}</g>`);
  // energia transferida: pontos de luz subindo pela cadeia (pe -> joelho -> quadril -> peito -> ombro -> mao -> ponta)
  const ea=ob(GT,te-.1,.3);if(ea>0){const ch=['TR','KR','P','N','SR','ER','WR'].map(J);let d=ch.map((p,i)=>(i?'L':'M')+R2(p[0])+' '+R2(p[1])).join('');ui(`<path d="${d}" stroke="rgba(255,210,63,.35)" stroke-width="12" fill="none" stroke-linejoin="round"/>`);
-  for(let i=0;i<6;i++){const q=((GT-te)*1.3+i/6)%1,f=q*(ch.length-1),a=Math.floor(f),p=[lp(ch[a][0],ch[Math.min(ch.length-1,a+1)][0],f-a),lp(ch[a][1],ch[Math.min(ch.length-1,a+1)][1],f-a)];ui(`<circle cx="${R2(p[0])}" cy="${R2(p[1])}" r="16" fill="#fff3b0" filter="url(#gw)" opacity="${R2(ea,2)}"/>`)}
+  for(let i=0;i<6;i++){const q=((((GT-te)*1.3+i/6)%1)+1)%1,f=q*(ch.length-1),a=Math.floor(f),p=[lp(ch[a][0],ch[Math.min(ch.length-1,a+1)][0],f-a),lp(ch[a][1],ch[Math.min(ch.length-1,a+1)][1],f-a)];ui(`<circle cx="${R2(p[0])}" cy="${R2(p[1])}" r="16" fill="#fff3b0" filter="url(#gw)" opacity="${R2(ea,2)}"/>`)}
   ui(UI.card(CX,1720,'ENERGIA: DO CHÃO ATÉ A LÂMINA',44,'#ff9a1a',ea))}
  // grafico discreto: energia cresce com o quadrado da velocidade
  const ga=ob(GT,tv+.4,.3);if(ga>0){let d='';for(let i=0;i<=40;i++){const x=i/40;d+=(i?'L':'M')+R2(720+x*260)+' '+R2(420-x*x*200)}ui(`<g opacity="${R2(ga,2)}"><rect x="690" y="180" width="320" height="290" rx="20" fill="rgba(3,18,42,.85)" stroke="#5fd0ff" stroke-width="4"/>${TXT('E = ½·m·v²',850,240,40,'#fff',{fw:800})}<path d="M720 420H990M720 420V260" stroke="#5fd0ff" stroke-width="4"/><path d="${d}" stroke="#ffd23f" stroke-width="7" fill="none"/>${TXT('v',990,455,28,'#5fd0ff',{fw:800})}${TXT('E',705,270,28,'#5fd0ff',{fw:800})}</g>`)}

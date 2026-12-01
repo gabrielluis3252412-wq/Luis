@@ -10,7 +10,7 @@ const R=(i,a)=>rnd(i,a);
 const PT=(x,y,z,s,c,a,ty,rot=0,asp=1,sd=0,v=[0,0,0],st=0)=>[x,y,z,s,c[0],c[1],c[2],a,ty,rot,asp,sd,v[0],v[1],v[2],st];
 // ---------- campo de chamas: k = intensidade 0..1, C = centro, om = giro (rad/s) ----------
 function field(t,C,k,o={}){const L=[];if(k<=0)return L;const E=o.eye;const om=o.om??.55,nR=o.rings||[[2.1,46,.9],[3.1,64,1.25],[4.3,80,1.55],[5.6,70,1.2]];
- nR.forEach(([r0,n,hm],ri)=>{for(let i=0;i<n;i++){const sd=ri*131+i;const life=.7+.7*R(sd,1.3),ph=(t/life+R(sd,2.1))%1,cyc=Math.floor(t/life+R(sd,2.1));
+ nR.forEach(([r0,n,hm],ri)=>{for(let i=0;i<n;i++){const sd=ri*131+i;const life=.7+.7*R(sd,1.3),ph=(((t/life+R(sd,2.1))%1)+1)%1,cyc=Math.floor(t/life+R(sd,2.1));
   const an=i/n*Math.PI*2+R(sd+cyc,3.7)*.12+t*om*(ri%2?1:.8),r=r0+(R(sd+cyc,4.9)-.5)*.6;
   // a chama cresce do chao em ondas (a frente da onda percorre o anel quando o campo acende)
   const wave=o.wave!=null?cl((o.wave*Math.PI*2-((an-t*om)%(Math.PI*2)+Math.PI*2)%(Math.PI*2))/1.2+1):1;
