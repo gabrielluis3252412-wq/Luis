@@ -356,9 +356,12 @@ put(FXB, crackle(ps(22) - ps(21) + .2, 30, 121) * np.linspace(.3, 1.2, int((ps(2
 for i in range(5): put(FXB, verb(M(lpf(noise(.3, 122 + i), 400) * env(int(.3 * SR), .01, .3, 3), crackle(.3, 60, 130 + i) * .6), 'sala', .3), ps(21) + .2 + i * .35, .45)
 # --- "E entao...": a lamina entra na bainha e faz clique ---
 tn0 = ps(22) - .1; tclick = ps(23) - .4
-put(FXB, verb(whoosh(.25, 800, 4000, 142), 'curta', .2), tn0 + .08, .4)
-put(FXB, verb(bp(noise(.45, 143), 2500, 7000) * np.linspace(.15, .6, int(.45 * SR)), 'sala', .3), tn0 + .3, .3)
-put(FXB, verb(bp(noise(.4, 140), 2500, 8000) * np.linspace(.2, 1, int(.4 * SR)) * .5, 'sala', .3), tclick - .42, .35)
+# fases do noto (props.js KEN.noto, q de tn0 ate tclick): chiburi 0-.16, a lamina vem a mao .16-.36,
+# o dorso desliza na mao .36-.72, entra na bainha .72-1 (clique)
+qn = lambda q: tn0 + q * (tclick - tn0)
+put(FXB, verb(whoosh(.25, 800, 4000, 142), 'curta', .2), tn0 - .02, .4)
+put(FXB, verb(bp(noise(qn(.72) - qn(.36), 143), 2500, 7000) * np.linspace(.15, .6, int((qn(.72) - qn(.36)) * SR)), 'sala', .3), qn(.36), .3)
+put(FXB, verb(bp(noise(tclick - qn(.72), 140), 2500, 8000) * np.linspace(.2, 1, int((tclick - qn(.72)) * SR)) * .5, 'sala', .3), qn(.72), .35)
 put(FXB, verb(M(tok(2200) * .8, hpf(noise(.03, 141), 3000) * env(int(.03 * SR), .001, .02, 4)), 'sala', .3), tclick, .6)
 # --- CRAAAACK ---
 crk = M(hpf(noise(.12, 150), 1000) * env(int(.12 * SR), .001, .1, 3) * 1.5, crackle(.8, 220, 151), sub(70, 25, 3.) * 1.2, lpf(noise(2.5, 152), 300) * env(int(2.5 * SR), .01, 2.4, 2.5) * 1.5)

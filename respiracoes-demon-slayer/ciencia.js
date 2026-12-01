@@ -121,7 +121,7 @@ shot(ps(13)-.06,(t,u)=>{// fibras musculares: o sinal chega pela juncao neuromus
 shot(ps(14)-.06,(t,u)=>{FX.bg=c=>TINTA.holoBG(c,GT);FX.bgfix=1;FX.lite=LIT.holo;
  const tv=T(14,'velocidade',0),tm=T(14,'massa',0),te=T(14,'energia',0);const sl=GT<tv-.1?0:cl((GT-tv+.1)/.8),sl2=GT>te-.2?cl((GT-te+.2)/.7):0;const k=GT>te-.2?sl2:sl*(1-cl((GT-tm+.3)/.3));
  const pl1={a:tv-.7,b:tv-.2,c:tv+.15,d:tv+.45},pl2={a:te-.75,b:te-.25,c:te+.15,d:te+.5},PLx=GT<tm?pl1:pl2,pz=KEN.body(GT,PLx);let ky=KEN.cut(GT,PLx).key;if(GT<tm&&GT>pl1.d+.25)ky=KEN.mix('kiri','chudan',ez((GT-pl1.d-.25)/.5));
- const pos=[340,1560];put('CIB',0,0,0,{px:pos,ku:1.55,pose:pz,sword:KEN.spec(ky,pz),m:'focus',yaw:-75,nomot:1,noshd:1,filter:'url(#holo)'});
+ const pos=[340,1560];put('CIB',0,0,0,{px:pos,ku:1.55,pose:pz,sword:KEN.spec(ky,pz),m:'focus',yaw:75,nomot:1,noshd:1,filter:'url(#holo)'});   // de frente para a pedra (a direita)
  // pedra (contorno) a direita
  ui(`<path d="M720 1500C660 1500 640 1380 680 1300C720 1210 860 1200 930 1260C1000 1320 1010 1450 960 1500Z" fill="rgba(80,190,255,.08)" stroke="#5fd0ff" stroke-width="5" stroke-dasharray="14 10"/>`);
  const C=CHS.CIB;const J=k=>jointS('CIB',k);
