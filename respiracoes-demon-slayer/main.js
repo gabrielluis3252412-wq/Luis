@@ -47,7 +47,7 @@ shot(T(0,'Respiração',0)-.08,(t,u)=>{// close: ele puxa o ar fundo; titulo no 
  put('CIB',PA[0],0,PA[2],{pose:{...STANCE.idle(GT,1),br,lean:-2*ez((GT-1.2)/1.6),hnod:-3},saya:{sheathed:1},m:GT<2.9?'closedF':'focus',yaw:18,nomot:1});
  CLR(c,{tod:'dia',wind:.4,dof:1.4,extra:s=>{GL3.parts(MOTES(GT,PA,50))}});
  fw(AIRIN(GT,cl((GT-1.25)/.3)*(1-cl((GT-3.1)/.3))));
- ui(UI.title('RESPIRAÇÃO DA','CONCENTRAÇÃO TOTAL',1230,T(0,'Respiração',0),T(0,'Concentração',0)));FX.nocap=1},{lit:'dia',tin:'flash'});
+ ui(UI.title('RESPIRAÇÃO DA','CONCENTRAÇÃO TOTAL',1560,T(0,'Respiração',0),T(0,'Concentração',0)));FX.nocap=1},{lit:'dia',tin:'flash'});
 shot(T(0,'para',0)-.05,(t,u)=>{// a pedra: linha de corte "ao meio"
  const k=eio(t/1.2),c=CAMS([lp(-1.5,-1.2,k),1.05,lp(6.4,5.9,k)],[.25,1.85,0],.82);
  put('CIB',PA[0],0,PA[2],{pose:STANCE.idle(GT,1),saya:{sheathed:1,front:1},m:'focus',yaw:-150,nomot:1});
@@ -83,7 +83,7 @@ shot(ps(2)-.05,(t,u)=>{// tontura: olhos em espiral, cabeca balanca, mundo gira,
  FX.vig=.42+.3*dz*(.5+.5*sn(GT*5));FX.punch=.02*dz*sn(GT*2.2);
  // visao dupla: copia fantasma deslocada do quadro inteiro (so o personagem)
  if(dz>0){const sp=CHS.CIB;FX.gls=[[h[0],h[1],h[2]*3,'255,255,255',.08*dz]]}
- ui(UI.boom('TONTURA!',CX,420,120,T(2,'tontura',0),'#c6a5ff',{dur:1.4,shake:4,rot:-4}))},{lit:'dia',tin:'zoom'});
+ ui(UI.boom('TONTURA!',CX,1560,120,T(2,'tontura',0),'#c6a5ff',{dur:1.4,shake:4,rot:-4}));FX.capy=1740},{lit:'dia',tin:'zoom'});
 // =====================================================================
 //  E) A ESPADA SO BATE NA PEDRA (27 - 30 s)
 // =====================================================================
