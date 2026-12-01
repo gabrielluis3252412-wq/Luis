@@ -1,51 +1,41 @@
 # Narração para IA de voz (ElevenLabs, voz "Will", ou similar)
 
-Texto do Short "E se você usasse as respirações de Demon Slayer na vida real?", pronto para colar.
+**Em uso:** `audio/narracao-elevenlabs.mp3` (ElevenLabs, voz "Will – Deep, Smooth and Affectionate", eleven v4).
+O texto abaixo é o que essa gravação fala (uma frase do vídeo por linha).
+
+Texto do Short "E se você usasse as respirações de Demon Slayer na vida real?".
 **Use exatamente estas palavras** (é o roteiro enviado). O vídeo está preso palavra por palavra a este texto:
 o `alinhar.py` acha cada palavra na gravação nova, corta as frases e remonta a narração com as mesmas pausas
 do vídeo (inclusive os 3 s só de música na cena das chamas). Pode mudar ritmo, emoção e entonação, mas não troque
 nem tire palavras.
 
 ```
-E se você tentasse usar a Respiração da Concentração Total de Demon Slayer para cortar uma pedra ao meio com uma katana?
-
-Primeiro, você tentaria respirar cada vez mais rápido para aumentar sua força.
-
-Mas, em poucos segundos, começaria a sentir tontura! Isso acontece porque respirar rápido demais elimina CO₂ em excesso do sangue, prejudicando o funcionamento normal do organismo.
-
-Então você descobre que os caçadores não respiram desesperadamente. Eles controlam a respiração para manter a concentração e coordenar os movimentos.
-
-Você tenta novamente, mas a espada apenas bate na pedra!
-
-É aí que você descobre algo sobre os antigos samurais: eles valorizavam a concentração chamada Zanshin, que significa manter a atenção constante, e o Kime, relacionado à concentração da técnica no momento decisivo.
-
-Agora você consegue controlar melhor seus movimentos.
-
-Mas ainda falta alguma coisa...
-
-Você pesquisa sobre o corpo humano e descobre que os músculos trabalham em conjunto, e que a coordenação entre eles é essencial para produzir movimentos eficientes.
-
-Além disso, descobre que a força de um golpe depende também da velocidade, da massa e da maneira como a energia é transferida.
-
-Você começa a imaginar que está desbloqueando uma verdadeira Respiração da Concentração Total!
-
-Finalmente, chega diante da pedra.
-
-Sua respiração fica calma, sua mente está concentrada e a katana começa a brilhar com um efeito parecido com a Respiração das Chamas.
-
+E se você usasse as respirações de Demon Slayer na vida real? Imagine tentar a Respiração da Concentração Total para cortar uma pedra ao meio com uma katana.
+Primeiro, você respira cada vez mais rápido, achando que isso vai te deixar mais forte.
+Mas, em poucos segundos, vem a tontura!
+Respirar rápido demais elimina gás carbônico demais do sangue, e o corpo sente na hora.
+Então você percebe: os caçadores não respiram desesperados.
+Eles controlam a respiração para manter o foco e coordenar cada movimento.
+Você tenta de novo, e a espada só bate na pedra!
+É aí que você conhece dois conceitos dos antigos samurais:
+Zanshin: manter a atenção constante.
+E Kime: concentrar toda a técnica no momento decisivo.
+Seus movimentos melhoram,
+mas ainda falta alguma coisa...
+Você estuda o corpo humano e descobre que os músculos
+precisam trabalhar juntos
+e que a força de um golpe depende da velocidade, da massa e de como a energia é transferida.
+Você sente que está desbloqueando uma verdadeira Respiração da Concentração Total!
+Finalmente, você para diante da pedra.
+Respiração calma, mente focada.
+A katana começa a brilhar, como na Respiração das Chamas.
 Você desfere o golpe...
-
 A pedra treme...
-
-Uma enorme rachadura aparece...
-
+Uma rachadura enorme aparece...
 E então...
-
 CRAAAAACK!
-
 A pedra se parte ao meio!
-
-Agora me conta: qual Respiração de Demon Slayer você tentaria desbloquear na vida real?
+Agora me conta nos comentários: qual Respiração de Demon Slayer você tentaria desbloquear na vida real?
 ```
 
 Dicas de pronúncia (se a IA errar): "CO₂" = "cê-ó dois"; "Zanshin" = "zân-chin"; "Kime" = "kí-mê".

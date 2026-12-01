@@ -36,12 +36,21 @@ desenho), efeitos de fogo, partículas e caligrafia, tudo gerado por código.
   ficou com **93 s**. Nada do texto foi cortado nem trocado.
 
 ## Narração (importante)
-A voz é **provisória**: voz neural offline **Piper "cadu" (pt-BR, dados CC0)**, escolhida entre três vozes por
-ser a mais clara e expressiva (transcrição perfeita e maior variação de entonação). O tempo de cada palavra vem do
-faster-whisper, casado com o texto exato, e **cada corte, efeito, texto e som está preso à palavra**.
-Para usar a **voz definitiva (ElevenLabs, voz "Will")**, grave o texto de `NARRACAO-PARA-IA.md` e rode
-`python3 alinhar.py audio/narracao-elevenlabs.mp3`: ele acha cada palavra na gravação nova, recorta as frases e
-remonta a narração com as mesmas pausas do vídeo. Depois `python3 audio.py && node build.js`, render e `./exportar.sh`.
+A voz é a **definitiva da ElevenLabs (voz "Will – Deep, Smooth and Affectionate", eleven v4)**, enviada pelo dono
+do canal: `audio/narracao-elevenlabs.mp3`. O texto dela é diferente do roteiro original em vários trechos (ex.:
+"achando que isso vai te deixar mais forte", "conhece dois conceitos dos antigos samurais", "Respiração calma, mente
+focada"); o roteiro (`narracao.py`, lista `R`) e as legendas agora seguem **o que é falado** (grafia corrigida:
+katana, Zanshin, Kime). A frase "e que a coordenação entre eles é essencial..." não existe na gravação: as fibras e
+o gráfico da coordenação ficaram em "precisam trabalhar juntos".
+- `alinhar.py` transcreve a gravação (faster-whisper **medium**, 227 de 227 palavras casadas), corta cada frase **no
+  silêncio real** (não no fim da palavra dado pela transcrição, que comia finais) e remonta com as **pausas naturais
+  da voz** (limitadas a 0,1–0,4 s), mantendo as pausas dramáticas do vídeo (3 s das chamas, antes do CRACK etc.) e
+  0,75 s depois de "Seus movimentos melhoram" (o bambu precisa cair). Onde a fala é colada ("músculos / precisam",
+  "juntos / e que", "aparece / e, então") corta no vale de energia e emenda sem pausa nem fade: soa contínuo.
+- Planos reajustados ao texto novo: guindaste da abertura mais longo (sobe e continua avançando), close do título com
+  a respiração contada do início do plano, raio-X começa em "humano" (golpe a partir de "descobre"), vaso em "demais
+  do sangue", física em "golpe" (dá tempo às fibras e ao gráfico).
+- Duração: **105,4 s** (a voz nova fala ~94 s; antes eram 82 s).
 
 ## Pesquisa (o que foi conferido)
 - **Demon Slayer:** a *Respiração da Concentração Total* é a base de todos os estilos (o espadachim controla a
