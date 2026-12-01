@@ -243,7 +243,9 @@ put(AMB, verb(lpf(noise(TOT, 1), 500) * .12, 'sala', .2), 0, .25)               
 put(FXB, verb(whoosh(1.2, 150, 900, 1), 'sala', .3), 0., .5)
 put(FXB, verb(breath(1.6, True, 2), 'curta', .2), T(0, 'Respiração') - .05, .55)
 put(FXB, verb(whoosh(.35, 1500, 5000, 3), 'curta', .2), T(0, 'meio') - .15, .45)
-put(FXB, verb(shing(1.4, 2600), 'sala', .3), T(0, 'com') + .05, .55, .3)
+td0 = T(0, 'com') - .05
+put(FXB, verb(M(tok(1800) * .5, bp(noise(.3, 61), 3000, 9000) * np.linspace(.3, 1, int(.3 * SR)) * .6), 'sala', .3), td0 + .06, .5, -.3)
+put(FXB, verb(shing(1.3, 2600), 'sala', .3), td0 + .3, .55, -.2); put(FXB, verb(whoosh(.35, 600, 4500, 62), 'curta', .2), td0 + .36, .45)
 put(FXB, verb(pop(1200), 'curta', .2), T(0, 'katana') + .15, .5)
 # --- respiracao acelerada (sons de ar presos a fase do arfar) ---
 t0, t1 = T(1, 'respirar'), ps(3); TT_ = t1 - t0; f0_, f1_ = .7, 3.6
@@ -277,11 +279,11 @@ put(FXB, verb(bell(hz(84), 1.2, 4), 'sala', .3), T(4, 'desesperadamente') + .3, 
 t = ps(5); k = 0
 while t < ps(6) - .5:
     put(FXB, verb(breath(1.7, k % 2 == 0, 60 + k, .9), 'sala', .3), t, .4); t += 1.8; k += 1
-put(FXB, verb(whoosh(1.3, 200, 900, 8), 'sala', .3), T(5, 'coordenar') - .1, .35)
+put(FXB, verb(whoosh(1.3, 200, 900, 8), 'sala', .3), ps(5) + 1.95, .35)
 # --- a espada bate na pedra ---
 for i in range(3): put(FXB, step(70 + i), ps(6) + .1 + i * .25, .35)
 put(FXB, verb(whoosh(.4, 400, 3500, 9), 'curta', .2), tb - .32, .55)
-put(FXB, verb(clang(2.2), 'sala', .3), tb, .9, .1)
+put(FXB, verb(clang(2.2), 'sala', .3), tb, .9, .1); put(FXB, verb(M(sub(110, 50, .25), lpf(noise(.08, 63), 1200) * env(int(.08 * SR), .001, .06, 4)), 'curta', .2), tb - .03, .55)
 put(FXB, verb(np.sin(2 * np.pi * 180 * tt(.8)) * np.sin(2 * np.pi * 14 * tt(.8)) * np.exp(-tt(.8) * 3), 'curta', .2), tb + .1, .25)
 # --- samurais: rolo, pinceladas, sinos ---
 put(FXB, verb(M(bp(noise(1.1, 11), 300, 3000) * env(int(1.1 * SR), .05, 1., 2) * .6, dl(tok(300), 1.05)), 'sala', .3), ps(7) - .05, .5)
@@ -297,7 +299,7 @@ put(FXB, verb(whoosh(.3, 500, 4000, 12), 'curta', .2), td, .55); put(FXB, verb(M
 # --- bambuzal ---
 put(AMB, verb(M(*[dl(bell(rng.uniform(2500, 4200), .25, 9) * .25, rng.uniform(0, 2.4)) for _ in range(10)]), 'sala', .4), ps(10), .3)
 tc = T(10, 'controlar')
-put(FXB, verb(whoosh(.35, 600, 5000, 13), 'curta', .2), tc - .05, .55); put(FXB, verb(tok(620) * 1.2, 'sala', .3), tc + .18, .6)
+put(FXB, verb(whoosh(.4, 600, 5000, 13), 'curta', .2), tc - .2, .55); put(FXB, verb(M(sub(110, 50, .25), lpf(noise(.08, 64), 1200) * env(int(.08 * SR), .001, .06, 4)), 'curta', .2), tc + .15, .45); put(FXB, verb(tok(620) * 1.2, 'sala', .3), tc + .18, .6)
 put(FXB, verb(M(lpf(noise(.3, 14), 600) * env(int(.3 * SR), .005, .25, 3), tok(260)), 'sala', .3), tc + 1.35, .45)
 for i in range(3): put(FXB, verb(pop(900 + 250 * i, .14), 'curta', .2), ps(11) + .25 + .08 * i, .3)
 put(FXB, verb(sweep(260, 200, .3) * np.exp(-tt(.3) * 6), 'curta', .2), ps(11) + .45, .25)
@@ -343,7 +345,7 @@ put(FXB, verb(shing(1.6, 3200), 'grande', .4), tOpen, .5)
 put(FXB, heartbeat(), tHold + .05, .8)
 put(FXB, verb(whoosh(.5, 300, 2000, 110), 'sala', .3), tRaise, .4)
 # --- golpe em camera lenta ---
-put(FXB, verb(whoosh(.5, 200, 1500, 111), 'sala', .3), tS, .5)
+put(FXB, verb(whoosh(.5, 200, 1500, 111), 'sala', .3), tS, .5); put(FXB, verb(M(sub(100, 40, .35), lpf(noise(.1, 65), 1000) * env(int(.1 * SR), .001, .08, 4)), 'sala', .3), tS + .5, .7)
 sl = whoosh(1.3, 120, 1400, 112); put(FXB, verb(M(sl * 1.4, fire(1.3, 113) * .8), 'grande', .45), tS + .3, .9)
 put(FXB, verb(M(sub(80, 32, 2.), lpf(noise(.4, 114), 900) * env(int(.4 * SR), .002, .35, 3)), 'grande', .4), tS + .61, 1.)
 put(FXB, fire(1.5, 115) * np.linspace(1, 0, int(1.5 * SR)), tS + 1., .5)
@@ -353,8 +355,10 @@ for i in range(18): put(FXB, verb(tok(rng.uniform(900, 2200)) * .4, 'curta', .2)
 put(FXB, crackle(ps(22) - ps(21) + .2, 30, 121) * np.linspace(.3, 1.2, int((ps(22) - ps(21) + .2) * SR)), ps(21) - .05, .5)
 for i in range(5): put(FXB, verb(M(lpf(noise(.3, 122 + i), 400) * env(int(.3 * SR), .01, .3, 3), crackle(.3, 60, 130 + i) * .6), 'sala', .3), ps(21) + .2 + i * .35, .45)
 # --- "E entao...": a lamina entra na bainha e faz clique ---
-tclick = ps(22) - .1 + .62 * ((ps(23) - .05) - (ps(22) - .1))
-put(FXB, verb(bp(noise(.6, 140), 2500, 8000) * np.linspace(.2, 1, int(.6 * SR)) * .5, 'sala', .3), tclick - .6, .35)
+tn0 = ps(22) - .1; tclick = ps(23) - .4
+put(FXB, verb(whoosh(.25, 800, 4000, 142), 'curta', .2), tn0 + .08, .4)
+put(FXB, verb(bp(noise(.45, 143), 2500, 7000) * np.linspace(.15, .6, int(.45 * SR)), 'sala', .3), tn0 + .3, .3)
+put(FXB, verb(bp(noise(.4, 140), 2500, 8000) * np.linspace(.2, 1, int(.4 * SR)) * .5, 'sala', .3), tclick - .42, .35)
 put(FXB, verb(M(tok(2200) * .8, hpf(noise(.03, 141), 3000) * env(int(.03 * SR), .001, .02, 4)), 'sala', .3), tclick, .6)
 # --- CRAAAACK ---
 crk = M(hpf(noise(.12, 150), 1000) * env(int(.12 * SR), .001, .1, 3) * 1.5, crackle(.8, 220, 151), sub(70, 25, 3.) * 1.2, lpf(noise(2.5, 152), 300) * env(int(2.5 * SR), .01, 2.4, 2.5) * 1.5)

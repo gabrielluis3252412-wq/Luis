@@ -15,8 +15,8 @@ const DEFS=`<defs><filter id="blr" x="-50%" y="-50%" width="200%" height="200%">
 const L=`position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 960px`;
 const head=`<!DOCTYPE html><html><head><meta charset="utf-8"><style>${FONT}html,body{margin:0;background:#000;overflow:hidden}#st{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:#06040c}svg,canvas{${L}}#UI,#O{transform:none}*{animation:none!important}</style></head><body><div id="st">
 <canvas id="BG"></canvas><canvas id="G1"></canvas><svg id="SV" viewBox="0 0 1080 1920">${DEFS}<g id="sg"></g><g id="aw"></g><g id="cw"></g></svg><canvas id="G2"></canvas><svg id="SV2" viewBox="0 0 1080 1920"><g id="cw2"></g><g id="fw"></g></svg><canvas id="O"></canvas><svg id="UI" viewBox="0 0 1080 1920"></svg></div><script>`;
-const JS=['roteiro.js','kanji.js','rigpack.js','motor.js','gl3d.js','anim.js','mundo.js','fogo.js','corpo.js','tinta.js','props.js','main.js','ciencia.js','fim.js'];
+const JS=process.env.LAB?['roteiro.js','kanji.js','rigpack.js','motor.js','gl3d.js','anim.js','mundo.js','fogo.js','corpo.js','tinta.js','props.js','lab_main.js','lab.js','fim.js']:['roteiro.js','kanji.js','rigpack.js','motor.js','gl3d.js','anim.js','mundo.js','fogo.js','corpo.js','tinta.js','props.js','main.js','ciencia.js','fim.js'];
 const CODE=S+JS.filter(f=>fs.existsSync(__dirname+'/'+f)).map(r).join('\n');
 try{new Function(CODE)}catch(e){console.error('ERRO DE SINTAXE, story.html NAO foi gravado:',e.message);process.exit(1)}
-fs.writeFileSync(__dirname+'/story.html.tmp',head+CODE+'\n</script></body></html>');fs.renameSync(__dirname+'/story.html.tmp',__dirname+'/story.html');
+const OUTF=process.env.LAB?'/lab.html':'/story.html';fs.writeFileSync(__dirname+OUTF+'.tmp',head+CODE+'\n</script></body></html>');fs.renameSync(__dirname+OUTF+'.tmp',__dirname+OUTF);
 console.log('story.html montado');

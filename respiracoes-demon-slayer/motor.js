@@ -72,8 +72,9 @@ function put(k,x,y,z,o={}){const C=CHS[k],t=GT,id=C.id;
  // espada nas maos: os bracos seguem a katana (cinematica inversa) depois da camada de movimento
  C.sw=null;if(o.sword){const s=typeof o.sword=='function'?o.sword(pose):o.sword;if(s){const r=KAT.hold(pose,s);pose=r.pose;C.sw=r.sw;C.swl=s.layer||'front'}}
  let svg=RIG.charSVG(C.rk||'CIB',{pose,yaw:yw,face:f,outfit:C.outfit,hold:o.hold,zo:A&&!o.nomot&&!o.sword?A.zo:null,hsg:A&&!o.nomot?A.hsg:0});const Q=RIG.RIGOUT.Q,HR=RIG.RIGOUT.head;
- if(o.saya){const sv=KAT.saya(Q,yw,pose,o.saya);svg=o.saya.front?svg+sv:sv+svg}
- if(C.sw){const ks=KAT.svg(Q,yw,pose,C.sw);svg=C.swl=='back'?ks+svg:svg+ks}
+ // bainha: atras do corpo, ou por cima da lamina quando ela esta entrando/saindo (a parte de dentro fica escondida)
+ const sv=o.saya?KAT.saya(Q,yw,pose,o.saya):'',ks=C.sw?KAT.svg(Q,yw,pose,C.sw):'';
+ if(C.sw&&C.sw.sheath)svg=svg+ks+sv;else{svg=o.saya&&o.saya.front?svg+sv:sv+svg;if(ks)svg=(C.swl=='back'||(C.swl!='front!'&&RIGOUT_SW.behind))?ks+svg:svg+ks}
  if(o.pr)svg=(o.prBack?o.prBack(Q,HR,t,pose,yw):'')+svg+o.pr(Q,HR,t,pose,yw);else if(o.prBack)svg=o.prBack(Q,HR,t,pose,yw)+svg;
  C.in.innerHTML=svg;C.ex.innerHTML='';C.bk.innerHTML=o.back||'';
  C.g.setAttribute('transform',`translate(${R2(p[0]+(o.dx||0)+ox)} ${R2(p[1]+(o.dy||0)+oy)}) scale(${R2(ku*(o.sx||1),4)} ${R2(ku*(o.sy||1),4)}) rotate(${R2(rot,2)})`);

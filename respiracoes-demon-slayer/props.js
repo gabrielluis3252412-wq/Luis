@@ -3,6 +3,7 @@
 //  posturas de espada (chudan, jodan, hasso), golpe, respiracao ofegante, tontura, meditacao.
 //  Coordenadas do boneco: unidades do rig (1 u = 4,2 mm), y para cima, +z = para onde ele olha.
 // =====================================================================
+const RIGOUT_SW={behind:false};
 const KAT=(()=>{const U=1/0.0042;   // unidades do rig por metro
 const D2R=Math.PI/180;
 // ---------- cinematica inversa do braco (Levenberg-Marquardt numerico sobre shf, sab, el, ain) ----------
@@ -24,13 +25,16 @@ function solve4(A,b){const n=4,M=A.map((r,i)=>[...r,b[i]]);for(let c=0;c<n;c++){
 function hold(pose,s){const p={...RIG.fillP(pose)};const D=norm(s.D);const G=s.G;
  const xr=ik(p,1,G,s.hintR||[60,20,40,10]);armSet(p,1,xr);
  if(s.two!==false){const L=sub(G,vsc(D,s.gap||40));const xl=ik(p,0,L,s.hintL||[50,15,50,15]);armSet(p,0,xl)}
+ else if(s.leftT){const xl=ik(p,0,s.leftT,s.hintL||[30,20,80,30]);armSet(p,0,xl)}   // mao esquerda na boca da bainha (saque e noto)
  else if(s.left)armSet(p,0,s.left);
- return{pose:p,sw:{D,two:s.two!==false,glow:s.glow||0,fire:s.fire||0,heat:s.heat||0,trail:s.trail}}}
+ return{pose:p,sw:{D,E:s.E,two:s.two!==false,glow:s.glow||0,fire:s.fire||0,heat:s.heat||0,trail:s.trail,sheath:s.sheath}}}
+// geometria da bainha na cintura esquerda (mesma do desenho): K = boca (koiguchi), Ds = direcao da bainha (para tras e para baixo)
+function sayaGeom(pose,o={}){const J=RIG.solve(RIG.fillP(pose)),H=J.HL,P=J.P;const Ds=norm(o.D||[.12,-.42,-.9]),base=vadd([H[0]-8,P[1]-4,H[2]+16],vsc(Ds,o.pull||0));return{K:vadd(base,vsc(Ds,-6)),Ds}}
 // desenho da katana no espaco do personagem (Q = juntas projetadas, yaw em graus)
 const f1=v=>(+v).toFixed(1);
 function svg(Q,yaw,pose,sw,o={}){if(!sw)return'';const cy=Math.cos(yaw*D2R),sy=Math.sin(yaw*D2R);const J=RIG.solve(RIG.fillP(pose));const W=J.WR,D=sw.D;
  const pr=v=>[v[0]*cy+v[2]*sy,-v[1],v[2]*cy-v[0]*sy];
- let E=cross([1,0,0],D);if(Math.hypot(...E)<.2)E=[0,-1,0];E=norm(E);const F=cross(D,E);
+ let E=sw.E?norm(sw.E):cross([1,0,0],D);if(Math.hypot(...E)<.2)E=[0,-1,0];E=norm(sub(E,vsc(D,dot(E,D))));const F=cross(D,E);
  const at=(t,e=0,f=0)=>pr(vadd(vadd(vadd(W,vsc(D,t)),vsc(E,e)),vsc(F,f)));
  // lamina com curvatura (sori) e ponta (kissaki)
  const L0=16,L1=16+172,N=22;const edge=[],back=[],mid=[];for(let k=0;k<=N;k++){const u=k/N,t=lp(L0,L1,u),so=-7*u*u,w=lp(7.6,5.4,u)*(u>.9?Math.sqrt(Math.max(0,(1-u)/.1)):1);
@@ -41,6 +45,8 @@ function svg(Q,yaw,pose,sw,o={}){if(!sw)return'';const cy=Math.cos(yaw*D2R),sy=M
  const poly=[...ed,...back.slice().reverse()].map(q=>f1(q[0])+' '+f1(q[1])).join('L');
  const hamon=mid.map((q,k)=>{const e=ed[k],w=.5+.5*Math.sin(k*1.7);return[lp(q[0],e[0],w*.5),lp(q[1],e[1],w*.5)]}).map((q,k)=>(k?'L':'M')+f1(q[0])+' '+f1(q[1])).join('');
  const g=sw.glow||0,heat=sw.heat||0;let s='';
+ // profundidade do meio da lamina x cabeca (para o personagem decidir se a espada vai atras dele)
+ RIGOUT_SW.behind=pr(vadd(W,vsc(D,100)))[2]<pr(J.HD)[2]-18&&pr(vadd(W,vsc(D,100)))[1]<pr(J.N)[1];
  // cabo (tsuka) trancado, kashira, tsuba, habaki
  const a=at(-66),b=at(8);const hl=Math.hypot(b[0]-a[0],b[1]-a[1])||1,hx=(b[0]-a[0])/hl,hy=(b[1]-a[1])/hl,nx=-hy,ny=hx;const tw=9.5;
  s+=`<path d="M${f1(a[0]+nx*tw)} ${f1(a[1]+ny*tw)}L${f1(b[0]+nx*tw*.9)} ${f1(b[1]+ny*tw*.9)}L${f1(b[0]-nx*tw*.9)} ${f1(b[1]-ny*tw*.9)}L${f1(a[0]-nx*tw)} ${f1(a[1]-ny*tw)}Z" fill="#1e2340" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>`;
@@ -67,7 +73,7 @@ function svg(Q,yaw,pose,sw,o={}){if(!sw)return'';const cy=Math.cos(yaw*D2R),sy=M
  return s}
 // bainha (saya) presa no quadril esquerdo, com o cabo para a frente; k = quanto da lamina ainda esta dentro (1 = guardada)
 function saya(Q,yaw,pose,o={}){const cy=Math.cos(yaw*D2R),sy=Math.sin(yaw*D2R);const J=RIG.solve(RIG.fillP(pose));const pr=v=>[v[0]*cy+v[2]*sy,-v[1],v[2]*cy-v[0]*sy];
- const H=J.HL,P=J.P;const base=[H[0]-8,P[1]-4,H[2]+16];const D=norm(o.D||[.12,-.42,-.9]);const tip=vadd(base,vsc(D,190)),mouth=vadd(base,vsc(D,-6));
+ const H=J.HL,P=J.P;const D=norm(o.D||[.12,-.42,-.9]);const base=vadd([H[0]-8,P[1]-4,H[2]+16],vsc(D,o.pull||0));const tip=vadd(base,vsc(D,190)),mouth=vadd(base,vsc(D,-6));
  const a=pr(mouth),b=pr(tip);const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l;let s=`<path d="M${f1(a[0]+nx*8)} ${f1(a[1]+ny*8)}L${f1(b[0]+nx*6)} ${f1(b[1]+ny*6)}Q${f1(b[0]+(b[0]-a[0])/l*6)} ${f1(b[1]+(b[1]-a[1])/l*6)} ${f1(b[0]-nx*6)} ${f1(b[1]-ny*6)}L${f1(a[0]-nx*8)} ${f1(a[1]-ny*8)}Z" fill="#3a0f14" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
  s+=`<path d="M${f1(a[0]+nx*4)} ${f1(a[1]+ny*4)}L${f1(b[0]+nx*3)} ${f1(b[1]+ny*3)}" stroke="#8a2a30" stroke-width="2.5" opacity=".8"/>`;
  const k1=pr(vadd(base,vsc(D,30)));s+=`<circle cx="${f1(k1[0])}" cy="${f1(k1[1])}" r="5" fill="#c8a24a" stroke="${INK}" stroke-width="2"/>`;
@@ -76,7 +82,7 @@ function saya(Q,yaw,pose,o={}){const cy=Math.cos(yaw*D2R),sy=Math.sin(yaw*D2R);c
   s+=`<ellipse cx="${f1(A[0])}" cy="${f1(A[1])}" rx="17" ry="7" transform="rotate(${f1(Math.atan2(B[1]-A[1],B[0]-A[0])*57.3+90)} ${f1(A[0])} ${f1(A[1])})" fill="#2b2a33" stroke="#c8a24a" stroke-width="2.4"/>`;
   s+=`<path d="M${f1(A[0]+hx*9)} ${f1(A[1]+hy*9)}L${f1(B[0]+hx*9)} ${f1(B[1]+hy*9)}L${f1(B[0]-hx*9)} ${f1(B[1]-hy*9)}L${f1(A[0]-hx*9)} ${f1(A[1]-hy*9)}Z" fill="#1e2340" stroke="${INK}" stroke-width="3"/><circle cx="${f1(B[0])}" cy="${f1(B[1])}" r="9.5" fill="#c8a24a" stroke="${INK}" stroke-width="3"/>`}
  return s}
-return{ik,hold,svg,saya,U}})();
+return{ik,hold,svg,saya,sayaGeom,U}})();
 // ---------- posturas do corpo (pernas e tronco) ----------
 const STANCE={
  // em guarda: pe direito a frente, joelhos levemente dobrados, peso centralizado
@@ -87,3 +93,71 @@ const STANCE={
 };
 // respiracao ofegante (cada vez mais rapida): fase acumulada para nao "pular"
 const PANT=(t,t0,t1,f0=1.2,f1=4.2)=>{const d=Math.max(0,t-t0),T=t1-t0,k=cl(d/T);const ph=2*Math.PI*(f0*d+(f1-f0)*d*d/(2*T));return{ph,k,s:sn(ph)}};
+
+// =====================================================================
+//  KEN — golpes de espada como no kendo/kenjutsu (referencia para os movimentos):
+//  kamae chudan: pe direito a frente, calcanhar esquerdo levantado, tronco reto, mao esquerda um punho a frente
+//  do umbigo, ponta na altura da garganta. Furikaburi: a espada sobe por cima da cabeca com a lamina para tras.
+//  Golpe: o pe da frente avanca e bate (fumikomi), o quadril empurra, os bracos estendem, a mao esquerda puxa
+//  para o umbigo e a direita empurra; a lamina comeca devagar, acelera e da um "estalo" de pulso no impacto
+//  (te-no-uchi), parando firme. Zanshin: a postura e a atencao continuam depois do corte.
+//  Kesa-giri: corte diagonal do ombro direito ate o quadril esquerdo, a partir de hasso.
+//  Nukitsuke: a lamina desliza para fora da bainha (a mao esquerda segura a boca) e varre na horizontal.
+//  Noto: chiburi (sacudida), o dorso da lamina apoia na mao esquerda e desliza ate a ponta entrar na bainha.
+// =====================================================================
+const KEN=(()=>{const D2R=Math.PI/180;
+// chaves (no plano do corte): phi = angulo das maos acima da horizontal (a partir do centro dos ombros, graus),
+// r = distancia das maos (u), th = angulo da lamina acima da horizontal (para a frente), x = deslocamento lateral, psi = giro do plano
+const K={chudan:{phi:-50,r:98,th:26,x:6},jodan:{phi:76,r:112,th:128,x:6},furi:{phi:82,r:114,th:156,x:6},
+ men:{phi:-2,r:124,th:2,x:4},kiri:{phi:-46,r:112,th:-34,x:2},gedan:{phi:-64,r:98,th:-20,x:4},
+ hasso:{phi:24,r:60,th:100,x:42},kesaTop:{phi:55,r:100,th:140,x:30,psi:-40},kesaHit:{phi:-6,r:118,th:-4,x:4,psi:-40},kesaEnd:{phi:-50,r:108,th:-30,x:-6,psi:-40},
+ ver:{phi:-32,r:72,th:86,x:30}};
+const get=k=>typeof k=='string'?K[k]:k;
+const mix=(a,b,k)=>{a=get(a);b=get(b);const o={};for(const n of ['phi','r','th','x','psi'])o[n]=lp(a[n]||0,b[n]||0,k);return o};
+// chave -> especificacao da espada (mao direita G, direcao D, fio E) para KAT.hold
+function spec(key,pose,ex={}){const J=RIG.solve(RIG.fillP(pose)),sc=vlp(J.SL,J.SR,.5),k=get(key);const ph=k.phi*D2R,th=k.th*D2R,ps=(k.psi||0)*D2R;
+ const rz=v=>[v[0]*Math.cos(ps)-v[1]*Math.sin(ps),v[0]*Math.sin(ps)+v[1]*Math.cos(ps),v[2]];
+ const off=rz([k.x,k.r*Math.sin(ph),k.r*Math.cos(ph)]),D=norm(rz([0,Math.sin(th),Math.cos(th)])),E=norm(rz([0,-Math.cos(th),Math.sin(th)]));
+ const sh=Math.max(5,Math.min(175,k.phi+62)),el=Math.max(8,Math.min(110,(128-k.r)*1.6));
+ return{G:vadd(sc,off),D,E,hintR:[sh,14,el,4],hintL:[sh-6,12,el+8,10],...ex}}
+// um golpe no tempo: p = {a (comeca a subir), b (no alto), c (impacto), d (fim do corte), from, top, hit, end, psi}
+function cut(t,p){const A=p.from||'chudan',T=p.top||'furi',Hh=p.hit||'men',En=p.end||'kiri';let key,ph,k;
+ if(t<p.a){key=get(A);ph='kamae';k=0}
+ else if(t<p.b){k=ez((t-p.a)/(p.b-p.a));key=mix(A,T,k);ph='sobe'}
+ else if(t<p.c){const u=(t-p.b)/(p.c-p.b),uf=Math.pow(u,1.6),ut=Math.pow(u,2.5),a=get(T),b=get(Hh);   // a lamina "atrasa" e estala no fim
+  key={phi:lp(a.phi,b.phi,uf),r:lp(a.r,b.r,uf),th:lp(a.th,b.th,ut),x:lp(a.x,b.x,uf),psi:lp(a.psi||0,b.psi||0,uf)};ph='desce';k=u}
+ else if(t<p.d){const u=(t-p.c)/(p.d-p.c);k=eo(u);key=mix(Hh,En,k);
+  // te-no-uchi: tranco curto logo depois do impacto (a lamina para firme e assenta)
+  const sh=Math.exp(-u*9)*Math.sin(u*20)*(p.shime??4);key={...key,th:key.th+sh};ph='segue'}
+ else{key=get(En);ph='zanshin';k=1}
+ if(p.psi!=null)key={...key,psi:p.psi};return{key,ph,k}}
+// corpo durante o golpe (pernas e tronco): kamae -> sobe (peso atras) -> desce (fumikomi: pe da frente avanca e dobra, perna de tras estica) -> zanshin
+function body(t,p,o={}){const g={hip:[-14,20],knee:[16,22],hab:[8,5],ank:[22,0],lean:2,twist:-4,hnod:2,side:0,br:1.2*sn(t*1.4)};
+ const up=ez((t-p.a)/(p.b-p.a)),dn=cl((t-p.b)/(p.c-p.b+.06)),fo=ez((t-p.c)/(p.d-p.c)),rec=o.rec?ez((t-p.d-.25)/.6):0;
+ const lean=2-3*up*(1-dn)+lp(0,7,ez(dn))-2*rec,front=lp(20,36,ez(dn)),fk=lp(22,40,ez(dn))-6*fo,back=lp(-14,-28,ez(dn)),bk=lp(16,6,ez(dn));
+ return{...g,hip:[back,front],knee:[bk,fk],ank:[lp(22,34,ez(dn)),0],lean,twist:-4-6*ez(dn)+4*fo,hnod:2-lean*.5+3*up*(1-dn)}}
+// passo do fumikomi: 0..1 (o pe avanca durante a descida)
+const step=(t,p)=>ez((t-p.b+.04)/(p.c-p.b+.12));
+// saque (nukitsuke): q 0..1 -> {spec (espada), saya (bainha: direcao, recuo, por cima)}
+const DS0=norm([.12,-.42,-.9]),GX=[86,246,112];
+const kOf=(pose,D,pull)=>KAT.sayaGeom(pose,{D,pull}).K;
+const lineD=(pose,G,pull,D0)=>{let D=norm(sub(kOf(pose,D0,pull),G));return norm(sub(kOf(pose,D,pull),G))};
+function draw(q,pose,ex={}){const K0=kOf(pose,DS0,0),G0=sub(K0,vsc(DS0,13));
+ if(q<.16){const k=ez(q/.16);return{spec:{G:vlp([28,160,46],G0,k),D:DS0,two:false,leftT:vadd(K0,[4,6,8]),sheath:1,hintR:[40,20,90,40],hintL:[25,25,75,30],...ex},saya:{D:DS0,front:1}}}
+ if(q<.64){const k=ez((q-.16)/.48),pull=lp(0,14,k),G=vlp(G0,GX,k),D=lineD(pose,G,pull,DS0);   // a lamina desliza para fora; a bainha gira junto
+  return{spec:{G,D,two:false,leftT:vadd(kOf(pose,D,pull),[4,6,8]),sheath:1,hintR:[70,35,50,20],hintL:[25,25,75,30],...ex},saya:{D,pull,front:1}}}
+ const Dx=lineD(pose,GX,14,DS0);
+ if(q<.72){const k=ez((q-.64)/.08),pull=lp(14,34,k),G=vlp(GX,[96,250,118],k),D=lineD(pose,G,pull,Dx);    // saya-biki: a ponta sai
+  return{spec:{G,D,two:false,leftT:vadd(kOf(pose,Dx,pull),[4,6,8]),sheath:k<.7?1:0,hintR:[75,40,40,20],hintL:[25,25,75,30],...ex},saya:{D:Dx,pull,front:1}}}
+ // corte horizontal: a lamina varre de tras/esquerda, pela frente, ate a direita; a bainha volta ao lugar
+ const k=ez((q-.72)/.28),a0=Math.atan2(Dx[0],Dx[2]),a=lp(a0,.55,k),y=lp(Dx[1],.04,k),c=Math.sqrt(1-y*y);
+ return{spec:{G:vlp([96,250,118],[28,246,124],k),D:[Math.sin(a)*c,y,Math.cos(a)*c],E:[0,-1,0],two:false,left:[lp(30,10,k),lp(25,15,k),lp(70,25,k),0],hintR:[85,40,20,10],...ex},saya:{D:norm(vlp(Dx,DS0,k)),pull:lp(34,0,k),front:k<.5?1:0}}}
+// noto: q 0..1 -> chiburi, dorso da lamina sobre a mao esquerda, desliza, entra na bainha (clique em q=1)
+function noto(q,pose,ex={}){const K0=kOf(pose,DS0,0),Dn=lineD(pose,GX,10,DS0);
+ if(q<.2){const k=q/.2,s=k<.55?ez(k/.55):1;const G=vlp([24,230,118],[74,196,108],s),D=norm(vlp([.15,.45,.88],[.5,-.55,.67],s));   // chiburi: sobe a direita e estala para baixo
+  return{spec:{G,D,two:false,leftT:vadd(K0,[4,6,8]),hintR:[60,40,20,10],hintL:[25,25,75,30],...ex},saya:{D:DS0}}}
+ if(q<.64){const k=ez((q-.2)/.44),Ds=norm(vlp(DS0,Dn,ez(cl((q-.3)/.3)))),pull=lp(0,10,k),G=vlp([74,196,108],GX,k),D=lineD(pose,G,pull,Ds);  // o dorso desliza na mao esquerda
+  return{spec:{G,D,two:false,leftT:vadd(kOf(pose,Ds,pull),[4,6,8]),hintR:[70,40,40,20],hintL:[25,25,75,30],...ex},saya:{D:Ds,pull}}}
+ const k=ez((q-.64)/.36),pull=lp(10,0,k),Kk=kOf(pose,Dn,pull),G=vadd(Kk,vsc(Dn,-lp(Math.hypot(...sub(Kk,GX)),13,k)));   // a lamina entra devagar
+ return{spec:{G,D:Dn,two:false,leftT:vadd(Kk,[4,6,8]),sheath:1,hintR:[55,30,60,30],hintL:[25,25,75,30],...ex},saya:{D:Dn,pull,front:1}}}
+return{K,get,mix,spec,cut,body,step,draw,noto}})();
