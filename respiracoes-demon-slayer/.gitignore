@@ -7,3 +7,4 @@ pvt.jpg
 *.tmp
 audio/mix_*.wav
 audio/sfx_*.wav
+*.log.*
