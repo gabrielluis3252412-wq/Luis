@@ -89,6 +89,29 @@ void main(){${CUT}
   float fr=pow(clamp(1.-abs(dot(N,V)),0.,1.),1.6);o0=vec4(b*(.15+1.4*fr)*al,0.);o1=vec4(vD,0.,0.,1.);return;
  }else if(md==9){ // fibra muscular: estrias (sarcomeros) que encurtam na contracao
   float k=uMat.x;float s=sin(vO.y*uMat.y*(1.+k*.6)*6.2831)*.5+.5;b=mix(b*.62,b*1.1,smoothstep(.35,.65,s));em+=uMat.z*(.5+.5*s);emc=vec3(1.,.55,.6);
+ }else if(md==16){ // chao de cidade: quarteiroes (uMat.x m), ruas (uMat.y m) com faixas, calcadas, pracas
+  vec2 q=vW.xz;float B=uMat.x,rw=uMat.y;vec2 m=mod(q,B),id=floor(q/B);float dx=min(m.x,B-m.x),dz=min(m.y,B-m.y),dr=min(dx,dz);
+  float h=fract(sin(dot(id,vec2(12.9898,78.233)))*43758.5);float n=nz(q*.05);
+  vec3 asf=vec3(.2,.21,.24)*(.9+.2*nz(q*.4)),cal=vec3(.66,.64,.6),pr=vec3(.55,.53,.5)*(.9+.15*n),gr=mix(vec3(.3,.52,.22),vec3(.42,.6,.26),n);
+  b=h<.16?gr:pr;b=mix(b,cal,step(dr,rw*.5+3.));b=mix(b,asf,step(dr,rw*.5));
+  float lane=(dx<.18&&dz>rw*.5+.5?1.:0.)+(dz<.18&&dx>rw*.5+.5?1.:0.);float dash=step(.5,fract((dx<.18?q.y:q.x)/6.));b=mix(b,vec3(.95,.85,.35),lane*dash);
+  float zebra=step(abs(dr-rw*.5-1.5),1.5)*step(.5,fract((dx<dz?q.y:q.x)/1.2))*step(min(dx,dz)<rw*.5?0.:1.,1.);
+  b*=uBase;soft=.3;rimk=0.;
+ }else if(md==17){ // predio: janelas em grade nas paredes (algumas acesas), telhado, terreo
+  float hz=step(.5,abs(N.y));vec2 f=vec2((abs(N.x)>abs(N.z)?vW.z:vW.x)/uMat.x,vW.y/uMat.y);vec2 c=fract(f),ci=floor(f);
+  float hw=fract(sin(dot(ci+vC.a*37.,vec2(12.9898,78.233)))*43758.5);
+  float win=step(.2,c.x)*step(c.x,.8)*step(.25,c.y)*step(c.y,.82)*step(2.6,vW.y)*(1.-hz);
+  vec3 gl=mix(vec3(.3,.45,.62),vec3(.62,.8,.95),smoothstep(.2,.9,c.y))*(.85+.2*hw);
+  b=mix(b,gl,win);b=mix(b,b*.55,(1.-hz)*step(vW.y,2.6)*.6);if(hz>.5)b=mix(vec3(.42,.42,.45),vec3(.5,.5,.52),nz(vW.xz*.3));
+  em+=win*step(1.-uMat.z,hw)*uMat.w;emc=vec3(1.,.82,.5);soft=.2;
+ }else if(md==18){ // terreno visto do alto: plantacoes em retalhos, mata, rio, rocha e neve nas montanhas
+  vec2 q=vW.xz;float n=nz(q*.004),n2=nz(q*.013+.7),hh=vW.y;vec2 id=floor(q/uMat.x+vec2(nz(q*.002)*2.));float h=fract(sin(dot(id,vec2(12.9898,78.233)))*43758.5);
+  vec3 f1=vec3(.52,.68,.28),f2=vec3(.78,.72,.34),f3=vec3(.38,.56,.24),f4=vec3(.6,.5,.32);vec3 fld=h<.3?f1:h<.55?f2:h<.8?f3:f4;fld*=.9+.15*nz(q*.08);
+  vec3 forest=vec3(.18,.36,.2)*(.85+.3*nz(q*.05));b=mix(fld,forest,smoothstep(.52,.6,n2));
+  float slope=1.-N.y;b=mix(b,mix(vec3(.45,.42,.4),vec3(.55,.5,.45),nz(q*.02)),smoothstep(.35,.6,slope)+smoothstep(uMat.y,uMat.y+40.,hh));
+  b=mix(b,vec3(.95,.97,1.),smoothstep(uMat.z,uMat.z+30.,hh+nz(q*.03)*40.));
+  float rv=abs(nz(q*.0016+3.)-.5);b=mix(b,vec3(.3,.5,.72),smoothstep(.012,.006,rv)*step(hh,uMat.y*.5));
+  b*=uBase;soft=.45;rimk=0.;
  }else if(md==10){ // so emissivo (sol, lua, luzes)
   o0=vec4(b*uEm.r*al,al);o1=vec4(vD,0.,0.,1.);return;
  }else if(md==11){ // papel / tecido (barraca, papel do shimenawa)

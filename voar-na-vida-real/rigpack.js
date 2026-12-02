@@ -37,6 +37,9 @@ function solve(p){const L=SK,hy=L.ank+L.th+L.sh+(p.y||0),P=[p.x||0,hy,0];
   const arm=v=>tor(rY(v,p.twist*D2R*.2)),ua=arm(rY(rZ(rX([0,-L.ua,0],-af),aa),ai)),E=add(S,ua),fa=arm(rY(rZ(rX([0,-L.fa,0],-(af+el)),aa*.6),ai)),W=add(E,fa);
   Object.assign(J,{['H'+k]:H,['K'+k]:K,['A'+k]:A,['T'+k]:T,['S'+k]:S,['E'+k]:E,['W'+k]:W})});
  J.HD=add(N,sho(rX([0,L.neck+L.head-6,0],-(p.hnod||0)*D2R)));
+ if(p.pitch||p.roll){const pc=(p.pitch||0)*D2R,rl=(p.roll||0)*D2R,rp=v=>add(P,rZ(rX(sub(v,P),pc),-rl));const nv=sub(J.HD,J.N);for(const k in J)if(k!='P')J[k]=rp(J[k]);
+  // a cabeca levanta para olhar adiante (o pescoco dobra para tras): hup = quanto da inclinacao ela desfaz
+  J.HD=add(J.N,rZ(rX(nv,pc*(1-(p.hup??.85))),-rl*.6))}
  if(p.gr!==0){const lo=Math.min(J.AL[1],J.AR[1],J.TL[1]+2,J.TR[1]+2)-7;for(const k in J)J[k]=[J[k][0],J[k][1]-lo+(p.air||0),J[k][2]]}return J}
 // ---------- desenho ----------
 const f1=v=>(+v).toFixed(1);
@@ -295,7 +298,13 @@ function head(d,c,r,yaw,f,nod=0){hset(c,r,yaw,nod);HYW=yaw;const sk=d.sk,hc=d.hc
   if(out){const id=nid();s=`<clipPath id="${id}"><path d="${cpath(c,r)}"/></clipPath><g clip-path="url(#${id})">${s}</g>`}BR+=s})}
  let X='';if(f.sweat)[1,-1].slice(0,f.sweat).forEach((sd,i)=>{const V=hcam(hdir(sd*64,20,1.02));if(V[2]<.08)return;const p=hs(V),dx=p[0]-c[0],dy=p[1]-c[1],dl=Math.hypot(dx,dy)||1;
   X+=`<path transform="translate(${f1(p[0]+dx/dl*r*.14)} ${f1(p[1]+dy/dl*r*.06+((GT*1.5+i*.5)%1)*r*.5)})" d="M0-12Q9 3 0 9Q-9 3 0-12Z" fill="#9ad6ff" stroke="${INK}" stroke-width="2.5" opacity="${cl((V[2]-.08)*6).toFixed(2)}"/>`});
- return B+cel(cpath(c,r),sk,r*.22,{rim:r*.05})+M+(HS=='cap'?BR+T:T+BR)+X}
+ let G='';if(d.goggles){const dn=d.goggles=='down',ph0=dn?3:36,lr=11;let dd='',on=false;
+  for(let a=-120;a<=120;a+=5){const V=hcam(hdir(a,ph0,1.03));if(V[2]>-.04){dd+=(on?'L':'M')+P2(hs(V));on=true}else on=false}
+  if(dd)G+=`<path d="${dd}" fill="none" stroke="${INK}" stroke-width="${f1(r*.12+2*OW)}" stroke-linecap="round" stroke-linejoin="round"/><path d="${dd}" fill="none" stroke="${lit('#3b414d')}" stroke-width="${f1(r*.12)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  [-1,1].map(sd=>[sd,hcam(hdir(sd*24,ph0,1.05))]).sort((a,b)=>a[1][2]-b[1][2]).forEach(([sd,Cn])=>{if(Cn[2]<.06)return;const L=[];for(let q=0;q<22;q++){const a=q/22*2*Math.PI;L.push(hs(hcam(hdir(sd*24+lr*1.15*Math.cos(a),ph0+lr*Math.sin(a),1.07))))}
+   const d0='M'+L.map(P2).join('L')+'Z',cc=hs(Cn);G+=`<path d="${d0}" fill="${dn?'rgba(130,215,255,.30)':lit('#62c4f2')}" stroke="${INK}" stroke-width="${f1(r*.07+2*OW)}" stroke-linejoin="round"/><path d="${d0}" fill="none" stroke="${lit('#b9c3d1')}" stroke-width="${f1(r*.07)}" stroke-linejoin="round"/>`;
+   G+=`<ellipse cx="${f1(cc[0]-r*.06)}" cy="${f1(cc[1]-r*.07)}" rx="${f1(r*.07*Math.max(.3,Cn[2]))}" ry="${f1(r*.04)}" fill="#fff" opacity=".85"/>`})}
+ return B+cel(cpath(c,r),sk,r*.22,{rim:r*.05})+M+(HS=='cap'?BR+T:T+BR)+G+X}
 // ---------- personagem completo ----------
 // o: {pose, yaw (graus em relacao a camera: 0 = de frente, 90 = olhando para a direita da tela), face, outfit, glow (0..1 dourado)}
 function charSVG(key,o){const d={...CD[key],...(o.outfit||{})},p=fillP(o.pose||{}),J=solve(p),yaw=(o.yaw||0)*D2R,cy=Math.cos(yaw),sy=Math.sin(yaw),bu=d.build||1;
@@ -313,6 +322,8 @@ function charSVG(key,o){const d={...CD[key],...(o.outfit||{})},p=fillP(o.pose||{
   else if(d.sleeve=='tank'||d.shorts)s+=caps([lp(K[0],A[0],.7),lp(K[1],A[1],.7)],A,20,19,'#f4f4f4',{nohl:1});
   // pe / tenis
   const fl=Math.hypot(T[0]-A[0],T[1]-A[1]);s+=caps([A[0],A[1]+3],[T[0],T[1]+3],22,18,shoe,{nohl:1});if(fl>8&&!d.boxer)s+=`<path d="M${f1(A[0])} ${f1(A[1]+12)}L${f1(T[0])} ${f1(T[1]+11)}" stroke="${lit('#ffffff')}" stroke-width="4" stroke-linecap="round" opacity=".8"/>`;
+  if(d.suit)s+=`<path d="M${f1(H[0])} ${f1(H[1])}L${f1(K[0])} ${f1(K[1])}L${f1(A[0])} ${f1(A[1])}" stroke="${d.suit}" stroke-width="5" fill="none" stroke-linejoin="round" opacity=".9"/>`;
+  if(d.frost>0)s+=FROST([H,K,A],d.frost,k=="L"?1:2);
   add_(z-2,s)});
  // tronco (elipse em corte: largura projetada depende do giro)
  const wS=Math.hypot(SK.shw*bu*Math.cos(yaw+p.twist*D2R),20*bu*Math.sin(yaw+p.twist*D2R))+14*bu,wH=Math.hypot((SK.hpw+10)*bu*Math.cos(yaw),18*bu*Math.sin(yaw))+4,N=Q.N,P=Q.P;
@@ -327,13 +338,22 @@ function charSVG(key,o){const d={...CD[key],...(o.outfit||{})},p=fillP(o.pose||{
   const cx=(P[0]+N[0])/2+sy*wS*.25,cyy=(P[1]+N[1])/2;ts+=`<g opacity="${(.55*fc).toFixed(2)}" stroke="${shade(lit(skin),.62)}" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M${f1(cx-wS*.55*fc)} ${f1(N[1]+al*.34)}Q${f1(cx-wS*.25*fc)} ${f1(N[1]+al*.42)} ${f1(cx)} ${f1(N[1]+al*.32)}Q${f1(cx+wS*.25*fc)} ${f1(N[1]+al*.42)} ${f1(cx+wS*.55*fc)} ${f1(N[1]+al*.34)}"/><path d="M${f1(cx)} ${f1(N[1]+al*.45)}V${f1(P[1]-al*.08)}"/>${[.58,.72,.86].map(k=>`<path d="M${f1(cx-wS*.3*fc)} ${f1(N[1]+al*k)}H${f1(cx+wS*.3*fc)}"/>`).join('')}</g>`}
  if(d.num&&fc>.25){const cx=(P[0]+N[0])/2+sy*wS*.3,cyy=(P[1]+N[1])/2-al*.08,w=wS*.95*fc;ts+=`<rect x="${f1(cx-w/2)}" y="${f1(cyy-al*.17)}" width="${f1(w)}" height="${f1(al*.36)}" rx="4" fill="${lit('#f8f8f4')}" stroke="${INK}" stroke-width="2.5"/><text x="${f1(cx)}" y="${f1(cyy+al*.13)}" font-size="${f1(al*.32)}" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="900" fill="#151515" transform="translate(${f1(cx)} 0) scale(${fc.toFixed(2)} 1) translate(${f1(-cx)} 0)">${d.num}</text>`}
  if(d.trim&&top&&d.sleeve=='tank')ts+=`<path d="M${f1(N[0]-nx*wS*.5+ax[0]*.02)} ${f1(N[1]-ny*wS*.5+ax[1]*.02)}Q${f1(N[0]+ax[0]*.2)} ${f1(N[1]+ax[1]*.2)} ${f1(N[0]+nx*wS*.5+ax[0]*.02)} ${f1(N[1]+ny*wS*.5+ax[1]*.02)}" stroke="${lit(d.trim)}" stroke-width="6" fill="none"/>`;
+ if(d.coat&&fc>.15){const cx=(P[0]+N[0])/2+sy*wS*.2,sh=d.shirt||'#1c1620';ts+=`<path d="M${f1(N[0]+sy*wS*.2-wS*.38*fc)} ${f1(N[1]-4)}L${f1(cx)} ${f1(N[1]+al*.5)}L${f1(N[0]+sy*wS*.2+wS*.38*fc)} ${f1(N[1]-4)}Z" fill="${lit(sh)}" stroke="${INK}" stroke-width="${OW}" stroke-linejoin="round"/>`;
+  ts+=`<path d="M${f1(cx)} ${f1(N[1]+al*.5)}L${f1(cx+sy*3)} ${f1(P[1]+12)}" stroke="${shade(lit(d.top),.7)}" stroke-width="3"/>`;
+  if(fc>.35)ts+=`<rect x="${f1(cx+wS*.22*fc)}" y="${f1(N[1]+al*.38)}" width="${f1(wS*.34*fc)}" height="${f1(al*.16)}" fill="none" stroke="${shade(lit(d.top),.65)}" stroke-width="2.5"/><path d="M${f1(cx+wS*.3*fc)} ${f1(N[1]+al*.4)}v${f1(-al*.1)}" stroke="${lit('#3d7cf0')}" stroke-width="5" stroke-linecap="round"/>`}
+ if(d.suit){ts+=`<path d="M${f1(N[0]+ax[0]*.04)} ${f1(N[1]+ax[1]*.04)}L${f1(P[0])} ${f1(P[1])}M${f1(N[0]-nx*wS*.85+ax[0]*.25)} ${f1(N[1]-ny*wS*.85+ax[1]*.25)}L${f1(N[0]+nx*wS*.85+ax[0]*.25)} ${f1(N[1]+ny*wS*.85+ax[1]*.25)}" stroke="${d.suit}" stroke-width="6" stroke-linecap="round" opacity=".95" filter="url(#blr2)"/><path d="M${f1(N[0]+ax[0]*.04)} ${f1(N[1]+ax[1]*.04)}L${f1(P[0])} ${f1(P[1])}M${f1(N[0]-nx*wS*.85+ax[0]*.25)} ${f1(N[1]-ny*wS*.85+ax[1]*.25)}L${f1(N[0]+nx*wS*.85+ax[0]*.25)} ${f1(N[1]+ny*wS*.85+ax[1]*.25)}" stroke="#fff6dc" stroke-width="2.5" stroke-linecap="round"/>`}
  ts=cel(torD(6),tc,Math.max(8,wS*.34),{inner:rimT+ts}); // detalhes do peito ficam recortados pelo tronco
+ if(d.coat){const sgA=((Q.HL[0]-P[0])*nx+(Q.HL[1]-P[1])*ny)>=0,HA=sgA?Q.HL:Q.HR,KA=sgA?Q.KL:Q.KR,HB=sgA?Q.HR:Q.HL,KB=sgA?Q.KR:Q.KL,fl=d.flap||0;
+  const A0=[P[0]+nx*(wH+7),P[1]+ny*(wH+7)],B0=[P[0]-nx*(wH+7),P[1]-ny*(wH+7)],hA=[lp(HA[0],KA[0],.62)+nx*16,lp(HA[1],KA[1],.62)+ny*16+fl*sn(GT*14)*6],hB=[lp(HB[0],KB[0],.62)-nx*16,lp(HB[1],KB[1],.62)-ny*16+fl*sn(GT*14+1.3)*6],hm=[(hA[0]+hB[0])/2,(hA[1]+hB[1])/2];
+  const sk2=`<path d="M${f1(A0[0])} ${f1(A0[1])}L${f1(hA[0])} ${f1(hA[1])}Q${f1(hm[0]+(hA[0]-hB[0])*.1)} ${f1(hm[1]+8)} ${f1(hm[0])} ${f1(hm[1]+4)}Q${f1(hm[0]-(hA[0]-hB[0])*.1)} ${f1(hm[1]+8)} ${f1(hB[0])} ${f1(hB[1])}L${f1(B0[0])} ${f1(B0[1])}Z" fill="${lit(d.top)}" stroke="${INK}" stroke-width="${OW}" stroke-linejoin="round"/>`;
+  ts=sk2+(fc>.15?`<path d="M${f1(P[0]+sy*wH*.2)} ${f1(P[1]-4)}L${f1(hm[0]+sy*4)} ${f1(hm[1]+3)}" stroke="${INK}" stroke-width="3"/>`:'')+ts}
  // cintura do short de boxe / calca
  ts+=`<path d="M${f1(P[0]+nx*(wH+4)+ax[0]*.16)} ${f1(P[1]+ny*(wH+4)+ax[1]*.16)}L${f1(P[0]-nx*(wH+4)+ax[0]*.16)} ${f1(P[1]-ny*(wH+4)+ax[1]*.16)}L${f1(P[0]-nx*(wH+2)-ax[0]*.08)} ${f1(P[1]-ny*(wH+2)+12)}L${f1(P[0]+nx*(wH+2)-ax[0]*.08)} ${f1(P[1]+ny*(wH+2)+12)}Z" fill="${lit(bot)}" stroke="${INK}" stroke-width="${OW}" stroke-linejoin="round"/>`;
  if(d.trim&&(d.boxer||d.belt))ts+=`<path d="M${f1(P[0]+nx*(wH+4)+ax[0]*.16)} ${f1(P[1]+ny*(wH+4)+ax[1]*.16)}L${f1(P[0]-nx*(wH+4)+ax[0]*.16)} ${f1(P[1]-ny*(wH+4)+ax[1]*.16)}" stroke="${lit(d.trim)}" stroke-width="${d.belt?14:9}"/>`;
  if(d.belt&&fc>.2)ts+=`<ellipse cx="${f1(P[0]+ax[0]*.14+sy*wH*.4)}" cy="${f1(P[1]+ax[1]*.14)}" rx="${f1(26*fc)}" ry="16" fill="${lit('#ffd54a')}" stroke="${INK}" stroke-width="3"/>`;
  if(d.bow)ts+=`<path d="M${f1(N[0]+sy*10-12)} ${f1(N[1]+4)}L${f1(N[0]+sy*10+12)} ${f1(N[1]+14)}V${f1(N[1]+4)}L${f1(N[0]+sy*10-12)} ${f1(N[1]+14)}Z" fill="#111"/>`;
  if(d.towel)ts+=`<path d="M${f1(N[0]-wS*.9)} ${f1(N[1]+4)}Q${f1(N[0])} ${f1(N[1]-12)} ${f1(N[0]+wS*.9)} ${f1(N[1]+4)}L${f1(N[0]+wS*.7)} ${f1(N[1]+40)}L${f1(N[0]+wS*.5)} ${f1(N[1]+8)}Q${f1(N[0])} ${f1(N[1]-2)} ${f1(N[0]-wS*.5)} ${f1(N[1]+8)}L${f1(N[0]-wS*.7)} ${f1(N[1]+40)}Z" fill="${lit('#f4f4f4')}" stroke="${INK}" stroke-width="3"/>`;
+ if(d.frost>0)ts+=FROST([N,P],d.frost,7,wS*.6);
  add_((Q.N[2]+Q.P[2])/2-1,ts);
  // pescoco + cabeca
  const hy=(o.yaw||0)+(p.hyaw||0),HD=Q.HD,hr=SK.head*(d.hr||1);RIGOUT.head=[HD[0],HD[1],hr];RIGOUT.Q=Q;HSG=o.hsg||0;
@@ -347,10 +367,26 @@ function charSVG(key,o){const d={...CD[key],...(o.outfit||{})},p=fillP(o.pose||{
    const an=Math.atan2(dir[1],dir[0])*180/Math.PI,gr=27*bu*.95;s+=`<g transform="translate(${f1(gc[0])} ${f1(gc[1])}) rotate(${f1(an)})"><ellipse rx="${f1(gr*1.12)}" ry="${f1(gr*.92)}" fill="${lit(g)}" stroke="${INK}" stroke-width="${OW}"/><ellipse cx="${f1(-gr*.25)}" cy="${f1(gr*.62)}" rx="${f1(gr*.42)}" ry="${f1(gr*.3)}" fill="${lit(g)}" stroke="${INK}" stroke-width="${OW}"/><ellipse cx="${f1(gr*.15)}" cy="${f1(-gr*.3)}" rx="${f1(gr*.55)}" ry="${f1(gr*.25)}" fill="#fff" opacity=".25"/><path d="M${f1(-gr*.9)} ${f1(-gr*.55)}Q${f1(-gr*1.1)} 0 ${f1(-gr*.9)} ${f1(gr*.55)}" stroke="${lit('#f2f2f2')}" stroke-width="7" fill="none"/></g>`;
    if(d.gtrim)s+=`<path d="M${f1(Wr[0]-nx*14)} ${f1(Wr[1]-ny*14)}L${f1(Wr[0]+nx*14)} ${f1(Wr[1]+ny*14)}" stroke="${lit(d.gtrim)}" stroke-width="7"/>`}
   else{s+=`<circle cx="${f1(Wr[0])}" cy="${f1(Wr[1])}" r="${f1(14*bu)}" fill="${lit(skin)}" stroke="${INK}" stroke-width="${OW}"/>`;if(o.hold&&o.hold[i])s+=o.hold[i](Wr,E)}
+  if(d.suit){su+=`<path d="M${f1(S[0])} ${f1(S[1])}L${f1(E[0])} ${f1(E[1])}" stroke="${d.suit}" stroke-width="5" opacity=".9"/>`;s=`<path d="M${f1(E[0])} ${f1(E[1])}L${f1(lp(E[0],Wr[0],.8))} ${f1(lp(E[1],Wr[1],.8))}" stroke="${d.suit}" stroke-width="5" opacity=".9"/>`+s}
+  if(d.frost>0){su+=FROST([S,E],d.frost,3+i);s+=FROST([E,Wr],d.frost,5+i)}
   add_(zm('S'+k,'E'+k),su,'a');add_(Q['W'+k][2]*.7+Q['E'+k][2]*.3+(g?3:0),s,'a')});
  // ordem de desenho: a do ensaio do plano (com memoria, o.zo) ou, sem ela, a ordem natural com margem de profundidade
  const ord=o.zo&&o.zo.length==items.length?o.zo:zsort(items.map(x=>x[0]),i=>items.length==8?ZRK[i]*10+i:i,ZH);
- return ord.map(i=>items[i]).filter(x=>o.only!='arms'||x[2]=='a').map(x=>x[1]).join('')}
+ let out=ord.map(i=>items[i]).filter(x=>o.only!='arms'||x[2]=='a').map(x=>x[1]).join('');
+ if(d.tank){const up=sub(J.N,J.P),bk=norm(cross(up,sub(J.HR,J.HL))),t0=pr(add(add(J.N,scl(bk,26)),scl(up,-.12))),t1=pr(add(add(J.P,scl(bk,26)),scl(up,.22)));
+  const tk=caps([t0[0],t0[1]],[t1[0],t1[1]],34,34,'#d5dce8',{rim:1})+`<path d="M${f1(lp(t0[0],t1[0],.3))} ${f1(lp(t0[1],t1[1],.3))}L${f1(lp(t0[0],t1[0],.42))} ${f1(lp(t0[1],t1[1],.42))}" stroke="${lit('#ff8a2a')}" stroke-width="30"/>`;
+  out=((t0[2]+t1[2])/2<(Q.N[2]+Q.P[2])/2-3?tk+out:out+tk)}
+ if(d.helmet){const HD=Q.HD,hr=SK.head*(d.hr||1),cx=HD[0],cyy=HD[1]-hr*.2,rx=hr*1.5,ry=hr*1.62;
+  out+=`<ellipse cx="${f1(Q.N[0])}" cy="${f1(Q.N[1]+4)}" rx="${f1(hr*.95)}" ry="${f1(hr*.3)}" fill="${lit('#5b6472')}" stroke="${INK}" stroke-width="${OW}"/><ellipse cx="${f1(Q.N[0])}" cy="${f1(Q.N[1]-1)}" rx="${f1(hr*.8)}" ry="${f1(hr*.18)}" fill="none" stroke="${lit('#aeb8c8')}" stroke-width="4"/>`;
+  if(d.visor){const vy=HD[1]+hr*.02,vw=hr*1.25;out+=`<rect x="${f1(cx-vw)}" y="${f1(vy-hr*.2)}" width="${f1(vw*2)}" height="${f1(hr*.42)}" rx="${f1(hr*.2)}" fill="rgba(40,220,255,.22)" stroke="#6ff0ff" stroke-width="3.5" filter="url(#gw)"/>`+
+   [0,1,2,3].map(i=>`<path d="M${f1(cx-vw*.85+i*vw*.48)} ${f1(vy+hr*.1)}h${f1(vw*.22)}" stroke="#a8fbff" stroke-width="3" opacity=".9"/>`).join('')+`<circle cx="${f1(cx+vw*.82)}" cy="${f1(vy-hr*.06)}" r="${f1(hr*.05)}" fill="#7dff9b"/>`}
+  out+=`<ellipse cx="${f1(cx)}" cy="${f1(cyy)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="rgba(175,225,255,.13)" stroke="${INK}" stroke-width="${f1(OW+5)}"/><ellipse cx="${f1(cx)}" cy="${f1(cyy)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="none" stroke="#eef7ff" stroke-width="5"/>`+
+   `<path d="M${f1(cx-rx*.72)} ${f1(cyy-ry*.25)}Q${f1(cx-rx*.62)} ${f1(cyy-ry*.78)} ${f1(cx-rx*.05)} ${f1(cyy-ry*.86)}" stroke="#fff" stroke-width="${f1(hr*.09)}" fill="none" stroke-linecap="round" opacity=".75"/>`;
+  if(d.tank){const up=sub(J.N,J.P),bk=norm(cross(up,sub(J.HR,J.HL))),a=pr(add(J.N,scl(bk,22))),b=[Q.N[0]+hr*.6,Q.N[1]+6];out+=`<path d="M${f1(a[0])} ${f1(a[1])}Q${f1((a[0]+b[0])/2)} ${f1(Math.max(a[1],b[1])+30)} ${f1(b[0])} ${f1(b[1])}" stroke="${INK}" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M${f1(a[0])} ${f1(a[1])}Q${f1((a[0]+b[0])/2)} ${f1(Math.max(a[1],b[1])+30)} ${f1(b[0])} ${f1(b[1])}" stroke="${lit('#4a5160')}" stroke-width="7" fill="none" stroke-linecap="round"/>`}}
+ return out}
+// cristais de gelo sobre a roupa (frio da altitude): pontos fixos ao longo de um segmento, k = 0..1
+function FROST(pts,k,seed,w=10){let s='';for(let j=0;j<pts.length-1;j++){const a=pts[j],b=pts[j+1];for(let q=0;q<3;q++){const u=(q+.5)/3,rr=Math.sin((seed*7.1+j*3.3+q*1.9)*12.9898)*43758.5453,f=rr-Math.floor(rr),x=lp(a[0],b[0],u)+(f-.5)*w*1.6,y=lp(a[1],b[1],u)+(f*7%1-.5)*w,sz=(5+7*f)*Math.min(1,k*1.4);
+  if(f>k*1.1)continue;s+=`<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(f*60)})" opacity="${(.75*Math.min(1,k*1.5)).toFixed(2)}"><circle r="${f1(sz*.75)}" fill="#e8f8ff" opacity=".55"/><path d="M${f1(-sz)} 0H${f1(sz)}M${f1(-sz*.5)} ${f1(-sz*.87)}L${f1(sz*.5)} ${f1(sz*.87)}M${f1(-sz*.5)} ${f1(sz*.87)}L${f1(sz*.5)} ${f1(-sz*.87)}" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/></g>`}}return s}
 // pernas, tronco, braco, cabeca, antebraco (L,R): ordem natural de frente; ZH = margem de profundidade (~3,5 cm)
 const ZRK=[0,0,1,3,2,4,2,4],ZH=10;
 const zvals=(Q,g)=>{const zm=(...ks)=>ks.reduce((a,k)=>a+Q[k][2],0)/ks.length;return[zm('HL','KL','AL')-2,zm('HR','KR','AR')-2,(Q.N[2]+Q.P[2])/2-1,Q.N[2]+4,zm('SL','EL'),Q.WL[2]*.7+Q.EL[2]*.3+g,zm('SR','ER'),Q.WR[2]*.7+Q.ER[2]*.3+g]};
