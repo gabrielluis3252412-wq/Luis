@@ -1,0 +1,11 @@
+frames/
+frames_*/
+_pv/
+chunks/
+pvt.jpg
+*.log
+*.tmp
+audio/mix_*.wav
+audio/sfx_*.wav
+*.log.*
+audio/_stems.npz
