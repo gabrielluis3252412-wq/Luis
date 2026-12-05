@@ -114,7 +114,11 @@ function buildSky(){if(ok.ceu)return;ok.ceu=1;O.cl=[cloudMesh(3),cloudMesh(11),c
 // a = altura relativa (0 = baixo, 1 = muito alto): o ceu escurece; scroll = deslocamento das nuvens (subida/voo)
 function sky(o={}){buildSky();const a=o.a||0,sc=o.scroll||[0,0,0],cold=o.cold||0,st=o.storm||0;
  const W=3000,wr=v=>((v%W)+W*1.5)%W-W/2,wy=v=>((v+350)%700+700)%700-350;
- const fn=side=>{O.cl.forEach((m,i)=>{GL3.setInst(m,O.clI[i].map(q=>{const p=[wr(q.p[0]-sc[0]),sc[1]?wy(q.p[1]-sc[1]):q.p[1],wr(q.p[2]-sc[2])];return{M:TRS(p,[0,q.p[0]*.3,0],q.s),c:q.c}}));
+ const fn=side=>{O.cl.forEach((m,i)=>{GL3.setInst(m,O.clI[i].map(q=>{const p=[wr(q.p[0]-sc[0]),sc[1]?wy(q.p[1]-sc[1]):q.p[1],wr(q.p[2]-sc[2])];
+   // bolha livre em volta do personagem e da camera (perto da origem): a nuvem que chegaria nela desliza para o lado
+   const rh=2.4*q.s[0]+14,rv=2.2*q.s[1]+9,dh=Math.hypot(p[0],p[2]),e=(dh/rh)**2+(p[1]/rv)**2;
+   if(e<1){const h=rh*Math.sqrt(Math.max(0,1-(p[1]/rv)**2)),ux=dh>1e-3?p[0]/dh:.6,uz=dh>1e-3?p[2]/dh:-.8;p[0]=ux*h;p[2]=uz*h}
+   return{M:TRS(p,[0,q.p[0]*.3,0],q.s),c:q.c}}));
    GL3.draw(m,{mode:0,base:st>0?mixA([1,1,1],[.42,.44,.5],st):[1.02,1.02,1.05],out:o.cout??1.4,rimK:.55,soft:.85})});
   if(o.extra)o.extra(side);GL3.skyNow()};
  const zen=mixA([.16,.42,.86],[.03,.06,.24],a),hor=mixA([.72,.86,.98],[.52,.66,.9],a);
@@ -130,7 +134,11 @@ function buildVal(){if(ok.val)return;ok.val=1;O.vGround=GL3.mesh(M_.normals(M_.g
  buildSky()}
 function vale(o={}){buildVal();const st=o.storm||0;const fn=side=>{GL3.draw(O.vGround,{mode:18,base:st?mixA([1,1,1],[.55,.58,.65],st):[1,1,1],mat:[38,620,980,0],side:'back',soft:.4,rimK:0});
   GL3.draw(O.vCity,{mode:17,base:[1,1,1],mat:[3,3.4,.3,st*.8],out:1,rimK:.2});GL3.draw(O.vTree,{mode:4,base:st?[.6,.65,.62]:[1,1,1],out:1,rimK:.2});
-  if(o.clouds){const sc=o.scroll||[0,0,0];O.cl.forEach((m,i)=>{GL3.setInst(m,O.clI[i].map((q,k)=>{const W=6000,wr=v=>((v%W)+W*1.5)%W-W/2;return{M:TRS([wr(q.p[0]*2-sc[0]),(o.cy??900)+q.p[1]*.4,wr(q.p[2]*2-sc[2])],[0,k*7,0],q.s.map(v=>v*1.4)),c:q.c}}));
+  if(o.clouds){const sc=o.scroll||[0,0,0];O.cl.forEach((m,i)=>{GL3.setInst(m,O.clI[i].map((q,k)=>{const W=6000,wr=v=>((v%W)+W*1.5)%W-W/2;const p=[wr(q.p[0]*2-sc[0]),(o.cy??900)+q.p[1]*.4,wr(q.p[2]*2-sc[2])],ss=q.s.map(v=>v*1.4);
+    // bolha livre em volta do personagem/camera (o.clear): a nuvem desliza para o lado em vez de engolir a camera
+    if(o.clear){const C=o.clear,x=p[0]-C[0],y=p[1]-C[1],z=p[2]-C[2],rh=2.4*ss[0]+(o.pad??24),rv=2.2*ss[1]+(o.pad??24)*.6,dh=Math.hypot(x,z);
+     if((dh/rh)**2+(y/rv)**2<1){const h=rh*Math.sqrt(Math.max(0,1-(y/rv)**2)),ux=dh>1e-3?x/dh:.6,uz=dh>1e-3?z/dh:-.8;p[0]=C[0]+ux*h;p[2]=C[2]+uz*h}}
+    return{M:TRS(p,[0,k*7,0],ss),c:q.c}}));
    GL3.draw(m,{mode:0,base:st?mixA([1.02,1.02,1.05],[.38,.4,.46],st):[1.02,1.02,1.05],out:1.2,rimK:.5,soft:.85})})}
   if(o.extra)o.extra(side);GL3.skyNow()};
  const sky={zen:mixA([.2,.46,.88],[.14,.15,.2],st),hor:mixA([.76,.88,.98],[.32,.34,.4],st),gnd:[.4,.45,.4],sund:norm([-.4,.5,.75]),sunc:[1,.94,.8].map(v=>v*(1-st)),moond:[0,-1,0],fogc:mixA([.74,.84,.95],[.3,.32,.38],st),
@@ -145,8 +153,8 @@ function buildCasa(){if(ok.casa)return;ok.casa=1;
  O.yard=GL3.mesh(M_.grid(80,80,4,4));O.far=GL3.mesh(M_.grid(5000,5000,40,40));
  // casa: paredes, telhado de duas aguas, janelas, porta, varanda
  const roof=(w,d,h)=>{const p=[-w/2,0,-d/2,w/2,0,-d/2,w/2,0,d/2,-w/2,0,d/2,-w/2,h,0,w/2,h,0],i=[0,4,1,1,4,5,2,5,3,3,5,4,0,3,4,1,5,2];return M_.normals({p,i})};
- O.house=GL3.mesh(M_.merge([[M_.box(10,3.2,8,0),I4()],[M_.box(10.6,.25,8.6,3.2),I4()],[M_.box(3,.2,2.6,0),T4(1.5,0,5.2)],[M_.box(.18,2.6,.18,0),T4(.15,.2,6.4)],[M_.box(.18,2.6,.18,0),T4(2.85,.2,6.4)],[M_.box(3.2,.18,2.8,2.7),T4(1.5,0,5.2)]]));
- O.roof=GL3.mesh(M_.merge([[roof(10.8,8.8,2.6),T4(0,3.4,0)],[M_.box(1,.18,1,0),I4()]]));
+ O.house=GL3.mesh(M_.merge([[M_.box(10,3.2,8,0),I4()],[M_.box(10.6,.25,8.6,3.235),I4()],[M_.box(3,.2,2.6,0),T4(1.5,0,5.2)],[M_.box(.18,2.6,.18,0),T4(.15,.2,6.4)],[M_.box(.18,2.6,.18,0),T4(2.85,.2,6.4)],[M_.box(3.2,.18,2.8,2.7),T4(1.5,0,5.2)]]));
+ O.roof=GL3.mesh(M_.merge([[roof(10.8,8.8,2.6),T4(0,3.435,0)],[M_.box(1,.18,1,0),I4()]]));
  O.chim=GL3.mesh(M_.box(.9,2.2,.9,0));
  O.win=GL3.mesh(M_.box(1,1,1,-.5),[{M:TRS([-2.8,1.75,4.02],[0,0,0],[1.7,1.4,.08]),c:[1,1,1,0]},{M:TRS([3.6,1.75,4.02],[0,0,0],[1.4,1.4,.08]),c:[1,1,1,0]},{M:TRS([5.02,1.75,0],[0,90,0],[1.4,1.4,.08]),c:[1,1,1,0]},{M:TRS([-5.02,1.75,-1],[0,90,0],[1.4,1.4,.08]),c:[1,1,1,0]}]);
  O.glass=GL3.mesh(M_.box(1,1,1,-.5),[{M:TRS([-2.8,1.75,4.07],[0,0,0],[1.45,1.15,.04]),c:[1,1,1,0]},{M:TRS([3.6,1.75,4.07],[0,0,0],[1.15,1.15,.04]),c:[1,1,1,0]},{M:TRS([5.07,1.75,0],[0,90,0],[1.15,1.15,.04]),c:[1,1,1,0]},{M:TRS([-5.07,1.75,-1],[0,90,0],[1.15,1.15,.04]),c:[1,1,1,0]}]);
@@ -167,5 +175,5 @@ function casa(o={}){buildCasa();const fn=side=>{GL3.draw(O.far,{mode:18,base:[1,
   GL3.draw(O.fence,{mode:0,base:[1,1,1],out:1.4,rimK:.2});GL3.draw(O.trees,{mode:4,base:[1,1,1],out:2,rimK:.35,sway:.04,wind:.4});GL3.draw(O.flower,{mode:0,base:[1,1,1],out:1,rimK:.3});GL3.draw(O.bush,{mode:4,base:[1,1,1],out:1.6,rimK:.3});
   GL3.draw(O.nbHouse,{mode:0,base:[.9,.88,.84],out:1.8,rimK:.2});GL3.draw(O.nbRoof,{mode:0,base:[1,1,1],out:1.8,rimK:.2,two:1});if(o.extra)o.extra(side);GL3.skyNow()};
  const sky={zen:[.2,.48,.9],hor:[.78,.9,1],gnd:[.42,.55,.36],sund:norm([.5,.55,.65]),sunc:[1,.92,.75],moond:[0,-1,0],fogc:[.78,.88,.97],cld:[1.6,1,.004,.9],cldc:[1.08,1.08,1.1,1],mt:[[1.,.03,.06,0,.55,.68,.8,.55]]};
- return{sky,env:{sunD:norm([.5,.55,.65]),sunC:[.74,.67,.55],ambT:[.55,.62,.78],ambB:[.42,.42,.4],fogC:[.78,.88,.97],fog:[.004,0,20,.9],rim:[1,.95,.8],pl:o.pl||[]},scene:fn,shadow:{c:[0,0,4],r:20,d:40}}}
+ return{sky,env:{sunD:norm([.5,.55,.65]),sunC:[.74,.67,.55],ambT:[.55,.62,.78],ambB:[.42,.42,.4],fogC:[.78,.88,.97],fog:[.004,0,20,.9],rim:[1,.95,.8],pl:o.pl||[]},scene:fn,shadow:{c:o.shc||[0,0,4],r:o.shr||20,d:40}}}
 return{lab,city,sky,vale,casa,O,HV,BLK,LBC,buildStorm,mixA,cloudMesh}})();

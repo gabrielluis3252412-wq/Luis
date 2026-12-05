@@ -155,10 +155,10 @@ const BLUE=(x,y,s,k,kind,lab)=>{if(k<=0)return'';const L=`stroke="#7ff2ff" strok
  if(kind=='visor')b=`<ellipse cy="-60" rx="130" ry="140" ${L}/><rect x="-110" y="-100" width="220" height="70" rx="30" ${L}/><path d="M-90-65h50M-20-65h40M40-65h50" stroke="#ffb14a" stroke-width="6"/><circle cx="0" cy="110" r="60" ${L}/><path d="M0 60v100M-50 110h100" stroke="#7ff2ff" stroke-width="3"/><path d="M0 110l30-40" stroke="#ff6a5a" stroke-width="6"/>`;
  return`<g opacity="${R2(k,2)}" transform="translate(${x} ${y}) scale(${R2(s*(.8+.2*k),3)})" filter="url(#gw)"><rect x="-220" y="-300" width="440" height="560" rx="24" fill="rgba(20,120,170,.22)" stroke="#7ff2ff" stroke-width="3" stroke-dasharray="12 8"/>`+
   [...Array(9)].map((_,i)=>`<path d="M-220 ${-300+i*70}h440" stroke="rgba(127,242,255,.15)" stroke-width="2"/>`).join('')+b+TXT(lab,0,-240,34,'#bdfaff',{fw:900,nost:1})+'</g>'};
-const WORK=(kind,lab,tag)=>(t,u)=>{VEST('labx');const k=eio(u),P=[BENCH[0]+.2,0,BENCH[2]+1.15],c=CAMS([BENCH[0]+lp(3.5,3.1,k),1.9,BENCH[2]+lp(.1,.35,k)],[P[0]+.35,1.3,P[2]-.3],.74);
+const WORK=(kind,lab,tag)=>(t,u)=>{VEST('labx');const k=eio(u),P=[BENCH[0]+.2,0,BENCH[2]+1.15],c=CAMS([BENCH[0]+lp(3.5,3.1,k),1.9,BENCH[2]+lp(.1,.35,k)],[P[0]+.35,1.32,P[2]-.12],.74);
  put('CIB',...P,{pose:POSE(GT,{shf:[60+12*sn(GT*9),58-10*sn(GT*8)],el:[70,80],sab:[18,20],lean:12,hnod:16}),m:'focus',yaw:yawW(Math.atan2(BENCH[0]-P[0],BENCH[2]-P[2]),P,c.eye),nomot:1});
  SCN(CEN.lab({k:.5,extra:s=>GL3.parts([...SPARK(GT,Math.floor(GT*3)/3,[BENCH[0]+.2,1.02,BENCH[2]+.2],26,{life:.33,v:2.2,col:[1,.85,.5],s:Math.floor(GT*3)}),...GLOW(GT,[BENCH[0],1.6,BENCH[2]],30,.6,[.5,.95,1],{sz:.025,h:.8})])}),c,{bloom:.8,dof:.9});
- FX.lite=LIT.lab;ui(BLUE(760,650,.95,ez(cl(t/.4)),kind,lab)+TAG(760,1080,tag,0,ob(GT,CSH.t0+.5,.3)))};
+ FX.lite=LIT.lab;ui(BLUE(840,400,.8,ez(cl(t/.4)),kind,lab)+TAG(840,690,tag,0,ob(GT,CSH.t0+.5,.3)))};
 shot(T(7,'cria',0)-.15,WORK('roupa','ROUPA TÉRMICA','ROUPA TÉRMICA'),{lit:'lab',tin:'zoom'});
 shot(T(7,'suportar',0)-.25,(t,u)=>{VEST('term');const k=eio(u),P=[BENCH[0]+.4,0,BENCH[2]+1.6],c=CAMS([P[0]+lp(2.6,2,k),lp(1,1.3,k),P[2]+lp(2.6,2.1,k)],[P[0],1.45,P[2]],.75);
  put('CIB',...P,{pose:POSE(GT,{shf:[10,10],sab:[28,28],el:[110,110],ain:[60,60],lean:-3,hnod:-6}),m:'cool',yaw:yawW(Math.atan2(c.eye[0]-P[0],c.eye[2]-P[2])+.4,P,c.eye),nomot:1});
@@ -172,7 +172,7 @@ shot(ps(8)-.05,(t,u)=>{const h=ALT(ps(8),pe(8)+.2,5200,8000);VEST('term');const 
  SCN(CEN.sky({a:lp(.5,.75,u),scroll:[0,(GT-ps(8))*220,0],extra:s=>GL3.parts(GLOW(GT,[0,1,0],30,.7,[1,.65,.3],{sz:.03,h:2}))}),c,{far:4000,bloom:.6});FX.lite=LIT.alto;ui(ALTT(h,1))},{lit:'alto',tin:'wu'});
 shot(ps(9)-.05,(t,u)=>{VEST('term');const P=[0,0,0],k=eio(u),c=CAMS([1.4,lp(1.45,1.5,k),lp(2.6,2.0,k)],[0,1.38,0],.62);
  put('CIB',...P,{pose:LEVIT(GT,.4,{ex:{shf:[20,70],el:[30,120],sab:[20,30],ain:[0,50]}}),m:'worry',yaw:yawW(Math.atan2(c.eye[0]-P[0],c.eye[2]-P[2])+.3,P,c.eye),nomot:1,noshd:1});
- SCN(CEN.sky({a:.8,scroll:[GT*3,0,0]}),c,{far:4000,bloom:.6,dof:.8});FX.lite=LIT.alto;ui(UI.boom('!',820,620,220,ps(9)+.15,'#ff5a4a',{dur:1.4,shake:6,rot:8}))},{lit:'alto',tin:'zoom'});
+ SCN(CEN.sky({a:.8,scroll:[GT*3,0,0]}),c,{far:4000,bloom:.6,dof:.8});FX.lite=LIT.alto;FX.capy=1700;ui(UI.boom('!',820,620,220,ps(9)+.15,'#ff5a4a',{dur:1.4,shake:6,rot:8}))},{lit:'alto',tin:'zoom'});
 // amostras de ar: nivel do mar x 8.000 m (moleculas de O2 por litro de ar)
 const AIRS=(cx,cy,r,dens,lab,a)=>{if(a<=0)return'';let s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(6,22,44,.75)" stroke="${HCOL}" stroke-width="5"/>`;const n=Math.round(60*dens);
  for(let i=0;i<n;i++){const an=rnd(i,1)*6.283,rr=Math.sqrt(rnd(i,2))*(r-26),x=cx+Math.cos(an+GT*.3*(rnd(i,3)-.5))*rr,y=cy+Math.sin(an+GT*.3*(rnd(i,3)-.5))*rr;s+=`<g transform="translate(${R2(x)} ${R2(y)}) rotate(${R2(rnd(i,4)*180)})"><circle cx="-10" r="11" fill="#ff5a6a" stroke="#14070a" stroke-width="3"/><circle cx="10" r="11" fill="#ff5a6a" stroke="#14070a" stroke-width="3"/></g>`}
@@ -192,25 +192,25 @@ shot(T(11,'proteção',0)-.25,(t,u)=>{VEST('oxi');const k=eio(u),P=[BENCH[0]+.4,
 //  6) OS VENTOS FORTES (corrente de jato) -> VISOR INTELIGENTE (invencao)
 // =====================================================================
 shot(ps(12)-.05,(t,u)=>{VEST('oxi');const tw=T(12,'ventos',0)-.1,w=ez(cl((GT-tw)/.4));const P=[0,0,0],ro=w*(28*sn(GT*3.1)+14*sn(GT*7.3)),pi=80+w*12*sn(GT*4.2);
- const c=CAMS([3.2+w*.4*sn(GT*13),1.3+w*.3*sn(GT*17),2.6],[.4,1.25,0],.8,w*.06*sn(GT*9));
+ const c=CAMS([3.2+w*.4*sn(GT*13),1.3+w*.3*sn(GT*17),2.6],[.4,.98,0],.8,w*.06*sn(GT*9));
  put('CIB',P[0]+w*.6*sn(GT*2.3),P[1]+w*.4*sn(GT*3.3),P[2],{pose:FLY(GT,{roll:ro,pitch:pi,ex:w>0?{shf:[60+30*sn(GT*6),150],sab:[50,20]}:{}}),m:w>.2?'fear':'grin',yaw:yawW(Math.atan2(1,0)+w*.4*sn(GT*2),P,c.eye),nomot:1,noshd:1});
  SCN(CEN.sky({a:.8,scroll:[(GT-ps(12))*(60+300*w),0,0],extra:s=>{if(w>0)for(let j=0;j<14;j++){const sd=j*2.1,ph=((GT*1.6+rnd(sd,1))%1),y=(rnd(sd,2)-.5)*4,z=(rnd(sd,3)-.5)*5,x0=14-ph*30;GL3.ribbon([[x0,y,z],[x0+3,y+.2*sn(GT*4+sd),z],[x0+6,y,z]],{mode:0,w:.05,a:w*.7,col:[1,1,1]})}}}),c,{far:4000,bloom:.5});
- FX.lite=LIT.alto;FX.shake=w*7;
+ FX.lite=LIT.alto;FX.shake=w*7;FX.capy=1720;
  // mini-mapa: rota planejada x rota real (o vento empurra para fora)
  const a=ob(GT,tw,.3);if(a>0){let s=HUDP(600,150,420,300,a)+`<g opacity="${R2(a,2)}">`+HTXT('ROTA',630,198,30,HCOL)+`<path d="M650 400L960 210" stroke="#7ff2ff" stroke-width="5" stroke-dasharray="14 10"/>`;
   let d='M650 400';const pr=cl((GT-tw)/2.5);for(let i=1;i<=24;i++){const v=i/24*pr;d+=`L${R2(650+300*v+60*v*v*(1+.2*sn(i)))} ${R2(400-190*v+90*v*v)}`}s+=`<path d="${d}" stroke="#ff6a5a" stroke-width="7" fill="none" stroke-linecap="round"/>`+HTXT('VENTO: até 180 km/h',630,432,28,'#ffd23f')+'</g>';
-  ui(s+UI.boom('VUUUSH!',CX,1500,90,tw+.1,'#dff6ff',{dur:1.3,shake:12,rot:-5}))}},{lit:'alto',tin:'wr'});
+  ui(s+UI.boom('VUUUSH!',CX,640,96,tw+.1,'#dff6ff',{dur:1.3,shake:12,rot:-5}))}},{lit:'alto',tin:'wr'});
 shot(ps(13)-.05,WORK('visor','VISOR INTELIGENTE','VISOR INTELIGENTE'),{lit:'lab',tin:'wl'});
 // visor: altitude, velocidade e direcao aparecem quando sao ditas
-shot(T(13,'altitude',0)-.3,(t,u)=>{VEST('vis');const P=[0,0,0],k=eio(u),c=CAMS([lp(.75,.6,k),1.47,lp(1.9,1.6,k)],[0,1.4,.22],.6,0);
+shot(T(13,'altitude',0)-.3,(t,u)=>{VEST('vis');const P=[0,0,0],k=eio(u),c=CAMS([lp(.95,.8,k),1.45,lp(2.45,2.1,k)],[0,1.33,.22],.6,0);
  put('CIB',...P,{pose:FLY(GT,{pitch:20,hnod:0,ex:{shf:[30,40],el:[40,40],sab:[20,20]}}),m:'cool',yaw:yawW(Math.atan2(c.eye[0]-P[0],c.eye[2]-P[2])+.25,P,c.eye),nomot:1,noshd:1});
  SCN(CEN.sky({a:.75,scroll:[GT*30,0,GT*90]}),c,{far:4000,bloom:.6,dof:1.1});FX.lite=LIT.alto;
  const a1=ob(GT,T(13,'altitude',0)-.15,.25),a2=ob(GT,T(13,'velocidade',0)-.15,.25),a3=ob(GT,T(13,'direção',0)-.15,.25);let s='';
  s+=HUDP(60,300,440,150,a1)+(a1>0?`<g opacity="${R2(a1,2)}">`+HTXT('ALTITUDE',90,355,30,HCOL)+HTXT(nf(8200+Math.round(30*sn(GT)))+' m',90,425,58)+'</g>':'');
  s+=HUDP(580,300,440,150,a2)+(a2>0?`<g opacity="${R2(a2,2)}">`+HTXT('VELOCIDADE',610,355,30,HCOL)+HTXT(nf(Math.round(118+6*sn(GT*1.3)))+' km/h',610,425,58)+'</g>':'');
- if(a3>0){const hd=42+4*sn(GT*.8);s+=`<g opacity="${R2(a3,2)}">`+HUDP(320,1180,440,330,1)+HTXT('DIREÇÃO',350,1235,30,HCOL)+`<circle cx="540" cy="1370" r="100" fill="none" stroke="${HCOL}" stroke-width="4"/>`+
-   ['N','L','S','O'].map((L,i)=>{const an=(i*90-hd)*Math.PI/180;return TXT(L,540+Math.sin(an)*78,1382-Math.cos(an)*78,30,i?'#bdfaff':'#ff6a5a',{fw:900})}).join('')+`<path d="M540 1300L556 1370H524Z" fill="#ffd23f"/>`+HTXT('NE '+nf(Math.round(hd))+'°',680,1385,40,'#fff',{anchor:'start'})+'</g>'}
- ui(s+TAG(CX,1640,'VISOR INTELIGENTE',0,ob(GT,CSH.t0+.1,.3)));FX.capy=1820},{lit:'alto',tin:'zoom'});
+ if(a3>0){const hd=42+4*sn(GT*.8);s+=`<g opacity="${R2(a3,2)}">`+HUDP(320,1230,440,330,1)+HTXT('DIREÇÃO',350,1285,30,HCOL)+`<circle cx="540" cy="1420" r="100" fill="none" stroke="${HCOL}" stroke-width="4"/>`+
+   ['N','L','S','O'].map((L,i)=>{const an=(i*90-hd)*Math.PI/180;return TXT(L,540+Math.sin(an)*78,1432-Math.cos(an)*78,30,i?'#bdfaff':'#ff6a5a',{fw:900})}).join('')+`<path d="M540 1350L556 1420H524Z" fill="#ffd23f"/>`+HTXT('NE '+nf(Math.round(hd))+'°',680,1435,40,'#fff',{anchor:'start'})+'</g>'}
+ ui(s+TAG(CX,1655,'VISOR INTELIGENTE',0,ob(GT,CSH.t0+.1,.3)));FX.capy=1820},{lit:'alto',tin:'zoom'});
 // =====================================================================
 //  7) A VIAGEM ATE A CASA DA MAE -> A TEMPESTADE
 // =====================================================================
@@ -218,9 +218,9 @@ shot(ps(14)-.05,(t,u)=>{VEST('vis',{visor:1});const L=CEN.LBC,k=eio(u),P=[L[0]+l
  put('CIB',...P,{pose:FLY(GT,{roll:-8}),m:'grin',yaw:yawW(Math.atan2(260,-120),P,c.eye),nomot:1,noshd:1});
  SCN(CEN.city({sc:[P[0],0,P[2]],sr:120}),c,{far:3000,dof:.2});FX.lite=LIT.dia;
  const a=ob(GT,T(14,'viagem',0)-.2,.3);ui(HUDP(300,230,480,150,a)+(a>0?`<g opacity="${R2(a,2)}">`+HTXT('CASA DA MÃE',330,285,30,HCOL)+HTXT(nf(Math.round(86-6*k))+' km',330,350,54)+'</g>':''))},{lit:'dia',tin:'wu'});
-shot(T(14,'casa',0)-.2,(t,u)=>{VEST('vis');const k=eio(u),P=[0,700,-(GT-ps(14))*90],c=CAMS([P[0]+lp(18,8,k),P[1]+lp(6,2,k),P[2]+lp(22,14,k)],[P[0],P[1],P[2]-8],.8,.04);
+shot(T(14,'casa',0)-.2,(t,u)=>{VEST('vis');const k=eio(u),P=[0,700,-(GT-ps(14))*90],c=CAMS([P[0]+lp(6.5,4,k),P[1]+lp(2.6,1.4,k),P[2]+lp(8.5,6,k)],[P[0]-1.3,P[1]-1.2,P[2]-3.2],.8,.04);
  put('CIB',...P,{pose:FLY(GT,{roll:lp(10,-6,k)}),m:'happy',yaw:yawW(Math.PI,P,c.eye),nomot:1,noshd:1});
- SCN(CEN.vale({clouds:1,cy:620,scroll:[0,0,P[2]*.2]}),c,{far:8000,dof:.15});FX.lite=LIT.dia;ui(HUDP(300,230,480,150,1)+HTXT('CASA DA MÃE',330,285,30,HCOL)+HTXT(nf(Math.round(80-4*u))+' km',330,350,54))},{lit:'dia',tin:'wr'});
+ SCN(CEN.vale({clouds:0,cy:420,scroll:[0,0,P[2]*.2],clear:[P[0]+3,P[1]+1,P[2]+3],pad:30}),c,{far:8000,dof:.15});FX.lite=LIT.dia;ui(HUDP(300,230,480,150,1)+HTXT('CASA DA MÃE',330,285,30,HCOL)+HTXT(nf(Math.round(80-4*u))+' km',330,350,54))},{lit:'dia',tin:'wr'});
 // tempestade: cumulonimbos escuros, raios, chuva; ele desvia
 const CBS=[[-340,150,-950,.7],[330,150,-1150,.8],[-400,150,-1500,.9],[380,150,-1800,1.0],[-1700,150,-3600,2.4],[950,150,-2900,1.8],[-1050,150,-2700,1.8]];
 const STORMK=()=>ez(cl((GT-ps(15)+.2)/1.4));
@@ -253,12 +253,13 @@ shot(ps(17)-.05,(t,u)=>{VEST('vis');const q=GT-CSH.t0,td=.55,dn=ez(cl(q/td)),P=[
  SCN(CEN.casa({extra:s=>GL3.parts(SPARK(GT,CSH.t0+td,[0,.05,9],40,{life:.9,v:2.2,col:[.5,.75,.35],g:.6,sz:.05}))}),c,{dof:.4});FX.lite=LIT.ouro;FX.shake=q>td?6*Math.exp(-(q-td)*8):0},{lit:'ouro',tin:'wd'});
 // a mae na janela (camera de fora, na janela dos fundos): surpresa
 shot(T(17,'grita',0)-.25,(t,u)=>{const k=eio(u),c=CAMS([-1.4,1.65,lp(9.6,8.8,k)],[-2.8,1.8,4],.55);
- put('MAE',-2.8,.05,3.2,{pose:POSE(GT,{shf:[60,60],sab:[20,20],el:[130,130],ain:[30,30],lean:-6}),m:'shock',yaw:yawW(0,[-2.8,0,3.2],c.eye)+5,nomot:1,noblink:1});
- SCN(CEN.casa({winc:[.22,.17,.15]}),c,{ch:CHS.MAE,split:false,dof:.3});FX.lite=LIT.ouro;WINCLIP(CHS.MAE,[-2.8,1.75,4.08],1.45,1.15);
+ put('MAE',-2.8,.05,3.2,{pose:POSE(GT,{shf:[60,60],sab:[20,20],el:[130,130],ain:[30,30],lean:-6}),m:'shock',yaw:yawW(0,[-2.8,0,3.2],c.eye)+5,nomot:1,noblink:1,noshd:1});
+ SCN(CEN.casa({winc:[.22,.17,.15],shc:[-2.8,2.4,4.2],shr:4.5}),c,{ch:CHS.MAE,split:false,dof:.3});FX.lite=LIT.ouro;WINCLIP(CHS.MAE,[-2.8,1.75,4.08],1.45,1.15);FX.capy=1660;
  ui(`<path d="${(()=>{const q=[[-3.4,2.25],[-3.0,2.25],[-3.55,1.3],[-3.95,1.3]].map(([x,y])=>pj(CSH.pl.VP,x,y,4.1));return 'M'+q.map(v=>R2(v[0])+' '+R2(v[1])).join('L')+'Z'})()}" fill="rgba(255,255,255,.18)"/>`)},{lit:'ouro',tin:'wl'});
-shot(ps(18)-.02,(t,u)=>{VEST('vis',{visor:0,helmet:0,tank:0,goggles:'up'});const k=eio(u),pb=ez(cl((GT-pe(18)+.2)/.75)),fl=.4*ez(cl(t/.6)),P=[0,fl,9],c=CAMS([lp(-3.2,-9,pb),lp(1.05,5,pb),lp(5.6,-2,pb)],[0,lp(1.55,2.6,pb),lp(9,8,pb)],lp(.75,.9,pb));
+shot(ps(18)-.02,(t,u)=>{VEST('vis',{visor:0,helmet:0,tank:0,goggles:'up'});const k=eio(u),pb=ez(cl((GT-T(18,'eu',0)+.1)/1.6)),th=lp(-2.386,.185,pb),rr=lp(4.67,8.14,pb),fl=.4*ez(cl(t/.6)),P=[0,fl,9],c=CAMS([rr*Math.sin(th),lp(1.05,4.5,pb),9+rr*Math.cos(th)],[lp(0,-1.2,pb*pb),lp(1.55,2.2,pb),lp(9,6,pb*pb)],lp(.75,.85,pb));
  put('CIB',...P,{pose:POSE(GT,{gr:0,shf:[30,30],sab:[118+6*sn(GT*6),118-6*sn(GT*6)],el:[10,10],hnod:-10,knee:[10,6],hip:[6,2]}),m:'grin',talk:GT<pe(18)?1:0,lip:.5+.5*Math.abs(sn(GT*14)),yaw:yawW(Math.atan2(0,-1),P,c.eye)+8,nomot:1});
- SCN(CEN.casa({extra:s=>GL3.parts(GLOW(GT,[0,fl+1,9],40,1,[1,.85,.5],{sz:.03,h:2}))}),c,{dof:.5});FX.lite=LIT.ouro;
+ if(pb>0)put('MAE',-2.8,.05,3.2,{pose:POSE(GT,{shf:[60,60],sab:[20,20],el:[130,130],ain:[30,30],lean:-6}),m:'shock',yaw:yawW(0,[-2.8,0,3.2],c.eye)+5,nomot:1,noblink:1,noshd:1});
+ SCN(CEN.casa({extra:s=>GL3.parts(GLOW(GT,[0,fl+1,9],40,1,[1,.85,.5],{sz:.03,h:2}))}),c,{dof:.5});FX.lite=LIT.ouro;if(pb>0)WINCLIP(CHS.MAE,[-2.8,1.75,4.08],1.45,1.15);
  ui(UI.boom('MÃE!',CX,520,150,ps(18),'#ffd23f',{dur:1.6,shake:8,rot:-6}));FX.capy=1640},{lit:'ouro',tin:'zoom'});
 // =====================================================================
 //  9) FINAL INTERATIVO: olhando para a camera, ceu azul, pergunta legivel
