@@ -94,7 +94,7 @@ shot(ps(2)-.05,(t,u)=>{VEST('labx');const q=GT-ps(2)+.05,c=CAMS([6.4,1.8,-4.8],[
   SWIRL(GT,[0,1.8,-3],Math.min(1,q*3),{n:14,r:2.6,om:4})}}),c,{bloom:1.3,dof:.2});
  FX.lite=LIT.boom;FX.flash=Math.exp(-q*6)*.95;FX.flcol='225,200,255';FX.shake=26*Math.exp(-q*3);FX.vig=.35;
  ui(UI.boom('BOOOOM!',CX,560,158,ps(2),'#c69bff',{dur:1,shake:16,rot:-6}));FX.nocap=1},{lit:'boom'});
-shot(ps(3)-.03,(t,u)=>{VEST('labx');const k=eio(u),c=CAMS([lp(5.4,4.4,k),lp(2.3,2.1,k),lp(-5.2,-4.2,k)],[1.2,lp(1.4,1.9,k),-.9],.8);const lv=ez(cl((GT-ps(3)-.3)/1.6));
+shot(ps(3)-.03,(t,u)=>{VEST('labx');const k=eio(u),lv=ez(cl((GT-ps(3)-.3)/1.6)),c=CAMS([lp(5.4,4.4,k),lp(2.3,2.1,k),lp(-5.2,-4.2,k)],[lp(1.45,1.85,k),lv*.8+lp(1.1,1.2,k),lp(-.75,-.2,k)],.8);
  const P=[PL[0]+.25,lv*.8,PL[2]+.35];put('CIB',...P,{pose:LEVIT(GT,lv),m:lv<.3?'shock':'fear',yaw:yawW(Math.atan2(c.eye[0]-P[0],c.eye[2]-P[2])-.5,P,c.eye),nomot:1});
  SCN(CEN.lab({k:1,boom:.45+.2*sn(GT*3),flick:.7,extra:s=>{SWIRL(GT,[0,2,-1.5],1,{n:16,r:4.5,om:1.8,h:4});SWIRL(GT,[P[0],P[1]+1,P[2]],.7*lv,{n:6,r:.9,om:3,h:2,s:5,w:.07});
   GL3.parts([...GLOW(GT,[0,2,-1.5],160,6,[.65,.6,1],{sz:.05,h:4,om:.6,rise:1}),...GLOW(GT,[P[0],P[1]+1,P[2]],50,.8,[.6,.9,1],{sz:.03,h:1.6,om:3,s:7})])}}),c,{bloom:1.1});
@@ -109,10 +109,10 @@ shot(T(3,'misteriosamente',0)-.1,(t,u)=>{VEST('labx');const D=t/Math.max(u,1e-3)
 // =====================================================================
 //  2) SAI DO LABORATORIO E VOA SOBRE A CIDADE (quer mostrar para a mae)
 // =====================================================================
-shot(ps(4)-.05,(t,u)=>{VEST('jal',{flap:1});const L=CEN.LBC,k=ez(u),P=[L[0]-8,lp(23.3,36,k),L[2]-6],c=CAMS([L[0]-1.5,24.6,L[2]+6.5],[P[0],lp(24.6,33.5,k),P[2]],.8);
- put('CIB',...P,{pose:CLIMB(GT,{ex:{shf:[30,172]}}),m:'grin',yaw:yawW(Math.atan2(c.eye[0]-P[0],c.eye[2]-P[2])+.6,P,c.eye),nomot:1,noshd:1});
- SCN(CEN.city({sc:[0,0,0],sr:60}),c,{far:3000,dof:.25,extra:0});FX.lite=LIT.dia;
- ui(SPEED(CX,1300,.4*(1-k))+HOUSEI(810,560,lp(.4,1,ez(cl((GT-T(4,'casa',0)+.1)/.35))),cl((GT-T(4,'casa',0)+.1)/.25)))},{lit:'dia',tin:'wu'});
+shot(ps(4)-.05,(t,u)=>{VEST('jal',{flap:1});const L=CEN.LBC,k=ez(u),P=[L[0]-8,lp(23.3,33,k),L[2]-6],c=CAMS([L[0]-11.5,lp(24.4,31.2,k),L[2]+.5],[P[0],P[1]+lp(1,1.3,k),P[2]],.8);
+ put('CIB',...P,{pose:CLIMB(GT,{ex:{shf:[30,172]}}),m:'grin',yaw:yawW(Math.atan2(c.eye[0]-P[0],c.eye[2]-P[2])+.32,P,c.eye),nomot:1,noshd:1});
+ SCN(CEN.city({sc:[0,0,0],sr:60}),c,{far:3000,dof:.25,extra:0});FX.lite=LIT.dia;FX.capy=1690;
+ ui(SPEED(CX,1300,.4*(1-k))+HOUSEI(850,455,lp(.4,1,ez(cl((GT-T(4,'casa',0)+.1)/.35))),cl((GT-T(4,'casa',0)+.1)/.25)))},{lit:'dia',tin:'wu'});
 shot(T(4,'mostrar',0)-.25,(t,u)=>{VEST('jal',{flap:1});const k=eio(u),P=[lp(40,230,k),150,lp(80,-30,k)],dir=Math.atan2(190,-110),dv=[.865,-.501],pp=[.501,.865],dd=lp(3.6,3,k),ss=lp(2.4,1.8,k),c=CAMS([P[0]+dv[0]*dd+pp[0]*ss,P[1]+.9,P[2]+dv[1]*dd+pp[1]*ss],[P[0]+dv[0]*.6,P[1]+.25,P[2]+dv[1]*.6],.8,-.04);
  put('CIB',...P,{pose:FLY(GT,{roll:-12,arms:GT>T(4,'habilidade',0)?'open':null}),m:'grin',yaw:yawW(dir,P,c.eye),nomot:1,noshd:1});
  SCN(CEN.city({sc:[P[0],0,P[2]],sr:140}),c,{far:3000,dof:.2});FX.lite=LIT.dia;FX.flare=[[900,250,.5]]},{lit:'dia',tin:'wr'});
