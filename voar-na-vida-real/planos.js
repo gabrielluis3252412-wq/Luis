@@ -67,7 +67,7 @@ const PL=[1.7,0,-.4],RE=[0,0,-3];
 // =====================================================================
 //  0) GANCHO: flash-forward do voo (sem mostrar personagens de outras obras)
 // =====================================================================
-shot(0,(t,u)=>{VEST('jal',{flap:1});const k=eio(u),P=[lp(-6,4,k),0,lp(-3,1,k)],c=CAMS([P[0]+lp(4,-1.5,k),P[1]+lp(-1.2,.6,k),P[2]+lp(5,3.2,k)],[P[0],P[1]+.9,P[2]],.85,lp(-.08,.05,k));
+shot(0,(t,u)=>{VEST('jal',{flap:1});const k=eio(u),P=[lp(-6,4,k),0,lp(-3,1,k)],c=CAMS([P[0]+lp(4,-.4,k),P[1]+lp(-1.2,.55,k),P[2]+lp(5,4.4,k)],[P[0]+lp(0,.25,k),P[1]+.9,P[2]],.85,lp(-.08,.05,k));
  put('CIB',P[0],P[1],P[2],{pose:FLY(GT,{roll:lp(-15,10,k)}),m:'grin',yaw:yawW(Math.atan2(1,.4),P,c.eye),nomot:1,noshd:1});
  SCN(CEN.sky({a:.15,scroll:[GT*40,0,GT*15]}),c,{far:4000,bloom:.7});FX.lite=LIT.alto;FX.flare=[[330,330,.7]];
  ui(UI.card(CX,300,'E SE VOCÊ PUDESSE',58,'#1a8fd0',ob(GT,.25,.3))+UI.card(CX,400,'VOAR NA VIDA REAL?',84,'#ff8a1c',ob(GT,T(0,'voar',0),.25)))},{lit:'alto'});
@@ -93,7 +93,7 @@ shot(ps(2)-.05,(t,u)=>{VEST('labx');const q=GT-ps(2)+.05,c=CAMS([6.4,1.8,-4.8],[
   const R0=q*11;if(R0<14){const P=[];for(let i=0;i<=60;i++){const a=i/60*6.283;P.push([Math.cos(a)*R0,1.2,Math.sin(a)*R0-3])}GL3.ribbon(P,{mode:0,w:.9,a:Math.max(0,1-q*.9),col:[.7,.6,1]})}
   SWIRL(GT,[0,1.8,-3],Math.min(1,q*3),{n:14,r:2.6,om:4})}}),c,{bloom:1.3,dof:.2});
  FX.lite=LIT.boom;FX.flash=Math.exp(-q*6)*.95;FX.flcol='225,200,255';FX.shake=26*Math.exp(-q*3);FX.vig=.35;
- ui(UI.boom('BOOOOM!',CX,560,190,ps(2),'#c69bff',{dur:1,shake:16,rot:-6}));FX.nocap=1},{lit:'boom'});
+ ui(UI.boom('BOOOOM!',CX,560,158,ps(2),'#c69bff',{dur:1,shake:16,rot:-6}));FX.nocap=1},{lit:'boom'});
 shot(ps(3)-.03,(t,u)=>{VEST('labx');const k=eio(u),c=CAMS([lp(5.4,4.4,k),lp(2.3,2.1,k),lp(-5.2,-4.2,k)],[1.2,lp(1.4,1.9,k),-.9],.8);const lv=ez(cl((GT-ps(3)-.3)/1.6));
  const P=[PL[0]+.25,lv*.8,PL[2]+.35];put('CIB',...P,{pose:LEVIT(GT,lv),m:lv<.3?'shock':'fear',yaw:yawW(Math.atan2(c.eye[0]-P[0],c.eye[2]-P[2])-.5,P,c.eye),nomot:1});
  SCN(CEN.lab({k:1,boom:.45+.2*sn(GT*3),flick:.7,extra:s=>{SWIRL(GT,[0,2,-1.5],1,{n:16,r:4.5,om:1.8,h:4});SWIRL(GT,[P[0],P[1]+1,P[2]],.7*lv,{n:6,r:.9,om:3,h:2,s:5,w:.07});

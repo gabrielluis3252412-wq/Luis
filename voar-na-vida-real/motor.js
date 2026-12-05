@@ -101,8 +101,8 @@ const kf=(K,t=GT,e=eio)=>{let i=0;while(i<K.length-1&&t>=K[i+1][0])i++;const a=K
 const TDUR=.28;
 const trans=(gt,sh)=>{const R={dx:0,dy:0,s:1,fl:0,col:'255,255,255',r:0,blk:0};const i=SH.indexOf(sh),nx=SH[i+1];
  const ap=(type,p,io)=>{const e=p*p;
-  if(type=='wl'||type=='wr'){const dr=(type=='wl'?-1:1)*(io=='out'?1:-1);R.s=1+.18*e;R.dx=dr*e*240;R.r=dr*e*1.5;R.mb=e}
-  else if(type=='wu'||type=='wd'){const dr=(type=='wu'?-1:1)*(io=='out'?1:-1);R.s=1+.15*e;R.dy=dr*e*320;R.mb=e}
+  if(type=='wl'||type=='wr'){const dr=(type=='wl'?-1:1)*(io=='out'?1:-1);R.s=1+.2*e;R.dx=dr*e*150;R.r=dr*e*1.2;R.mb=e}
+  else if(type=='wu'||type=='wd'){const dr=(type=='wu'?-1:1)*(io=='out'?1:-1);R.s=1+.15*e;R.dy=dr*e*220;R.mb=e}
   else if(type=='zoom'){R.s=1+.5*e;R.fl=Math.max(R.fl,e*.25)}
   else if(type.startsWith('flash')){R.s=1+.04*e;R.fl=Math.min(.5,e*.7);R.col=type=='flashO'?'255,170,80':type=='flashB'?'150,215,255':type=='flashR'?'255,80,60':'255,255,255'}
   else if(type=='dip'){R.blk=Math.max(R.blk,e*.97)}
@@ -150,14 +150,17 @@ let FONTOK=0;window.F=async gt=>{if(!FONTOK){FONTOK=1;await Promise.all(['800','
  if(FX.lite&&FX.relit)FX.relit();
  const Tn=trans(gt,sh),sk=FX.shake||0,zb=FX.cz||0,pn=FX.cpn||[0,0];
  const z0=(1+zb+(FX.punch||0))*Tn.s-1,dx=sk*sn(gt*71)+sk*.5*sn(gt*143+2)+pn[0]+Tn.dx,dy=sk*sn(gt*59+1)+sk*.5*sn(gt*131)+pn[1]+Tn.dy,rl=(FX.roll||0)+Tn.r+(sk?.06*sk*sn(gt*37):0);
- const ra=rl*Math.PI/180;XF={s:1+z0,dx,dy,cr:cs(ra),sr:sn(ra)};
+ const ra=rl*Math.PI/180;
+ // escala minima para o quadro deslocado/girado cobrir a tela inteira (sem faixa preta nas bordas)
+ let sc=1+z0;for(const qx of[-1,1])for(const qy of[-1,1]){const vx=qx*CX-dx,vy=qy*CY-dy,px=vx*cs(ra)+vy*sn(ra),py=-vx*sn(ra)+vy*cs(ra);sc=Math.max(sc,ab(px)/CX,ab(py)/CY)}
+ XF={s:sc,dx,dy,cr:cs(ra),sr:sn(ra)};
  FR.sort((a,b)=>b.z-a.z).forEach(c=>(c.top?cw2:cw).appendChild(c.g));
  FR.forEach(c=>{c.g.style.filter=c.filter||'none'});
  const LI=FX.lite||LIT[sh.lit||'dia'],sdx=-LI.ld[0]*.5;
  $('sg').innerHTML=FX.noshd?'':SHD.map(([x,y,k,o,kk])=>`<ellipse cx="${R2(x+sdx*50*k)}" cy="${R2(y+3*k)}" rx="${R2(92*k)}" ry="${R2(16*k)}" fill="rgba(10,0,25,${R2(.34*o*kk,2)})" filter="url(#blr)"/><ellipse cx="${R2(x)}" cy="${R2(y+2*k)}" rx="${R2(56*k)}" ry="${R2(8*k)}" fill="rgba(5,0,15,${R2(.5*o*kk,2)})" filter="url(#blr2)"/>`).join('');
  $('aw').innerHTML=FX.aw||'';$('fw').innerHTML=FX.fw||'';
  bg.setTransform(RS,0,0,RS,0,0);bg.clearRect(0,0,W,H);if(FX.bg){$('BG').style.display='block';FX.bg(bg)}else $('BG').style.display='none';
- const tf=`translate(${R2(dx,2)}px,${R2(dy,2)}px) scale(${R2(1+z0,5)}) rotate(${R2(rl,3)}deg)`;
+ const tf=`translate(${R2(dx,2)}px,${R2(dy,2)}px) scale(${R2(sc,5)}) rotate(${R2(rl,3)}deg)`;
  for(const id of ['G1','G2','SV','SV2'])$(id).style.transform=tf;$('BG').style.transform=FX.bgfix?'none':tf;
  // ---- sobreposicao: brilhos, particulas 2D, raios, grade de cor, vinheta, grao, flash ----
  const c=oc;c.setTransform(RS,0,0,RS,0,0);c.clearRect(0,0,W,H);c.globalCompositeOperation='lighter';
