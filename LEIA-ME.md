@@ -16,6 +16,7 @@ são desenhados por código (`sets.js`) e já estão prontos como PNG em `plates
 | [`poderes-do-jotaro/`](poderes-do-jotaro/) | E se você despertasse os poderes do Jotaro? | ~102 s, **2K 60 fps** | `poderes-do-jotaro.mp4` | [LEIA-ME](poderes-do-jotaro/LEIA-ME.md) |
 | [`clones-das-sombras/`](clones-das-sombras/) | E se você tivesse os Clones das Sombras na vida real? (horizontal, 16:9, 12 dias) | ~15 min 13 s, **2K 60 fps** | `clones-das-sombras-2k.mp4` (no git em `partes/`, juntar com `juntar.sh`) | [LEIA-ME](clones-das-sombras/LEIA-ME.md) |
 | [`respiracoes-demon-slayer/`](respiracoes-demon-slayer/) | E se você usasse as respirações de Demon Slayer na vida real? (vertical, cenários 3D ao vivo) | ~93 s, **2K 60 fps** | `respiracoes-demon-slayer.mp4` | [LEIA-ME](respiracoes-demon-slayer/LEIA-ME.md) |
+| [`voar-na-vida-real/`](voar-na-vida-real/) | E se você pudesse voar na vida real, igual ao Goku ou Superman? (vertical, cenários 3D ao vivo) | ~90 s, **2K 60 fps** | `voar-na-vida-real.mp4` | [LEIA-ME](voar-na-vida-real/LEIA-ME.md) |
 
 Todos usam o mesmo motor. O **Cibito** é o protagonista (o "você" das histórias); no Clones das Sombras ele usa o
 boneco articulado do `rig.js` (projeto Mahoraga). Personagens de outras
