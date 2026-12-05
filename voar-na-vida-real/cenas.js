@@ -101,7 +101,7 @@ function city(o={}){buildCity();const t=GT;GL3.setInst(O.car,carInst(t));GL3.set
  const fn=side=>{GL3.draw(O.cGround,{mode:16,base:[1,1,1],mat:[BLK,RW,0,0],side:'back',soft:.3,rimK:0});
   GL3.draw(O.cPark,{mode:0,base:[1,1,1],out:0,rimK:0,soft:.4});GL3.draw(O.cTree,{mode:4,base:[1,1,1],out:1.6,rimK:.3});
   GL3.draw(O.cBld,{mode:17,base:[1,1,1],mat:[2.6,3.4,.25,o.night||0],out:o.out??1.6,rimK:.3,soft:.25});GL3.draw(O.cRoof,{mode:0,base:[1,1,1],out:1.2,rimK:.2});
-  const LM=T4(...LBC);GL3.draw(O.labB,{mode:17,base:[.93,.95,1],M:LM,mat:[3,3.6,.6,0],out:2.2,rimK:.4,soft:.25});GL3.draw(O.labDome,{mode:0,base:[.75,.88,1],M:T4(LBC[0]+6,26,LBC[2]+4),out:2,rimK:.6});GL3.draw(O.labStripe,{mode:10,base:[1,1,1],M:LM,em:[1.3,0,0]});
+  const LM=T4(...LBC);GL3.draw(O.labB,{mode:17,base:[.93,.95,1],M:LM,mat:[3,3.6,.6,0],out:2.2,rimK:.4,soft:.25});GL3.draw(O.labDome,{mode:0,base:[.38,.52,.7],M:T4(LBC[0]+6,26,LBC[2]+4),out:2,rimK:.6});GL3.draw(O.labStripe,{mode:10,base:[1,1,1],M:LM,em:[1.3,0,0]});
   GL3.draw(O.car,{mode:0,base:[1,1,1],out:1.2,rimK:.4});GL3.draw(O.person,{mode:0,base:[1,1,1],out:.8,rimK:.2});
   GL3.skyNow();if(o.extra)o.extra(side)};
  const sky={zen:[.18,.44,.86],hor:[.72,.86,.98],gnd:[.6,.65,.7],sund:norm([-.5,.62,.6]),sunc:[1,.94,.8],moond:[0,-1,0],fogc:[.74,.84,.95],cld:[1.4,1,.004,.9],cldc:[1.08,1.08,1.1,1],
@@ -157,7 +157,7 @@ function buildCasa(){if(ok.casa)return;ok.casa=1;
  O.trees=GL3.mesh(treeMesh(21),[[-11,0,12,1.6],[11.5,0,9,1.9],[-12,0,-4,2.2],[13,0,-6,2],[-22,0,20,2.4],[24,0,22,2.2],[0,0,-14,2.6]].map(([x,y,z,s])=>({M:TRS([x,y,z],[0,x*10,0],[s]),c:[.32,.56,.27,0]})));
  const fl=[];for(let k=0;k<60;k++){const x=(R(k,1)-.5)*28,z=5+R(k,2)*12;if(Math.abs(x)<4&&z<12)continue;fl.push({M:TRS([x,.25,z],[0,0,0],[.35+R(k,3)*.3,.3,.35+R(k,4)*.3]),c:[...[[1,.4,.6],[1,.85,.3],[.9,.3,.3],[.7,.5,1],[1,1,1]][k%5],0]})}O.flower=GL3.mesh(M_.icos(1),fl);
  const bu=[];for(let k=0;k<22;k++){const x=(R(k,5)-.5)*30,z=R(k,6)<.5?16.5:4.6+R(k,7)*.6;bu.push({M:TRS([x,.4,z],[0,0,0],[.9,.65,.8]),c:[.3,.55,.28,0]})}O.bush=GL3.mesh(blob(5,1,1,1,.25),bu);
- const nb=[];for(const [x,z,r] of [[-30,-6,0],[30,-4,0],[-34,24,180],[34,26,180],[0,-40,0]])nb.push({M:TRS([x,0,z],[0,r,0],[1]),c:[...[[.95,.85,.7],[.8,.88,.95],[.95,.75,.7],[.85,.92,.8],[.9,.9,.86]][nb.length],0]});O.nbHouse=GL3.mesh(M_.merge([[M_.box(9,3,7,0),I4()],[roof(9.6,7.6,2.3),T4(0,3,0)]]),nb);
+ const nb=[];for(const [x,z,r] of [[-30,-6,0],[30,-4,0],[-34,24,180],[34,26,180],[0,-40,0]])nb.push({M:TRS([x,0,z],[0,r,0],[1]),c:[...[[.95,.85,.7],[.8,.88,.95],[.95,.75,.7],[.85,.92,.8],[.9,.9,.86]][nb.length],0]});O.nbHouse=GL3.mesh(M_.box(9,3,7,0),nb);O.nbRoof=GL3.mesh(roof(9.6,7.6,2.3),nb.map((q,i)=>({M:mul(q.M,T4(0,3,0)),c:[...[[.75,.3,.24],[.35,.42,.55],[.62,.26,.22],[.3,.45,.38],[.55,.33,.28]][i],0]})));
  // grama: tufos
  const GB=[];for(let k=0;k<9000;k++){const x=(R(k,1.3)-.5)*34,z=-8+R(k,2.7)*28;if(Math.abs(x)<5.2&&z<4.2&&z>-4.2)continue;GB.push({M:TRS([x,0,z],[0,R(k,3.1)*360,(R(k,4.2)-.5)*25],[1,.2+R(k,5.3)*.25,1]),c:[.85+.3*R(k,6),.95+.2*R(k,7),.8,R(k,8)]})}
  const bl=M_.normals({p:[-.03,0,0,.03,0,0,0,1,0,0,0,.02],i:[0,1,2,1,3,2]});O.grass=GL3.chunks(bl,GB,8)}
@@ -165,7 +165,7 @@ function casa(o={}){buildCasa();const fn=side=>{GL3.draw(O.far,{mode:18,base:[1,
   GL3.draw(O.house,{mode:0,base:[.98,.92,.8],out:2.4,rimK:.3,soft:.3});GL3.draw(O.roof,{mode:0,base:[.82,.36,.26],out:2.4,rimK:.3,two:1});GL3.draw(O.chim,{mode:0,base:[.75,.4,.32],M:T4(-3,5,-1.5),out:2});
   GL3.draw(O.win,{mode:0,base:[.98,.98,.98],out:1.6,rimK:.2});GL3.draw(O.glass,{mode:0,base:o.winc||[.35,.5,.62],out:0,rimK:.6,soft:.2});GL3.draw(O.door,{mode:0,base:[1,1,1],out:1.6});
   GL3.draw(O.fence,{mode:0,base:[1,1,1],out:1.4,rimK:.2});GL3.draw(O.trees,{mode:4,base:[1,1,1],out:2,rimK:.35,sway:.04,wind:.4});GL3.draw(O.flower,{mode:0,base:[1,1,1],out:1,rimK:.3});GL3.draw(O.bush,{mode:4,base:[1,1,1],out:1.6,rimK:.3});
-  GL3.draw(O.nbHouse,{mode:0,base:[1,1,1],out:1.8,rimK:.2,two:1});if(o.extra)o.extra(side);GL3.skyNow()};
+  GL3.draw(O.nbHouse,{mode:0,base:[.9,.88,.84],out:1.8,rimK:.2});GL3.draw(O.nbRoof,{mode:0,base:[1,1,1],out:1.8,rimK:.2,two:1});if(o.extra)o.extra(side);GL3.skyNow()};
  const sky={zen:[.2,.48,.9],hor:[.78,.9,1],gnd:[.42,.55,.36],sund:norm([.5,.55,.65]),sunc:[1,.92,.75],moond:[0,-1,0],fogc:[.78,.88,.97],cld:[1.6,1,.004,.9],cldc:[1.08,1.08,1.1,1],mt:[[1.,.03,.06,0,.55,.68,.8,.55]]};
- return{sky,env:{sunD:norm([.5,.55,.65]),sunC:[.86,.78,.64],ambT:[.55,.62,.78],ambB:[.42,.42,.4],fogC:[.78,.88,.97],fog:[.004,0,20,.9],rim:[1,.95,.8],pl:o.pl||[]},scene:fn,shadow:{c:[0,0,4],r:20,d:40}}}
+ return{sky,env:{sunD:norm([.5,.55,.65]),sunC:[.74,.67,.55],ambT:[.55,.62,.78],ambB:[.42,.42,.4],fogC:[.78,.88,.97],fog:[.004,0,20,.9],rim:[1,.95,.8],pl:o.pl||[]},scene:fn,shadow:{c:[0,0,4],r:20,d:40}}}
 return{lab,city,sky,vale,casa,O,HV,BLK,LBC,buildStorm,mixA,cloudMesh}})();
