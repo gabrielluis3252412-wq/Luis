@@ -8,7 +8,7 @@ marrom com orelhas e focinho de porquinho, topete, cachos, roupa preta) de **jal
 - **Vídeo:** `voar-na-vida-real.mp4` (ver "Conferido" no fim).
 - **Narração:** gravação da ElevenLabs (voz "Will – Deep, Smooth and Affectionate", eleven v4) enviada pelo dono do
   canal: `audio/narracao-elevenlabs.mp3` (95 s). Para caber no limite de 1:30 do pedido, a voz foi **acelerada 8%
-  com o rubberband** (tom e formantes preservados: `audio/narracao-1.08.wav`) e as pausas entre frases ficaram as
+  com o rubberband R3** (motor "fine", tom preservado: `audio/narracao-1.08.wav`) e as pausas entre frases ficaram as
   naturais da gravação, limitadas a 0,1–0,25 s. Resultado: **89,7 s**, as 234 palavras casadas com o texto.
 - `PESQUISA.md`: os perigos reais (temperatura −6,5 °C/km, pressão e hipóxia, subida rápida, ventos e corrente de
   jato, desorientação nas nuvens, tempestades) com as fontes (NASA, FAA, NOAA). Os equipamentos (roupa térmica,
@@ -71,7 +71,19 @@ node render.js 3                         # quadros 1440x2560 em frames/
 python3 verificar.py && python3 blocos.py   # flashes/saltos e retângulos pretos
 ./exportar.sh                            # MP4 final
 ```
-A voz acelerada: `ffmpeg -i audio/narracao-elevenlabs.mp3 -af "aresample=48000,rubberband=tempo=1.08:transients=smooth:formant=preserved:pitchq=quality" audio/narracao-1.08.wav`.
+A voz acelerada (motor R3 do rubberband, `apt install rubberband-cli`):
+```
+ffmpeg -i audio/narracao-elevenlabs.mp3 -ac 1 -ar 48000 -c:a pcm_f32le /tmp/orig.wav
+rubberband -3 -T 1.08 /tmp/orig.wav /tmp/voz-r3.wav
+python3 remontar.py /tmp/voz-r3.wav      # mesmos cortes e pausas: tempos das palavras e video nao mudam
+python3 audio.py && SOAUDIO=1 ./exportar.sh   # so troca o audio do MP4
+```
+**Voz robótica (corrigido):** a primeira versão acelerava com o filtro `rubberband` do ffmpeg 6.1, que só tem o motor
+antigo (R2, vocoder de fase); com `transients=smooth` ele borra a fase e a voz fica metálica/robótica. Medido contra
+a gravação original: harmonicidade (HNR) 11,1 dB no original, 8,9 dB no R2 e 11,3 dB no R3; distância espectral média
+3,5 dB no R2 e 2,1 dB no R3 (PSOLA do Praat 2,2 dB, WSOLA saía do tempo). O `remontar.py` acha de onde cada frase
+da narração foi copiada (correlação normalizada > 0,98) e copia os mesmos trechos da voz nova, com o atraso dela
+acertado frase a frase (±9 ms): as palavras ficam no mesmo lugar (0 ms de diferença), sem refazer o render.
 
 ## Conferido
 - **Arquivo final** `voar-na-vida-real.mp4`: 1440 × 2560, 60 fps, H.264 High, AAC 48 kHz, **89,7 s**, 5.382 quadros,
