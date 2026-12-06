@@ -32,7 +32,7 @@ marrom com orelhas e focinho de porquinho, topete, cachos, roupa preta) de **jal
 | Visor | bancada (planta do visor) · close no capacete: ALTITUDE, VELOCIDADE e DIREÇÃO (bússola) aparecem quando são ditas |
 | Viagem | decola do laboratório e cruza o vale (plantações, rios, montanhas, cidades ao longe), "CASA DA MÃE: 86 km" |
 | Tempestade | cumulonimbos escuros (torres com bigorna), chuva, raios e trovões; ele passa pelo corredor entre as torres desviando |
-| Chegada | sai da tempestade, desce sobre os campos até a casa ("CHEGOU ✓") · pousa no quintal (grama, flores, cerca) · a mãe na janela, surpresa · "MÃE! OLHA O QUE EU CONSIGO FAZER!" de braços abertos, e a câmera se afasta mostrando a casa e o céu |
+| Chegada | sai da tempestade, desce sobre os campos até a casa ("CHEGOU ✓") · pousa no quintal (grama, flores, cerca) · a mãe na janela, surpresa · "MÃE! OLHA O QUE EU CONSIGO FAZER!" de braços abertos, e a câmera recua girando em volta dele até mostrar a casa com a mãe na janela |
 | Final | ele olhando para a câmera no céu azul, a pergunta em destaque, ícones (praia, montanha, outro país, espaço?) e "COMENTA AÍ!" |
 
 ## Como funciona
@@ -49,6 +49,12 @@ marrom com orelhas e focinho de porquinho, topete, cachos, roupa preta) de **jal
   vale e tempestade, casa da mãe com quintal e vizinhança.
 - **Planos** (`planos.js`): cada plano preso às palavras (`T(frase,'palavra')`). Nos planos aéreos a câmera enxerga
   até 3–8 km (o padrão era 600 m e cortava os raios e o terreno).
+- **Transições** (`motor.js`, `trans`): chicotes laterais/verticais com desfoque de movimento; a escala é calculada
+  para o quadro deslocado e girado **sempre cobrir a tela** (antes apareciam faixas pretas nas bordas).
+- **Nuvens sem engolir a câmera** (`cenas.js`, `sky` e `vale`): toda nuvem que cairia perto da câmera é empurrada
+  para fora de uma "bolha" em volta dela (antes a câmera atravessava nuvens e a tela escurecia).
+- **Sombra da casa**: o mapa de sombra do plano da janela usa um recorte pequeno em volta da janela (`shc`/`shr`),
+  para a sombra do beiral sair lisa, sem serrilhado.
 - **Áudio** (`audio.py`): trilha original sintetizada (mistério no laboratório, explosão, tema do voo, frio, oficinas,
   tensão, viagem épica, tempestade, chegada triunfal, final com piano) e efeitos presos às palavras (zumbido do
   reator, alarme, BOOOOM, energia, decolagens, vento crescente com a altitude, gelo, solda, vedação do capacete,
