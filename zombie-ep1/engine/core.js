@@ -1,0 +1,187 @@
+// ===================== MOTOR: camera, cenarios, personagens, efeitos, legendas =====================
+const W = 1920, H = 1080, FPS = 30;
+const CV = document.getElementById('c'), X = CV.getContext('2d');
+const MSK = document.createElement('canvas'); MSK.width = MSK.height = 1100; const MX = MSK.getContext('2d');
+const OFF = document.createElement('canvas'); OFF.width = 1100; OFF.height = 1100; const OX = OFF.getContext('2d');
+const PL = {};                 // cenarios carregados
+const IMG = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = s });
+async function loadPlates(names) {
+  await Promise.all(names.map(async n => {
+    const [A, B] = await Promise.all([IMG('plates/' + n + '_A.jpg'), IMG('plates/' + n + '_B.png')]);
+    PL[n] = { A, B, cam: PLCAM[n] || PLCAM[n.startsWith('st_') ? 'st_wide' : Object.keys(PLCAM)[0]], name: n };
+  }));
+}
+// ------------- projecao do mundo 3D (Blender) para pixels do cenario -------------
+function proj(n, x, y, z = 0) {
+  const c = PL[n].cam, M = c.vp;
+  const X_ = M[0][0] * x + M[0][1] * y + M[0][2] * z + M[0][3], Y_ = M[1][0] * x + M[1][1] * y + M[1][2] * z + M[1][3], w = M[3][0] * x + M[3][1] * y + M[3][2] * z + M[3][3];
+  return [(X_ / w * .5 + .5) * 2400, (1 - (Y_ / w * .5 + .5)) * 1350, w];
+}
+function pxm(n, x, y) { const a = proj(n, x, y, 0), b = proj(n, x, y, 1); return Math.hypot(a[0] - b[0], a[1] - b[1]) }   // pixels por metro
+
+// ------------- utilidades de tempo -------------
+function key(lt, ks) {   // ks: [[t, valor], ...] (valor numero ou array), interpolacao suave
+  if (lt <= ks[0][0]) return ks[0][1]; const L = ks[ks.length - 1]; if (lt >= L[0]) return L[1];
+  for (let i = 0; i < ks.length - 1; i++) { const [t0, a, e] = ks[i], [t1, b] = ks[i + 1]; if (lt <= t1) { const u = (e || eio)((lt - t0) / (t1 - t0));
+    return Array.isArray(a) ? a.map((v, j) => lerp(v, b[j], u)) : lerp(a, b, u) } }
+}
+const seq = (lt, list) => { let r = list[0][1]; for (const [t, v] of list) if (lt >= t) r = v; return r };
+const env = T => { const i = Math.floor(T * FPS); return ENV[Math.min(ENV.length - 1, Math.max(0, i))] || 0 };
+function lip(T, k = 1) { const e = (env(T) + env(T - .033) + env(T + .033)) / 3; return clamp(Math.pow(e, .8) * 1.5 * k) * (.75 + .25 * Math.sin(T * 37)) }
+function blinkAt(T, seed) { const p = 3.1 + hsh(seed) * 2.2, ph = ((T + hsh(seed + 3) * 3) % p); return ph < .13 ? Math.sin(ph / .13 * Math.PI) : 0 }
+
+// ------------- grade de luz por cenario (integracao 2D/3D) -------------
+// tint: cor multiplicativa; amb: brilho; rim: [cor, lado (-1 esq, 1 dir), forca]; fog: [cor, distancia]
+const LIT = {
+  day: { tint: '#ffffff', amb: 1, rim: ['#ffd9a8', 1, .25] },
+  dusk: { tint: '#ffd2b0', amb: .92, rim: ['#ffb070', -1, .45] },
+  duskIn: { tint: '#d9b49a', amb: .72, rim: ['#ff9a55', -1, .35] },
+  lantern: { tint: '#e8b07a', amb: .7, rim: ['#ffb060', 1, .5] },
+  blue: { tint: '#a9b8d8', amb: .78, rim: ['#9ec4ff', 1, .3] },
+  night: { tint: '#8696c0', amb: .6, rim: ['#8fb0ff', 1, .32] },
+  nightIn: { tint: '#7f8db5', amb: .58, rim: ['#9db8ff', -1, .3] },
+  bath: { tint: '#e8eef4', amb: .95, rim: ['#ffffff', -1, .2] },
+  fire: { tint: '#c08a7a', amb: .62, rim: ['#ff7a30', -1, .55] },
+  dark: { tint: '#6c7590', amb: .45, rim: ['#a0b8ff', 1, .25] },
+};
+
+// ------------- desenho de um ator -------------
+// a: {ch, at:[x,y] mundo | sc:[x,y] tela-do-cenario, pose, dir, k (escala extra), blur, alpha, seed}
+function drawActor(n, a, T, lit) {
+  let px, py, s;
+  if (a.sc) { px = a.sc[0]; py = a.sc[1]; s = a.s || 1 }
+  else { const p = proj(n, a.at[0], a.at[1], a.z || 0); px = p[0]; py = p[1]; s = pxm(n, a.at[0], a.at[1]) * 1.75 / 285 }
+  s *= (a.k || 1);
+  const L = lit || LIT.day, sz = 1100, cx = 550, cy = 900, ks = Math.min(1, 3.4 / s);   // render offscreen em escala limitada
+  const rs = s * ks > 3.4 ? 3.4 : s;   // escala de rasterizacao
+  const r = Math.min(s, 3.2);
+  OX.setTransform(1, 0, 0, 1, 0, 0); OX.clearRect(0, 0, sz, sz);
+  OX.setTransform(r * (a.dir || 1), 0, 0, r, cx, cy);
+  drawChar(OX, a.ch, a.pose, T, { seed: a.seed || 0 });
+  OX.setTransform(1, 0, 0, 1, 0, 0); OX.globalCompositeOperation = 'source-over'; OX.globalAlpha = 1; OX.filter = 'none';
+  MX.globalCompositeOperation = 'copy'; MX.drawImage(OFF, 0, 0);
+  // luz: tinta multiplicativa + luz de recorte
+  OX.globalCompositeOperation = 'source-atop';
+  OX.globalAlpha = (1 - L.amb) * .55; OX.fillStyle = '#0a0c18'; OX.fillRect(0, 0, sz, sz);
+  OX.globalCompositeOperation = 'multiply'; OX.globalAlpha = .5; OX.fillStyle = L.tint; OX.fillRect(0, 0, sz, sz);
+  OX.globalCompositeOperation = 'destination-in'; OX.globalAlpha = 1; OX.drawImage(MSK, 0, 0);
+  if (L.rim && L.rim[2] > 0) {
+    OX.globalCompositeOperation = 'source-atop';
+    const side = L.rim[1] * (a.dir || 1) < 0 ? -1 : 1, g = OX.createLinearGradient(cx - side * 120 * r, 0, cx + side * 70 * r, 0);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, L.rim[0]); OX.globalAlpha = L.rim[2] * (a.rimK ?? 1); OX.fillStyle = g; OX.fillRect(0, 0, sz, sz);
+  }
+  if (a.glow) { OX.globalCompositeOperation = 'source-atop'; OX.globalAlpha = a.glow[1]; const g = OX.createRadialGradient(cx + a.glow[2] * r, cy - 220 * r, 0, cx + a.glow[2] * r, cy - 220 * r, 160 * r); g.addColorStop(0, a.glow[0]); g.addColorStop(1, 'rgba(0,0,0,0)'); OX.fillStyle = g; OX.fillRect(0, 0, sz, sz) }
+  if (a.fog) { OX.globalCompositeOperation = 'source-atop'; OX.globalAlpha = a.fog[1]; OX.fillStyle = a.fog[0]; OX.fillRect(0, 0, sz, sz) }
+  OX.globalCompositeOperation = 'source-over'; OX.globalAlpha = 1;
+  // sombra projetada (silhueta inclinada)
+  const sc = s / r;
+  X.save(); X.translate(px, py);
+  if (a.cast !== 0 && !a.sc) {
+    X.save(); X.globalAlpha = .22 * (a.alpha ?? 1); X.transform(1, 0, (L.rim ? -L.rim[1] : 1) * .9, -.28, 0, 0); X.filter = 'blur(3px) brightness(0)';
+    X.drawImage(OFF, -cx * sc, -cy * sc, sz * sc, sz * sc); X.restore();
+  }
+  if (a.blur) X.filter = `blur(${a.blur}px)`;
+  X.globalAlpha = a.alpha ?? 1;
+  X.drawImage(OFF, -cx * sc, -cy * sc, sz * sc, sz * sc);
+  X.restore(); X.filter = 'none'; X.globalAlpha = 1;
+  return [px, py, s];
+}
+
+// ------------- particulas e efeitos no espaco do cenario -------------
+function particles(kind, T, o = {}) {
+  const n = o.n || 60, sd = o.seed || 1, [x0, y0, w, h] = o.area || [0, 0, 2400, 1350];
+  X.save();
+  for (let i = 0; i < n; i++) {
+    const r1 = hsh(i * 3.1 + sd), r2 = hsh(i * 7.7 + sd * 2), r3 = hsh(i * 1.3 + sd * 5);
+    if (kind == 'dust') { const x = x0 + ((r1 * w + T * (8 + r3 * 14) + 40 * Math.sin(T * .4 + i)) % w + w) % w, y = y0 + ((r2 * h - T * (3 + r3 * 6) + 30 * Math.sin(T * .3 + i * 2)) % h + h) % h;
+      X.fillStyle = `rgba(${o.col || '255,230,190'},${(.25 + .35 * r3) * (o.a ?? 1)})`; X.beginPath(); X.arc(x, y, 1.2 + r3 * 2.4, 0, 7); X.fill() }
+    else if (kind == 'spores') { const x = x0 + ((r1 * w + T * (20 + r3 * 30) + 50 * Math.sin(T * .7 + i)) % w + w) % w, y = y0 + ((r2 * h + 40 * Math.sin(T * .5 + i * 3)) % h + h) % h, rr = 3 + r3 * 7;
+      const g = X.createRadialGradient(x, y, 0, x, y, rr * 3); g.addColorStop(0, `rgba(160,255,90,${.75 * (o.a ?? 1)})`); g.addColorStop(1, 'rgba(120,255,60,0)'); X.fillStyle = g; X.beginPath(); X.arc(x, y, rr * 3, 0, 7); X.fill() }
+    else if (kind == 'embers') { const life = 3 + r3 * 3, ph = ((T + r1 * life) % life) / life, x = x0 + r1 * w + Math.sin(T * 2 + i) * 20, y = y0 + h - ph * h;
+      X.fillStyle = `rgba(255,${140 + r2 * 80 | 0},60,${(1 - ph) * .9})`; X.beginPath(); X.arc(x, y, 1.5 + r3 * 2.5, 0, 7); X.fill() }
+    else if (kind == 'steam') { const life = 5 + r3 * 4, ph = ((T + r1 * life) % life) / life, x = x0 + r1 * w + Math.sin(T * .6 + i) * 40, y = y0 + h - ph * h * .9, rr = (60 + r2 * 90) * (.6 + ph);
+      const g = X.createRadialGradient(x, y, 0, x, y, rr); g.addColorStop(0, `rgba(240,244,248,${.16 * Math.sin(ph * Math.PI) * (o.a ?? 1)})`); g.addColorStop(1, 'rgba(240,244,248,0)'); X.fillStyle = g; X.beginPath(); X.arc(x, y, rr, 0, 7); X.fill() }
+    else if (kind == 'water') { const life = .45 + r3 * .2, ph = ((T + r1 * life) % life) / life, x = x0 + r1 * w, y = y0 + ph * h;
+      X.strokeStyle = `rgba(210,230,255,${.55 * (o.a ?? 1)})`; X.lineWidth = 1.6; X.beginPath(); X.moveTo(x, y); X.lineTo(x - 2, y + 26); X.stroke() }
+    else if (kind == 'leaves') { const life = 6 + r3 * 5, ph = ((T + r1 * life) % life) / life, x = x0 + ((r1 * w + ph * w * .7) % w), y = y0 + r2 * h * .3 + ph * h * .8 + 20 * Math.sin(T * 2 + i);
+      X.save(); X.translate(x, y); X.rotate(T * (1 + r3 * 2) + i); X.fillStyle = ['#8a4a1c', '#a8661e', '#6e3a14', '#b5832a'][i % 4]; X.beginPath(); X.ellipse(0, 0, 9, 4.5, 0, 0, 7); X.fill(); X.restore() }
+    else if (kind == 'smoke') { const life = 7 + r3 * 5, ph = ((T + r1 * life) % life) / life, x = x0 + r1 * w + ph * (o.drift || 120), y = y0 + h - ph * h, rr = (o.size || 90) * (.5 + ph * 1.4) * (.6 + r2 * .6);
+      const g = X.createRadialGradient(x, y, 0, x, y, rr); g.addColorStop(0, `rgba(${o.col || '40,38,36'},${(o.a ?? .35) * Math.sin(ph * Math.PI)})`); g.addColorStop(1, `rgba(${o.col || '40,38,36'},0)`); X.fillStyle = g; X.beginPath(); X.arc(x, y, rr, 0, 7); X.fill() }
+  }
+  X.restore();
+}
+function shards(T, t0, ox, oy, o = {}) {   // estilhacos de vidro voando
+  const lt = T - t0; if (lt < 0 || lt > 2.5) return; const n = o.n || 46;
+  X.save();
+  for (let i = 0; i < n; i++) {
+    const a = (o.dir || 0) + (hsh(i + 2) - .5) * (o.spread || 2.4), v = (300 + hsh(i + 5) * 700) * (o.k || 1), rr = 6 + hsh(i + 9) * 22;
+    const x = ox + Math.cos(a) * v * lt * (o.sx || 1), y = oy - Math.sin(a) * v * lt * .4 + 900 * lt * lt * (o.k || 1);
+    if (y > (o.floor || 9e9)) continue;
+    X.save(); X.translate(x, y); X.rotate(lt * (3 + hsh(i) * 10)); X.globalAlpha = clamp(1.6 - lt);
+    X.fillStyle = 'rgba(210,235,245,.55)'; X.strokeStyle = 'rgba(255,255,255,.9)'; X.lineWidth = 1.5;
+    X.beginPath(); X.moveTo(0, -rr); X.lineTo(rr * .7, rr * .4); X.lineTo(-rr * .5, rr * .6); X.closePath(); X.fill(); X.stroke(); X.restore();
+  }
+  X.restore();
+}
+function glowAt(x, y, r, col, a) { const g = X.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col.replace('A', a)); g.addColorStop(1, col.replace('A', 0)); X.fillStyle = g; X.beginPath(); X.arc(x, y, r, 0, 7); X.fill() }
+function explosion(x, y, lt, s = 1) {   // bola de fogo + fumaca (cidades bombardeadas)
+  if (lt < 0) return; const u = clamp(lt / 2.5);
+  X.save(); X.globalCompositeOperation = 'lighter';
+  glowAt(x, y, 500 * s * (.4 + u), 'rgba(255,140,50,A)', .55 * (1 - u));
+  glowAt(x, y, 160 * s * (.5 + u * .8), 'rgba(255,230,150,A)', .9 * Math.max(0, 1 - u * 1.6));
+  X.restore();
+  for (let i = 0; i < 9; i++) { const a = hsh(i + x) * 6.28, d = 70 * s * eout(u) * (.4 + hsh(i + 3)), rr = (60 + 50 * hsh(i + 7)) * s * (.4 + u);
+    const g = X.createRadialGradient(x + Math.cos(a) * d, y - u * 140 * s + Math.sin(a) * d * .5, 0, x + Math.cos(a) * d, y - u * 140 * s, rr);
+    g.addColorStop(0, `rgba(${lerp(255, 50, u) | 0},${lerp(120, 45, u) | 0},${lerp(40, 40, u) | 0},${.8 * (1 - u * .5)})`); g.addColorStop(1, 'rgba(40,35,30,0)'); X.fillStyle = g; X.beginPath(); X.arc(x + Math.cos(a) * d, y - u * 140 * s + Math.sin(a) * d * .5, rr, 0, 7); X.fill() }
+}
+
+// ------------- tela (espaco de 1920x1080) -------------
+let GRAIN;
+function grain(T, a = .05) {
+  if (!GRAIN) { GRAIN = document.createElement('canvas'); GRAIN.width = 512; GRAIN.height = 512; const g = GRAIN.getContext('2d'), d = g.createImageData(512, 512);
+    for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255 } g.putImageData(d, 0, 0) }
+  X.save(); X.globalAlpha = a; X.globalCompositeOperation = 'overlay'; const ox = (hsh(Math.floor(T * FPS)) * 512) | 0, oy = (hsh(Math.floor(T * FPS) + 9) * 512) | 0;
+  X.translate(-ox, -oy); X.fillStyle = X.createPattern(GRAIN, 'repeat'); X.fillRect(0, 0, W + 512, H + 512); X.restore();
+}
+function vignette(a = .55, col = '0,0,0') { const g = X.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, H * 1.05); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},${a})`); X.fillStyle = g; X.fillRect(0, 0, W, H) }
+function fill(col, a) { if (a <= 0) return; X.save(); X.globalAlpha = clamp(a); X.fillStyle = col; X.fillRect(0, 0, W, H); X.restore() }
+function heartbeat(T, a = 1) { const b = T * 1.9 % 1, p = Math.max(Math.exp(-b * 14), .7 * Math.exp(-Math.abs(b - .22) * 16)); vignette(.25 + .45 * p * a, '120,0,10') }
+
+function text(s, x, y, o = {}) {
+  X.save(); X.font = `${o.w || 900} ${o.size || 64}px ${o.font || 'Montserrat'}`; X.textAlign = o.align || 'center'; X.textBaseline = 'middle';
+  if (o.ls) X.letterSpacing = o.ls + 'px';
+  X.globalAlpha = o.a ?? 1;
+  if (o.stroke) { X.lineWidth = o.stroke; X.strokeStyle = o.sc || '#000'; X.lineJoin = 'round'; X.strokeText(s, x, y) }
+  if (o.shadow) { X.shadowColor = o.shadow; X.shadowBlur = o.sb || 20 }
+  X.fillStyle = o.col || '#fff'; X.fillText(s, x, y); X.restore();
+}
+
+// ------------- legendas palavra por palavra -------------
+let CAPS = null;
+function buildCaps() {
+  const out = []; let cur = [];
+  const flush = () => { if (cur.length) out.push(cur); cur = [] };
+  WORDS.forEach((w, i) => { cur.push(w); const end = /[.,?!:;]$/.test(w[0]); const nx = WORDS[i + 1];
+    if (end || cur.length >= 3 || (nx && nx[1] - w[2] > .35)) flush() }); flush();
+  CAPS = out.map(ws => ({ t0: ws[0][1] - .05, t1: ws[ws.length - 1][2] + .25, ws }));
+  for (let i = 0; i < CAPS.length - 1; i++) CAPS[i].t1 = Math.min(CAPS[i].t1, CAPS[i + 1].t0);
+}
+function captions(T, y = 935) {
+  if (!CAPS) buildCaps(); const c = CAPS.find(c => T >= c.t0 && T < c.t1); if (!c) return;
+  X.save(); X.font = '900 62px Montserrat'; X.textBaseline = 'middle';
+  const words = c.ws.map(w => w[0].toUpperCase()); const sp = 34; const wid = words.map(w => X.measureText(w).width); const tot = wid.reduce((a, b) => a + b, 0) + sp * (words.length - 1);
+  let x = W / 2 - tot / 2; const pop = clamp((T - c.t0) / .12);
+  words.forEach((w, i) => { const on = T >= c.ws[i][1] - .03 && T < (c.ws[i + 1] ? c.ws[i + 1][1] : c.t1);
+    X.save(); X.translate(x + wid[i] / 2, y); const k = (on ? 1.08 : 1) * (.85 + .15 * back(pop)); X.scale(k, k);
+    X.lineWidth = 12; X.strokeStyle = '#000'; X.lineJoin = 'round'; X.textAlign = 'center'; X.strokeText(w, 0, 0);
+    X.fillStyle = on ? '#ffd83a' : '#ffffff'; X.fillText(w, 0, 0); X.restore(); x += wid[i] + sp });
+  X.restore();
+}
+
+// ------------- moldura/projecao: o cenario visto pela camera virtual -------------
+// cam: {x, y, z, r} -> x,y centro em pixels do cenario (2400x1350), z zoom (1 = cenario inteiro), r rotacao (graus)
+function setCam(cam, shake = [0, 0]) {
+  const s = (W / 2400) * cam.z; X.setTransform(1, 0, 0, 1, 0, 0);
+  X.translate(W / 2 + shake[0], H / 2 + shake[1]); if (cam.r) X.rotate(cam.r * D2R); X.scale(s, s); X.translate(-cam.x, -cam.y);
+}
+function plateImg(n, layer = 'A', a = 1, f) { const p = PL[n]; const im = layer == 'A' ? p.A : p.B; if (!im) { if (layer == 'A') { X.save(); X.fillStyle = '#4a4f58'; X.fillRect(0, 0, 2400, 1350); X.fillStyle = '#ccc'; X.font = '700 90px sans-serif'; X.fillText('[' + n + ']', 200, 300); X.restore() } return } X.save(); if (f) X.filter = f; X.globalAlpha = a; X.drawImage(im, 0, 0, 2400, 1350); X.restore() }
