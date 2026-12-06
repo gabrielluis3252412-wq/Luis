@@ -334,7 +334,8 @@ X('g_tears', .8, gasp(), .12); X('g_tears', 2.3, gasp(), .1)
 # olha a mascara; sai do quarto
 X('g_search', .5, rustle(.5), .25); X('g_search', 2.65, steps(2.0, 2.2, .7), .45)
 # sai correndo da casa do Arthur
-X('g_out', 0, slam(), .9); X('g_out', .15, steps(2.5, 4.0, .9), .7); X('g_out', .9, growl(1.6, .8), .45)
+X('g_out', 0, slam(), .9); X('g_out', .12, steps(.75, 4.4, .9), .7); X('g_out', .9, growl(1.6, .8), .45)
+X('g_out', .85, gasp(), .4); X('g_out', 1.42, thump(), .5); X('g_out', 1.8, steps(1.3, 4.2, .8), .6)   # pula a grade da varanda: impulso, aterrissagem, corrida
 X('g_out', 3.0, steps(1.2, 4.0, .8), .6); X('g_out', 4.8, thump(), .25); X('g_out', 4.2, gasp(), .35); X('g_out', 4.9, gasp(), .3); X('g_out', 5.6, gasp(), .25)
 # a foto da familia
 pianoG('g_photo', .2, [69, 0, 71, 0, 74, 0, 0, 72], .55, .12); M('g_photo', 0, note(62, 4.2, 'cello'), .13)

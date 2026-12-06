@@ -20,7 +20,7 @@ function A(ch, at, p, o = {}) {
   if (!o.noBlink && !CHARS[ch].zombie) q.blink = Math.max(q.blink || 0, blinkAt(CLK, sd));
   q.bob = (q.bob || 0) + Math.sin(CLK * (o.br || 1.6) * 2) * 1.6;
   life(q, CLK, sd, o);
-  return { ch, at, pose: q, front: o.front, lit: o.lit ? LIT[o.lit] : undefined, dir: o.dir ?? 1, k: o.k, z: o.z, seed: sd, blur: o.blur, alpha: o.alpha, glow: o.glow, fog: o.fog, sc: o.sc, s: o.s, cast: o.cast, rimK: o.rimK, rot: o.rot, rotY: o.rotY, clip: o.clip };
+  return { ch, at, pose: q, front: o.front, lit: o.lit ? LIT[o.lit] : undefined, dir: o.dir ?? 1, k: o.k, z: o.z, seed: sd, blur: o.blur, alpha: o.alpha, glow: o.glow, fog: o.fog, sc: o.sc, s: o.s, cast: o.cast, gz: o.gz, rimK: o.rimK, rot: o.rot, rotY: o.rotY, clip: o.clip };
 }
 // ---- vida automatica: respiracao, peso, cabeca, olhar, gestos de fala, nervosismo ----
 const NERV = { scared: 1, shock: .8, worried: .55, panic: 1, pain: .7, sad: .3 };
@@ -56,12 +56,38 @@ function walkTo(a, b, lt, t0, t1, run = 0) {   // posicao e fase de caminhada en
   const moving = lt > t0 && lt < t1, ph = (uu * d) / .98;   // metros -> ciclos de passada base (walkPose ajusta p/ corrida)
   return { p, ph, moving, k: moving ? Math.min(1, (lt - t0) * 4, (t1 - lt) * 4) : 0 };
 }
+// caminhada por varios pontos (desvia de moveis): velocidade constante ao longo da poligonal; d = direcao do trecho atual
+function walkPath(pts, lt, t0, t1, run = 0) {
+  const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const tot = L[L.length - 1], u = clamp((lt - t0) / (t1 - t0)), s = u * tot;
+  let i = 1; while (i < pts.length - 1 && L[i] < s) i++;
+  const k = (s - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1]), a = pts[i - 1], b = pts[i];
+  const p = [lerp(a[0], b[0], k), lerp(a[1], b[1], k)], moving = lt > t0 && lt < t1;
+  return { p, ph: s / .98, moving, k: moving ? Math.min(1, (lt - t0) * 4, (t1 - lt) * 4) : 0, a, b };
+}
+// altura do chao onde o personagem pisa (calcada, meio-fio, varanda, degraus; ver tools/ground.py), suavizada nas bordas
+function groundAt(n, x, y) { const B = GBOX[GPLATE[n]]; if (!B) return 0; let z = 0; for (const b of B) if (x >= b[0] && x <= b[1] && y >= b[2] && y <= b[3] && b[4] > z) z = b[4]; return z }
+function groundZ(n, x, y, r = .12) { if (!GPLATE[n]) return 0; return (groundAt(n, x, y) * 2 + groundAt(n, x + r, y) + groundAt(n, x - r, y) + groundAt(n, x, y + r) + groundAt(n, x, y - r)) / 6 }
 // direcao na tela entre dois pontos do mundo (1 direita, -1 esquerda)
 function sdir(n, a, b) { return proj(n, b[0], b[1])[0] >= proj(n, a[0], a[1])[0] ? 1 : -1 }
 // redesenha o cenario recortado num poligono do mundo (oclusao: cama, carro, mesa...)
 function occlude(n, pts, a = 1, f) {
   X.save(); X.beginPath(); pts.forEach((q, i) => { const p = proj(n, q[0], q[1], q[2] || 0); i ? X.lineTo(p[0], p[1]) : X.moveTo(p[0], p[1]) }); X.closePath(); X.clip();
   plateImg(n, 'A', a, f); X.restore();
+}
+// oclusao por caixas do mundo [x0,x1,y0,y1,z0,z1] (mesa, cadeiras...): redesenha o cenario dentro do contorno projetado de cada caixa
+function hull2(P) {
+  P = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
+  for (const p of P) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p) }
+  for (const p of P.reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p) }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+function occBoxes(n, boxes, f) {
+  X.save(); X.beginPath();
+  for (const [x0, x1, y0, y1, z0, z1] of boxes) {
+    const H = hull2([x0, x1].flatMap(x => [y0, y1].flatMap(y => [z0, z1].map(z => proj(n, x, y, z)))));
+    H.forEach((p, i) => i ? X.lineTo(p[0], p[1]) : X.moveTo(p[0], p[1])); X.closePath() }
+  X.clip(); plateImg(n, 'A', 1, f); X.restore();
 }
 function occludeScreen(n, poly, a = 1, f) {   // mesma ideia, mas com pontos em pixels do cenario
   X.save(); X.beginPath(); poly.forEach((p, i) => i ? X.lineTo(p[0], p[1]) : X.moveTo(p[0], p[1])); X.closePath(); X.clip(); plateImg(n, 'A', a, f); X.restore();
@@ -103,6 +129,7 @@ function drawShot(S, lt, T, d) {
     if (S.under) S.under(lt, T, u);
     const L = LIT[S.lit || litFor(S.p)];
     const acts = S.actors ? S.actors(lt, T, u).filter(Boolean) : [];
+    for (const a of acts) if (a.z == null && a.at && !a.sc) a.z = groundZ(S.p, a.at[0], a.at[1]);   // pes sobre calcada/degraus
     acts.forEach(a => { a._w = a.sc ? (a.sc[1] - 5000) * -1 : proj(S.p, a.at[0], a.at[1])[2] }); acts.sort((a, b) => b._w - a._w);
     const drawA = a => { if (a.clip) { X.save(); X.beginPath(); a.clip(); X.clip() } drawA0(a); if (a.clip) X.restore() };
     const drawA0 = a => { if (a.draw) { a.draw(); return } if (a.rot) { const p = a.sc || proj(S.p, a.at[0], a.at[1], a.z || 0); X.save(); X.translate(p[0], p[1] - (a.rotY || 0)); X.rotate(a.rot * D2R); X.translate(-p[0], -p[1] + (a.rotY || 0)); drawActor(S.p, a, CLK, a.lit || L); X.restore() } else drawActor(S.p, a, CLK, a.lit || L) };

@@ -1,8 +1,21 @@
 // ===================== MOTOR: camera, cenarios, personagens, efeitos, legendas =====================
 const W = 1920, H = 1080, FPS = 30;
 const CV = document.getElementById('c'), X = CV.getContext('2d');
-const MSK = document.createElement('canvas'); MSK.width = MSK.height = 1100; const MX = MSK.getContext('2d');
-const OFF = document.createElement('canvas'); OFF.width = 1100; OFF.height = 1100; const OX = OFF.getContext('2d');
+// resolucao de saida: o desenho continua em coordenadas 1920x1080 e e rasterizado nativamente em ?h= (ex.: 1440 -> 2560x1440)
+const RS = (+new URLSearchParams(location.search).get('h') || 1080) / 1080;
+CV.width = Math.round(W * RS); CV.height = Math.round(H * RS);
+if (RS != 1) {
+  const P = CanvasRenderingContext2D.prototype, st = P.setTransform, fd = Object.getOwnPropertyDescriptor(P, 'filter');
+  X.setTransform = function (a, b, c, d, e, f) { return st.call(this, a * RS, b * RS, c * RS, d * RS, e * RS, f * RS) };
+  // desfoque e sombras do canvas nao seguem a transformacao: escala explicita para manter o mesmo visual
+  Object.defineProperty(X, 'filter', { get() { return fd.get.call(this) }, set(v) { fd.set.call(this, String(v).replace(/blur\(([\d.]+)px\)/g, (m, n) => `blur(${(+n * RS).toFixed(2)}px)`)) } });
+  for (const k of ['shadowBlur', 'shadowOffsetX', 'shadowOffsetY']) { const dd = Object.getOwnPropertyDescriptor(P, k); Object.defineProperty(X, k, { get() { return dd.get.call(this) / RS }, set(v) { dd.set.call(this, v * RS) } }) }
+  X.setTransform(1, 0, 0, 1, 0, 0);
+}
+X.imageSmoothingQuality = 'high';
+const OSZ = Math.ceil(1100 * RS);   // personagens rasterizados fora da tela na mesma densidade da saida
+const MSK = document.createElement('canvas'); MSK.width = MSK.height = OSZ; const MX = MSK.getContext('2d');
+const OFF = document.createElement('canvas'); OFF.width = OSZ; OFF.height = OSZ; const OX = OFF.getContext('2d');
 const PL = {};                 // cenarios carregados
 const IMG = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = s });
 async function loadPlates(names) {
@@ -69,9 +82,8 @@ function drawActor(n, a, T, lit) {
   if (a.sc) { px = a.sc[0]; py = a.sc[1]; s = a.s || 1 }
   else { const p = proj(n, a.at[0], a.at[1], a.z || 0); px = p[0]; py = p[1]; s = pxm(n, a.at[0], a.at[1]) * 1.75 / 285 }
   s *= (a.k || 1);
-  const L = lit || LIT.day, sz = 1100, cx = 550, cy = 900, ks = Math.min(1, 3.4 / s);   // render offscreen em escala limitada
-  const rs = s * ks > 3.4 ? 3.4 : s;   // escala de rasterizacao
-  const r = Math.min(s, 3.2);
+  const L = lit || LIT.day, sz = OSZ, cx = 550 * RS, cy = 900 * RS;   // render offscreen em escala limitada
+  const r = Math.min(s, 3.2) * RS;   // escala de rasterizacao (densidade da saida)
   OX.setTransform(1, 0, 0, 1, 0, 0); OX.clearRect(0, 0, sz, sz);
   OX.setTransform(r * (a.dir || 1), 0, 0, r, cx, cy);
   drawChar(OX, a.ch, a.pose, T, { seed: a.seed || 0, noShadow: !a.sc && a.cast !== 0 });
@@ -127,9 +139,10 @@ function drawActor(n, a, T, lit) {
 
 // sombras no plano do chao (perspectiva correta): oclusao de contato + silhueta projetada longe da luz
 function groundShadows(n, a, px, py, s, sc, side, E, cx, cy, sz) {
-  const [wx, wy] = a.at, z = a.z || 0, p0 = proj(n, wx, wy, z), e1 = proj(n, wx + 1, wy, z), e2 = proj(n, wx, wy + 1, z);
+  const [wx, wy] = a.at, z = a.gz ?? (a.z || 0), p0 = proj(n, wx, wy, z), e1 = proj(n, wx + 1, wy, z), e2 = proj(n, wx, wy + 1, z);
   const ax = [e1[0] - p0[0], e1[1] - p0[1]], ay = [e2[0] - p0[0], e2[1] - p0[1]];
-  const al = a.alpha ?? 1, sit = a.pose.sit || 0, lum = E ? E.lum : .5, kc = a.contact ?? 1;
+  const air = Math.max(0, (a.z || 0) - z); px = p0[0]; py = p0[1];   // no ar (pulo): a sombra fica no chao, mais fraca e difusa
+  const al = (a.alpha ?? 1) * clamp(1 - air / 1.8), sit = a.pose.sit || 0, lum = E ? E.lum : .5, kc = a.contact ?? 1;
   // oclusao de contato: mancha suave e escura logo sob o personagem
   X.save(); X.translate(px, py); X.transform(ax[0], ax[1], ay[0], ay[1], 0, 0);
   const rr = (CHARS[a.ch].kid ? .2 : .3) * (1 + sit * .7), g = X.createRadialGradient(0, 0, 0, 0, 0, rr);

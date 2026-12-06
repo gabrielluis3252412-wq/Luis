@@ -1,11 +1,11 @@
-// Renderiza todos os quadros em frames/NNNNN.jpg. Uso: node render.js [workers] [fps]
+// Renderiza todos os quadros em frames/NNNNN.jpg. Uso: node render.js [workers] [fps] [altura: 1080 | 1440]
 const { chromium } = require('playwright'), fs = require('fs');
-const NW = +(process.argv[2] || 4), FPS = +(process.argv[3] || 30), DIR = __dirname + '/frames';
+const NW = +(process.argv[2] || 4), FPS = +(process.argv[3] || 30), HH = +(process.argv[4] || 1080), DIR = __dirname + '/frames';
 fs.mkdirSync(DIR, { recursive: true });
 async function work(w, N) {
   const b = await chromium.launch({ args: ['--allow-file-access-from-files', '--disable-web-security'] }); const pg = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   pg.on('pageerror', e => console.log('ERR', e.message));
-  await pg.goto('file://' + __dirname + '/story.html'); await pg.waitForFunction(() => window.READY, null, { timeout: 180000 });
+  await pg.goto('file://' + __dirname + '/story.html?h=' + HH); await pg.waitForFunction(() => window.READY, null, { timeout: 180000 });
   const i0 = Math.floor(N * w / NW), i1 = Math.floor(N * (w + 1) / NW);   // blocos contiguos (cache de cenarios)
   for (let i = i0; i < i1; i++) {
     const f = `${DIR}/${String(i).padStart(5, '0')}.jpg`; if (fs.existsSync(f)) continue;

@@ -5,8 +5,11 @@ const MSG2 = 'IF YOU\'RE READING THIS, DON\'T TRUST THE SURVIVORS.';
 S(BT(72), { p: 'cty_wide', cam: dolly([1200, 680, 1.1], [1230, 660, 1.25]),
   actors: (lt, T) => { const w = walkTo([-27, -2.2], [-24.5, -2.0], lt, 0, 2.85); return [A('ethan', w.p, pose(walkPose(w.ph, 1), { ex: 'worried', back: 1, turn: 0 }), { T })] },
   over: (lt, T) => { particles('smoke', T, { n: 12, area: [0, 200, 2400, 600], a: .3, size: 200 }); particles('dust', T, { n: 50, col: '200,215,255' }) } });
-S(BT(73), { p: 'cty_track', cam: (lt, u) => { const w = walkTo([9, -3], [3.5, -3], lt, 0, 3.9); const c = camOn('cty_track', w.p[0], w.p[1], 1.2, 1.35); return [c[0], c[1] - 60 + 40 * Math.sin(lt), 1.35] },
-  actors: (lt, T) => { const a = [9, -3], b = [3.5, -3], w = walkTo(a, b, lt, 0, 3.9); return [A('ethan', w.p, pose(walkPose(w.ph, 1), { ex: 'worried', look: [0, -1] }), { T, dir: sdir('cty_track', a, b) })] },
+// rua da cidade: caminha dentro do enquadramento do cenario e para antes da caminhonete (antes saia da imagem e atravessava o carro)
+const CT_A = [18.6, -3], CT_B = [12.6, -3], CT_OUT = [CT_B, [12.1, -2.0], [11.75, -.55], [10.6, -.35]];   // depois contorna a frente da caminhonete
+const BP_E = [3.1, -5.75];   // agachado ao lado da mochila na calcada (antes ficava em cima de uma pedrinha)
+S(BT(73), { p: 'cty_track', cam: (lt, u) => { const w = walkTo(CT_A, CT_B, lt, 0, 3.9); const c = camOn('cty_track', w.p[0], w.p[1], 1.2, 1.35); return [c[0], c[1] - 60 + 40 * Math.sin(lt), 1.35] },
+  actors: (lt, T) => { const a = CT_A, b = CT_B, w = walkTo(a, b, lt, 0, 3.9); return [A('ethan', w.p, pose(walkPose(w.ph, 1), { ex: 'worried', look: [0, -1] }), { T, dir: sdir('cty_track', a, b) })] },
   over: (lt, T) => particles('dust', T, { n: 40, col: '200,215,255' }) });
 // ------------------------------------------------------------ 74-77  predio de apartamentos, mochilas
 S(BT(74), { p: 'apt_wide', cam: dolly([1300, 680, 1.15], [1150, 680, 1.25]),
@@ -31,11 +34,11 @@ S(BT(79), { p: 'apt_car', cam: dolly(() => camOn('apt_car', -.6, -4.7, 1.25, 1.6
   actors: (lt, T) => [behindCar(T, pose(POSE.idle(), { ex: 'whisper', turn: .3, sweat: 1, lean: 18 }), { talk: [204.8, 206.3], lipk: .5 }),
     A('zombie', [-4.6, -2.4], pose(POSE.zombie(CLK * .8)), { T, dir: -1, front: 1, blur: 1 })] });
 S(BT(80), { p: 'apt_car', cam: dolly([1200, 700, 1.25], [1250, 700, 1.3]),
-  actors: (lt, T) => { const w = walkTo([-2.6, -1.8], [2.5, -2.0], lt, 0, 2.81);   // continua de onde parou na pausa (farejando) e passa pelo carro
+  actors: (lt, T) => { const w = walkTo([-2.6, -1.8], [2.5, -1.25], lt, 0, 2.81);   // continua de onde parou na pausa (farejando) e passa rente ao carro, sem atravessa-lo
     return [behindCar(T, pose(POSE.idle(), { ex: 'scared', turn: .3, sweat: 1, lean: 22, over: 'f', f: { to: [8, -106] } })),
-      A('zombie', w.p, pose(zwalk(w.ph * .8)), { T, dir: sdir('apt_car', [-2.6, -1.8], [2.5, -2.0]), front: 1, blur: 1.5 })] } });
+      A('zombie', w.p, pose(zwalk(w.ph * .8)), { T, dir: sdir('apt_car', [-2.6, -1.8], [2.5, -1.25]), front: 1, blur: 1.5 })] } });
 S(BT(81), { p: 'apt_wide', cam: dolly([1100, 680, 1.25], [1150, 700, 1.3]),
-  actors: (lt, T) => { const zw = walkTo([4, .5], [7.5, 1.0], lt, 0, 1.8), ew = walkTo([-.6, -4.7], [3.0, -6.0], T, 211.3, 213.4);
+  actors: (lt, T) => { const zw = walkTo([4, .5], [7.5, 1.0], lt, 0, 1.8), ew = walkTo([-.6, -4.7], BP_E, T, 211.3, 213.4);
     const out = [A('ethan', ew.p, ew.moving ? pose(walkPose(ew.ph, ew.k), { ex: 'worried' }) : pose(T > 213.4 ? POSE.crouch() : POSE.crouch(), { ex: 'worried', turn: .5 }), { T, dir: ew.moving ? 1 : 1 })];
     if (lt < 1.8) out.push(A('zombie', zw.p, pose(zwalk(zw.ph)), { T, dir: 1, alpha: 1 - clamp((lt - 1.2) / .6), fog: ['#7d879e', .4] }));
     return out } });
@@ -46,14 +49,14 @@ S(BT(83), { p: 'apt_bp', pf: () => 'blur(8px) brightness(.7)', cam: [1200, 675, 
   screen: (lt, T) => phoneUI(T, lt + 1, { s: lerp(1.3, 1.4, lt / 3.1), y: 640, time: '7:48', clock: '7:48', batt: '6%', msgs: [{ t0: 1 + .1, from: 'MESSAGE · 3 DAYS AGO', txt: MSG1, type: (224 - BT(83)) * 1, h: 300 }] }) });
 S(BT(84), { p: 'apt_bp', pf: () => 'blur(9px) brightness(.65)', cam: [1200, 675, 1.06], handheld: .3,
   screen: (lt, T) => { const L = T - BT(83) + 1; phoneUI(T, L, { s: lerp(1.5, 1.6, lt / 3.6), y: 720, time: '7:48', clock: '7:48', batt: '6%', msgs: [{ t0: 1.1, from: 'MESSAGE · 3 DAYS AGO', txt: MSG1, type: (224 - BT(83)), h: 300, red: T > 221 }] }) } });
-S(BT(85), { p: 'apt_wide', cam: dolly(() => camOn('apt_wide', 3.0, -6.0, .9, 2.0), () => camOn('apt_wide', 3.0, -6.0, .9, 2.4)),
-  actors: (lt, T) => [A('ethan', [3.0, -6.0], pose(POSE.crouch(), { ex: T > 225.6 ? 'confused' : 'shock', turn: -.2, hold: 'phoneOn', f: { to: [30, -70] } }), { T, dir: 1, glow: ['rgba(140,180,255,.9)', .4, 30] })] });
+S(BT(85), { p: 'apt_wide', cam: dolly(() => camOn('apt_wide', ...BP_E, .9, 2.0), () => camOn('apt_wide', ...BP_E, .9, 2.4)),
+  actors: (lt, T) => [A('ethan', BP_E, pose(POSE.crouch(), { ex: T > 225.6 ? 'confused' : 'shock', turn: -.2, hold: 'phoneOn', f: { to: [30, -70] } }), { T, dir: 1, glow: ['rgba(140,180,255,.9)', .4, 30] })] });
 S(BT(86), { p: 'apt_bp', pf: () => 'blur(8px) brightness(.6)', cam: [1200, 675, 1.06], shake: (lt, T) => T > 228.9 ? .3 : 0,
   screen: (lt, T) => phoneUI(T, lt, { s: 1.15, y: 600, ring: [228.9 - BT(86)], vib: [228.9 - BT(86), 9], caller: 'UNKNOWN', time: '7:49' }) });
 // 87  o som ecoa pela rua
 S(BT(87), { p: 'apt_wide', cam: dolly([1200, 680, 1.4], [1200, 675, 1.08], eout),
-  actors: (lt, T) => [A('ethan', [3.0, -6.0], pose(POSE.crouch(), { ex: 'scared', turn: .2, hold: 'phoneOn', look: [Math.sin(T * 3), 0] }), { T, dir: 1 })],
-  over: (lt, T) => { const q = proj('apt_wide', 3.0, -6.0, .8); for (let i = 0; i < 4; i++) { const ph = ((lt + i * .5) % 2) / 2; X.strokeStyle = `rgba(255,255,255,${.5 * (1 - ph)})`; X.lineWidth = 6; X.beginPath(); X.ellipse(q[0], q[1], 60 + ph * 1400, (60 + ph * 1400) * .3, 0, 0, 7); X.stroke() } } });
+  actors: (lt, T) => [A('ethan', BP_E, pose(POSE.crouch(), { ex: 'scared', turn: .2, hold: 'phoneOn', look: [Math.sin(T * 3), 0] }), { T, dir: 1 })],
+  over: (lt, T) => { const q = proj('apt_wide', ...BP_E, .8); for (let i = 0; i < 4; i++) { const ph = ((lt + i * .5) % 2) / 2; X.strokeStyle = `rgba(255,255,255,${.5 * (1 - ph)})`; X.lineWidth = 6; X.beginPath(); X.ellipse(q[0], q[1], 60 + ph * 1400, (60 + ph * 1400) * .3, 0, 0, 7); X.stroke() } } });
 // 88  movimento dentro do predio: olhos no escuro
 S(BT(88), { p: 'apt_wide', cam: dolly(() => camOn('apt_wide', .2, -8.4, 1.4, 1.8), () => camOn('apt_wide', .2, -8.4, 1.5, 2.6), eout), handheld: .4,
   over: (lt, T) => { const E = [[-.2, -8.6, 1.62, 232.4], [.55, -8.7, 1.58, 232.8], [.2, -9.0, 1.66, 233.4], [-.4, -9.2, 1.5, 233.9], [.8, -9.3, 1.55, 234.3]];
@@ -63,9 +66,14 @@ S(BT(88), { p: 'apt_wide', cam: dolly(() => camOn('apt_wide', .2, -8.4, 1.4, 1.8
     X.restore() },
   screen: (lt, T) => fill('#000', .15) });
 // 89  a horda sai
+// dentro do predio (atras da fachada) so aparece pelo vao da porta, escurecido pelo saguao
+const DOORWAY = [[.05, -7.93, .4], [-.87, -7.93, .4], [-.87, -7.93, 2.6], [.05, -7.93, 2.6]];
+function hordeA(a) { const y = a.at[1]; if (y < -7.9) { a.clip = () => DOORWAY.forEach((v, i) => { const q = proj('apt_horde', ...v); i ? X.lineTo(q[0], q[1]) : X.moveTo(q[0], q[1]) });
+    a.fog = ['#060606', .85 * clamp((-7.9 - y) / .9)] } return a }
 S(BT(89), { p: 'apt_horde', cam: dolly([1200, 640, 1.15], [1200, 660, 1.3]), shake: () => .15,
-  actors: (lt, T) => { const Z = [['zombie', [-.6, -8.6], [.6, -5.0], 0], ['zombie2', [.3, -8.9], [1.9, -5.6], .3], ['zombie3', [-1.4, -9.2], [-.6, -6.2], .6], ['zombie', [.9, -9.6], [2.9, -6.6], 1.0], ['zombie2', [-.2, -9.9], [1.0, -7.2], 1.5]];
-    return Z.map(([c, a, b, d], i) => { const w = walkTo(a, b, lt, d, 3.9 + d); return A(c, w.p, pose(zwalk(w.ph * 1.4 + i), { turn: .2 }), { T, dir: 1, seed: i * 13 + 3 }) }) } });
+  actors: (lt, T) => { const Z = [['zombie', -.45, -8.5, [.6, -5.0], 0], ['zombie2', -.25, -8.9, [1.9, -5.6], .3], ['zombie3', -.65, -9.2, [-.6, -6.2], .6], ['zombie', -.35, -9.5, [2.9, -6.6], 1.0], ['zombie2', -.55, -9.8, [1.0, -7.2], 1.5]];
+    // saem em fila pelo vao aberto da porta (entre a folha de vidro aberta e a folha fechada) e descem os degraus
+    return Z.map(([c, x, y, b, d], i) => { const w = walkPath([[x, y], [x, -7.85], b], lt, d, 3.9 + d); return hordeA(A(c, w.p, pose(zwalk(w.ph * 1.4 + i), { turn: .2 }), { T, dir: 1, seed: i * 13 + 3 })) }) } });
 // 90  correu sem parar
 S(BT(90), { p: 'cty_run', cam: dolly([1200, 680, 1.15], [1200, 680, 1.25]), shake: () => .2,
   actors: (lt, T) => { const w = walkTo([2, .2], [11, -.2], lt, 0, 1.7, 1);
@@ -90,29 +98,36 @@ S(BT(95), { p: 'mml_door', cam: dolly([1200, 680, 1.05], [1200, 670, 1.15]),
     return [A('ethan', w.p, w.moving ? pose(walkPose(w.ph, w.k, .7), { ex: 'worried', b: [lerp(-20, -100, hd), -10] }) : pose(POSE.talk2(T), { ex: 'scared', turn: .5 * Math.sin(T * 2) }), { T, dir: 1, talk: [255.15, 257.0] })] } });
 S(BT(96), { p: 'mmk', cam: dolly([1250, 680, 1.15], [1150, 680, 1.22]),
   actors: (lt, T) => { const w = walkTo([1.3, .4], [.5, 1.1], T, 257.8, 259.6); return [A('ethan', w.p, w.moving ? pose(walkPose(w.ph, w.k), { ex: 'sad' }) : pose(T < 257.8 ? POSE.talk2(T) : POSE.idle(), { ex: 'worried', turn: -.4 }), { T, dir: -1, talk: [257.2, 257.75] })] } });
+const MML_E = [.05, -.5];   // na frente da mesa de centro (antes ficava entre os pes da mesa)
 S(BT(97), { p: 'mml_wide', cam: dolly([1200, 680, 1.15], [1200, 690, 1.3]),
-  actors: (lt, T) => [A('ethan', [0, .5], pose(POSE.idle(), { ex: 'sad', turn: .1, headY: T > 261.6 ? 10 : 0, lean: T > 261.6 ? 6 : 0, b: [-6, -2], f: [6, 2] }), { T })] });
+  actors: (lt, T) => [A('ethan', MML_E, pose(POSE.idle(), { ex: 'sad', turn: .1, headY: T > 261.6 ? 10 : 0, lean: T > 261.6 ? 6 : 0, b: [-6, -2], f: [6, 2] }), { T })] });
+const WIN_E = [-.3, 1.85], MMC_E = [.45, 1.05];
+// mesa e cadeiras da cozinha (quem passa atras delas fica encoberto): tampo, pernas, assentos e encostos
+const legs = (x0, x1, y0, y1, z, w = .06, k = .03) => [[x0 + k, x0 + k + w], [x1 - k - w, x1 - k]].flatMap(X_ => [[y0 + k, y0 + k + w], [y1 - k - w, y1 - k]].map(Y_ => [...X_, ...Y_, 0, z]));
+const MMC_FURN = [[-1.05, .25, -.33, .53, .64, .76], ...legs(-1.05, .25, -.33, .53, .72),
+  ...[[-1.02, -.57], [-.22, .22]].flatMap(([a, b]) => [[a, b, -.73, -.27, .4, .47], [a, b, -.73, -.67, .47, .97], ...legs(a, b, -.73, -.27, .44, .04, .01)])];
+const mmcOcc = () => occBoxes('mmc_wide', MMC_FURN);
 // ------------------------------------------------------------ 98-104  o bilhete da Emily
 function tablePaper(n, T) { const c = [[-.6, -.05, .77], [-.3, -.08, .77], [-.27, .14, .77], [-.57, .17, .77]].map(v => proj(n, ...v));
   X.save(); X.fillStyle = '#efe6cf'; X.strokeStyle = 'rgba(60,50,30,.6)'; X.lineWidth = 2; X.beginPath(); c.forEach((p, i) => i ? X.lineTo(...p) : X.moveTo(...p)); X.closePath(); X.fill(); X.stroke();
   X.strokeStyle = 'rgba(30,42,106,.55)'; X.lineWidth = 2.5; for (let i = 1; i < 5; i++) { const a = [lerp(c[0][0], c[3][0], i / 6), lerp(c[0][1], c[3][1], i / 6)], b = [lerp(c[1][0], c[2][0], i / 6), lerp(c[1][1], c[2][1], i / 6)]; X.beginPath(); X.moveTo(a[0] + 8, a[1]); X.lineTo(lerp(a[0], b[0], .8), lerp(a[1], b[1], .8)); X.stroke() } X.restore() }
 S(BT(98), { p: 'mmc_table', cam: dolly([1200, 760, 1.1], [1200, 760, 1.45], eio), under: (lt, T) => tablePaper('mmc_table', T) });
-S(BT(99), { p: 'mmc_wide', cam: dolly([1100, 680, 1.25], [1050, 680, 1.4]), under: (lt, T) => { if (T < 266.9) tablePaper('mmc_wide', T) },
+S(BT(99), { p: 'mmc_wide', cam: dolly([1100, 680, 1.25], [1050, 680, 1.4]), occ: (lt, T) => { mmcOcc(); if (T < 266.9) tablePaper('mmc_wide', T) },
   actors: (lt, T) => { const w = walkTo([.9, .9], [-.1, .75], T, 265.0, 266.6); return [A('ethan', w.p, w.moving ? pose(walkPose(w.ph, w.k), { ex: 'worried' }) : pose(T < 266.9 ? POSE.grabLow() : POSE.read(), { ex: 'worried', turn: .5, hold: T > 266.9 ? 'note' : null }), { T, dir: -1 })] } });
 const NOTE = [['Ethan, we\'re alive.', 268.76, .9], ['We had to leave because the', 270.44, 1.0], ['creatures were getting closer.', 271.5, 1.0], ['We heard there\'s a place where', 272.84, 1.4], ['survivors are being protected.', 274.3, 1.0], ['Please find us. We love you.', 276.18, 1.6], ['                 - Emily', 277.8, .4]];
 const noteLines = (T0) => NOTE.map(([s, t, d]) => ({ s, t0: t - T0, d }));
 S(BT(100), { p: 'mmc_table', pf: () => 'blur(9px) brightness(.6)', cam: [1200, 675, 1.06], handheld: .3, screen: (lt, T) => noteUI(T, lt, { lines: noteLines(BT(100)), s: lerp(1, 1.04, lt / 1.7) }) });
 // 101  lembranca: a familia saindo as pressas
-S(BT(101), { p: 'mmc_wide', pf: () => 'sepia(.8) brightness(.95)', cam: dolly([1150, 680, 1.2], [1100, 680, 1.3]),
-  actors: (lt, T) => { const w = walkTo([-.6, .9], [1.3, 1.3], lt, .9, 2.6);
+S(BT(101), { p: 'mmc_wide', pf: () => 'sepia(.8) brightness(.95)', occ: () => occBoxes('mmc_wide', MMC_FURN, 'sepia(.8) brightness(.95)'), cam: dolly([1150, 680, 1.2], [1100, 680, 1.3]),
+  actors: (lt, T) => { const w = walkTo([-.6, .9], [1.0, 1.25], lt, .9, 2.6);   // saem pela direita sem entrar no balcao
     return [A('emily', lt < 1.0 ? [-.6, .9] : w.p, lt < 1.0 ? pose(POSE.read(), { ex: 'worried', turn: .4, hold: 'note' }) : pose(walkPose(w.ph, w.k, .4), { ex: 'scared', f: [70, 30] }), { T, dir: 1 }),
-      A('margaret', [w.p[0] + .8, w.p[1] + .15], pose(walkPose(w.ph + .3, w.k, .3), { ex: 'worried' }), { T, dir: 1 }),
+      A('margaret', [w.p[0] + .45, w.p[1] + .2], pose(walkPose(w.ph + .3, w.k, .3), { ex: 'worried' }), { T, dir: 1 }),
       A('noah', [w.p[0] - .5, w.p[1] + .1], pose(walkPose(w.ph * 1.3, w.k, .5), { ex: 'scared' }), { T, dir: 1 }),
       A('lily', [w.p[0] - .3, w.p[1] - .2], pose(walkPose(w.ph * 1.3 + .4, w.k, .5), { ex: 'scared', f: [80, 10] }), { T, dir: 1 })] },
   screen: (lt, T) => { fill('#3a2a10', .12); if (hsh(Math.floor(T * 24)) > .85) fill('#fff', .06); vignette(.9) } });
 S(BT(102), { p: 'mmc_table', pf: () => 'blur(9px) brightness(.6)', cam: [1200, 675, 1.06], handheld: .3, screen: (lt, T) => noteUI(T, lt, { lines: noteLines(BT(102)), s: lerp(1.04, 1.08, lt / 3.1), dy: -20 }) });
 S(BT(103), { p: 'mmc_table', pf: () => 'blur(9px) brightness(.6)', cam: [1200, 675, 1.06], handheld: .3, screen: (lt, T) => noteUI(T, lt, { lines: noteLines(BT(103)), heart: 277.6 - BT(103), s: lerp(1.08, 1.12, lt / 2.3), dy: -40 }) });
-S(BT(104), { p: 'mmc_wide', cam: dolly(() => camOn('mmc_wide', -.1, .75, 1.2, 1.7), () => camOn('mmc_wide', -.1, .75, 1.3, 2.1)),
+S(BT(104), { p: 'mmc_wide', occ: mmcOcc, cam: dolly(() => camOn('mmc_wide', -.1, .75, 1.2, 1.7), () => camOn('mmc_wide', -.1, .75, 1.3, 2.1)),
   actors: (lt, T) => [A('ethan', [-.1, .75], pose(POSE.chest(), { ex: T > 280.5 ? 'smile' : 'relief', tears: .7, turn: .3, hold: 'note' }), { T, dir: -1, br: 1 })] });
 // 105-107  o verso: endereco no centro da cidade
 const BACK = [{ s: '' }, { s: 'Meet us here:' }, { s: '' }, { s: '1200 Liberty Avenue', big: 1, col: '#1e2a6a', t0: 284.2 - BT(105), d: .6 }, { s: 'CITY CENTER', big: 1, t0: 285.5 - BT(105), d: .5 }];
@@ -125,11 +140,12 @@ S(BT(107), { p: 'apt_bp', pf: () => 'blur(9px) brightness(.5) saturate(.4)', cam
     fill('#6a0000', .2 + .12 * Math.sin(T * 12)); if (lt < .15) fill('#fff', .5);
     text('SAME PLACE', W / 2, 140, { size: 80, font: 'Anton', w: 400, ls: 8, col: '#ff3b2e', a: clamp((lt - .4) / .3), stroke: 10 }) } });
 // 108  por que iriam para la? quem afasta as pessoas?
-S(BT(108), { p: 'mmc_wide', cam: dolly(() => camOn('mmc_wide', -.1, .75, 1.2, 1.7), () => camOn('mmc_wide', -.1, .75, 1.3, 1.9)),
+S(BT(108), { p: 'mmc_wide', occ: mmcOcc, cam: dolly(() => camOn('mmc_wide', -.1, .75, 1.2, 1.7), () => camOn('mmc_wide', -.1, .75, 1.3, 1.9)),
   actors: (lt, T) => [A('ethan', [-.1, .75], pose(T < 291.3 ? POSE.chin() : POSE.shrug(), { ex: 'confused', turn: .3, look: [T < 291.3 ? 0 : Math.sin(T * 2), -.6] }), { T, dir: -1 })] });
 // 109-110  olhou la fora: a coluna de fumaca
+  // marcas fora da parede da janela e da mesa da cozinha
 S(BT(109), { p: 'mmc_win', cam: dolly([1200, 650, 1.04], [1200, 640, 1.1]),
-  actors: (lt, T) => { const w = walkTo([.2, 1.4], [-.3, 2.35], lt, 0, 1.1); return [A('ethan', w.p, w.moving ? pose(walkPose(w.ph, w.k), { back: 1, turn: 0 }) : pose(POSE.idle(), { back: 1, turn: 0 }), { T })] } });
+  actors: (lt, T) => { const w = walkTo([.2, 1.4], WIN_E, lt, 0, 1.1); return [A('ethan', w.p, w.moving ? pose(walkPose(w.ph, w.k), { back: 1, turn: 0 }) : pose(POSE.idle(), { back: 1, turn: 0 }), { T })] } });
 S(BT(110), { p: 'sky_wide', cam: dolly([1250, 600, 1.15], [1300, 540, 1.4]), handheld: .3,
   over: (lt, T) => { particles('smoke', T, { n: 14, area: [700, 0, 1000, 900], a: .25, size: 220, drift: 200 }); particles('embers', T, { n: 30, area: [800, 200, 800, 900] }) } });
 // 111-113  ultima mensagem: numero desconhecido
@@ -143,8 +159,8 @@ S(BT(113), { p: 'mmc_win', pf: () => 'blur(10px) brightness(.45)', cam: [1200, 6
   screen: (lt, T) => { phoneUI(T, lt, { s: lerp(1.55, 1.65, lt / 2.9), y: 730, time: '9:13', clock: '9:13', batt: '18%', msgs: [{ t0: 0, from: 'UNKNOWN NUMBER', red: 1, txt: MSG2, type: 305.9 - BT(113) - .1, h: 230 }] });
     if (T > 305.5) fill('#5a0000', .18 * (1 - clamp((T - 305.5) / .6)) + .05) } });
 // 114  parado, olhando a tela
-S(BT(114), { p: 'mmc_wide', cam: dolly(() => camOn('mmc_wide', .2, .3, 1.2, 1.8), () => camOn('mmc_wide', .2, .3, 1.3, 2.2)),
-  actors: (lt, T) => [A('ethan', [.2, .3], pose(POSE.phone(), { ex: 'shock', turn: .2, hold: 'phoneOn', look: [0, .6] }), { T, dir: 1, glow: ['rgba(140,180,255,.9)', .45, 25] })] });
+S(BT(114), { p: 'mmc_wide', occ: mmcOcc, cam: dolly(() => camOn('mmc_wide', ...MMC_E, 1.2, 1.8), () => camOn('mmc_wide', ...MMC_E, 1.3, 2.2)),
+  actors: (lt, T) => [A('ethan', MMC_E, pose(POSE.phone(), { ex: 'shock', turn: .2, hold: 'phoneOn', look: [0, .6] }), { T, dir: 1, glow: ['rgba(140,180,255,.9)', .45, 25] })] });
 // 115  a familia esta no centro da cidade
 S(BT(115), { p: 'sky_wide', cam: dolly([1380, 520, 1.55], [1380, 480, 1.85]), over: (lt, T) => particles('embers', T, { n: 30 }) });
 // 116  dois avisos
@@ -154,8 +170,8 @@ S(BT(116), { p: 'mmc_win', pf: () => 'blur(12px) brightness(.35)', cam: [1200, 6
     if (b > 0) { phoneUI(T, 5, { x: W * .7, y: 610, s: .92 * (0.9 + .1 * eout(b)), rot: .06, time: '9:13', clock: '9:13', msgs: [{ t0: 0, from: 'WARNING 2', red: 1, txt: MSG2, h: 230 }] }) }
     text('2 WARNINGS', W / 2, 110, { size: 78, font: 'Anton', w: 400, ls: 10, col: '#ff3b2e', a: clamp((T - 312.5) / .3), stroke: 10 }) } });
 // 117  em quem confiar?
-S(BT(117), { p: 'mmc_wide', cam: dolly(() => camOn('mmc_wide', .2, .3, 1.45, 2.6), () => camOn('mmc_wide', .2, .3, 1.5, 3.1)),
-  actors: (lt, T) => [A('ethan', [.2, .3], pose(POSE.idle(), { ex: 'worried', turn: .1, hold: 'phoneOn', look: [Math.sin(T * 2.5), 0] }), { T, dir: 1, glow: ['rgba(140,180,255,.9)', .3, 25] })] });
+S(BT(117), { p: 'mmc_wide', occ: mmcOcc, cam: dolly(() => camOn('mmc_wide', ...MMC_E, 1.45, 2.6), () => camOn('mmc_wide', ...MMC_E, 1.5, 3.1)),
+  actors: (lt, T) => [A('ethan', MMC_E, pose(POSE.idle(), { ex: 'worried', turn: .1, hold: 'phoneOn', look: [Math.sin(T * 2.5), 0] }), { T, dir: 1, glow: ['rgba(140,180,255,.9)', .3, 25] })] });
 // 118  o que acontece dentro daquele lugar?
 S(BT(118), { p: 'sky_wide', cam: dolly([1350, 600, 1.3], [1380, 460, 2.6], ein), handheld: .3,
   over: (lt, T) => { const q = [1380, 430]; X.save(); X.globalCompositeOperation = 'lighter'; glowAt(q[0], q[1], 260, 'rgba(255,40,30,A)', .25 + .2 * Math.max(0, Math.sin(T * 4))); X.restore(); particles('embers', T, { n: 30 }) },

@@ -137,28 +137,38 @@ S(BT(20), { p: 'st_lawn', cam: (lt, u) => { const w = walkTo([-2.5, -10.8], [3.2
 // ------------------------------------------------------------ 21-25  na porta do Arthur
 const DOOR_A = [[10.12, -14.47, .6], [9.12, -14.47, .6], [9.12, -14.47, 2.7], [10.12, -14.47, 2.7]];
 const doorAng = T => T < 47.6 ? 0 : T < 49.0 ? lerp(0, 68, eio((T - 47.6) / 1.4)) : T < 56.9 ? 68 : lerp(68, 84, eio((T - 56.9) / .8));
+const ETP = [8.25, -13.7];   // marca do Ethan na varanda do Arthur (piso da varanda, por tras da grade)
 function porchActors(T, o = {}) {
   const P = DOOR_A.map(v => proj('st_porch', ...v)), k = Math.cos(doorAng(T) * D2R), x0 = Math.min(P[0][0], P[3][0]), x1 = Math.max(P[1][0], P[2][0]);
   const open = [[x0 + (x1 - x0) * k, P[3][1] - 5], [x1 + 5, P[2][1] - 5], [x1 + 5, P[1][1] + 30], [x0 + (x1 - x0) * k, P[0][1] + 30]];
-  const ar = A('arthur', o.aAt || [9.3, -14.15], o.aP || pose(POSE.idle(), { ex: 'worried', turn: -.35 }), { T, z: .6, dir: 1, talk: o.aTalk, lit: 'duskIn' });
+  const ar = A('arthur', o.aAt || [9.2, -14.2], o.aP || pose(POSE.idle(), { ex: 'worried', turn: -.35 }), { T, z: .6, dir: 1, talk: o.aTalk, lit: 'duskIn' });
   ar.clip = () => { open.forEach((p, i) => i ? X.lineTo(p[0], p[1]) : X.moveTo(p[0], p[1])); X.closePath() };
-  const et = A('ethan', o.eAt || [7.6, -13.0], o.eP || pose(POSE.idle(), { ex: 'neutral', turn: -.45 }), { T, z: .6, dir: 1, talk: o.eTalk, raw: 1 });
+  const et = A('ethan', o.eAt || ETP, o.eP || pose(POSE.idle(), { ex: 'neutral', turn: -.45 }), { T, z: .6, dir: 1, talk: o.eTalk, raw: 1 });   // em cima da varanda, atras da grade
   return [ar, et];
 }
 const porchUnder = (lt, T) => doorSwing('st_porch', DOOR_A, doorAng(T), '#120d0a', false);
-S(BT(21), { p: 'st_porch', cam: dolly([800, 700, 1.25], [760, 690, 1.4]), under: porchUnder,
+// coluna e grade da varanda do Arthur (mesmas medidas do cenario 3D): quem esta atras delas fica escondido pelas pecas
+const PORCH_OCC = [[[7.97, -12.45, .6], [7.97, -12.45, 3.15], .19], [[7.92, -14.5, 1.4], [7.92, -12.5, 1.4], .075],
+  ...[...Array(9).keys()].map(k => [[7.92, -14.3 + k * .2, .6], [7.92, -14.3 + k * .2, 1.4], .058])];
+function occSeg(n, segs) {
+  for (const [a, b, w] of segs) { const p = proj(n, ...a), q = proj(n, ...b), hw = pxm(n, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2) * w / 2;
+    let dx = q[0] - p[0], dy = q[1] - p[1]; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L; const nx = -dy * hw, ny = dx * hw;
+    X.save(); X.beginPath(); X.moveTo(p[0] + nx - dx * hw * .3, p[1] + ny - dy * hw * .3); X.lineTo(q[0] + nx + dx * hw * .3, q[1] + ny + dy * hw * .3); X.lineTo(q[0] - nx + dx * hw * .3, q[1] - ny + dy * hw * .3); X.lineTo(p[0] - nx - dx * hw * .3, p[1] - ny - dy * hw * .3); X.closePath(); X.clip(); plateImg(n, 'A'); X.restore() }
+}
+const porchOcc = () => occSeg('st_porch', PORCH_OCC);
+S(BT(21), { p: 'st_porch', cam: dolly([800, 700, 1.25], [760, 690, 1.4]), under: porchUnder, occ: porchOcc,
   actors: (lt, T) => porchActors(T, { eP: pose(T > 46.3 && T < 47.3 ? POSE.knock(T) : POSE.idle(), { ex: 'neutral', turn: -.45, f: T > 46.3 && T < 47.3 ? POSE.knock(T).f : [12, 6] }) }),
   over: (lt, T) => { if (T > 46.35 && T < 47.3 && ((T - 46.35) % .28) < .07) { const q = proj('st_porch', 9.7, -14.4, 1.8); text('knock', q[0] + 30, q[1], { size: 34, font: 'Anton', w: 400, col: '#fff', a: .85, stroke: 6 }) } } });
-S(BT(22), { p: 'st_porch', cam: dolly([700, 660, 1.45], [690, 650, 1.6]), under: porchUnder,
+S(BT(22), { p: 'st_porch', cam: dolly([700, 660, 1.45], [690, 650, 1.6]), under: porchUnder, occ: porchOcc,
   actors: (lt, T) => porchActors(T, { aTalk: [49.3, 51.1], aP: pose(POSE.talk(T), { ex: 'worried', turn: -.35 }) }) });
-S(BT(23), { p: 'st_porch', cam: (lt, u) => lerp2([690, 620, 1.85], [880, 640, 1.7], eio(clamp((lt - 1.2) / 1.2))), under: porchUnder,
+S(BT(23), { p: 'st_porch', cam: (lt, u) => lerp2([690, 620, 1.85], [880, 640, 1.7], eio(clamp((lt - 1.2) / 1.2))), under: porchUnder, occ: porchOcc,
   actors: (lt, T) => porchActors(T, { aTalk: [51.5, 52.4], aP: pose(T < 52.5 ? POSE.explain(T) : POSE.idle(), { ex: 'worried', turn: -.35, look: [-1, 0] }),
     eP: pose(T > 52.9 ? POSE.chin() : POSE.idle(), { ex: T > 52.6 ? 'confused' : 'neutral', turn: -.45 }) }) });
-S(BT(24), { p: 'st_porch', cam: dolly([820, 660, 1.6], [840, 660, 1.7]), under: porchUnder,
+S(BT(24), { p: 'st_porch', cam: dolly([820, 660, 1.6], [840, 660, 1.7]), under: porchUnder, occ: porchOcc,
   actors: (lt, T) => porchActors(T, { eTalk: [54.8, 55.9], eP: pose(POSE.shrug(), { ex: 'confused', turn: -.45 }) }) });
-S(BT(25), { p: 'st_porch', cam: dolly([780, 680, 1.3], [720, 670, 1.4]), under: porchUnder,
-  actors: (lt, T) => { const back = clamp((T - 57.3) / 1.5), ew = walkTo([7.6, -13.0], [9.2, -14.0], T, 57.9, 59.0);
-    return porchActors(T, { aTalk: [56.5, 58.7], aAt: [9.3 + back * .2, -14.15 - back * .6], aP: pose(POSE.talk2(T), { ex: 'scared', turn: -.35, look: [Math.sin(T * 3), 0] }),
+S(BT(25), { p: 'st_porch', cam: dolly([780, 680, 1.3], [720, 670, 1.4]), under: porchUnder, occ: porchOcc,
+  actors: (lt, T) => { const back = clamp((T - 57.3) / 1.5), ew = walkTo(ETP, [9.45, -14.3], T, 57.9, 59.0);   // pelo piso da varanda ate a porta
+    return porchActors(T, { aTalk: [56.5, 58.7], aAt: [9.2 + back * .25, -14.2 - back * .6], aP: pose(POSE.talk2(T), { ex: 'scared', turn: -.35, look: [Math.sin(T * 3), 0] }),
       eAt: ew.p, eP: ew.moving ? pose(walkPose(ew.ph, ew.k), { ex: 'worried' }) : pose(POSE.idle(), { ex: 'worried', turn: -.45 }) }) }, fout: .3 });
 
 // ------------------------------------------------------------ 26  doenca GWT (sala do Arthur, luz de lampiao)

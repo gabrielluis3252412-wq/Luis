@@ -42,27 +42,27 @@ S(BT(42), { p: 'arl_lowb', cam: dolly([1200, 560, 1.1], [1200, 520, 1.35], eout)
     return [A('zombie', [-.95, 2.3], pose(POSE.zombie(T * 2), { lean: lerp(55, 14, up), turn: .1, tilt: 18 * Math.sin(T * 1.5) }), { T, dir: 1, glow: ['rgba(140,255,80,.9)', .25 * Math.sin(T * 3) + .25, 0] })] },
   over: (lt, T) => particles('dust', T, { n: 30, col: '255,220,170' }) });
 // 43  Arthur tenta fugir, a criatura ataca
-const ATT = 109.9;
+const ATT = 109.9, AR_F = [1.5, .72], ZB_F = [1.15, 1.22], EPOT = [-2.05, 1.95], EHIT = [.55, 1.52];   // marcas fora da mesa de centro e da mesinha do vaso
 S(BT(43), { p: 'arl_wideb', cam: dolly([1150, 650, 1.2], [1250, 660, 1.35]), shake: (lt, T) => T > ATT && T < ATT + .6 ? .8 : .1,
-  actors: (lt, T) => { const aw = walkTo([.2, 1.4], [1.3, .7], T, 108.1, 109.6), zw = walkTo([-.8, 2.2], [.95, .9], T, 108.0, ATT);
+  actors: (lt, T) => { const aw = walkPath([[.2, 1.4], [1.15, 1.32], AR_F], T, 108.1, 109.6), zw = walkPath([[-.8, 2.2], [.3, 1.58], ZB_F], T, 108.0, ATT);   // contornam a mesa de centro
     const fall = clamp((T - ATT) / .35), out = [];
     if (fall <= 0) out.push(A('arthur', aw.p, pose(aw.moving ? walkPose(aw.ph * 1.3, 1, .4) : POSE.defend(), { ex: 'scared', turn: -.6 }), { T, dir: -1 }));
-    else out.push(pivotA('arl_wideb', 'arthur', [1.3, .7, 0], pose(POSE.defend(), { ex: 'pain', turn: -.3 }), T, lerp(0, 75, eout(fall)), 0, {}));
+    else out.push(pivotA('arl_wideb', 'arthur', [...AR_F, 0], pose(POSE.defend(), { ex: 'pain', turn: -.3 }), T, lerp(0, 75, eout(fall)), 0, {}));
     out.push(A('zombie', zw.p, pose(T > ATT - .3 ? POSE.lunge() : zwalk(zw.ph * 1.4), { turn: .2, lean: T > ATT ? 40 : 18 }), { T, dir: 1 }));
     out.push(A('ethan', [-1.9, 1.2], pose(POSE.scared(), { ex: 'shock', turn: .5 }), { T, dir: 1, raw: 1 }));
     return out } });
 // 44  vaso de flores na cabeca da criatura
 const HIT = 112.58;
 S(BT(44), { p: 'arl_wideb', cam: (lt, u) => lerp2([900, 620, 1.35], [1150, 640, 1.45], eio(u)), shake: (lt, T) => T > HIT && T < HIT + .5 ? 1 : .1,
-  actors: (lt, T) => { const ew = walkTo([-1.9, 1.2], [-2.2, 2.1], T, 110.8, 111.5), ew2 = walkTo([-2.2, 2.1], [.4, 1.0], T, 111.7, HIT - .1), at = T < 111.6 ? ew.p : ew2.p, mov = ew.moving || ew2.moving;
+  actors: (lt, T) => { const ew = walkTo([-1.9, 1.2], EPOT, T, 110.8, 111.5), ew2 = walkTo(EPOT, EHIT, T, 111.7, HIT - .1), at = T < 111.6 ? ew.p : ew2.p, mov = ew.moving || ew2.moving;
     const has = T > 111.45, sw = T < HIT - .35 ? 'swing0' : 'swing1';
     const ep = mov && T < 111.6 ? pose(walkPose(ew.ph, ew.k, .5), { ex: 'determined' }) : pose(has ? (T > 111.7 ? POSE[sw]() : POSE.idle()) : POSE.reach(), { ex: 'angry', turn: .5, hold: has && T < HIT + .05 ? 'pot' : null });
     const zf = clamp((T - HIT) / .4);
-    return [pivotA('arl_wideb', 'arthur', [1.3, .7, 0], pose(POSE.defend(), { ex: 'pain', turn: -.3 }), T, 75, 0, {}),
-      zf > 0 ? pivotA('arl_wideb', 'zombie', [.95, .9, 0], pose(POSE.zombie(T)), T, lerp(0, -80, eout(zf)), 0, {}) : A('zombie', [.95, .9], pose(POSE.lunge(), { lean: 40, turn: .2 }), { T, dir: 1 }),
+    return [pivotA('arl_wideb', 'arthur', [...AR_F, 0], pose(POSE.defend(), { ex: 'pain', turn: -.3 }), T, 75, 0, {}),
+      zf > 0 ? pivotA('arl_wideb', 'zombie', [...ZB_F, 0], pose(POSE.zombie(T)), T, lerp(0, -80, eout(zf)), 0, {}) : A('zombie', ZB_F, pose(POSE.lunge(), { lean: 40, turn: .2 }), { T, dir: 1 }),
       A('ethan', at, ep, { T, dir: 1, raw: 1 })] },
   under: (lt, T) => { if (T < 111.45) { const q = proj('arl_wideb', -2.4, 2.45, .7); X.save(); X.translate(q[0], q[1]); const k = pxm('arl_wideb', -2.4, 2.45) / 285 * 1.75; X.scale(k * 2.4, k * 2.4); drawProp(X, 'pot', T, 1); X.restore() } },
-  over: (lt, T) => { if (T > HIT) { const q = proj('arl_wideb', .95, .9, 1.5); X.save(); X.globalCompositeOperation = 'lighter'; glowAt(q[0], q[1], 200, 'rgba(255,240,200,A)', .8 * (1 - clamp((T - HIT) / .3))); X.restore(); shards(T, HIT, q[0], q[1], { n: 30, k: .8 }) } } });
+  over: (lt, T) => { if (T > HIT) { const q = proj('arl_wideb', ZB_F[0], ZB_F[1], 1.5); X.save(); X.globalCompositeOperation = 'lighter'; glowAt(q[0], q[1], 200, 'rgba(255,240,200,A)', .8 * (1 - clamp((T - HIT) / .3))); X.restore(); shards(T, HIT, q[0], q[1], { n: 30, k: .8 }) } } });
 // 45  tempo para fugir
 S(BT(45), { p: 'arl_hdoor', cam: dolly([1300, 660, 1.2], [1000, 650, 1.3]),
   actors: (lt, T) => { const a = [-1.5, 1.5], b = [-3.2, 1.8], w = walkTo(a, b, T, 113.7, 115.3, 1), d = sdir('arl_hdoor', a, b);
@@ -96,9 +96,10 @@ S(BT(52), { p: 'arh_cu', cam: (lt, u) => lerp2(camOn('arh_cu', -1.3, 1.0, .9, 1.
   actors: (lt, T) => [A('arthur', [-1.3, 1.0], pose(POSE.sitWall(), { ex: 'worried', turn: .4, tilt: -6, shake: T > 132.9 ? .8 : 0 }), { T, dir: 1, talk: [129.7, 132.9] })],
   over: (lt, T) => particles('spores', T, { n: 14, a: .5, seed: 7 }) });
 // 53  pega a mascara e a bolsa no quarto
+const ARB_E = [.3, .7];
 S(BT(53), { p: 'arb_wide', cam: dolly([1250, 680, 1.12], [1150, 690, 1.25]),
-  actors: (lt, T) => { const w = walkTo([1.3, -.6], [-.35, .45], T, 133.4, 134.6, 1), grab = T > 134.9;
-    return [A('ethan', w.p, w.moving ? pose(walkPose(w.ph, w.k, .8), { ex: 'determined' }) : pose(grab ? POSE.hold2() : POSE.grabLow(), { ex: 'determined', turn: grab ? -.3 : .5, hold: grab ? 'mask' : null, holdB: grab ? 'bag' : null }), { T, dir: w.moving ? -1 : 1, raw: 1 })] } });
+  actors: (lt, T) => { const w = walkTo([1.05, -.35], ARB_E, T, 133.4, 134.6, 1), grab = T > 134.9;   // para ao lado da cama (nao dentro dela)
+    return [A('ethan', w.p, w.moving ? pose(walkPose(w.ph, w.k, .8), { ex: 'determined' }) : pose(grab ? POSE.hold2() : POSE.grabLow(), { ex: 'determined', turn: grab ? -.3 : .5, hold: grab ? 'mask' : null, holdB: grab ? 'bag' : null }), { T, dir: w.moving ? sdir('arb_wide', [1.05, -.35], ARB_E) : 1, raw: 1 })] } });
 // 54  ao voltar, Arthur tremia
 S(BT(54), { p: 'arh_wide', cam: dolly([1050, 690, 1.15], [1150, 690, 1.3]),
   actors: (lt, T) => { const w = walkTo([-2.0, 1.0], [-.7, .55], T, 136.0, 137.1);
@@ -121,7 +122,7 @@ const HD = [[-3.47, 1.3, 0], [-3.47, 2.3, 0], [-3.47, 2.3, 2.1], [-3.47, 1.3, 2.
 S(145.3, { p: 'arl_hdoor', cam: dolly([900, 660, 1.4], [1100, 660, 1.2]), shake: (lt, T) => [145.95, 146.35].some(t => T > t && T < t + .25) ? .9 : .1,
   actors: (lt, T) => { const f = eio(clamp((T - 145.35) / .55)), z = A('arthur', [-3.9, 1.9], pose(POSE.lunge(), { inf: 1, turn: .2 }), { T, dir: 1, glow: ['rgba(150,255,90,.9)', .3, 0] });
     const P = HD.map(v => proj('arl_hdoor', ...v)); z.clip = () => { const L = (a, b) => [lerp(a[0], b[0], f), lerp(a[1], b[1], f)]; const b2 = L(P[0], P[1]), t2 = L(P[3], P[2]); X.moveTo(...b2); X.lineTo(P[1][0], P[1][1]); X.lineTo(P[2][0], P[2][1]); X.lineTo(...t2); X.closePath() };
-    const w = walkTo([-2.7, 1.5], [2.5, .2], T, 146.6, 147.4, 1);
+    const w = walkPath([[-2.7, 1.5], [-.6, 1.45], [1.5, 1.45], [2.5, .8]], T, 146.6, 147.4, 1);   // corre entre a mesa de centro e o sofa ate a porta da frente
     return [z, A('ethan', w.p, T < 146.6 ? pose(POSE.push(), { ex: 'scared', turn: -.6 }) : pose(walkPose(w.ph, w.k, 1), { ex: 'scared' }), { T, dir: T < 146.6 ? -1 : 1, raw: 1 })] },
   occ: (lt, T) => woodDoor('arl_hdoor', HD, eio(clamp((T - 145.35) / .55))) });
 

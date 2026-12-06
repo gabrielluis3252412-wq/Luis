@@ -1,6 +1,7 @@
 # What If You Woke Up and the World Was Infected by Zombies? — Episódio 1: "The Day the World Ended"
 
-Animação 16:9 (1920x1080, 60 fps) com bonecos palito sobre cenários 3D cinematográficos renderizados no Blender (Cycles).
+Animação 16:9 em **2560x1440 (2K), 60 fps** com bonecos palito sobre cenários 3D cinematográficos renderizados no Blender (Cycles).
+Personagens, textos e efeitos são desenhados nativamente em 1440p; os cenários 3D (renderizados em 2112x1188) são ampliados levemente.
 Episódio completo de **8:00**. A narração (ElevenLabs, 5:28) é a referência de tempo: cada bloco tem no máximo 4 s e acompanha a voz palavra por palavra.
 Entre os blocos há **30 pausas sem narração (2:32 no total)**: planos mais longos, levados só por música e efeitos, para as cenas
 de suspense e emoção respirarem. A voz não foi alterada; ela é cortada em silêncios naturais e retomada depois de cada pausa.
@@ -14,7 +15,8 @@ de suspense e emoção respirarem. A voz não foi alterada; ela é cortada em si
   `set_street.py` (subúrbio, ao pôr do sol e à noite com `blue`), `set_interiors.py` (casas do Arthur, do Ethan e da mãe), `set_city.py` (cidade e horizonte).
   Cada câmera gera `plates/NOME_A.jpg` (+ `_B.png` de primeiro plano) e `plates/NOME.json` (matriz da câmera para posicionar os bonecos no mundo 3D).
 - `engine/`: motor de animação em canvas. `rig.js` (boneco, poses, expressões, IK), `core.js` (projeção 3D→2D, luz por cena, partículas, legendas),
-  `ui.js` (celular, bilhete, mapa, títulos), `shots1-3.js` (os planos de cada bloco), `main.js` (montagem do quadro).
+  `ui.js` (celular, bilhete, mapa, títulos), `shots1-3.js` (os planos de cada bloco), `main.js` (montagem do quadro),
+  `ground.js` (gerado por `tools/ground.py`: alturas de calçada, meio-fio, varandas e degraus, para os pés pisarem na superfície certa).
 - `gaps.json`: as pausas sem narração (id, instante na narração, duração, descrição). `prep.py` encaixa cada pausa no silêncio
   mais próximo da voz e grava `audio/gaps_adj.json`; `engine/gaps.js` tem os planos de cada pausa.
 - `audio.py`: efeitos sintetizados, ambiências, trilha original e mixagem sob a voz (falas do Arthur mais graves e bilhete da Emily mais agudo).
@@ -27,9 +29,27 @@ node build.js                        # story.html
 node pvt.js --blocks previa.jpg 1 24 # folha de contato (um quadro por bloco)
 node pvt.js --gaps pausas.jpg        # folha de contato das pausas sem narração
 /opt/zv/bin/python audio.py          # audio/mix_final.wav
-node render.js 3 60                  # quadros em frames/
-ffmpeg -framerate 60 -i frames/%05d.jpg -i audio/mix_final.wav -af loudnorm=I=-14:TP=-1.5 -ar 48000 -c:v libx264 -preset medium -crf 23 -maxrate 9M -bufsize 18M -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart out/zombie-ep1_youtube.mp4
+node render.js 3 60 1440             # quadros em frames/ (3 processos, 60 fps, 1440p; use 1080 para Full HD)
+ffmpeg -framerate 60 -i frames/%05d.jpg -i audio/mix_final.wav -af loudnorm=I=-14:TP=-1.5 -ar 48000 -c:v libx264 -preset medium -crf 23 -maxrate 14M -bufsize 28M -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart out/zombie-ep1_youtube.mp4
 ```
+
+## Colisões: personagens não atravessam objetos
+
+Os bonecos são desenhados em 2D sobre o cenário, então nada impede um caminho de passar por dentro de um móvel. Para garantir isso:
+
+```
+node tools/paths.js paths.json .1                          # posição 3D de cada personagem a cada 0,1 s do episódio
+/opt/zv/bin/python tools/collide.py paths.json colisoes.json # remonta cada cenário no Blender e testa: dentro de um objeto, atravessando, flutuando
+/opt/zv/bin/python tools/footprints.py int-arl              # pegadas dos móveis de um cenário (para planejar os caminhos)
+/opt/zv/bin/python tools/ground.py                          # regenera engine/ground.js depois de mudar calçadas, varandas ou degraus
+```
+
+Recursos do motor usados nas correções: `walkPath` (caminhada por vários pontos, contornando móveis), `occBoxes` (mesa e cadeiras
+da cozinha da mãe encobrem quem passa atrás) e o recorte da fachada do prédio (a horda só aparece pelo vão da porta).
+Na saída da casa do Arthur (`g_out`), Ethan corre pela varanda e **salta a grade** (altura do piso 0,6 m, corrimão 1,4 m,
+sombra no chão durante o pulo e oclusão pelos balaústres), aterrissa no gramado e segue correndo.
+Os únicos alertas restantes da auditoria são esperados: a porta do Arthur, fechada no modelo 3D e aberta na animação, e o próprio pulo
+(no ar de propósito).
 
 ## Pausas sem narração
 
