@@ -72,3 +72,20 @@ python3 verificar.py && python3 blocos.py   # flashes/saltos e retângulos preto
 ./exportar.sh                            # MP4 final
 ```
 A voz acelerada: `ffmpeg -i audio/narracao-elevenlabs.mp3 -af "aresample=48000,rubberband=tempo=1.08:transients=smooth:formant=preserved:pitchq=quality" audio/narracao-1.08.wav`.
+
+## Conferido
+- **Arquivo final** `voar-na-vida-real.mp4`: 1440 × 2560, 60 fps, H.264 High, AAC 48 kHz, **89,7 s**, 5.382 quadros,
+  92,4 MB (cabe num arquivo só, abaixo do limite de 100 MB do GitHub). Decodificação completa sem erro; áudio
+  em **−14,1 LUFS** (LRA 3,8 LU).
+- `verificar.py`: nenhum quadro faltando; os únicos clarões são o alarme e a explosão do reator (7,7–9 s) e os
+  dois raios da tempestade (69 s e 71,4 s), que acendem num quadro e apagam devagar. `blocos.py`: nenhum bloco escuro.
+- Revisão quadro a quadro (folhas de 24 em 24 quadros do filme inteiro e closes em 2K das cenas novas). Na revisão
+  foram corrigidos:
+  - faixas pretas nas bordas durante os chicotes → escala que sempre cobre a tela;
+  - cabeça cortada no gancho do laboratório, "BOOOOM!" encostando nas bordas, personagem saindo do quadro ao levitar,
+    personagem minúsculo na decolagem → câmeras e tamanhos refeitos;
+  - câmera atravessando nuvens (tela escura em 22,7 s e 29 s) → bolha sem nuvens em volta da câmera;
+  - planta holográfica cobrindo o rosto nas bancadas; "VUUUSH!" e legenda sobre o capacete; painel DIREÇÃO no queixo;
+    nuvem gigante na frente da viagem → reenquadrados;
+  - no "MÃE!" a câmera recuava para dentro da parede → agora gira em volta dele e mostra a mãe na janela; a sombra
+    da mãe (elipse na parede) e o serrilhado da sombra do beiral foram tirados.
