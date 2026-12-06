@@ -11,6 +11,9 @@ function wt(word, near) {   // tempo da palavra falada mais proxima de 'near'
   return best ? best[1] : near;
 }
 const pose = (...o) => Object.assign(P0(), ...o);
+// reacao a um som: a cabeca vira rapido, com leve passada do ponto (em vez de trocar de pose num unico quadro); os olhos chegam antes
+const backOut = u => { const c = 1.25; u = clamp(u) - 1; return 1 + (c + 1) * u * u * u + c * u * u };
+const sw = (t, t0, a, b, d = .22) => a + (b - a) * backOut((t - t0) / d);
 // ator com respiracao, piscar e fala automaticos
 function A(ch, at, p, o = {}) {
   const T = o.T, sd = o.seed ?? ch.length * 7;
@@ -112,8 +115,21 @@ function shotAt(T) { for (const s of SHOTS) if (T >= s.t0 && T < s.t1) return s;
 function F(tau) {
   CLK = tau; const m = tmap(tau);
   if (m.g) { INGAP = m.g; const L = GSH[m.g.id] || [[0, { p: null, nocap: 1 }]]; let i = 0; while (i < L.length - 1 && m.lt >= L[i + 1][0]) i++;
-    const t1 = i < L.length - 1 ? L[i + 1][0] : m.g.d, S = { ...L[i][1], nocap: 1 }; return drawShot(S, m.lt - L[i][0], m.g.at, t1 - L[i][0]) }
+    const t1 = i < L.length - 1 ? L[i + 1][0] : m.g.d, S = { ...L[i][1], nocap: 1 };
+    if (S.ref != null) return drawRef(S, m.lt - L[i][0], t1 - L[i][0]);
+    return drawShot(S, m.lt - L[i][0], m.g.at, t1 - L[i][0]) }
   INGAP = null; const S = shotAt(m.T); return drawShot(S, m.T - S.t0, m.T, S.t1 - S.t0);
+}
+// plano de outro ponto do episodio (cold open / flash-forward): o mesmo plano, no estado da historia daquele instante,
+// com enquadramento mais fechado (zoom), empurrao (push) e camera mais nervosa; ref = instante da narracao
+function drawRef(o, lt, d) {
+  const Tn = o.ref + lt * (o.rate ?? 1), B = shotAt(Tn), c0 = B.cam, k = o.zoom ?? 1;
+  const S = { ...B, nocap: 1, fin: o.fin, fout: o.fout, flash: o.flash, vig: o.vig ?? .62,
+    shake: (l, T) => Math.max(B.shake ? B.shake(l, T) : 0, o.shake ? o.shake(lt) : 0), handheld: o.handheld ?? Math.max(.9, B.handheld ?? .6),
+    over: (l, T, u) => { if (B.over) B.over(l, T, u); if (o.over) o.over(lt) }, screen: (l, T, u) => { if (B.screen) B.screen(l, T, u); if (o.screen) o.screen(lt, d) } };
+  S.cam = (l, u) => { let c = typeof c0 == 'function' ? c0(l, u) : c0 ? (Array.isArray(c0[0]) ? key(l, c0) : c0) : [1200, 675, 1]; c = c.slice();
+    c[2] *= k * (1 + (o.push || 0) * eio(clamp(lt / d))); c[0] += (o.dx || 0) + (o.pan || 0) * (lt / d - .5); c[1] += o.dy || 0; return c };
+  return drawShot(S, Tn - B.t0, Tn, B.t1 - B.t0);
 }
 function drawShot(S, lt, T, d) {
   const u = lt / d; CUR = S.p;
@@ -137,6 +153,7 @@ function drawShot(S, lt, T, d) {
     if (S.occ) S.occ(lt, T, u);
     if (PL[S.p].B) plateImg(S.p, 'B');
     for (const a of acts) if (a.front) drawA(a);
+    if (S.beam !== 0) windowBeam(S.p, CLK);   // luz volumetrica da janela (interiores)
     if (S.over) S.over(lt, T, u);
     X.setTransform(1, 0, 0, 1, 0, 0);
   }

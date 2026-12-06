@@ -1,5 +1,5 @@
 [
- ["g_open", 0.0, 10, "abertura: suburbio e cidade vazios, zumbis ao longe"],
+ ["g_open", 0.0, 10, "cold open: cortes rapidos de momentos do episodio (horda, corrida, janela, esconderijo, Arthur, aviso no celular)"],
  ["g_title", 7.25, 3, "titulo respira"],
  ["g_dusk", 20.96, 5, "data na tela; casa do Ethan ao entardecer"],
  ["g_wake", 28.5, 5, "sentado na cama escuta o silencio; vai ate a janela"],

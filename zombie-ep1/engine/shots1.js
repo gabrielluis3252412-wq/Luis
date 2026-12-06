@@ -51,7 +51,7 @@ function behindGlass(n, poly, ch, at, p, T, o = {}) {
 const Ec = (T, extra) => pose(POSE.idle(), extra);   // Ethan parado
 
 // ------------------------------------------------------------ 1  gancho: cidade abandonada, zumbi ao longe
-S(BT(1), { p: 'cty_hook', fin: .6, cam: dolly([1200, 640, 1.05], [1230, 650, 1.22]),
+S(BT(1), { p: 'cty_hook', fin: .35, cam: dolly([1090, 660, 1.1], [1290, 630, 1.36], eio), shake: lt => .06,   // travelling lateral + avanco
   actors: (lt, T) => { const w = walkTo([26, -.6], [28, -.3], lt, 0, 4.2);
     return [A('zombie', w.p, pose(zwalk(w.ph * 1.2), { turn: .2 }), { T, dir: -1, fog: ['#7d879e', .25] }), A('zombie2', [12, 2.8], pose(zwalk(T * .5), { turn: -.3 }), { T, dir: 1, fog: ['#7d879e', .5] })] },
   over: (lt, T) => { particles('dust', T, { n: 70, col: '200,215,255', a: .7 }); particles('smoke', T, { n: 10, area: [0, 300, 2400, 500], a: .25, size: 160 }) } });
@@ -159,12 +159,12 @@ const porchOcc = () => occSeg('st_porch', PORCH_OCC);
 S(BT(21), { p: 'st_porch', cam: dolly([800, 700, 1.25], [760, 690, 1.4]), under: porchUnder, occ: porchOcc,
   actors: (lt, T) => porchActors(T, { eP: pose(T > 46.3 && T < 47.3 ? POSE.knock(T) : POSE.idle(), { ex: 'neutral', turn: -.45, f: T > 46.3 && T < 47.3 ? POSE.knock(T).f : [12, 6] }) }),
   over: (lt, T) => { if (T > 46.35 && T < 47.3 && ((T - 46.35) % .28) < .07) { const q = proj('st_porch', 9.7, -14.4, 1.8); text('knock', q[0] + 30, q[1], { size: 34, font: 'Anton', w: 400, col: '#fff', a: .85, stroke: 6 }) } } });
-S(BT(22), { p: 'st_porch', cam: dolly([700, 660, 1.45], [690, 650, 1.6]), under: porchUnder, occ: porchOcc,
+S(BT(22), { p: 'st_porch', cam: dolly(() => camOn('st_porch', 9.2, -14.2, 2.05, 1.9, -90), () => camOn('st_porch', 9.2, -14.2, 2.05, 2.1, -70), eout),   // close no Arthur pela fresta, Ethan no ombro under: porchUnder, occ: porchOcc,
   actors: (lt, T) => porchActors(T, { aTalk: [49.3, 51.1], aP: pose(POSE.talk(T), { ex: 'worried', turn: -.35 }) }) });
 S(BT(23), { p: 'st_porch', cam: (lt, u) => lerp2([690, 620, 1.85], [880, 640, 1.7], eio(clamp((lt - 1.2) / 1.2))), under: porchUnder, occ: porchOcc,
   actors: (lt, T) => porchActors(T, { aTalk: [51.5, 52.4], aP: pose(T < 52.5 ? POSE.explain(T) : POSE.idle(), { ex: 'worried', turn: -.35, look: [-1, 0] }),
     eP: pose(T > 52.9 ? POSE.chin() : POSE.idle(), { ex: T > 52.6 ? 'confused' : 'neutral', turn: -.45 }) }) });
-S(BT(24), { p: 'st_porch', cam: dolly([820, 660, 1.6], [840, 660, 1.7]), under: porchUnder, occ: porchOcc,
+S(BT(24), { p: 'st_porch', cam: dolly(() => camOn('st_porch', 8.25, -13.7, 2.0, 1.95, 60), () => camOn('st_porch', 8.25, -13.7, 2.0, 2.1, 50), eout),   // contraplano: close no Ethan under: porchUnder, occ: porchOcc,
   actors: (lt, T) => porchActors(T, { eTalk: [54.8, 55.9], eP: pose(POSE.shrug(), { ex: 'confused', turn: -.45 }) }) });
 S(BT(25), { p: 'st_porch', cam: dolly([780, 680, 1.3], [720, 670, 1.4]), under: porchUnder, occ: porchOcc,
   actors: (lt, T) => { const back = clamp((T - 57.3) / 1.5), ew = walkTo(ETP, [9.45, -14.3], T, 57.9, 59.0);   // pelo piso da varanda ate a porta
@@ -199,7 +199,7 @@ function dog(x, y, s, T, inf) {   // cachorro palito infectado
   X.restore();
 }
 S(BT(28), { p: null, screen: (lt, T) => {
-  const bg = X.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, 1100); bg.addColorStop(0, '#2a1414'); bg.addColorStop(1, '#070303'); X.fillStyle = bg; X.fillRect(0, 0, W, H);
+  const bg = X.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, 1100); bg.addColorStop(0, '#22252c'); bg.addColorStop(1, '#060709'); X.fillStyle = bg; X.fillRect(0, 0, W, H);
   const inf = clamp((lt - .5) / 1.2);
   X.save(); X.translate(W * .32, 820); X.scale(1.9, 1.9); const p = pose(POSE.idle(), { inf, ex: 'scared', shake: inf > .2 ? .6 : 0, turn: .3, tilt: inf * 14 }); drawChar(X, 'ethan', p, T, { seed: 5 }); X.restore();
   dog(W * .68, 800, 1.7, T, inf > .5);
@@ -210,11 +210,11 @@ S(BT(28), { p: null, screen: (lt, T) => {
 S(BT(29), { p: 'apt_horde', cam: dolly([1200, 640, 1.25], [1200, 600, 1.7], eout), shake: (lt) => lt > 1.6 ? .5 : .1,
   actors: (lt, T) => { const w = walkTo([2.0, -5.2], [3.9, -3.5], lt, 0, 3.8);
     return [A('zombie2', w.p, pose(lt > 1.6 ? POSE.lunge() : zwalk(w.ph * 1.5), { shake: .8 }), { T, dir: 1, k: 1.05 }), A('zombie', [-1.5, -6.8], pose(zwalk(T * .6)), { T, dir: 1, fog: ['#7d879e', .3] })] },
-  screen: (lt, T) => { fill('#3a0000', .12 + .1 * Math.sin(T * 8)) } });
+  screen: (lt, T) => { fill('#000', .05 + .05 * Math.sin(T * 8)) } });
 // 30  fome incontrolavel
 S(BT(30), { p: 'cty_track', cam: (lt, u) => lerp2(camOn('cty_track', 14.2, -1.5, 1.35, 2.0), camOn('cty_track', 14.2, -1.5, 1.45, 2.5), eio(u)),
   actors: (lt, T) => [A('zombie3', [14.2, -1.5], pose(POSE.zombie(T * 2), { turn: .1, tilt: 10 + 8 * Math.sin(T * 1.7), mouth: .6 + .4 * Math.sin(T * 9) }), { T, dir: 1 })],
-  screen: (lt, T) => fill('#200800', .15) });
+  screen: (lt, T) => fill('#0a0806', .1) });
 // 31  "o pior": transmissao pelo ar
 S(BT(31), { p: 'arl_cuA', cam: dolly([1200, 640, 1.08], [1200, 620, 1.2]),
   actors: (lt, T) => [A('arthur', [1.1, 1.5], pose(T < 75.3 ? POSE.pointUp() : POSE.explain(T), { ex: 'worried', turn: -.2 }), { T, dir: 1, talk: [74.2, 77.1] })],

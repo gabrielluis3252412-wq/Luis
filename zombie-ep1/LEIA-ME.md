@@ -28,8 +28,9 @@ python3 prep.py                      # dados de tempo + câmeras -> engine/data.
 node build.js                        # story.html
 node pvt.js --blocks previa.jpg 1 24 # folha de contato (um quadro por bloco)
 node pvt.js --gaps pausas.jpg        # folha de contato das pausas sem narração
+node pvt.js previa.jpg n104.2 12.5   # quadros soltos: 'n' + tempo da narração, ou tempo do episódio
 /opt/zv/bin/python audio.py          # audio/mix_final.wav
-node render.js 3 60 1440             # quadros em frames/ (3 processos, 60 fps, 1440p; use 1080 para Full HD)
+rm -rf frames; node render.js 4 60 1440  # quadros em frames/ (4 processos, 60 fps, 1440p; use 1080 para Full HD); quadros existentes são pulados
 ffmpeg -framerate 60 -i frames/%05d.jpg -i audio/mix_final.wav -af loudnorm=I=-14:TP=-1.5 -ar 48000 -c:v libx264 -preset medium -crf 23 -maxrate 14M -bufsize 28M -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart out/zombie-ep1_youtube.mp4
 ```
 
@@ -51,6 +52,29 @@ sombra no chão durante o pulo e oclusão pelos balaústres), aterrissa no grama
 Os únicos alertas restantes da auditoria são esperados: a porta do Arthur, fechada no modelo 3D e aberta na animação, e o próprio pulo
 (no ar de propósito).
 
+## Acabamento profissional (abertura, integração, cor, som)
+
+- **Cold open (0:00–0:10)**: os primeiros 10 s são um teaser em cortes secos com momentos reais do próprio episódio, sem mudar a
+  história (a narração em primeira pessoa já conta tudo em retrospecto). Na ordem: a horda saindo do prédio, Ethan correndo, a criatura
+  atravessando a janela, o esconderijo atrás do carro (silêncio tenso, só o coração e os passos arrastados), Arthur se transformando,
+  Ethan recuando, o aviso "don't trust the survivors" e um corte para o preto antes da primeira frase. Cada plano é o plano original
+  daquele instante, desenhado por `drawRef` (`engine/main.js`) com enquadramento mais fechado, empurrão de câmera e câmera mais nervosa;
+  os cortes ficam em `OPEN_CUTS` (`engine/gaps.js`) e os efeitos sincronizados em `audio.py` (impacto em cada corte, vidro, grito,
+  vibração, *riser* e queda grave no preto). O bloco 1 ganhou travelling lateral com avanço.
+- **Personagens integrados ao cenário** (`drawActor`, `engine/core.js`): além da luz amostrada do cenário, sombra de contato e sombra
+  projetada, agora há *light wrap* (a cor do ambiente invade as bordas do contorno, que deixa de ser um adesivo preto) e reflexo suave
+  nos pisos lisos dos interiores (`REFL`). Janelas dos interiores emitem um feixe de luz volumétrica com poeira no ar (`BEAM`,
+  `windowBeam`), detectado na própria imagem do cenário.
+- **Cor**: cada cenário recebe uma grade calculada da sua exposição (`gradeOf`), aplicada uma única vez no carregamento (custo zero por
+  quadro): interiores muito escuros ganham exposição, externos lavados ganham contraste, sem saturar. Os véus vermelhos fortes de tela
+  (blocos 29, 30, 107, 113, 118, cidade à noite, batimento cardíaco) foram trocados por tons neutros ou bem mais leves.
+- **Ritmo e enquadramento**: a conversa na varanda do Arthur alterna plano e contraplano em close (blocos 22 e 24); a rua tranquila
+  (bloco 92) tem travelling lateral; as viradas de cabeça ao ouvir um som usam `sw()` (giro rápido com leve passada do ponto, os olhos
+  chegando antes) em vez de trocar de pose num único quadro.
+- **Som**: gemidos distantes de infectados nas cenas externas depois do ataque (baixos, sob a voz); mergulho de volume no esconderijo do
+  cold open; a narração passa por limpeza de graves, presença e compressão suave 3:1 (`polish`), com a trilha sempre abaixada sob a voz.
+  O texto e a interpretação da narração são os da gravação original do ElevenLabs (regravar mudaria todo o sincronismo).
+
 ## Pausas sem narração
 
 O episódio tem dois relógios: o tempo da narração (`T`, usado nos blocos abaixo) e o tempo do episódio (`τ`). Dentro de uma pausa,
@@ -59,7 +83,7 @@ e partículas vivos. `tinv(T)` converte um instante da narração para o tempo d
 
 | Pausa | Início no episódio | Duração | Na narração (s) | O que acontece |
 |---|---|---|---|---|
-| `g_open` | 0:00.00 | 10 s | 0.00 | abertura: suburbio e cidade vazios, zumbis ao longe |
+| `g_open` | 0:00.00 | 10 s | 0.00 | cold open: cortes rapidos de momentos do episodio (horda, corrida, janela, esconderijo, Arthur, aviso no celular) |
 | `g_title` | 0:17.25 | 3 s | 7.25 | titulo respira |
 | `g_dusk` | 0:33.98 | 5 s | 20.98 | data na tela; casa do Ethan ao entardecer |
 | `g_wake` | 0:46.52 | 5 s | 28.52 | sentado na cama escuta o silencio; vai ate a janela |

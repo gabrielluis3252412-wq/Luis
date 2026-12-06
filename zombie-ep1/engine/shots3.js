@@ -18,7 +18,7 @@ S(BT(75), { p: 'apt_bp', cam: dolly([1200, 700, 1.08], [1250, 720, 1.3]), handhe
 S(BT(76), { p: 'apt_wide', cam: dolly([1100, 700, 1.3], [1000, 720, 1.45]),
   actors: (lt, T) => { const a = [3.2, -3.2], b = [1.6, -5.4], w = walkTo(a, b, lt, 0, 1.6); return [A('ethan', w.p, w.moving ? pose(walkPose(w.ph, w.k)) : pose(POSE.crouch(), { ex: 'neutral', turn: .4 }), { T, dir: sdir('apt_wide', a, b) })] } });
 S(BT(77), { p: 'apt_wide', cam: dolly(() => camOn('apt_wide', 1.6, -5.4, .7, 2.0), () => camOn('apt_wide', 1.6, -5.4, .7, 2.4)), shake: (lt, T) => T > 199.8 ? .15 * Math.max(0, Math.sin(T * 9)) : 0,
-  actors: (lt, T) => [A('ethan', [1.6, -5.4], pose(POSE.crouch(), { ex: T > 199.5 ? 'scared' : 'neutral', turn: T > 199.6 ? -.6 : .3, look: [T > 199.6 ? -1 : 0, 0] }), { T, dir: 1, k: 1 })], under: () => {} });
+  actors: (lt, T) => [A('ethan', [1.6, -5.4], pose(POSE.crouch(), { ex: T > 199.5 ? 'scared' : 'neutral', turn: sw(T, 199.6, .3, -.6), look: [sw(T, 199.6, 0, -1, .1), 0] }), { T, dir: 1, k: 1 })], under: () => {} });
 // ------------------------------------------------------------ 78-81  esconderijo atras do carro
 S(BT(78), { p: 'apt_wide', cam: dolly([1100, 680, 1.2], [1000, 680, 1.25]),
   actors: (lt, T) => { const zw = walkTo([-7, -.6], [-5.6, -.9], T, 200.7, 202.95), ew = walkTo([1.6, -5.4], [2.7, -4.4], T, 202.6, 203.4, 1);
@@ -84,7 +84,7 @@ S(240.7, { p: 'st_quiet', cam: dolly([1200, 690, 1.25], [1200, 680, 1.2]),
 const EQ = [15.5, -1.6];
 S(BT(91), { p: 'st_quiet', cam: dolly(() => camOn('st_quiet', ...EQ, .9, 1.6), () => camOn('st_quiet', ...EQ, .9, 1.9)),
   actors: (lt, T) => [A('ethan', EQ, pose(POSE.panting(), { ex: 'pain', sweat: 1, bob: 4 * Math.sin(T * 9) }), { T, dir: 1, br: 5 })], screen: (lt, T) => heartbeat(T, 1) });
-S(BT(92), { p: 'st_quiet', cam: dolly(() => camOn('st_quiet', ...EQ, 1.0, 1.7), () => camOn('st_quiet', ...EQ, 1.1, 1.9)),
+S(BT(92), { p: 'st_quiet', cam: dolly(() => camOn('st_quiet', ...EQ, 1.0, 1.75, -170), () => camOn('st_quiet', ...EQ, 1.1, 1.9, 130)),   // travelling lateral
   actors: (lt, T) => [A('ethan', EQ, pose(POSE.idle(), { ex: 'worried', turn: -.6, look: [-1, 0] }), { T, dir: 1 })], over: (lt, T) => particles('embers', T, { n: 20 }) });
 S(BT(93), { p: 'st_quiet', cam: dolly(() => camOn('st_quiet', ...EQ, 1.2, 2.0), () => camOn('st_quiet', ...EQ, 1.0, 1.5)),
   actors: (lt, T) => { const w = walkTo(EQ, [11, -1.2], T, 248.3, 249.9); return [A('ethan', w.p, w.moving ? pose(walkPose(w.ph, w.k), { ex: 'determined', back: 1, turn: 0 }) : pose(T > 247.1 ? POSE.fist() : POSE.idle(), { ex: 'determined', turn: .3 }), { T, dir: w.moving ? -1 : 1 })] } });
@@ -137,7 +137,7 @@ S(BT(106), { p: 'mmc_table', pf: () => 'blur(10px) brightness(.5)', cam: [1200, 
   const k = clamp((T - 285.7) / .5); if (k > 0) { X.save(); X.strokeStyle = '#d61f1f'; X.lineWidth = 9; X.beginPath(); X.ellipse(700, 590, 300, 80, -.03, -1.6, -1.6 + k * 6.4); X.stroke(); X.restore() } } });
 S(BT(107), { p: 'apt_bp', pf: () => 'blur(9px) brightness(.5) saturate(.4)', cam: [1200, 675, 1.06], shake: lt => lt < .3 ? .5 : .05,
   screen: (lt, T) => { phoneUI(T, 5, { s: 1.25, y: 640, time: '7:48', clock: '7:48', msgs: [{ t0: 0, from: 'MESSAGE · 3 DAYS AGO', txt: MSG1, h: 300, red: 1 }] });
-    fill('#6a0000', .2 + .12 * Math.sin(T * 12)); if (lt < .15) fill('#fff', .5);
+    fill('#2a0808', .08 + .05 * Math.sin(T * 12)); if (lt < .15) fill('#fff', .5);
     text('SAME PLACE', W / 2, 140, { size: 80, font: 'Anton', w: 400, ls: 8, col: '#ff3b2e', a: clamp((lt - .4) / .3), stroke: 10 }) } });
 // 108  por que iriam para la? quem afasta as pessoas?
 S(BT(108), { p: 'mmc_wide', occ: mmcOcc, cam: dolly(() => camOn('mmc_wide', -.1, .75, 1.2, 1.7), () => camOn('mmc_wide', -.1, .75, 1.3, 1.9)),
@@ -157,7 +157,7 @@ S(BT(112), { p: 'mmc_win', pf: () => 'blur(9px) brightness(.5)', cam: [1200, 675
     text('UNKNOWN NUMBER', W / 2, 90, { size: 60, font: 'Anton', w: 400, ls: 10, col: '#ff3b2e', a: clamp((T - 302.4) / .3), stroke: 10 }) } });
 S(BT(113), { p: 'mmc_win', pf: () => 'blur(10px) brightness(.45)', cam: [1200, 675, 1.06], shake: (lt, T) => T > 305.4 ? .2 : 0,
   screen: (lt, T) => { phoneUI(T, lt, { s: lerp(1.55, 1.65, lt / 2.9), y: 730, time: '9:13', clock: '9:13', batt: '18%', msgs: [{ t0: 0, from: 'UNKNOWN NUMBER', red: 1, txt: MSG2, type: 305.9 - BT(113) - .1, h: 230 }] });
-    if (T > 305.5) fill('#5a0000', .18 * (1 - clamp((T - 305.5) / .6)) + .05) } });
+    if (T > 305.5) fill('#2a0606', .1 * (1 - clamp((T - 305.5) / .6)) + .02) } });
 // 114  parado, olhando a tela
 S(BT(114), { p: 'mmc_wide', occ: mmcOcc, cam: dolly(() => camOn('mmc_wide', ...MMC_E, 1.2, 1.8), () => camOn('mmc_wide', ...MMC_E, 1.3, 2.2)),
   actors: (lt, T) => [A('ethan', MMC_E, pose(POSE.phone(), { ex: 'shock', turn: .2, hold: 'phoneOn', look: [0, .6] }), { T, dir: 1, glow: ['rgba(140,180,255,.9)', .45, 25] })] });
@@ -174,8 +174,8 @@ S(BT(117), { p: 'mmc_wide', occ: mmcOcc, cam: dolly(() => camOn('mmc_wide', ...M
   actors: (lt, T) => [A('ethan', MMC_E, pose(POSE.idle(), { ex: 'worried', turn: .1, hold: 'phoneOn', look: [Math.sin(T * 2.5), 0] }), { T, dir: 1, glow: ['rgba(140,180,255,.9)', .3, 25] })] });
 // 118  o que acontece dentro daquele lugar?
 S(BT(118), { p: 'sky_wide', cam: dolly([1350, 600, 1.3], [1380, 460, 2.6], ein), handheld: .3,
-  over: (lt, T) => { const q = [1380, 430]; X.save(); X.globalCompositeOperation = 'lighter'; glowAt(q[0], q[1], 260, 'rgba(255,40,30,A)', .25 + .2 * Math.max(0, Math.sin(T * 4))); X.restore(); particles('embers', T, { n: 30 }) },
-  screen: (lt, T) => fill('#200000', .1) });
+  over: (lt, T) => { const q = [1380, 430]; X.save(); X.globalCompositeOperation = 'lighter'; glowAt(q[0], q[1], 260, 'rgba(255,90,40,A)', .15 + .12 * Math.max(0, Math.sin(T * 4))); X.restore(); particles('embers', T, { n: 30 }) },
+  });
 // 119  achava que os zumbis eram a maior ameaca
 S(BT(119), { p: 'cty_hook', cam: dolly([1200, 650, 1.15], [1200, 640, 1.3]),
   actors: (lt, T) => ['zombie', 'zombie2', 'zombie3', 'zombie', 'zombie2'].map((c, i) => { const w = walkTo([20 - i * 2.3, -2.5 + i * 1.3], [22 - i * 2.3, -2.4 + i * 1.3], lt, 0, 2.4); return A(c, w.p, pose(zwalk(w.ph * 1.2 + i * .3)), { T, dir: -1, seed: i * 7, fog: ['#5a6378', .35] }) }),

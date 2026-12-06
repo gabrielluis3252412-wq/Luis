@@ -7,16 +7,21 @@ const P_ = (kind, o) => (lt, T) => particles(kind, CLK, o);   // particulas no r
 const wipe = (lt, d, a = .45) => fill('#000', clamp(1 - lt / a));
 const sideBars = () => { X.save(); const g = X.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(0,0,0,.5)'); g.addColorStop(.12, 'rgba(0,0,0,0)'); g.addColorStop(.88, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.5)'); X.fillStyle = g; X.fillRect(0, 0, W, H); X.restore() };
 
-// ---------------------------------------------------------------- abertura (10 s)
+// ---------------------------------------------------------------- abertura (10 s): cold open
+// Gancho em cortes rapidos com momentos reais do episodio (flash-forward, sem mudar a historia): a horda sai do predio,
+// Ethan corre, a criatura atravessa a janela, o esconderijo atras do carro, Arthur se transformando, Ethan recuando,
+// e o aviso no celular. Corte seco para o preto; a narracao comeca. ref = instante da narracao de cada plano.
+const OPEN_CUTS = [0, 1.4, 2.5, 3.55, 5.05, 6.05, 6.9, 8.65];
+const cutFlash = (a = .55) => lt => fill('#fff', a * clamp(1 - lt / .09));   // 1-2 quadros de clarao no corte
 G('g_open',
-  [0, { p: 'st_wide', fin: 2.0, cam: dolly([1120, 700, 1.04], [1200, 680, 1.16], e => e),
-    over: (lt) => { particles('leaves', CLK, { n: 26, area: [0, 300, 2400, 900] }); particles('dust', CLK, { n: 50 }) } }],
-  [4.2, { p: 'st_low', cam: dolly([1150, 690, 1.12], [1230, 670, 1.22], e => e),
-    actors: (lt, T) => { const w = walkTo([10.2, -2.2], [11.6, -2.0], lt, 0, 3.0); return [A('zombie3', w.p, pose(zwalk(w.ph * 1.2), { turn: .3 }), { T, dir: 1, fog: ['#7d879e', .45] })] },
-    over: P_('leaves', { n: 18, seed: 4 }) }],
-  [7.2, { p: 'cty_wide', cam: dolly([1150, 700, 1.04], [1200, 650, 1.1], e => e),
-    actors: (lt, T) => [A('zombie2', [-14, 3.5], pose(zwalk(CLK * .45), { turn: .2 }), { T, dir: -1, fog: ['#7d879e', .5] })],
-    over: (lt) => { particles('smoke', CLK, { n: 12, area: [0, 200, 2400, 600], a: .3, size: 200 }); particles('dust', CLK, { n: 50, col: '200,215,255' }) }, fout: .35 }]);
+  [0, { ref: 236.15, zoom: 1.1, push: .14, fin: .14, shake: lt => .25 }],               // a horda sai do predio
+  [1.4, { ref: 239.25, zoom: 1.6, push: .12, pan: 30, shake: lt => .35, screen: cutFlash(.35) }],        // Ethan corre
+  [2.5, { ref: 103.31, zoom: 1.04, push: -.06, flash: .2, shake: lt => Math.max(0, .8 - lt) }],          // a janela explode
+  [3.55, { ref: 207.45, zoom: 1.12, push: .1, handheld: .5 }],                                             // escondido: o infectado passa
+  [5.05, { ref: 142.35, zoom: 1.0, push: .2, shake: lt => .15 + lt * .3, screen: cutFlash(.3) }],         // Arthur se transformando
+  [6.05, { ref: 144.25, zoom: 1.08, push: .16, shake: lt => .2 }],                                         // Ethan recua
+  [6.9, { ref: 305.45, rate: .5, zoom: 1.0, push: .1, handheld: .4 }],                                     // o aviso no celular
+  [8.65, { p: null, screen: (lt) => fill('#000', 1) }]);                                                   // preto: so o som
 
 // ---------------------------------------------------------------- titulo respira (3 s)
 G('g_title', [0, { p: 'sky_smoke', cam: dolly([1200, 640, 1.15], [1200, 610, 1.2]), handheld: .3,
@@ -51,7 +56,7 @@ G('g_silent',
 // ---------------------------------------------------------------- casa escura (3 s)
 G('g_power', [0, { p: 'ete', cam: dolly(() => camOn('ete', .45, 1.5, 1.25, 1.75), () => camOn('ete', .2, 1.6, 1.2, 1.45)),
   actors: (lt, T) => { const w = walkTo([.45, 1.5], [-.15, 1.75], lt, 1.0, 2.4);
-    return [A('ethan', w.p, w.moving ? pose(walkPose(w.ph, w.k), { ex: 'confused' }) : pose(lt < 1 ? POSE.idle() : POSE.reach(), { ex: lt < 1 ? 'sad' : 'worried', turn: lt < 1 ? .55 : -.3, headY: lt < 1 ? 6 : 0, look: [lt < 1 ? 1 : -1, -.3] }), { T, dir: w.moving || lt > 2.4 ? -1 : 1, raw: 1 })] } }]);
+    return [A('ethan', w.p, w.moving ? pose(walkPose(w.ph, w.k), { ex: 'confused' }) : pose(lt < 1 ? POSE.idle() : POSE.reach(), { ex: lt < 1 ? 'sad' : 'worried', turn: sw(lt, 1, .55, -.3), headY: lt < 1 ? 6 : 0, look: [sw(lt, 1, 1, -1, .1), -.3] }), { T, dir: w.moving || lt > 2.4 ? -1 : 1, raw: 1 })] } }]);
 
 // ---------------------------------------------------------------- atravessa ate o Arthur; hesita na porta (6 s)
 G('g_walk',
@@ -70,7 +75,7 @@ G('g_door', [0, { p: 'st_porch', cam: dolly([700, 640, 1.6], [690, 630, 1.9], e 
 // ---------------------------------------------------------------- Arthur tranca a porta (5 s)
 G('g_inside', [0, { p: 'arl_wide', fin: .4, cam: dolly([1450, 650, 1.25], [1250, 650, 1.18]),
   actors: (lt, T) => { const aw = walkTo([3.0, .7], AR_A, lt, 1.6, 4.3), ew = walkPath([[2.5, .2], [-.55, .12], AR_E], lt, .3, 4.0);   // contorna a mesa de centro pela frente
-    return [A('arthur', aw.p, aw.moving ? pose(walkPose(aw.ph * 1.2, aw.k, .2), { ex: 'worried' }) : pose(lt < 1.6 ? POSE.reach() : POSE.idle(), { ex: 'worried', turn: lt < 1.6 ? .7 : -.4, f: lt < 1.6 ? [100, 20 + 15 * Math.sin(lt * 9)] : [12, 6] }), { T, dir: aw.moving ? -1 : (lt < 1.6 ? 1 : 1) }),
+    return [A('arthur', aw.p, aw.moving ? pose(walkPose(aw.ph * 1.2, aw.k, .2), { ex: 'worried' }) : pose(lt < 1.6 ? POSE.reach() : POSE.idle(), { ex: 'worried', turn: sw(lt, 1.6, .7, -.4), f: lt < 1.6 ? [100, 20 + 15 * Math.sin(lt * 9)] : [12, 6] }), { T, dir: aw.moving ? -1 : (lt < 1.6 ? 1 : 1) }),
       A('ethan', ew.p, ew.moving ? pose(walkPose(ew.ph, ew.k), { ex: 'worried', look: [Math.sin(lt * 2), 0] }) : pose(POSE.idle(), { ex: 'worried', turn: .4 }), { T, dir: -1, raw: 1 })] },
   over: (lt) => { const q = proj('arl_wide', .3, .7, .95); glowAt(q[0], q[1] - 30, 300, 'rgba(255,170,80,A)', .18 + .03 * Math.sin(CLK * 9)) } }]);
 
@@ -117,7 +122,7 @@ G('g_out',
     actors: (lt, T) => [vaultOut(lt, T)] }],
   [3.0, { p: 'st_mid', cam: dolly(() => camOn('st_mid', ...EM, 1.0, 1.15), () => camOn('st_mid', ...EM, 1.0, 1.3)), under: (lt) => { if (lt > 1.75) groundBag('st_mid', EMB) },
     actors: (lt, T) => { const w = walkTo([-3.4, 1.6], EM, lt, 0, 1.2, 1), drop = lt > 1.75;   // larga a mochila, ofegante
-      return [A('ethan', w.p, w.moving ? pose(walkPose(w.ph, w.k, 1), { ex: 'scared', holdB: 'bag' }) : pose(lt < 2.2 ? POSE.panting() : POSE.idle(), { ex: 'scared', turn: lt > 2.2 ? -.6 : .3, look: [lt > 2.2 ? -1 : 0, 0], holdB: drop ? null : 'bag' }), { T, dir: w.moving ? -1 : 1, raw: 1, br: 4 })] },
+      return [A('ethan', w.p, w.moving ? pose(walkPose(w.ph, w.k, 1), { ex: 'scared', holdB: 'bag' }) : pose(lt < 2.2 ? POSE.panting() : POSE.idle(), { ex: 'scared', turn: sw(lt, 2.2, .3, -.6), look: [sw(lt, 2.2, 0, -1, .1), 0], holdB: drop ? null : 'bag' }), { T, dir: w.moving ? -1 : 1, raw: 1, br: 4 })] },
     over: P_('leaves', { n: 10 }) }]);
 
 // salto da grade da varanda do Arthur: alturas e posicoes batem com o cenario 3D (piso .6 m, corrimao 1.4 m em x = 7.92)
@@ -176,7 +181,7 @@ G('g_hide',
 // ---------------------------------------------------------------- remexe a mochila (4 s)
 G('g_creep',
   [0, { p: 'apt_wide', cam: dolly(() => camOn('apt_wide', ...BP_E, .8, 2.1), () => camOn('apt_wide', ...BP_E, .8, 2.3)),
-    actors: (lt, T) => [A('ethan', BP_E, pose(POSE.crouch(), { ex: 'worried', turn: .4, f: { to: [62 + 10 * Math.sin(CLK * 6), -14] }, b: { to: [40, -20 + 8 * Math.sin(CLK * 5)] }, look: [lt > 1.6 ? -1 : .3, .8] }), { T, dir: 1 })] }],
+    actors: (lt, T) => [A('ethan', BP_E, pose(POSE.crouch(), { ex: 'worried', turn: .4, f: { to: [62 + 10 * Math.sin(CLK * 6), -14] }, b: { to: [40, -20 + 8 * Math.sin(CLK * 5)] }, look: [sw(lt, 1.6, .3, -1, .1), .8] }), { T, dir: 1 })] }],
   [2.4, { p: 'apt_bp', cam: dolly([1200, 700, 1.25], [1220, 710, 1.4], e => e), handheld: .3,
     over: (lt) => { const a = clamp((lt - .5) / .4); X.save(); X.globalCompositeOperation = 'lighter'; glowAt(1260, 760, 260, 'rgba(150,190,255,A)', .35 * a * (.85 + .15 * Math.sin(CLK * 20))); X.restore() } }]);
 
@@ -211,7 +216,7 @@ G('g_love',
 
 // ---------------------------------------------------------------- estrondo distante (3 s)
 G('g_window', [0, { p: 'mmc_wide', occ: mmcOcc, cam: dolly(() => camOn('mmc_wide', -.1, .75, 1.2, 1.7), () => camOn('mmc_wide', -.1, .75, 1.2, 1.55)), shake: lt => lt > .8 && lt < 1.3 ? .25 : 0,
-  actors: (lt, T) => [A('ethan', [-.1, .75], pose(POSE.idle(), { ex: lt > .9 ? 'scared' : 'worried', turn: lt > 1.0 ? -.6 : .3, hold: 'note', look: [lt > 1.0 ? 1 : 0, -.4] }), { T, dir: -1 })] }]);
+  actors: (lt, T) => [A('ethan', [-.1, .75], pose(POSE.idle(), { ex: lt > .9 ? 'scared' : 'worried', turn: sw(lt, 1.0, .3, -.6), hold: 'note', look: [sw(lt, 1.0, 0, 1, .1), -.4] }), { T, dir: -1 })] }]);
 
 // ---------------------------------------------------------------- silhueta na janela; explosoes ao longe (5 s)
 G('g_smoke',
@@ -227,10 +232,10 @@ G('g_city2', [0, { p: 'sky_wide', cam: dolly([1380, 520, 1.6], [1380, 470, 2.1],
     for (const [x0, ph, sp] of [[1250, 0, .5], [1520, 2, .37]]) { const a = Math.sin(CLK * sp + ph) * .5, L = 1300, x1 = x0 + Math.sin(a) * L, y1 = 620 - Math.cos(a) * L;
       const g = X.createLinearGradient(x0, 620, x1, y1); g.addColorStop(0, 'rgba(220,235,255,.28)'); g.addColorStop(1, 'rgba(220,235,255,0)'); X.fillStyle = g;
       X.beginPath(); X.moveTo(x0 - 6, 620); X.lineTo(x1 - 90, y1); X.lineTo(x1 + 90, y1); X.lineTo(x0 + 6, 620); X.fill() }
-    const q = [1380, 430]; glowAt(q[0], q[1], 260, 'rgba(255,40,30,A)', .2 + .15 * Math.max(0, Math.sin(CLK * 4)));
+    const q = [1380, 430]; glowAt(q[0], q[1], 260, 'rgba(255,90,40,A)', .13 + .1 * Math.max(0, Math.sin(CLK * 4)));
     if (Math.sin(CLK * 6) > .6) glowAt(1180 + lt * 40, 300, 10, 'rgba(255,60,40,A)', .9);   // luz de helicoptero
     X.restore(); particles('embers', CLK, { n: 30 }) },
-  screen: () => fill('#200000', .1) }]);
+  }]);
 
 // ---------------------------------------------------------------- o observador se afasta (5 s)
 G('g_watch', [0, { p: 'st_mom', cam: dolly(() => camOn('st_mom', ...WAT, 1.55, 3.6), () => camOn('st_mom', ...WAT, 1.4, 2.2), e => e),

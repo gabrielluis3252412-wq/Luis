@@ -1,4 +1,4 @@
-// Previa: node pvt.js out.jpg t1 t2 ... (folha de contato) | node pvt.js --blocks out.jpg (um quadro por bloco)
+// Previa: node pvt.js out.jpg t1 t2 ... (folha de contato; 'n104.2' = tempo da narracao) | node pvt.js --blocks out.jpg (um quadro por bloco)
 const { chromium } = require('playwright'), fs = require('fs');
 (async () => {
   const a = process.argv.slice(2); let out = a[0], ts;
@@ -7,7 +7,7 @@ const { chromium } = require('playwright'), fs = require('fs');
   await pg.goto('file://' + __dirname + '/story.html'); await pg.waitForFunction(() => window.READY, null, { timeout: 120000 });
   if (out == '--blocks') { out = a[1]; const [i0, i1, fr] = [+(a[2] || 1), +(a[3] || 999), +(a[4] || .55)]; const B = await pg.evaluate(() => BLOCKS); ts = await pg.evaluate(([B, i0, i1, fr]) => B.map((x, i) => [i + 1, tinv(x[0] + (x[1] - x[0]) * fr)]).filter(x => x[0] >= i0 && x[0] <= i1), [B, i0, i1, fr]) }
   else if (out == '--gaps') { out = a[1]; const fr = (a[2] || '.2,.55,.9').split(',').map(Number); ts = await pg.evaluate(fr => GS.flatMap(g => fr.map(f => [g.id + ' ' + f, g.s + g.d * f])), fr) }
-  else ts = a.slice(1).map(t => [t, +t]);
+  else ts = await pg.evaluate(a => a.map(t => [t, t[0] == 'n' ? tinv(+t.slice(1)) : +t]), a.slice(1));   // 'n123.4' = instante da narracao
   const ims = [];
   for (const [lab, t] of ts) { const d = await pg.evaluate(t => { F(t); return CV.toDataURL('image/jpeg', .8) }, t); ims.push([lab, t, d]) }
   // folha de contato

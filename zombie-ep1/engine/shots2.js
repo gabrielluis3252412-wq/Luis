@@ -14,7 +14,7 @@ const LAMP = (T, k = 1) => { const q = proj('arl_wideb', .3, .7, .95) };
 S(BT(38), { p: 'arl_wide', cam: dolly([1300, 640, 1.15], [1250, 630, 1.3]),
   actors: (lt, T) => { const w = walkTo([-3.2, 3.8], [1.0, 3.8], T, 94.4, 96.4);
     return [behindGlass('arl_wide', WIN_A, 'zombie', w.p, pose(zwalk(w.ph)), T, { dir: 1, alpha: .75, blur: 2.5 }),
-      ...livingDuo(T, { aP: pose(POSE.idle(), { ex: T > 94.2 ? 'scared' : 'worried', turn: T > 94.2 ? .1 : -.4, look: [T > 94.2 ? -1 : 0, 0] }), eP: pose(T > 94.4 ? POSE.scared() : POSE.idle(), { ex: T > 94.2 ? 'scared' : 'worried', turn: T > 94.2 ? -.2 : .4 }) })] } });
+      ...livingDuo(T, { aP: pose(POSE.idle(), { ex: T > 94.2 ? 'scared' : 'worried', turn: sw(T, 94.2, -.4, .1), look: [sw(T, 94.2, 0, -1, .1), 0] }), eP: pose(T > 94.4 ? POSE.scared() : POSE.idle(), { ex: T > 94.2 ? 'scared' : 'worried', turn: sw(T, 94.2, .4, -.2) }) })] } });
 // 39a  a macaneta comeca a girar
 S(BT(39), { p: 'arl_door', cam: dolly([1200, 700, 1.3], [1260, 720, 1.7], eout), handheld: .3,
   over: (lt, T) => { const q = proj('arl_door', 3.42, .38, 1.0), r = pxm('arl_door', 3.42, .38) * .045; const a = T < 97.2 ? 0 : Math.sin((T - 97.2) * 5) * .7 * clamp((T - 97.2) * 2); knob(q[0], q[1], r, a, 1) },
@@ -87,8 +87,8 @@ S(BT(48), { p: 'arh_cu', cam: (lt, u) => lerp2(camOn('arh_cu', -.95, 1.2, .85, 1
 S(BT(49), { p: 'arh_cu', cam: (lt, u) => lerp2(camOn('arh_cu', -1.3, 1.0, .95, 1.56, 0), camOn('arh_cu', -1.3, 1.0, 1.0, 1.79, 0), eio(u)),
   actors: (lt, T) => [A('arthur', [-1.3, 1.0], pose(POSE.sitWall(), { ex: 'smile', turn: .3, tilt: -8, sweat: .6 }), { T, dir: 1, talk: [121.6, 123.7] })] });
 S(BT(50), { p: 'arh_wide', cam: dolly([1150, 690, 1.25], [1000, 690, 1.3]),
-  actors: (lt, T) => [A('arthur', ARH, pose(T > 126.2 ? POSE.point() : POSE.sitWall(), { ex: 'determined', turn: T > 126.2 ? .6 : .3, sit: 1, lb: [82, 6], lf: [72, 22] }), { T, dir: T > 126.2 ? -1 : 1, talk: [124.2, 125.5] }),
-    A('ethan', ETK, pose(POSE.kneel(), { ex: 'cry', tears: .6, turn: T > 126.4 ? .6 : -.4 }), { T, dir: T > 126.4 ? -1 : -1, raw: 1 })] });
+  actors: (lt, T) => [A('arthur', ARH, pose(T > 126.2 ? POSE.point() : POSE.sitWall(), { ex: 'determined', turn: sw(T, 126.2, .3, .6), sit: 1, lb: [82, 6], lf: [72, 22] }), { T, dir: T > 126.2 ? -1 : 1, talk: [124.2, 125.5] }),
+    A('ethan', ETK, pose(POSE.kneel(), { ex: 'cry', tears: .6, turn: sw(T, 126.4, -.4, .6) }), { T, dir: T > 126.4 ? -1 : -1, raw: 1 })] });
 S(BT(51), { p: 'arh_end', cam: dolly([1200, 680, 1.12], [1200, 670, 1.25]),
   actors: (lt, T) => [A('arthur', ARH, pose(POSE.sitWall(), { ex: 'worried', turn: -.3 }), { T, dir: 1, talk: [127.85, 129.3] }),
     A('ethan', ETK, pose(POSE.kneel(), { ex: 'worried', turn: -.6, look: [-1, 0] }), { T, dir: -1, raw: 1 })] });

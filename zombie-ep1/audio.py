@@ -296,11 +296,26 @@ def M(gid, lt, s, g=1.0): Ps(GS[gid][0] + lt, s, g)
 def Ag(gid, l0, l1, gen, v=1.0, f=.5): s0 = GS[gid][0]; Araw(s0 + l0, s0 + l1, gen, v, f)
 def pianoG(gid, lt, seq, dt=.9, g=.12): piano(GS[gid][0] + lt, seq, dt, g, raw=True)
 
-# abertura: rua parada, o infectado ao fundo, a cidade; sopro que leva ao gancho
-Ag('g_open', 0, 10, crows, 1.0); X('g_open', 1.2, far(growl(2.2, .7)), .25)
-X('g_open', 4.4, steps(2.8, 1.1, .7, True), .35); X('g_open', 5.1, growl(1.6, .8), .3)
-Ag('g_open', 7.0, 10, city, .9); X('g_open', 7.3, siren(4.0), .25); X('g_open', 8.6, far(boom(), 400), .35); X('g_open', 9.3, whoosh(.7), .5)
-M('g_open', .2, note(38, 9.6, 'cello'), .12); M('g_open', 4.2, note(45, 5.6, 'cello'), .1)
+# abertura (cold open): cada corte seco ganha um impacto; a horda, a corrida, a janela; silencio tenso no esconderijo;
+# Arthur se transformando; o aviso no celular sobe com um riser e cai no preto antes da narracao
+def riser(d):        # tensao subindo: serra que sobe + ruido que abre
+    n = int(d * SR); t = T(d); u = t / d
+    return norm((osc(90 * 2 ** (u * 2.2), d, 'saw') * .25 + filt(noise(n), lo=900, hi=7000) * u ** 2 * .7) * u ** 1.6, .9)
+def stab():          # impacto de corte (tambor grave + estalo)
+    n = int(1.4 * SR); return norm(reverb(pad(taiko(), n) + pad(hit(), n) * .6 + filt(noise(n), lo=2000, hi=8000) * dec(n, 35) * .35, 1.6, .35), 1)
+def drop():          # queda no preto
+    n = int(3.6 * SR); return norm(pad(boom(3.6), n) + pad(taiko(), n) * .7, 1)
+X('g_open', 0.0, stab(), .95); X('g_open', .0, steps(1.45, 3.4, 1.0, True), .75); X('g_open', .05, growl(1.6, .9), .75); X('g_open', .35, growl(1.8, 1.15), .55); X('g_open', .9, screech(), .4)
+X('g_open', 1.3, whoosh(.3), .5); X('g_open', 1.4, stab(), .6); X('g_open', 1.4, steps(1.15, 4.6, 1.0), .85); X('g_open', 1.6, gasp(), .45); X('g_open', 2.1, gasp(), .4); X('g_open', 1.5, far(growl(1.4, .9)), .4)
+X('g_open', 2.5, glass(), 1.2); X('g_open', 2.5, hit(), .8); X('g_open', 2.62, screech(), .6)
+X('g_open', 3.55, heart(1.5), 1.0); X('g_open', 3.6, steps(1.45, 1.0, 1.0, True), .8); X('g_open', 4.0, growl(1.4, .75), .45); X('g_open', 4.55, sniff(), .35)
+X('g_open', 5.05, stab(), .8); X('g_open', 5.1, growl(1.0, .6), .8); X('g_open', 5.6, screech(), .4)
+X('g_open', 6.08, gasp(), .6); X('g_open', 6.1, steps(.8, 3.0, .8), .5); X('g_open', 6.3, thump(), .6)
+X('g_open', 6.92, vibrate(1.0), .9); X('g_open', 7.25, ding(), .5); X('g_open', 6.9, riser(1.75), .8)
+X('g_open', 8.65, drop(), 1.0); X('g_open', 9.35, far(growl(1.2, .8)), .2)
+M('g_open', 0, note(38, 8.7, 'cello'), .14); M('g_open', 0, note(26, 8.7, 'bass'), .2); M('g_open', 6.9, note(62, 1.8, 'cello'), .08)
+# gemidos distantes de infectados nas cenas externas depois do ataque (baixos, sob a voz)
+for t, v in [(151.0, .14), (160.6, .12), (170.5, .1), (186.0, .2), (190.4, .16), (195.2, .18), (245.6, .1), (296.2, .12), (309.5, .1)]: add(fx, MP(t), far(growl(1.8, .8 + .3 * rng.random())), v)
 # titulo: brasas e uma nota que segura o nome do episodio
 X('g_title', .1, far(hit()), .25); M('g_title', .1, note(62, 3.0, 'cello'), .16); pianoG('g_title', .3, [74, 0, 69], .9, .14)
 # data na tela; a casa ao entardecer
@@ -403,6 +418,16 @@ def warp(va):
         if len(seg) > 2 * k: seg[:k] *= np.linspace(0, 1, k); seg[-k:] *= np.linspace(1, 0, k)
         out[i0 + off:ic + off] = seg; off += dn; i0 = ic
     return out
+def polish(v):
+    r0 = np.sqrt(np.mean(v ** 2)) + 1e-9
+    v = filt(v, lo=70) - .18 * filt(v, lo=220, hi=450) + .22 * filt(v, lo=2600, hi=6500)   # graves limpos, menos "embolado", mais presenca
+    k = int(.01 * SR); e = np.sqrt(np.convolve(v ** 2, np.ones(k) / k, mode='same')) + 1e-6   # compressor 3:1 de joelho suave
+    st = 64; env = np.zeros_like(e); a_, r_ = 1 - np.exp(-st / (.005 * SR)), 1 - np.exp(-st / (.15 * SR)); prev = 0
+    for i in range(0, len(e), st):
+        x = e[i]; prev += (x - prev) * (a_ if x > prev else r_); env[i:i + st] = prev
+    thr = np.percentile(env[env > 1e-3], 70); g = np.where(env > thr, (env / thr) ** (1 / 3 - 1), 1.0)
+    v = v * g; return v * r0 / (np.sqrt(np.mean(v ** 2)) + 1e-9)
+voice = polish(voice)
 voice = warp(voice)
 
 # ---------------- MIXAGEM ----------------
@@ -412,12 +437,16 @@ for i in range(0, N, st):
     prev = sm[i - 1] if i else 0; x = vl[i]; c = a_ if x > prev else r_; sm[i:i + st] = prev + (x - prev) * (1 - (1 - c) ** st)
 fxm = np.tanh(fx * .9); M = norm(mus, 1)
 # nas pausas sem narracao a trilha cresce (como num filme quando o dialogo para); 'prendem a respiracao' fica contida
-GB = {'g_quiet': (0, 2, 2), 'g_listen': (4, 3, 3), 'g_hide': (3, 2, 2), 'g_smoke': (3, 1, 1), 'g_city2': (3, 1, 1), 'g_window': (4, 2, 2), 'g_out': (4, 3, 2)}
+GB = {'g_open': (2, 0, 5), 'g_quiet': (0, 2, 2), 'g_listen': (4, 3, 3), 'g_hide': (3, 2, 2), 'g_smoke': (3, 1, 1), 'g_city2': (3, 1, 1), 'g_window': (4, 2, 2), 'g_out': (4, 3, 2)}
 em, ea, ef = np.ones(N), np.ones(N), np.ones(N)
 for a0, d0, gid in GAPS:
     s0 = GS[gid][0]; i0, i1 = int(s0 * SR), min(N, int((s0 + d0) * SR)); r = int(.6 * SR)
     sh = np.ones(i1 - i0); sh[:r] = np.linspace(0, 1, r); sh[-r:] = np.minimum(sh[-r:], np.linspace(1, 0, r))
     for e, db in zip((em, ea, ef), GB.get(gid, (7, 4, 4))): e[i0:i1] *= 1 + (10 ** (db / 20) - 1) * sh
+def dip(gid, l0, l1, g, envs, r=.08):    # mergulho de volume (silencio tenso) dentro de uma pausa
+    s0 = GS[gid][0]; i0, i1 = int((s0 + l0) * SR), int((s0 + l1) * SR); k = int(r * SR); sh = np.full(i1 - i0, float(g)); sh[:k] = np.linspace(1, g, k); sh[-k:] = np.linspace(g, 1, k)
+    for e in envs: e[i0:i1] *= sh
+dip('g_open', 3.5, 5.05, .3, (em, ea)); dip('g_open', 8.7, 10.0, .45, (em, ea))
 fxm *= ef; amb *= ea; M = M * em
 dm, da, df = 1 - .6 * sm, 1 - .45 * sm, 1 - .35 * sm
 mix = voice * 1.0 + fxm * .38 * df + amb * .5 * da + M * .24 * dm

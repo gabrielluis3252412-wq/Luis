@@ -16,13 +16,18 @@ X.imageSmoothingQuality = 'high';
 const OSZ = Math.ceil(1100 * RS);   // personagens rasterizados fora da tela na mesma densidade da saida
 const MSK = document.createElement('canvas'); MSK.width = MSK.height = OSZ; const MX = MSK.getContext('2d');
 const OFF = document.createElement('canvas'); OFF.width = OSZ; OFF.height = OSZ; const OX = OFF.getContext('2d');
+const LWC = document.createElement('canvas'); LWC.width = LWC.height = OSZ; const LX = LWC.getContext('2d');   // light wrap e reflexo no piso
+const SMC = document.createElement('canvas'); SMC.width = SMC.height = Math.ceil(OSZ / 3); const SX = SMC.getContext('2d');   // copia reduzida (desfoque barato)
 const PL = {};                 // cenarios carregados
 const IMG = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = s });
 async function loadPlates(names) {
   await Promise.all(names.map(async n => {
     const [A, B] = await Promise.all([IMG('plates/' + n + '_A.jpg'), IMG('plates/' + n + '_B.png')]);
     PL[n] = { A, B, cam: PLCAM[n] || PLCAM[n.startsWith('st_') ? 'st_wide' : Object.keys(PLCAM)[0]], name: n };
-    if (A) { const c = document.createElement('canvas'); c.width = 160; c.height = 90; const g = c.getContext('2d'); g.drawImage(A, 0, 0, 160, 90); PL[n].th = g.getImageData(0, 0, 160, 90).data }
+    if (A) { const th = im => { const c = document.createElement('canvas'); c.width = 160; c.height = 90; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 160, 90); return g.getImageData(0, 0, 160, 90).data };
+      const f = gradeOf(th(A)); PL[n].grade = f;   // grade de cor assada no cenario (A e B) e luz dos personagens lida do cenario ja graduado
+      if (f != 'none') { PL[n].A = await bake(A, f, 'image/jpeg'); if (B) PL[n].B = await bake(B, f, 'image/png') }
+      PL[n].th = th(PL[n].A); PL[n].win = brightRect(PL[n].th) }
   }));
 }
 // ------------- projecao do mundo 3D (Blender) para pixels do cenario -------------
@@ -73,6 +78,40 @@ function envLight(n, px, py, h) {
   const fl = box(px - w, py - h * .04, px + w, py + h * .14);
   return { col: all.c, lum: all.l, hi: all.hi, side: R.l > L.l ? 1 : -1, dl: Math.abs(R.l - L.l), floor: fl.c, flum: fl.l };
 }
+// pisos lisos (madeira encerada, ladrilho): forca do reflexo do personagem
+const REFL = n => /^etk|^mmk/.test(n) ? .13 : /^(arh|ete|mml|mmc)/.test(n) ? .08 : /^(etb|arl)/.test(n) ? .05 : 0;
+// ------------- grade de cor por cenario (acabamento de cinema) -------------
+// cenas internas muito escuras ganham exposicao; externas lavadas ganham contraste; nada de saturacao exagerada
+function gradeOf(d) {
+  let m = 0, st = 0; for (let i = 0; i < d.length; i += 4) { const R = d[i] / 255, G = d[i + 1] / 255, B = d[i + 2] / 255; m += .2126 * R + .7152 * G + .0722 * B; st += Math.max(R, G, B) - Math.min(R, G, B) } m /= d.length / 4; st /= d.length / 4;
+  const b = m < .32 ? lerp(1.4, 1.0, clamp((m - .08) / .24)) : 1 - .03 * clamp((m - .45) / .15), c = lerp(1.04, 1.14, clamp((m - .2) / .25)), sa = st < .05 ? 1.07 : 1.0;
+  return `brightness(${b.toFixed(3)}) contrast(${c.toFixed(3)}) saturate(${sa})`;
+}
+// maior regiao muito clara do cenario (janela) em pixels do cenario: [x0, y0, x1, y1]
+function brightRect(d) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, k = 0;
+  for (let y = 0; y < 90; y++) for (let x = 0; x < 160; x++) { const i = (y * 160 + x) * 4; if (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11 > 205) { k++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) } }
+  if (k < 20) return null; const fill = k / ((x1 - x0 + 1) * (y1 - y0 + 1)); if (fill < .35) return null;
+  return [x0 * 15, y0 * 15, (x1 + 1) * 15, (y1 + 1) * 15];
+}
+// feixe de luz entrando pela janela (luz volumetrica): poeira no ar dentro do feixe
+const BEAM = { arl_wide: ['255,214,170', .1], arl_two: ['255,214,170', .1], arl_win: ['255,214,170', .08], arl_wideb: ['255,214,170', .08], arb_wide: ['200,215,255', .08], etb_win: ['205,220,255', .1],
+  etb_wide: ['205,220,255', .08], mmc_win: ['200,215,255', .09], mmc_wide: ['200,215,255', .09], mml_wide: ['200,215,255', .08], etk_wide: ['230,235,245', .07], mmk: ['200,215,255', .08] };
+function windowBeam(n, T) {
+  const P = PL[n], B = BEAM[n]; if (!P || !P.win || !B) return; const [x0, y0, x1, y1] = P.win, w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const sx = Math.sign(1200 - cx) || 1, v = [sx * Math.max(w * .55, 160), Math.max(h * 1.5, 380)];
+  if (!P.beamC) {   // feixe suave (desfocado) desenhado uma vez em baixa resolucao e reaproveitado
+    const c = document.createElement('canvas'); c.width = 480; c.height = 270; const g = c.getContext('2d'); g.scale(.2, .2); g.filter = 'blur(7px)';
+    const pts = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], ext = pts.map(p => [cx + v[0] + (p[0] - cx) * 1.35, cy + v[1] + (p[1] - cy) * 1.35]), H2 = hull2(pts.concat(ext));
+    const gr = g.createLinearGradient(cx, cy, cx + v[0], cy + v[1]); gr.addColorStop(0, `rgba(${B[0]},${B[1]})`); gr.addColorStop(.55, `rgba(${B[0]},${B[1] * .4})`); gr.addColorStop(1, `rgba(${B[0]},0)`);
+    g.fillStyle = gr; g.beginPath(); H2.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); P.beamC = c; P.beamA = [Math.min(x0, cx + v[0] - w * .7), y0, Math.abs(v[0]) + w * 1.4, v[1] + h * .9];
+  }
+  X.save(); X.globalCompositeOperation = 'screen'; X.globalAlpha = .85 + .15 * noise1(T * .4, 7); X.drawImage(P.beamC, 0, 0, 2400, 1350);
+  X.globalCompositeOperation = 'source-over'; X.globalAlpha = 1; particles('dust', T, { n: 18, seed: 5, area: P.beamA, col: B[0], a: .6 }); X.restore();
+}
+// volta a ser <img> (o Chromium desenha imagens decodificadas bem mais rapido que canvas/bitmap reamostrados)
+async function bake(im, f, type) { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.filter = f; g.drawImage(im, 0, 0);
+  const bl = await new Promise(r => c.toBlob(r, type, .96)); return (await IMG(URL.createObjectURL(bl))) || im }
 const rgbs = (c, a = 1) => `rgba(${c.map(v => Math.round(Math.min(255, v))).join(',')},${a})`;
 
 // ------------- desenho de um ator -------------
@@ -127,8 +166,31 @@ function drawActor(n, a, T, lit) {
   if (a.glow) { OX.globalCompositeOperation = 'source-atop'; OX.globalAlpha = a.glow[1]; const g = OX.createRadialGradient(cx + a.glow[2] * r, cy - 220 * r, 0, cx + a.glow[2] * r, cy - 220 * r, 160 * r); g.addColorStop(0, a.glow[0]); g.addColorStop(1, 'rgba(0,0,0,0)'); OX.fillStyle = g; OX.fillRect(0, 0, sz, sz) }
   if (a.fog) { OX.globalCompositeOperation = 'source-atop'; OX.globalAlpha = a.fog[1]; OX.fillStyle = a.fog[0]; OX.fillRect(0, 0, sz, sz) }
   OX.globalCompositeOperation = 'source-over'; OX.globalAlpha = 1;
+  // caixa do personagem no offscreen (so trabalha nela)
+  const bx = Math.max(0, cx - 260 * r) | 0, by = Math.max(0, cy - 340 * r) | 0, bw = Math.min(sz - bx, 520 * r) | 0, bh = Math.min(sz - by, 380 * r) | 0;
+  if (E && a.wrap !== 0 && bw > 4 && bh > 4) {   // light wrap: a luz do cenario "abraca" as bordas (o contorno deixa de ser um adesivo preto)
+    const wc = E.col.map((v, i) => lerp(v, E.hi[i], .5)), wa = clamp(.1 + E.lum * .32 + E.dl * .4, .08, .32) * (a.wrap ?? 1) * eK;
+    const q = 4, sw = Math.ceil(bw / q), sh = Math.ceil(bh / q);
+    SX.setTransform(1, 0, 0, 1, 0, 0); SX.globalCompositeOperation = 'copy'; SX.globalAlpha = 1; SX.filter = `blur(${(5 * r / q).toFixed(2)}px)`; SX.drawImage(MSK, bx, by, bw, bh, 0, 0, sw, sh); SX.filter = 'none';
+    LX.setTransform(1, 0, 0, 1, 0, 0); LX.save(); LX.beginPath(); LX.rect(bx, by, bw, bh); LX.clip();   // operacoes so na caixa do personagem
+    LX.filter = 'none'; LX.globalAlpha = 1; LX.globalCompositeOperation = 'copy'; LX.fillStyle = rgbs(wc); LX.fillRect(bx, by, bw, bh);
+    LX.globalCompositeOperation = 'destination-out'; LX.drawImage(SMC, 0, 0, sw, sh, bx, by, bw, bh);
+    LX.globalCompositeOperation = 'destination-in'; LX.drawImage(MSK, bx, by, bw, bh, bx, by, bw, bh); LX.restore();
+    OX.globalCompositeOperation = 'screen'; OX.globalAlpha = wa; OX.drawImage(LWC, bx, by, bw, bh, bx, by, bw, bh);
+    OX.globalCompositeOperation = 'source-over'; OX.globalAlpha = 1;
+  }
   const sc = s / r;
   if (a.cast !== 0 && !a.sc) groundShadows(n, a, px, py, s, sc, side, E, cx, cy, sz);
+  const rk = (a.refl ?? REFL(n)) * (a.alpha ?? 1);
+  if (rk > 0 && !a.sc && !a.rot && !(a.pose.sit > .3) && Math.abs((a.z || 0) - (a.gz ?? (a.z || 0))) < .05 && bw > 4) {   // reflexo suave no piso liso
+    const rh = Math.min(sz - cy, 150 * r) | 0;
+    const q = 3, sw = Math.ceil(bw / q), sh = Math.ceil(rh / q);
+    if (rh > 4) { SX.globalCompositeOperation = 'copy'; SX.globalAlpha = 1; SX.filter = 'none';
+      SX.setTransform(1, 0, 0, -1, 0, sh); SX.drawImage(OFF, bx, cy - rh, bw, rh, 0, 0, sw, sh); SX.setTransform(1, 0, 0, 1, 0, 0);   // espelhado: pes no topo
+      const g = SX.createLinearGradient(0, 0, 0, sh); g.addColorStop(0, 'rgba(0,0,0,.9)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      SX.globalCompositeOperation = 'destination-in'; SX.fillStyle = g; SX.fillRect(0, 0, sw, sh);
+      X.save(); X.translate(px, py); X.globalAlpha = rk; X.drawImage(SMC, 0, 0, sw, sh, (bx - cx) * sc, 0, bw * sc, rh * sc); X.restore() }
+  }
   X.save(); X.translate(px, py);
   if (a.blur) X.filter = `blur(${a.blur}px)`;
   X.globalAlpha = a.alpha ?? 1;
@@ -216,7 +278,7 @@ function grain(T, a = .05) {
 }
 function vignette(a = .55, col = '0,0,0') { const g = X.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, H * 1.05); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},${a})`); X.fillStyle = g; X.fillRect(0, 0, W, H) }
 function fill(col, a) { if (a <= 0) return; X.save(); X.globalAlpha = clamp(a); X.fillStyle = col; X.fillRect(0, 0, W, H); X.restore() }
-function heartbeat(T, a = 1) { const b = T * 1.9 % 1, p = Math.max(Math.exp(-b * 14), .7 * Math.exp(-Math.abs(b - .22) * 16)); vignette(.25 + .45 * p * a, '120,0,10') }
+function heartbeat(T, a = 1) { const b = T * 1.9 % 1, p = Math.max(Math.exp(-b * 14), .7 * Math.exp(-Math.abs(b - .22) * 16)); vignette(.22 + .32 * p * a, '45,4,8') }
 
 function text(s, x, y, o = {}) {
   X.save(); X.font = `${o.w || 900} ${o.size || 64}px ${o.font || 'Montserrat'}`; X.textAlign = o.align || 'center'; X.textBaseline = 'middle';
