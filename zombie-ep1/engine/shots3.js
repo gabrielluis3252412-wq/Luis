@@ -129,7 +129,7 @@ S(BT(108), { p: 'mmc_wide', cam: dolly(() => camOn('mmc_wide', -.1, .75, 1.2, 1.
 // 109-110  olhou la fora: a coluna de fumaca
 S(BT(109), { p: 'mmc_win', cam: dolly([1200, 650, 1.04], [1200, 640, 1.1]),
   actors: (lt, T) => { const w = walkTo([.2, 1.4], [-.3, 2.35], lt, 0, 1.1); return [A('ethan', w.p, w.moving ? pose(walkPose(w.ph, w.k), { back: 1, turn: 0 }) : pose(POSE.idle(), { back: 1, turn: 0 }), { T })] } });
-S(BT(110), { p: 'sky_smoke', cam: dolly([1200, 700, 1.15], [1200, 620, 1.35]), handheld: .3,
+S(BT(110), { p: 'sky_wide', cam: dolly([1250, 600, 1.15], [1300, 540, 1.4]), handheld: .3,
   over: (lt, T) => { particles('smoke', T, { n: 14, area: [700, 0, 1000, 900], a: .25, size: 220, drift: 200 }); particles('embers', T, { n: 30, area: [800, 200, 800, 900] }) } });
 // 111-113  ultima mensagem: numero desconhecido
 S(BT(111), { p: 'mmc_win', pf: () => 'blur(8px) brightness(.55)', cam: [1200, 675, 1.06], handheld: .3,
@@ -145,7 +145,7 @@ S(BT(113), { p: 'mmc_win', pf: () => 'blur(10px) brightness(.45)', cam: [1200, 6
 S(BT(114), { p: 'mmc_wide', cam: dolly(() => camOn('mmc_wide', .2, .3, 1.2, 1.8), () => camOn('mmc_wide', .2, .3, 1.3, 2.2)),
   actors: (lt, T) => [A('ethan', [.2, .3], pose(POSE.phone(), { ex: 'shock', turn: .2, hold: 'phoneOn', look: [0, .6] }), { T, dir: 1, glow: ['rgba(140,180,255,.9)', .45, 25] })] });
 // 115  a familia esta no centro da cidade
-S(BT(115), { p: 'sky_center', cam: dolly([1200, 680, 1.1], [1200, 650, 1.3]), over: (lt, T) => particles('embers', T, { n: 30 }) });
+S(BT(115), { p: 'sky_wide', cam: dolly([1380, 520, 1.55], [1380, 480, 1.85]), over: (lt, T) => particles('embers', T, { n: 30 }) });
 // 116  dois avisos
 S(BT(116), { p: 'mmc_win', pf: () => 'blur(12px) brightness(.35)', cam: [1200, 675, 1.06], handheld: .2,
   screen: (lt, T) => { const a = clamp((T - 312.4) / .3), b = clamp((T - 312.7) / .3);
@@ -156,15 +156,15 @@ S(BT(116), { p: 'mmc_win', pf: () => 'blur(12px) brightness(.35)', cam: [1200, 6
 S(BT(117), { p: 'mmc_wide', cam: dolly(() => camOn('mmc_wide', .2, .3, 1.45, 2.6), () => camOn('mmc_wide', .2, .3, 1.5, 3.1)),
   actors: (lt, T) => [A('ethan', [.2, .3], pose(POSE.idle(), { ex: 'worried', turn: .1, hold: 'phoneOn', look: [Math.sin(T * 2.5), 0] }), { T, dir: 1, glow: ['rgba(140,180,255,.9)', .3, 25] })] });
 // 118  o que acontece dentro daquele lugar?
-S(BT(118), { p: 'sky_center', cam: dolly([1200, 640, 1.25], [1200, 600, 2.0], ein), handheld: .3,
-  over: (lt, T) => { const q = [1200, 420]; X.save(); X.globalCompositeOperation = 'lighter'; glowAt(q[0], q[1], 260, 'rgba(255,40,30,A)', .25 + .2 * Math.max(0, Math.sin(T * 4))); X.restore(); particles('embers', T, { n: 30 }) },
+S(BT(118), { p: 'sky_wide', cam: dolly([1350, 600, 1.3], [1380, 460, 2.6], ein), handheld: .3,
+  over: (lt, T) => { const q = [1380, 430]; X.save(); X.globalCompositeOperation = 'lighter'; glowAt(q[0], q[1], 260, 'rgba(255,40,30,A)', .25 + .2 * Math.max(0, Math.sin(T * 4))); X.restore(); particles('embers', T, { n: 30 }) },
   screen: (lt, T) => fill('#200000', .1) });
 // 119  achava que os zumbis eram a maior ameaca
 S(BT(119), { p: 'cty_hook', cam: dolly([1200, 650, 1.15], [1200, 640, 1.3]),
   actors: (lt, T) => ['zombie', 'zombie2', 'zombie3', 'zombie', 'zombie2'].map((c, i) => { const w = walkTo([20 - i * 2.3, -2.5 + i * 1.3], [22 - i * 2.3, -2.4 + i * 1.3], lt, 0, 2.4); return A(c, w.p, pose(zwalk(w.ph * 1.2 + i * .3)), { T, dir: -1, seed: i * 7, fog: ['#5a6378', .35] }) }),
   over: (lt, T) => particles('dust', T, { n: 50, col: '200,215,255' }) });
 // 120-121  alguem observa: o homem da mascara de gas
-const WAT = [-18.8, 8.6];
+const WAT = [-15.9, 10.4];
 S(BT(120), { p: 'st_mom', cam: dolly([1200, 650, 1.15], () => camOn('st_mom', ...WAT, 1.2, 1.9)),
   actors: (lt, T) => [A('watcher', WAT, pose(POSE.idle(), { turn: .6, glowE: .7 }), { T, dir: 1, fog: ['#141826', .35] })] });
 S(BT(121), { p: 'st_mom', cam: dolly(() => camOn('st_mom', ...WAT, 1.5, 3.2), () => camOn('st_mom', ...WAT, 1.55, 4.0)), handheld: .25,
