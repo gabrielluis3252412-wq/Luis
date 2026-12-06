@@ -1,7 +1,9 @@
 # What If You Woke Up and the World Was Infected by Zombies? — Episódio 1: "The Day the World Ended"
 
 Animação 16:9 (1920x1080, 60 fps) com bonecos palito sobre cenários 3D cinematográficos renderizados no Blender (Cycles).
-A narração (ElevenLabs, 5:28) é a referência de tempo: cada bloco tem no máximo 4 s e acompanha a voz palavra por palavra.
+Episódio completo de **8:00**. A narração (ElevenLabs, 5:28) é a referência de tempo: cada bloco tem no máximo 4 s e acompanha a voz palavra por palavra.
+Entre os blocos há **30 pausas sem narração (2:32 no total)**: planos mais longos, levados só por música e efeitos, para as cenas
+de suspense e emoção respirarem. A voz não foi alterada; ela é cortada em silêncios naturais e retomada depois de cada pausa.
 
 ## Arquivos
 
@@ -13,6 +15,8 @@ A narração (ElevenLabs, 5:28) é a referência de tempo: cada bloco tem no má
   Cada câmera gera `plates/NOME_A.jpg` (+ `_B.png` de primeiro plano) e `plates/NOME.json` (matriz da câmera para posicionar os bonecos no mundo 3D).
 - `engine/`: motor de animação em canvas. `rig.js` (boneco, poses, expressões, IK), `core.js` (projeção 3D→2D, luz por cena, partículas, legendas),
   `ui.js` (celular, bilhete, mapa, títulos), `shots1-3.js` (os planos de cada bloco), `main.js` (montagem do quadro).
+- `gaps.json`: as pausas sem narração (id, instante na narração, duração, descrição). `prep.py` encaixa cada pausa no silêncio
+  mais próximo da voz e grava `audio/gaps_adj.json`; `engine/gaps.js` tem os planos de cada pausa.
 - `audio.py`: efeitos sintetizados, ambiências, trilha original e mixagem sob a voz (falas do Arthur mais graves e bilhete da Emily mais agudo).
 
 ## Como gerar
@@ -21,12 +25,52 @@ A narração (ElevenLabs, 5:28) é a referência de tempo: cada bloco tem no má
 python3 prep.py                      # dados de tempo + câmeras -> engine/data.js
 node build.js                        # story.html
 node pvt.js --blocks previa.jpg 1 24 # folha de contato (um quadro por bloco)
+node pvt.js --gaps pausas.jpg        # folha de contato das pausas sem narração
 /opt/zv/bin/python audio.py          # audio/mix_final.wav
 node render.js 3 60                  # quadros em frames/
-ffmpeg -framerate 60 -i frames/%05d.jpg -i audio/mix_final.wav -af loudnorm=I=-14:TP=-1.5 -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest out/zombie-ep1.mp4
+ffmpeg -framerate 60 -i frames/%05d.jpg -i audio/mix_final.wav -af loudnorm=I=-14:TP=-1.5 -ar 48000 -c:v libx264 -preset medium -crf 23 -maxrate 9M -bufsize 18M -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart out/zombie-ep1_youtube.mp4
 ```
 
-## Blocos (máx. 4 s cada)
+## Pausas sem narração
+
+O episódio tem dois relógios: o tempo da narração (`T`, usado nos blocos abaixo) e o tempo do episódio (`τ`). Dentro de uma pausa,
+`T` fica parado (o estado da história, como máscara e mochila, não muda) e o relógio contínuo mantém respiração, piscadas, câmera na mão
+e partículas vivos. `tinv(T)` converte um instante da narração para o tempo do episódio.
+
+| Pausa | Início no episódio | Duração | Na narração (s) | O que acontece |
+|---|---|---|---|---|
+| `g_open` | 0:00.00 | 10 s | 0.00 | abertura: suburbio e cidade vazios, zumbis ao longe |
+| `g_title` | 0:17.25 | 3 s | 7.25 | titulo respira |
+| `g_dusk` | 0:33.98 | 5 s | 20.98 | data na tela; casa do Ethan ao entardecer |
+| `g_wake` | 0:46.52 | 5 s | 28.52 | sentado na cama escuta o silencio; vai ate a janela |
+| `g_silent` | 0:58.38 | 5 s | 35.38 | rua parada, vento e folhas |
+| `g_power` | 1:08.15 | 3 s | 40.15 | casa escura, ele desiste do interruptor |
+| `g_walk` | 1:16.88 | 6 s | 45.88 | atravessa ate a casa do Arthur, hesita na varanda |
+| `g_door` | 1:26.05 | 3 s | 49.05 | a porta entreaberta: Arthur espiando |
+| `g_inside` | 1:39.05 | 5 s | 59.05 | Arthur tranca a porta; os dois vao ate a sala |
+| `g_call` | 2:15.45 | 5 s | 90.45 | tenta ligar para a Emily: sem sinal |
+| `g_listen` | 2:26.45 | 6 s | 96.45 | silencio; sombra na janela; a porta |
+| `g_quiet` | 2:38.72 | 4 s | 102.72 | prendem a respiracao |
+| `g_hall` | 2:55.42 | 4 s | 115.42 | Arthur desliza ate o chao no corredor |
+| `g_tears` | 3:08.02 | 4 s | 124.02 | Ethan enxuga as lagrimas |
+| `g_search` | 3:23.98 | 5 s | 135.98 | olha a mascara, sai do quarto |
+| `g_out` | 3:40.38 | 6 s | 147.38 | sai correndo da casa do Arthur |
+| `g_photo` | 4:11.55 | 4 s | 172.55 | a foto da familia |
+| `g_road` | 4:27.85 | 9 s | 184.85 | a caminhada ate a cidade |
+| `g_city` | 4:43.62 | 6 s | 191.62 | a cidade vazia; o predio |
+| `g_hide` | 5:05.28 | 6 s | 207.28 | segura a respiracao; o infectado fareja |
+| `g_creep` | 5:18.05 | 4 s | 214.05 | remexe a mochila; luz de tela |
+| `g_rest` | 5:50.35 | 5 s | 242.35 | ofegante, olha para tras |
+| `g_night` | 6:02.92 | 6 s | 249.92 | noite: a caminho da casa da mae |
+| `g_gone` | 6:21.45 | 6 s | 262.45 | desaba; a mesa com o bilhete |
+| `g_love` | 6:43.25 | 5 s | 278.25 | abraca o bilhete |
+| `g_window` | 7:03.52 | 3 s | 293.52 | estrondo distante; vira para a janela |
+| `g_smoke` | 7:10.78 | 5 s | 297.78 | silhueta na janela; explosoes ao longe |
+| `g_city2` | 7:37.28 | 5 s | 319.28 | holofotes sobre a cidade |
+| `g_watch` | 7:48.95 | 5 s | 325.95 | o observador se afasta na escuridao |
+| `g_end` | 7:56.30 | 4 s | 328.30 | continua... |
+
+## Blocos (máx. 4 s cada; tempos da narração)
 
 | # | Tempo (s) | Narração | Plano(s) |
 |---|---|---|---|

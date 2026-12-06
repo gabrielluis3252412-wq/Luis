@@ -370,6 +370,12 @@ Ag('g_smoke', 0, 5, wind, .8); X('g_smoke', 3.0, explosion(), .7); X('g_smoke', 
 X('g_city2', 0, heli(5.0), .45); X('g_city2', .8, siren(4.0), .2); X('g_city2', 2.6, far(boom(), 500), .3)
 # o observador se afasta
 X('g_watch', 1.6, steps(2.8, 1.6, .5, True), .3); X('g_watch', .4, far(growl(2.6, .6), 400), .2)
+# mais trilha nas pausas mais vazias
+M('g_wake', .1, note(50, 5.0, 'cello'), .1); pianoG('g_wake', .3, [62, 0, 65, 0, 64], .9, .1)
+M('g_power', 0, note(45, 3.2, 'cello'), .15)
+for k in range(6): X('g_power', .1 + k * .5, tick(), .45)
+M('g_search', 0, note(57, 5.2, 'cello'), .14); pianoG('g_search', .3, [69, 0, 67, 0, 65, 0, 64], .7, .1)
+M('g_hall', 0, note(50, 4.2, 'cello'), .13); M('g_gone', 0, note(50, 6.2, 'cello'), .14); M('g_tears', 0, note(55, 4.2, 'cello'), .1)
 # continua...
 M('g_end', .1, note(38, 3.9, 'cello'), .16); M('g_end', .1, note(45, 3.9, 'cello'), .12); pianoG('g_end', .4, [62, 0, 57], .9, .12)
 mus = reverb(mus, 2.2, .3)[:N]
@@ -404,6 +410,14 @@ sm = np.zeros(N); a_, r_ = 1 - np.exp(-1 / (.02 * SR)), 1 - np.exp(-1 / (.2 * SR
 for i in range(0, N, st):
     prev = sm[i - 1] if i else 0; x = vl[i]; c = a_ if x > prev else r_; sm[i:i + st] = prev + (x - prev) * (1 - (1 - c) ** st)
 fxm = np.tanh(fx * .9); M = norm(mus, 1)
+# nas pausas sem narracao a trilha cresce (como num filme quando o dialogo para); 'prendem a respiracao' fica contida
+GB = {'g_quiet': (0, 2, 2), 'g_listen': (4, 3, 3), 'g_hide': (3, 2, 2), 'g_smoke': (3, 1, 1), 'g_city2': (3, 1, 1), 'g_window': (4, 2, 2), 'g_out': (4, 3, 2)}
+em, ea, ef = np.ones(N), np.ones(N), np.ones(N)
+for a0, d0, gid in GAPS:
+    s0 = GS[gid][0]; i0, i1 = int(s0 * SR), min(N, int((s0 + d0) * SR)); r = int(.6 * SR)
+    sh = np.ones(i1 - i0); sh[:r] = np.linspace(0, 1, r); sh[-r:] = np.minimum(sh[-r:], np.linspace(1, 0, r))
+    for e, db in zip((em, ea, ef), GB.get(gid, (7, 4, 4))): e[i0:i1] *= 1 + (10 ** (db / 20) - 1) * sh
+fxm *= ef; amb *= ea; M = M * em
 dm, da, df = 1 - .6 * sm, 1 - .45 * sm, 1 - .35 * sm
 mix = voice * 1.0 + fxm * .38 * df + amb * .5 * da + M * .24 * dm
 d = int(.012 * SR); SB = fxm * .38 * df + M * .24 * dm + amb * .3; side = np.concatenate([np.zeros(d), SB[:-d]]) - SB
