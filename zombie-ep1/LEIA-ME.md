@@ -32,6 +32,7 @@ node pvt.js previa.jpg n104.2 12.5   # quadros soltos: 'n' + tempo da narração
 /opt/zv/bin/python audio.py          # audio/mix_final.wav
 rm -rf frames; node render.js 4 60 1440  # quadros em frames/ (4 processos, 60 fps, 1440p; use 1080 para Full HD); quadros existentes são pulados
 ffmpeg -framerate 60 -i frames/%05d.jpg -i audio/mix_final.wav -af loudnorm=I=-14:TP=-1.5 -ar 48000 -c:v libx264 -preset medium -crf 23 -maxrate 14M -bufsize 28M -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart out/zombie-ep1_youtube.mp4
+python3 tools/srt.py                 # out/zombie-ep1_en.srt: legenda em inglês no tempo do episódio, para enviar ao YouTube
 ```
 
 ## Colisões: personagens não atravessam objetos
