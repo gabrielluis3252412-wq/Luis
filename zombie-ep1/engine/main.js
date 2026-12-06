@@ -1,5 +1,10 @@
 // ===================== COLA: plano atual, camera, atores, oclusao, transicoes =====================
 let CUR = null;   // plano em desenho
+// ---- linha do tempo da historia: a narracao (tempo T do audio) + pausas sem fala (GAPS) ----
+let CLK = 0, INGAP = null;   // CLK: relogio continuo do episodio (respiracao, piscadas, camera na mao)
+const GS = (() => { let off = 0; return GAPS.map(([at, d, id]) => { const g = { at, d, id, s: at + off }; off += d; return g }) })();
+function tmap(tau) { for (const g of GS) { if (tau < g.s) return { T: tau - (g.s - g.at) }; if (tau < g.s + g.d) return { T: g.at, g, lt: tau - g.s } } const L = GS[GS.length - 1]; return { T: tau - (L.s + L.d - L.at) } }
+function tinv(T) { let off = 0; for (const g of GS) if (g.at <= T) off += g.d; return T + off }
 function wt(word, near) {   // tempo da palavra falada mais proxima de 'near'
   let best = null; const w = word.toLowerCase();
   for (const x of WORDS) if (x[0].toLowerCase().replace(/[^a-z0-9']/g, '') == w && (!best || Math.abs(x[1] - near) < Math.abs(best[1] - near))) best = x;
@@ -10,11 +15,11 @@ const pose = (...o) => Object.assign(P0(), ...o);
 function A(ch, at, p, o = {}) {
   const T = o.T, sd = o.seed ?? ch.length * 7;
   const q = { ...p, _ch: ch };
-  if (o.talk && T >= o.talk[0] && T <= o.talk[1]) q.mouth = Math.max(q.mouth || 0, lip(T, o.lipk || 1));
+  if (o.talk && !INGAP && T >= o.talk[0] && T <= o.talk[1]) q.mouth = Math.max(q.mouth || 0, lip(T, o.lipk || 1));
   if (ch == 'ethan' && !o.raw) { if (T >= MASK_T) q.mask = Math.max(q.mask || 0, 1); if (T >= PACK_T) q.pack = Math.max(q.pack || 0, 1) }
-  if (!o.noBlink && !CHARS[ch].zombie) q.blink = Math.max(q.blink || 0, blinkAt(T, sd));
-  q.bob = (q.bob || 0) + Math.sin(T * (o.br || 1.6) * 2) * 1.6;
-  life(q, T, sd, o);
+  if (!o.noBlink && !CHARS[ch].zombie) q.blink = Math.max(q.blink || 0, blinkAt(CLK, sd));
+  q.bob = (q.bob || 0) + Math.sin(CLK * (o.br || 1.6) * 2) * 1.6;
+  life(q, CLK, sd, o);
   return { ch, at, pose: q, front: o.front, lit: o.lit ? LIT[o.lit] : undefined, dir: o.dir ?? 1, k: o.k, z: o.z, seed: sd, blur: o.blur, alpha: o.alpha, glow: o.glow, fog: o.fog, sc: o.sc, s: o.s, cast: o.cast, rimK: o.rimK, rot: o.rot, rotY: o.rotY, clip: o.clip };
 }
 // ---- vida automatica: respiracao, peso, cabeca, olhar, gestos de fala, nervosismo ----
@@ -78,15 +83,21 @@ function doorSwing(n, q, ang, inside = '#0b0a0c', hingeRight = false) {
 // ---------------- quadro ----------------
 let SHOTS = [];
 function shotAt(T) { for (const s of SHOTS) if (T >= s.t0 && T < s.t1) return s; return SHOTS[SHOTS.length - 1] }
-function F(T) {
-  const S = shotAt(T), lt = T - S.t0, d = S.t1 - S.t0, u = lt / d; CUR = S.p;
+function F(tau) {
+  CLK = tau; const m = tmap(tau);
+  if (m.g) { INGAP = m.g; const L = GSH[m.g.id] || [[0, { p: null, nocap: 1 }]]; let i = 0; while (i < L.length - 1 && m.lt >= L[i + 1][0]) i++;
+    const t1 = i < L.length - 1 ? L[i + 1][0] : m.g.d, S = { ...L[i][1], nocap: 1 }; return drawShot(S, m.lt - L[i][0], m.g.at, t1 - L[i][0]) }
+  INGAP = null; const S = shotAt(m.T); return drawShot(S, m.T - S.t0, m.T, S.t1 - S.t0);
+}
+function drawShot(S, lt, T, d) {
+  const u = lt / d; CUR = S.p;
   X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.filter = 'none'; X.fillStyle = '#000'; X.fillRect(0, 0, W, H);
   if (S.p) {
     let cam = typeof S.cam == 'function' ? S.cam(lt, u) : S.cam ? (Array.isArray(S.cam[0]) ? key(lt, S.cam) : S.cam) : [1200, 675, 1];
     cam = { x: cam[0], y: cam[1], z: Math.max(1.04, cam[2]), r: cam[3] || 0 };
     const hw = 1200 / cam.z, hh = 675 / cam.z; cam.x = clamp(cam.x, hw + 12, 2400 - hw - 12); cam.y = clamp(cam.y, hh + 8, 1350 - hh - 8);
     const amp = S.shake ? S.shake(lt, T) : 0, hand = S.handheld ?? .6;
-    const sh = [noise1(T * 1.7, 3) * 7 * hand + noise1(T * 25, 5) * amp * 18, noise1(T * 1.3, 4) * 5 * hand + noise1(T * 25, 6) * amp * 14];
+    const sh = [noise1(CLK * 1.7, 3) * 7 * hand + noise1(CLK * 25, 5) * amp * 18, noise1(CLK * 1.3, 4) * 5 * hand + noise1(CLK * 25, 6) * amp * 14];
     setCam(cam, sh);
     plateImg(S.p, 'A', 1, S.pf ? S.pf(lt) : undefined);
     if (S.under) S.under(lt, T, u);
@@ -94,7 +105,7 @@ function F(T) {
     const acts = S.actors ? S.actors(lt, T, u).filter(Boolean) : [];
     acts.forEach(a => { a._w = a.sc ? (a.sc[1] - 5000) * -1 : proj(S.p, a.at[0], a.at[1])[2] }); acts.sort((a, b) => b._w - a._w);
     const drawA = a => { if (a.clip) { X.save(); X.beginPath(); a.clip(); X.clip() } drawA0(a); if (a.clip) X.restore() };
-    const drawA0 = a => { if (a.draw) { a.draw(); return } if (a.rot) { const p = a.sc || proj(S.p, a.at[0], a.at[1], a.z || 0); X.save(); X.translate(p[0], p[1] - (a.rotY || 0)); X.rotate(a.rot * D2R); X.translate(-p[0], -p[1] + (a.rotY || 0)); drawActor(S.p, a, T, a.lit || L); X.restore() } else drawActor(S.p, a, T, a.lit || L) };
+    const drawA0 = a => { if (a.draw) { a.draw(); return } if (a.rot) { const p = a.sc || proj(S.p, a.at[0], a.at[1], a.z || 0); X.save(); X.translate(p[0], p[1] - (a.rotY || 0)); X.rotate(a.rot * D2R); X.translate(-p[0], -p[1] + (a.rotY || 0)); drawActor(S.p, a, CLK, a.lit || L); X.restore() } else drawActor(S.p, a, CLK, a.lit || L) };
     for (const a of acts) if (!a.front) drawA(a);
     if (S.occ) S.occ(lt, T, u);
     if (PL[S.p].B) plateImg(S.p, 'B');
@@ -109,13 +120,14 @@ function F(T) {
   if (S.fin) fill('#000', 1 - clamp(lt / S.fin));
   if (S.fout) fill('#000', clamp((lt - (d - S.fout)) / S.fout));
   if (S.flash) fill('#fff', 1 - clamp(lt / S.flash));
-  grain(T, .045);
+  grain(CLK, .045);
   if (!S.nocap) captions(T);
 }
 let TOTAL = 0;
 async function init() {
   SHOTS = buildShots(); TOTAL = DUR;
-  const need = [...new Set(SHOTS.map(s => s.p).concat(SHOTS.flatMap(s => s.extra || [])).filter(Boolean))];
+  const ex = Object.values(GSH).flatMap(L => L.map(x => x[1].p)).filter(Boolean);
+  const need = [...new Set(SHOTS.map(s => s.p).concat(SHOTS.flatMap(s => s.extra || []), ex).filter(Boolean))];
   await loadPlates(need); await document.fonts.ready;
   for (const f of ['900 40px Montserrat', '400 40px Anton', '600 40px Caveat', '700 40px Inter']) await document.fonts.load(f);
   window.READY = true;

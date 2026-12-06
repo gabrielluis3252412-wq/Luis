@@ -5,7 +5,8 @@ const { chromium } = require('playwright'), fs = require('fs');
   const b = await chromium.launch({ args: ['--allow-file-access-from-files', '--disable-web-security'] }); const pg = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   pg.on('pageerror', e => console.log('ERR', e.message, e.stack.split('\n').slice(1,4).join(' | '))); pg.on('console', m => { if (m.type() == 'error' && !/FILE_NOT_FOUND/.test(m.text())) console.log('CONSOLE', m.text()) });
   await pg.goto('file://' + __dirname + '/story.html'); await pg.waitForFunction(() => window.READY, null, { timeout: 120000 });
-  if (out == '--blocks') { out = a[1]; const [i0, i1, fr] = [+(a[2] || 1), +(a[3] || 999), +(a[4] || .55)]; const B = await pg.evaluate(() => BLOCKS); ts = B.map((x, i) => [i + 1, x[0] + (x[1] - x[0]) * fr]).filter(x => x[0] >= i0 && x[0] <= i1) }
+  if (out == '--blocks') { out = a[1]; const [i0, i1, fr] = [+(a[2] || 1), +(a[3] || 999), +(a[4] || .55)]; const B = await pg.evaluate(() => BLOCKS); ts = await pg.evaluate(([B, i0, i1, fr]) => B.map((x, i) => [i + 1, tinv(x[0] + (x[1] - x[0]) * fr)]).filter(x => x[0] >= i0 && x[0] <= i1), [B, i0, i1, fr]) }
+  else if (out == '--gaps') { out = a[1]; const fr = (a[2] || '.2,.55,.9').split(',').map(Number); ts = await pg.evaluate(fr => GS.flatMap(g => fr.map(f => [g.id + ' ' + f, g.s + g.d * f])), fr) }
   else ts = a.slice(1).map(t => [t, +t]);
   const ims = [];
   for (const [lab, t] of ts) { const d = await pg.evaluate(t => { F(t); return CV.toDataURL('image/jpeg', .8) }, t); ims.push([lab, t, d]) }

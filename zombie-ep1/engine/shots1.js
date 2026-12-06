@@ -7,7 +7,7 @@ function wtt(word, near) { let best = null; const w = word.toLowerCase(); for (c
 function S(t0, o) { o.t0 = t0; SH.push(o); return o }
 function buildShots() {
   SH.sort((a, b) => a.t0 - b.t0);
-  for (let i = 0; i < SH.length; i++) SH[i].t1 = i < SH.length - 1 ? SH[i + 1].t0 : DUR + 1;
+  for (let i = 0; i < SH.length; i++) SH[i].t1 = i < SH.length - 1 ? SH[i + 1].t0 : DURA + 1;
   return SH;
 }
 function litFor(n) {
@@ -96,7 +96,7 @@ S(BT(10), { p: 'etb_wide', cam: dolly([1150, 720, 1.1], [1150, 700, 1.2]),
 S(BT(11), { p: 'etb_bed', cam: dolly([1200, 640, 1.05], [1200, 610, 1.14]),
   actors: (lt, T) => { const up = eio(clamp((T - 26.0) / .9)), hip = [-.6, 1.62, .5];
     const ex = T < 27.0 ? 'sleepy' : 'worried';
-    const p = pose(POSE.idle(), { ex, blink: T < 26.0 ? 1 : 0, turn: .25, lb: [80, 0], lf: [80, 0], b: [-20, -10], f: [20, 10], look: [Math.sin(T * 2.2) * (T > 27.4 ? 1 : 0), 0] });
+    const p = pose(POSE.idle(), { ex, blink: T < 26.0 ? 1 : 0, turn: .25, lb: [3, 0], lf: [-3, 0], b: [-20, -10], f: [20, 10], look: [Math.sin(T * 2.2) * (T > 27.4 ? 1 : 0), 0] });
     if (T > 26.6 && T < 27.5) Object.assign(p, POSE.rub(T * 3));
     return [pivotA('etb_bed', 'ethan', hip, p, T, lerp(-82, 0, up), 120, { noBlink: T < 26, raw: 1 })] },
   occ: () => occlude('etb_bed', [[-1.46, .12, .62], [.26, .12, .62], [.26, 1.5, .62], [-1.46, 1.5, .62]]) });

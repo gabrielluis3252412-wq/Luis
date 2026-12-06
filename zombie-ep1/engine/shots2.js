@@ -127,7 +127,12 @@ S(145.3, { p: 'arl_hdoor', cam: dolly([900, 660, 1.4], [1100, 660, 1.2]), shake:
 
 // ------------------------------------------------------------ 58-64  na rua: duvidas, mascara
 const EM = [-7.4, 1.6];
-S(BT(58), { p: 'st_mid', cam: dolly(() => camOn('st_mid', ...EM, 1.0, 1.3), () => camOn('st_mid', ...EM, 1.1, 1.5)),
+function groundBag(n, w) {   // mochila largada no chao (mesma escala do personagem)
+  const q = proj(n, w[0], w[1], 0), s = pxm(n, w[0], w[1]) * 1.75 / 285;
+  X.save(); X.fillStyle = 'rgba(0,0,0,.35)'; X.filter = 'blur(4px)'; X.beginPath(); X.ellipse(q[0], q[1], 34 * s, 9 * s, 0, 0, 7); X.fill(); X.filter = 'brightness(.8)';
+  X.translate(q[0], q[1] - 24 * s); X.scale(s, s); drawProp(X, 'bag', 0, 1); X.restore() }
+const EMB = [-7.4 + .45, 1.6 + .15];
+S(BT(58), { p: 'st_mid', cam: dolly(() => camOn('st_mid', ...EM, 1.0, 1.3), () => camOn('st_mid', ...EM, 1.1, 1.5)), under: () => groundBag('st_mid', EMB),
   actors: (lt, T) => [A('ethan', EM, pose(POSE.handsHead(), { ex: 'shock', shake: .4, holdB: null }), { T, raw: 1, br: 3.5 })],
   over: (lt, T) => particles('leaves', T, { n: 10 }) });
 S(BT(59), { p: 'st_mid', cam: dolly(() => camOn('st_mid', ...EM, 1.3, 1.8), () => camOn('st_mid', ...EM, 1.35, 2.0)),
@@ -186,4 +191,4 @@ S(BT(70), { p: 'etk_wideo', cam: dolly([1150, 680, 1.15], [1150, 670, 1.3]),
     X.save(); X.translate(q[0] + 160 * (1 - ph), q[1] - 160 * Math.sin(ph * Math.PI)); X.rotate(ph * 6); X.fillStyle = ['#d33', '#3a8', '#46c', '#eb3', '#ddd'][i]; X.strokeStyle = INK; X.lineWidth = 3; X.fillRect(-12, -18, 24, 36); X.strokeRect(-12, -18, 24, 36); X.restore() } } });
 S(BT(71), { p: 'st_leave', cam: dolly([1200, 690, 1.25], [1200, 680, 1.35]),
   actors: (lt, T) => { const w = walkTo([9, -2.4], [6.2, -2.0], lt, 0, 2.3); return [A('ethan', w.p, pose(walkPose(w.ph, 1), { back: 1, turn: 0 }), { T })] },
-  over: (lt, T) => particles('leaves', T, { n: 16 }), fout: .2 });
+  over: (lt, T) => particles('leaves', T, { n: 16 }) });

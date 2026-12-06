@@ -29,11 +29,11 @@ S(203.0, { p: 'apt_car', cam: dolly(() => camOn('apt_car', -.6, -4.7, 1.1, 1.2),
   actors: (lt, T) => [behindCar(T, pose(POSE.idle(), { ex: 'scared', turn: .3, sweat: 1, lean: 18, b: { to: [-30, -40] }, f: { to: [40, -40] } }))] });
 S(BT(79), { p: 'apt_car', cam: dolly(() => camOn('apt_car', -.6, -4.7, 1.25, 1.6), () => camOn('apt_car', -.6, -4.7, 1.3, 1.85)),
   actors: (lt, T) => [behindCar(T, pose(POSE.idle(), { ex: 'whisper', turn: .3, sweat: 1, lean: 18 }), { talk: [204.8, 206.3], lipk: .5 }),
-    A('zombie', [-6.5, -1.0], pose(zwalk(T * .5)), { T, dir: 1, fog: ['#7d879e', .3] })] });
+    A('zombie', [-4.6, -2.4], pose(POSE.zombie(CLK * .8)), { T, dir: -1, front: 1, blur: 1 })] });
 S(BT(80), { p: 'apt_car', cam: dolly([1200, 700, 1.25], [1250, 700, 1.3]),
-  actors: (lt, T) => { const w = walkTo([3.2, -1.9], [-2.4, -1.4], lt, 0, 2.81);
+  actors: (lt, T) => { const w = walkTo([-2.6, -1.8], [2.5, -2.0], lt, 0, 2.81);   // continua de onde parou na pausa (farejando) e passa pelo carro
     return [behindCar(T, pose(POSE.idle(), { ex: 'scared', turn: .3, sweat: 1, lean: 22, over: 'f', f: { to: [8, -106] } })),
-      A('zombie', w.p, pose(zwalk(w.ph * .8)), { T, dir: 1, front: 1, blur: 1.5 })] } });
+      A('zombie', w.p, pose(zwalk(w.ph * .8)), { T, dir: sdir('apt_car', [-2.6, -1.8], [2.5, -2.0]), front: 1, blur: 1.5 })] } });
 S(BT(81), { p: 'apt_wide', cam: dolly([1100, 680, 1.25], [1150, 700, 1.3]),
   actors: (lt, T) => { const zw = walkTo([4, .5], [7.5, 1.0], lt, 0, 1.8), ew = walkTo([-.6, -4.7], [3.0, -6.0], T, 211.3, 213.4);
     const out = [A('ethan', ew.p, ew.moving ? pose(walkPose(ew.ph, ew.k), { ex: 'worried' }) : pose(T > 213.4 ? POSE.crouch() : POSE.crouch(), { ex: 'worried', turn: .5 }), { T, dir: ew.moving ? 1 : 1 })];
@@ -79,7 +79,7 @@ S(BT(91), { p: 'st_quiet', cam: dolly(() => camOn('st_quiet', ...EQ, .9, 1.6), (
 S(BT(92), { p: 'st_quiet', cam: dolly(() => camOn('st_quiet', ...EQ, 1.0, 1.7), () => camOn('st_quiet', ...EQ, 1.1, 1.9)),
   actors: (lt, T) => [A('ethan', EQ, pose(POSE.idle(), { ex: 'worried', turn: -.6, look: [-1, 0] }), { T, dir: 1 })], over: (lt, T) => particles('embers', T, { n: 20 }) });
 S(BT(93), { p: 'st_quiet', cam: dolly(() => camOn('st_quiet', ...EQ, 1.2, 2.0), () => camOn('st_quiet', ...EQ, 1.0, 1.5)),
-  actors: (lt, T) => { const w = walkTo(EQ, [11, -1.2], T, 248.3, 249.9); return [A('ethan', w.p, w.moving ? pose(walkPose(w.ph, w.k), { ex: 'determined' }) : pose(T > 247.1 ? POSE.fist() : POSE.idle(), { ex: 'determined', turn: .3 }), { T, dir: w.moving ? -1 : 1 })] } });
+  actors: (lt, T) => { const w = walkTo(EQ, [11, -1.2], T, 248.3, 249.9); return [A('ethan', w.p, w.moving ? pose(walkPose(w.ph, w.k), { ex: 'determined', back: 1, turn: 0 }) : pose(T > 247.1 ? POSE.fist() : POSE.idle(), { ex: 'determined', turn: .3 }), { T, dir: w.moving ? -1 : 1 })] } });
 // ------------------------------------------------------------ 94-97  casa da mae: porta escancarada, ninguem
 S(BT(94), { p: 'st_mom', cam: dolly([1200, 660, 1.1], [1250, 640, 1.3]),
   actors: (lt, T) => { const a = [-12.0, 7.5], b = [-14.3, 11.6], w = walkTo(a, b, lt, 0, 3.6); return [A('ethan', w.p, pose(walkPose(w.ph, 1, .4), { ex: 'worried', back: 1, turn: 0 }), { T })] },
@@ -169,7 +169,6 @@ const WAT = [-15.9, 10.4];
 S(BT(120), { p: 'st_mom', cam: dolly([1200, 650, 1.15], () => camOn('st_mom', ...WAT, 1.2, 1.9)),
   actors: (lt, T) => [A('watcher', WAT, pose(POSE.idle(), { turn: .6, glowE: .7 }), { T, dir: 1, fog: ['#141826', .35] })] });
 S(BT(121), { p: 'st_mom', cam: dolly(() => camOn('st_mom', ...WAT, 1.5, 3.2), () => camOn('st_mom', ...WAT, 1.55, 4.0)), handheld: .25,
-  actors: (lt, T) => [A('watcher', WAT, pose(POSE.idle(), { turn: lerp(.6, .05, eio(clamp((T - 324.2) / .8))), glowE: T > 325.0 ? 1 + .6 * Math.sin(T * 9) : .7 }), { T, dir: 1, fog: ['#141826', .25] })],
-  fout: .35 });
+  actors: (lt, T) => [A('watcher', WAT, pose(POSE.idle(), { turn: lerp(.6, .05, eio(clamp((T - 324.2) / .8))), glowE: T > 325.0 ? 1 + .6 * Math.sin(T * 9) : .7 }), { T, dir: 1, fog: ['#141826', .25] })], });
 // 122  fim do episodio 1
 S(BT(122), { p: null, nocap: 1, screen: (lt, T) => { fill('#000', 1); titleCard(lt, 'END OF', 'EPISODE 1', { size: 150, out: 2.25 }); text('TO BE CONTINUED...', W / 2, H / 2 + 160, { size: 34, font: 'Inter', w: 800, ls: 12, col: '#b8b0a6', a: clamp((lt - .8) / .4) * clamp((2.25 - lt) / .3) }) } });

@@ -226,6 +226,8 @@ function buildCaps() {
 }
 function captions(T, y = 935) {
   if (!CAPS) buildCaps(); const c = CAPS.find(c => T >= c.t0 && T < c.t1); if (!c) return;
+  { const g = GS.find(g => g.at > c.t0 && g.at < c.t1), st = c.ws.map(w => w[1]);   // legenda nao atravessa uma pausa
+    if (g && (T < g.at ? st[0] >= g.at - .02 : Math.max(...st) < g.at - .02)) return }
   X.save(); X.font = '900 62px Montserrat'; X.textBaseline = 'middle';
   const words = c.ws.map(w => w[0].toUpperCase()); const sp = 34; const wid = words.map(w => X.measureText(w).width); const tot = wid.reduce((a, b) => a + b, 0) + sp * (words.length - 1);
   let x = W / 2 - tot / 2; const pop = clamp((T - c.t0) / .12);
