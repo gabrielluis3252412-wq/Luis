@@ -86,7 +86,8 @@ S(BT(94), { p: 'st_mom', cam: dolly([1200, 660, 1.1], [1250, 640, 1.3]),
   over: (lt, T) => particles('leaves', T, { n: 10 }) });
 S(BT(95), { p: 'mml_door', cam: dolly([1200, 680, 1.05], [1200, 670, 1.15]),
   actors: (lt, T) => { const w = walkTo([-.6, 2.5], [-.45, 2.0], T, 253.8, 254.9, 1);
-    return [A('ethan', w.p, w.moving ? pose(walkPose(w.ph, w.k, .7), { ex: 'worried' }) : pose(POSE.talk2(T), { ex: 'scared', turn: .5 * Math.sin(T * 2) }), { T, dir: 1, talk: [255.15, 257.0] })] } });
+    const hd = 1 - eio(clamp((T - 254.6) / .45));   // empurra a porta com a mao ao entrar correndo
+    return [A('ethan', w.p, w.moving ? pose(walkPose(w.ph, w.k, .7), { ex: 'worried', b: [lerp(-20, -100, hd), -10] }) : pose(POSE.talk2(T), { ex: 'scared', turn: .5 * Math.sin(T * 2) }), { T, dir: 1, talk: [255.15, 257.0] })] } });
 S(BT(96), { p: 'mmk', cam: dolly([1250, 680, 1.15], [1150, 680, 1.22]),
   actors: (lt, T) => { const w = walkTo([1.3, .4], [.5, 1.1], T, 257.8, 259.6); return [A('ethan', w.p, w.moving ? pose(walkPose(w.ph, w.k), { ex: 'sad' }) : pose(T < 257.8 ? POSE.talk2(T) : POSE.idle(), { ex: 'worried', turn: -.4 }), { T, dir: -1, talk: [257.2, 257.75] })] } });
 S(BT(97), { p: 'mml_wide', cam: dolly([1200, 680, 1.15], [1200, 690, 1.3]),

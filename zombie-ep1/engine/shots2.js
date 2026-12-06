@@ -75,12 +75,15 @@ const ARH = [.2, .95], ETK = [-.5, .3];
 S(BT(46), { p: 'arh_wide', cam: dolly([1150, 700, 1.15], [1150, 690, 1.3]),
   actors: (lt, T) => [A('arthur', ARH, pose(POSE.sitWall(), { ex: 'pain', turn: .3, sweat: 1, tilt: -8 }), { T, dir: 1 }),
     A('ethan', ETK, pose(POSE.kneel(), { ex: 'worried', turn: -.4 }), { T, dir: -1, raw: 1 })] });
-S(BT(47), { p: 'arh_cu', cam: dolly([1200, 680, 1.1], [1200, 670, 1.22]),
-  actors: (lt, T) => [A('arthur', [-1.3, 1.0], pose(T > 118.6 ? POSE.stop() : POSE.sitWall(), { ex: 'pain', turn: .4, tilt: -6 }), { T, dir: 1 }),
-    A('ethan', [-.3, .35], pose(T < 118.6 ? POSE.reach() : POSE.kneel(), { ex: 'worried', turn: -.5, lean: T < 118.6 ? 20 : 10 }), { T, dir: -1, raw: 1 })] });
-S(BT(48), { p: 'arh_cu', cam: (lt, u) => lerp2(camOn('arh_cu', -1.3, 1.0, .9, 1.17, 0), camOn('arh_cu', -1.3, 1.0, .95, 1.33, 0), eio(u)),
+S(BT(47), { p: 'arh_cu', cam: (lt, u) => lerp2(camOn('arh_cu', -.95, 1.2, .8, 1.1, 0), camOn('arh_cu', -.95, 1.2, .85, 1.24, 0), eio(u)),
+  actors: (lt, T) => { const kn = eio(clamp((T - 117.0) / .6)), st = eio(clamp((T - 118.5) / .35)), pull = eout(clamp((T - 118.75) / .3));
+    // Ethan se ajoelha, estende a mao para o ombro de Arthur; Arthur levanta a mao e o faz parar (Ethan recua)
+    const ep = mixPose(mixPose(pose(POSE.idle()), pose(POSE.kneel(), { f: { to: [96, -58] } }), kn), pose(POSE.kneel(), { f: [40, 40], lean: -4 }), pull);
+    return [A('arthur', [-1.3, 1.0], mixPose(pose(POSE.sitWall(), { ex: 'pain', turn: .4, tilt: -6 }), pose(POSE.sitWall(), { ex: 'pain', turn: .5, tilt: -2, f: [95, 75] }), st), { T, dir: 1 }),
+      A('ethan', [-.6, 1.45], pose(ep, { ex: T > 118.8 ? 'shock' : 'worried', turn: -.5 }), { T, dir: -1, raw: 1 })] } });
+S(BT(48), { p: 'arh_cu', cam: (lt, u) => lerp2(camOn('arh_cu', -.95, 1.2, .85, 1.17, 0), camOn('arh_cu', -1.05, 1.15, .9, 1.35, 0), eio(u)),
   actors: (lt, T) => [A('arthur', [-1.3, 1.0], pose(POSE.sitWall(), { ex: 'sorrow', turn: .4, tilt: -6 }), { T, dir: 1, talk: [119.7, 121.2] }),
-    A('ethan', [-.3, .35], pose(POSE.kneel(), { ex: 'cry', tears: 1, turn: -.5 }), { T, dir: -1, raw: 1 })] });
+    A('ethan', [-.6, 1.45], pose(POSE.kneel(), { ex: 'cry', tears: 1, turn: -.5, f: [40, 40], tilt: -6 + 3 * Math.sin(T * 5) }), { T, dir: -1, raw: 1 })] });
 S(BT(49), { p: 'arh_cu', cam: (lt, u) => lerp2(camOn('arh_cu', -1.3, 1.0, .95, 1.56, 0), camOn('arh_cu', -1.3, 1.0, 1.0, 1.79, 0), eio(u)),
   actors: (lt, T) => [A('arthur', [-1.3, 1.0], pose(POSE.sitWall(), { ex: 'smile', turn: .3, tilt: -8, sweat: .6 }), { T, dir: 1, talk: [121.6, 123.7] })] });
 S(BT(50), { p: 'arh_wide', cam: dolly([1150, 690, 1.25], [1000, 690, 1.3]),
@@ -169,7 +172,10 @@ S(BT(67), { p: 'st_ethan', cam: dolly(() => camOn('st_ethan', -4.3, -9.5, 1.1, 1
     return [A('ethan', w.p, w.moving ? pose(walkPose(w.ph, w.k), { ex: 'determined', back: 1, turn: 0 }) : pose(POSE.idle(), { ex: 'determined', back: 1, turn: 0, holdB: 'bag' }), { T, raw: 0 })] } });
 S(BT(68), { p: 'ete_open', cam: dolly([1200, 640, 1.2], [1200, 660, 1.35]),
   actors: (lt, T) => { const w = walkTo([0, 2.2], [.1, 1.1], T, 175.6, 177.7);
-    return [A('ethan', w.p, pose(walkPose(w.ph, w.k * .6), POSE.crouchPeek(), { lb: walkPose(w.ph, w.k * .6).lb, lf: walkPose(w.ph, w.k * .6).lf, ex: 'worried', turn: .15, look: [Math.sin(T * 2), 0] }), { T, dir: 1 })] } });
+    // mao empurrando a borda da porta enquanto entra, depois solta e espia o comodo
+    const hd = 1 - eio(clamp((T - 176.5) / .5)), wp = walkPose(w.ph, w.k * .6);
+    return [A('ethan', w.p, pose(wp, POSE.crouchPeek(), { lb: wp.lb, lf: wp.lf, ex: 'worried', turn: lerp(.15, -.35, hd), look: [hd > .5 ? -1 : Math.sin(T * 2), 0],
+      b: hd > .02 ? [lerp(-20, -95, hd), lerp(-10, -15, hd)] : POSE.crouchPeek().b }), { T, dir: 1 })] } });
 S(BT(69), { p: 'etk_fridgeo', cam: dolly([1200, 650, 1.04], [1220, 640, 1.12]),
   actors: (lt, T) => [A('ethan', [.95, 1.75], pose(T < 178.9 ? POSE.reach() : POSE.hold2(), { ex: 'determined', turn: .7, hold: T > 178.9 ? 'bottle' : null, holdB: T > 179.2 ? 'can' : null }), { T, dir: 1, glow: ['rgba(220,240,255,.9)', .35, 60] })],
   over: (lt, T) => { const q = proj('etk_fridgeo', 1.75, 1.7, 1.0); X.save(); X.globalCompositeOperation = 'lighter'; glowAt(q[0], q[1], 420, 'rgba(200,225,255,A)', .16); X.restore() } });

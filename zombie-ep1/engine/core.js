@@ -9,6 +9,7 @@ async function loadPlates(names) {
   await Promise.all(names.map(async n => {
     const [A, B] = await Promise.all([IMG('plates/' + n + '_A.jpg'), IMG('plates/' + n + '_B.png')]);
     PL[n] = { A, B, cam: PLCAM[n] || PLCAM[n.startsWith('st_') ? 'st_wide' : Object.keys(PLCAM)[0]], name: n };
+    if (A) { const c = document.createElement('canvas'); c.width = 160; c.height = 90; const g = c.getContext('2d'); g.drawImage(A, 0, 0, 160, 90); PL[n].th = g.getImageData(0, 0, 160, 90).data }
   }));
 }
 // ------------- projecao do mundo 3D (Blender) para pixels do cenario -------------
@@ -45,6 +46,22 @@ const LIT = {
   dark: { tint: '#6c7590', amb: .45, rim: ['#a0b8ff', 1, .25] },
 };
 
+// ------------- luz amostrada do proprio cenario 3D -------------
+// le a imagem do cenario em volta do personagem: cor/brilho do ambiente, lado de onde vem a luz, cor do chao
+function envLight(n, px, py, h) {
+  const d = PL[n] && PL[n].th; if (!d) return null;
+  const sx = 160 / 2400, sy = 90 / 1350;
+  const box = (x0, y0, x1, y1) => { x0 = Math.max(0, Math.floor(x0 * sx)); x1 = Math.min(159, Math.ceil(x1 * sx)); y0 = Math.max(0, Math.floor(y0 * sy)); y1 = Math.min(89, Math.ceil(y1 * sy));
+    let r = 0, g = 0, b = 0, m = 0, mx = 0, mc = [0, 0, 0];
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = (y * 160 + x) * 4, R = d[i], G = d[i + 1], B = d[i + 2]; r += R; g += G; b += B; m++; const l = R * .3 + G * .59 + B * .11; if (l > mx) { mx = l; mc = [R, G, B] } }
+    m = Math.max(1, m); return { c: [r / m, g / m, b / m], l: (r * .3 + g * .59 + b * .11) / m / 255, hi: mc, hl: mx / 255 } };
+  const w = Math.max(40, h * .55);
+  const all = box(px - w * 1.6, py - h * 1.15, px + w * 1.6, py), L = box(px - w * 1.8, py - h, px - w * .2, py), R = box(px + w * .2, py - h, px + w * 1.8, py);
+  const fl = box(px - w, py - h * .04, px + w, py + h * .14);
+  return { col: all.c, lum: all.l, hi: all.hi, side: R.l > L.l ? 1 : -1, dl: Math.abs(R.l - L.l), floor: fl.c, flum: fl.l };
+}
+const rgbs = (c, a = 1) => `rgba(${c.map(v => Math.round(Math.min(255, v))).join(',')},${a})`;
+
 // ------------- desenho de um ator -------------
 // a: {ch, at:[x,y] mundo | sc:[x,y] tela-do-cenario, pose, dir, k (escala extra), blur, alpha, seed}
 function drawActor(n, a, T, lit) {
@@ -57,29 +74,50 @@ function drawActor(n, a, T, lit) {
   const r = Math.min(s, 3.2);
   OX.setTransform(1, 0, 0, 1, 0, 0); OX.clearRect(0, 0, sz, sz);
   OX.setTransform(r * (a.dir || 1), 0, 0, r, cx, cy);
-  drawChar(OX, a.ch, a.pose, T, { seed: a.seed || 0 });
+  drawChar(OX, a.ch, a.pose, T, { seed: a.seed || 0, noShadow: !a.sc && a.cast !== 0 });
   OX.setTransform(1, 0, 0, 1, 0, 0); OX.globalCompositeOperation = 'source-over'; OX.globalAlpha = 1; OX.filter = 'none';
   MX.globalCompositeOperation = 'copy'; MX.drawImage(OFF, 0, 0);
-  // luz: tinta multiplicativa + luz de recorte
+  // luz: amostra do cenario (cor, brilho, direcao) misturada com a grade manual do plano
+  const hp = 285 * s, E = (!a.sc && a.envK !== 0) ? envLight(n, px, py, hp) : null, eK = E ? (a.envK ?? 1) : 0;
+  let amb = L.amb, tint = L.tint ? hexrgb(L.tint) : [255, 255, 255], side = L.rim ? L.rim[1] : 1, rimC = L.rim ? L.rim[0] : '#ffffff', rimA = L.rim ? L.rim[2] : 0;
+  if (E) {
+    amb = clamp(lerp(L.amb, Math.pow(E.lum / .46, .7), .55 * eK), .38, 1.06);
+    const mxc = Math.max(1, ...E.col), en = E.col.map(v => v / mxc * 255);   // cor do ambiente normalizada
+    tint = tint.map((v, i) => lerp(v, en[i], .45 * eK));
+    if (E.dl > .025) side = E.side;
+    rimC = rgbs(E.hi.map((v, i) => lerp(v, 255, .35))); rimA = lerp(rimA, clamp(.18 + E.dl * 2.2, .15, .55), eK);
+  }
+  const dir = a.dir || 1;
   OX.globalCompositeOperation = 'source-atop';
-  OX.globalAlpha = (1 - L.amb) * .55; OX.fillStyle = '#0a0c18'; OX.fillRect(0, 0, sz, sz);
-  OX.globalCompositeOperation = 'multiply'; OX.globalAlpha = .5; OX.fillStyle = L.tint; OX.fillRect(0, 0, sz, sz);
+  OX.globalAlpha = (1 - Math.min(1, amb)) * .62; OX.fillStyle = '#0a0c18'; OX.fillRect(0, 0, sz, sz);
+  OX.globalCompositeOperation = 'multiply'; OX.globalAlpha = .55; OX.fillStyle = rgbs(tint); OX.fillRect(0, 0, sz, sz);
   OX.globalCompositeOperation = 'destination-in'; OX.globalAlpha = 1; OX.drawImage(MSK, 0, 0);
-  if (L.rim && L.rim[2] > 0) {
-    OX.globalCompositeOperation = 'source-atop';
-    const side = L.rim[1] * (a.dir || 1) < 0 ? -1 : 1, g = OX.createLinearGradient(cx - side * 120 * r, 0, cx + side * 70 * r, 0);
-    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, L.rim[0]); OX.globalAlpha = L.rim[2] * (a.rimK ?? 1); OX.fillStyle = g; OX.fillRect(0, 0, sz, sz);
+  OX.globalCompositeOperation = 'source-atop';
+  { // volume: lado oposto a luz mais escuro
+    const g = OX.createLinearGradient(cx - 70 * r, 0, cx + 70 * r, 0), dk = `rgba(8,10,20,${.2 + (E ? E.dl * 1.2 : .05)})`;
+    if (side > 0) { g.addColorStop(0, dk); g.addColorStop(.6, 'rgba(0,0,0,0)') } else { g.addColorStop(.4, 'rgba(0,0,0,0)'); g.addColorStop(1, dk) }
+    OX.globalAlpha = 1; OX.fillStyle = g; OX.fillRect(0, 0, sz, sz) }
+  if (rimA > 0) {   // luz de recorte do lado da fonte de luz do cenario
+    const g = OX.createLinearGradient(cx - side * 120 * r, 0, cx + side * 70 * r, 0);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, rimC); OX.globalAlpha = Math.min(.8, rimA * 1.5) * (a.rimK ?? 1); OX.globalCompositeOperation = 'overlay'; OX.fillStyle = g; OX.fillRect(0, 0, sz, sz);
+    OX.globalCompositeOperation = 'destination-in'; OX.globalAlpha = 1; OX.drawImage(MSK, 0, 0); OX.globalCompositeOperation = 'source-atop';
+  }
+  if (E) {   // luz rebatida do chao (cor do piso nas pernas) + reflexo do ceu/ambiente no alto
+    const g = OX.createLinearGradient(0, cy, 0, cy - 150 * r); g.addColorStop(0, rgbs(E.floor, .3 * eK)); g.addColorStop(1, rgbs(E.floor, 0));
+    OX.globalAlpha = 1; OX.globalCompositeOperation = 'overlay'; OX.fillStyle = g; OX.fillRect(0, 0, sz, sz);
+    const g2 = OX.createLinearGradient(0, cy - 290 * r, 0, cy - 170 * r); g2.addColorStop(0, rgbs(E.hi, .1 * eK)); g2.addColorStop(1, rgbs(E.hi, 0)); OX.fillStyle = g2; OX.fillRect(0, 0, sz, sz);
+    OX.globalCompositeOperation = 'destination-in'; OX.drawImage(MSK, 0, 0); OX.globalCompositeOperation = 'source-atop';
+  }
+  if (E && !a.fog) {   // perspectiva aerea: personagens distantes ganham a cor do ar
+    const dist = proj(n, a.at[0], a.at[1])[2], fa = clamp((dist - 14) / 45) * .45;
+    if (fa > .01) { OX.globalAlpha = fa; OX.fillStyle = rgbs(E.col); OX.fillRect(0, 0, sz, sz) }
   }
   if (a.glow) { OX.globalCompositeOperation = 'source-atop'; OX.globalAlpha = a.glow[1]; const g = OX.createRadialGradient(cx + a.glow[2] * r, cy - 220 * r, 0, cx + a.glow[2] * r, cy - 220 * r, 160 * r); g.addColorStop(0, a.glow[0]); g.addColorStop(1, 'rgba(0,0,0,0)'); OX.fillStyle = g; OX.fillRect(0, 0, sz, sz) }
   if (a.fog) { OX.globalCompositeOperation = 'source-atop'; OX.globalAlpha = a.fog[1]; OX.fillStyle = a.fog[0]; OX.fillRect(0, 0, sz, sz) }
   OX.globalCompositeOperation = 'source-over'; OX.globalAlpha = 1;
-  // sombra projetada (silhueta inclinada)
   const sc = s / r;
+  if (a.cast !== 0 && !a.sc) groundShadows(n, a, px, py, s, sc, side, E, cx, cy, sz);
   X.save(); X.translate(px, py);
-  if (a.cast !== 0 && !a.sc) {
-    X.save(); X.globalAlpha = .22 * (a.alpha ?? 1); X.transform(1, 0, (L.rim ? -L.rim[1] : 1) * .9, -.28, 0, 0); X.filter = 'blur(3px) brightness(0)';
-    X.drawImage(OFF, -cx * sc, -cy * sc, sz * sc, sz * sc); X.restore();
-  }
   if (a.blur) X.filter = `blur(${a.blur}px)`;
   X.globalAlpha = a.alpha ?? 1;
   X.drawImage(OFF, -cx * sc, -cy * sc, sz * sc, sz * sc);
@@ -87,6 +125,26 @@ function drawActor(n, a, T, lit) {
   return [px, py, s];
 }
 
+// sombras no plano do chao (perspectiva correta): oclusao de contato + silhueta projetada longe da luz
+function groundShadows(n, a, px, py, s, sc, side, E, cx, cy, sz) {
+  const [wx, wy] = a.at, z = a.z || 0, p0 = proj(n, wx, wy, z), e1 = proj(n, wx + 1, wy, z), e2 = proj(n, wx, wy + 1, z);
+  const ax = [e1[0] - p0[0], e1[1] - p0[1]], ay = [e2[0] - p0[0], e2[1] - p0[1]];
+  const al = a.alpha ?? 1, sit = a.pose.sit || 0, lum = E ? E.lum : .5, kc = a.contact ?? 1;
+  // oclusao de contato: mancha suave e escura logo sob o personagem
+  X.save(); X.translate(px, py); X.transform(ax[0], ax[1], ay[0], ay[1], 0, 0);
+  const rr = (CHARS[a.ch].kid ? .2 : .3) * (1 + sit * .7), g = X.createRadialGradient(0, 0, 0, 0, 0, rr);
+  g.addColorStop(0, `rgba(0,0,0,${.5 * al * kc})`); g.addColorStop(.55, `rgba(0,0,0,${.22 * al * kc})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+  X.fillStyle = g; X.beginPath(); X.arc(0, 0, rr, 0, 7); X.fill(); X.restore();
+  // sombra projetada: direcao no chao que, na tela, aponta para longe da luz (e um pouco para a camera)
+  const v = [-side, .3], det = ax[0] * ay[1] - ax[1] * ay[0]; if (Math.abs(det) < 1e-6) return;
+  let gx = (v[0] * ay[1] - v[1] * ay[0]) / det, gy = (ax[0] * v[1] - ax[1] * v[0]) / det; const gl = Math.hypot(gx, gy) || 1; gx /= gl; gy /= gl;
+  const hm = (CHARS[a.ch].kid ? 1.1 : 1.75) * (a.shLen ?? (E && E.dl > .06 ? .85 : .6)), tip = proj(n, wx + gx * hm, wy + gy * hm, z);
+  const hpx = 285 * s, ux = (tip[0] - p0[0]) / hpx, uy = (tip[1] - p0[1]) / hpx;
+  const sa = clamp((.1 + lum * .32 + (E ? E.dl * 1.5 : 0)) * (a.shA ?? 1), .08, .38) * al;
+  X.save(); X.translate(px, py); X.globalAlpha = sa; X.transform(1, 0, -ux, -uy, 0, 0);
+  X.filter = `blur(${Math.max(1.5, 2.5 * s).toFixed(1)}px) brightness(0)`;
+  X.drawImage(OFF, -cx * sc, -cy * sc, sz * sc, sz * sc); X.restore();
+}
 // ------------- particulas e efeitos no espaco do cenario -------------
 function particles(kind, T, o = {}) {
   const n = o.n || 60, sd = o.seed || 1, [x0, y0, w, h] = o.area || [0, 0, 2400, 1350];

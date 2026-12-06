@@ -166,6 +166,10 @@ function drawChar(c, ch, p, t, o = {}) {
   c.translate(0, 0);
   // sombra de contato
   if (!o.noShadow) { c.save(); c.fillStyle = 'rgba(0,0,0,.32)'; c.beginPath(); c.ellipse(0, 2, (kid ? 38 : 52) * (1 + p.sit * .6), 9, 0, 0, 7); c.fill(); c.restore() }
+  else if (!p.sit) {   // contato de cada pe: escurece mais quando o pe esta apoiado
+    const hx0 = 12 * (1 - Math.abs(clamp(p.turn, -1, 1)) * .5);
+    for (const [ft, x0] of [[fb, -hx0], [ff, hx0]]) { const hgt = Math.max(0, drop - ft[1] + p.air), a = .42 * clamp(1 - hgt / 26);
+      if (a > .01) { const R = kid ? 15 : 21; c.save(); c.translate(x0 + ft[0] + 5, 2); c.scale(1, .3); const g = c.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, R, 0, 7); c.fill(); c.restore() } } }
   const shake = p.shake ? [noise1(t * 30, 1 + sd) * p.shake * 5, noise1(t * 30, 2 + sd) * p.shake * 3] : [0, 0];
   c.translate(shake[0], shake[1]);
   // ----- pernas -----
@@ -388,13 +392,29 @@ const POSE = {
   rub:      ph => ({ over: 'f', b: [-12, -6], f: T(14 + 4 * Math.sin(ph * 12), -126), lb: [3, 0], lf: [-3, 0] }),
   chin:     () => ({ over: 'f', b: T(10, -40), f: T(10, -96), lb: [3, 0], lf: [-3, 0] }),
 };
-function walkPose(ph, k = 1, run = 0) {   // ph em ciclos (1 ciclo = 2 passos)
-  const a = Math.sin(ph * Math.PI * 2), a2 = Math.sin(ph * Math.PI * 2 + Math.PI);
-  const sw = (28 + 14 * run) * k, kn = (35 + 45 * run) * k;
-  const legA = s => [s * sw, s < 0 ? -kn * Math.abs(s) : -kn * .25 * Math.abs(s)];
-  return { lf: [a * sw, -Math.max(0, -a) * kn - 6 * k], lb: [a2 * sw, -Math.max(0, -a2) * kn - 6 * k],
-    f: [-a * (24 + 40 * run) * k + (run ? 30 : 0), (run ? -90 : -12) * k], b: [-a2 * (24 + 40 * run) * k + (run ? 30 : 0), (run ? -90 : -12) * k],
-    bob: -Math.abs(Math.cos(ph * Math.PI * 2)) * (4 + 6 * run) * k, lean: (4 + 16 * run) * k, turn: .75 };
+// ciclo de caminhada/corrida com pe plantado: na fase de apoio o pe recua em velocidade
+// constante (igual ao avanco do quadril), entao nao escorrega no chao. ph em ciclos de 0,98 m.
+const STRIDE0 = 80;   // passo (unidades do boneco) na caminhada; 285 unidades = 1,75 m
+function legTarget(u, S, lift) {   // u: 0..1 no ciclo da perna -> [x, y] do pe relativo ao quadril
+  const Lmax = 93.5;
+  let x, up = 0;
+  if (u < .5) x = S / 2 - S * (u / .5);                       // apoio: pe preso ao chao
+  else { const v = (u - .5) / .5, e = v * v * (3 - 2 * v); x = -S / 2 + S * e; up = Math.sin(v * Math.PI) * lift }
+  const y = Math.min(Lmax - 1.5, Math.sqrt(Math.max(1, Lmax * Lmax - x * x))) - up;
+  return [x, y];
+}
+function walkPose(ph, k = 1, run = 0) {
+  run = clamp(run); k = clamp(k);
+  const S0 = STRIDE0 + 50 * run, S = S0 * (.15 + .85 * k);
+  const cyc = ph * .98 / (2 * S0 * 1.75 / 285);             // converte metros-de-passo em ciclos reais desta passada
+  const u = ((cyc % 1) + 1) % 1, lift = (16 + 30 * run) * (.3 + .7 * k);
+  const ff = legTarget(u, S, lift), fb = legTarget((u + .5) % 1, S, lift);
+  const lf = ik(0, 0, ff[0], ff[1], 48, 47, 1), lb = ik(0, 0, fb[0], fb[1], 48, 47, 1);
+  const a = Math.sin(u * Math.PI * 2);                      // >0: perna da frente adiante -> braco da frente atras
+  const sw = (22 + 38 * run) * k, el = 14 + 76 * run;
+  return { lf, lb, _walk: k,
+    f: [-a * sw + 6 * run, el * (.6 + .4 * Math.max(0, -a))], b: [a * sw + 6 * run, el * (.6 + .4 * Math.max(0, a))],
+    bob: 0, lean: (3 + 15 * run) * k + Math.abs(Math.cos(u * Math.PI * 4)) * 1.5 * run, turn: .75, tilt: -run * 4 * k + Math.sin(u * Math.PI * 4) * 1.2 };
 }
 function zwalk(ph, k = 1) {   // passo arrastado e irregular do zumbi
   const w = walkPose(ph, k * .8, 0); const z = POSE.zombie(ph * 4);

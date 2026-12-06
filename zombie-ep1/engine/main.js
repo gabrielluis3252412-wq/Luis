@@ -9,18 +9,46 @@ const pose = (...o) => Object.assign(P0(), ...o);
 // ator com respiracao, piscar e fala automaticos
 function A(ch, at, p, o = {}) {
   const T = o.T, sd = o.seed ?? ch.length * 7;
-  const q = { ...p };
+  const q = { ...p, _ch: ch };
   if (o.talk && T >= o.talk[0] && T <= o.talk[1]) q.mouth = Math.max(q.mouth || 0, lip(T, o.lipk || 1));
   if (ch == 'ethan' && !o.raw) { if (T >= MASK_T) q.mask = Math.max(q.mask || 0, 1); if (T >= PACK_T) q.pack = Math.max(q.pack || 0, 1) }
   if (!o.noBlink && !CHARS[ch].zombie) q.blink = Math.max(q.blink || 0, blinkAt(T, sd));
   q.bob = (q.bob || 0) + Math.sin(T * (o.br || 1.6) * 2) * 1.6;
+  life(q, T, sd, o);
   return { ch, at, pose: q, front: o.front, lit: o.lit ? LIT[o.lit] : undefined, dir: o.dir ?? 1, k: o.k, z: o.z, seed: sd, blur: o.blur, alpha: o.alpha, glow: o.glow, fog: o.fog, sc: o.sc, s: o.s, cast: o.cast, rimK: o.rimK, rot: o.rot, rotY: o.rotY, clip: o.clip };
+}
+// ---- vida automatica: respiracao, peso, cabeca, olhar, gestos de fala, nervosismo ----
+const NERV = { scared: 1, shock: .8, worried: .55, panic: 1, pain: .7, sad: .3 };
+function life(q, T, sd, o) {
+  const C = CHARS[q._ch] || {}, k = (o.idle ?? 1) * (1 - clamp(q._walk || 0)), Z = C.zombie;
+  if (k <= 0) { return }
+  const crouched = q.sit || (Array.isArray(q.lb) && Math.abs(q.lb[1]) > 30) || (Array.isArray(q.lf) && Math.abs(q.lf[1]) > 30);
+  const nv = (NERV[q.ex] || 0) * k;
+  // troca de peso (lenta) + respiracao
+  const w = noise1(T * .22 + sd, sd) * k;
+  q.lean = (q.lean || 0) + w * 2.2 + Math.sin(T * 1.7 + sd) * .6 * k;
+  if (!crouched && Array.isArray(q.lb) && Array.isArray(q.lf)) { q.lb = [q.lb[0] + w * 5, q.lb[1]]; q.lf = [q.lf[0] + w * 5, q.lf[1]] }
+  q.squash = (q.squash || 0) + Math.sin(T * (2.1 + nv * 2) + sd) * (.10 + nv * .1) * k;
+  // bracos: balanco leve; mao tremendo quando nervoso
+  const arm = (a, s2) => Array.isArray(a) ? [a[0] + (noise1(T * .5 + s2, sd + s2) * 4 + noise1(T * 9, s2) * 2.5 * nv) * k, a[1] + noise1(T * .7, sd + s2 + 9) * 5 * k]
+    : a && a.to ? { ...a, to: [a.to[0] + noise1(T * .6, sd + s2) * 2.5 * k + noise1(T * 11, s2) * 2 * nv, a.to[1] + noise1(T * .8, sd + s2 + 3) * 2.5 * k] } : a;
+  q.b = arm(q.b, 1); q.f = arm(q.f, 2);
+  // cabeca: micro-viradas e inclinacoes; olhar com sacadas (saltos curtos)
+  if (!o.lockHead) {
+    q.turn = (q.turn ?? .25) + noise1(T * (.35 + nv * .9), sd + 2) * (.06 + nv * .1) * k;
+    q.tilt = (q.tilt || 0) + noise1(T * .4, sd + 5) * (2.5 + nv * 2) * k;
+    const sc = Math.floor(T * (1.1 + nv * 1.6) + hsh(sd) * 3), jx = (hsh(sc + sd * 3) - .5) * (.45 + nv * .6), jy = (hsh(sc * 1.7 + sd) - .5) * .3;
+    q.look = [(q.look?.[0] || 0) + jx * k, (q.look?.[1] || 0) + jy * k];
+  }
+  if (nv > .5 && !Z) q.shake = Math.max(q.shake || 0, .08 * nv);
+  // gestos de fala: aceno de cabeca e enfase com o corpo acompanhando a voz
+  if (q.mouth > .05 && !crouched) { const e = clamp(q.mouth); q.tilt += Math.sin(T * 5.3 + sd) * 3.5 * e; q.headY = (q.headY || 0) + Math.sin(T * 7.1) * 1.6 * e; q.lean += e * 2.2 * Math.sin(T * 2.3) }
 }
 function walkTo(a, b, lt, t0, t1, run = 0) {   // posicao e fase de caminhada entre dois pontos do chao
   const u = clamp((lt - t0) / (t1 - t0)), d = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const uu = run ? u : u;   // velocidade constante
   const p = [lerp(a[0], b[0], uu), lerp(a[1], b[1], uu)];
-  const moving = lt > t0 && lt < t1, ph = (uu * d) / (run ? 2.4 : 1.35);
+  const moving = lt > t0 && lt < t1, ph = (uu * d) / .98;   // metros -> ciclos de passada base (walkPose ajusta p/ corrida)
   return { p, ph, moving, k: moving ? Math.min(1, (lt - t0) * 4, (t1 - lt) * 4) : 0 };
 }
 // direcao na tela entre dois pontos do mundo (1 direita, -1 esquerda)
