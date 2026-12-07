@@ -1,0 +1,73 @@
+# Animações narradas para YouTube: memória do projeto
+
+Toda conversa nova do Claude neste repositório lê este arquivo primeiro. Ele resume quem é o dono, o que já foi feito e
+como fazer. Os detalhes de cada vídeo ficam no `LEIA-ME.md` da pasta do vídeo: leia o LEIA-ME do projeto mais
+parecido antes de começar.
+
+## O dono e como ele trabalha
+
+- Converse sempre em **português**. Os vídeos são em **inglês** e o público-alvo são os **Estados Unidos**.
+- O usuário manda a narração pronta (ElevenLabs) e descreve o vídeo. O Claude faz todo o resto: cenários, animação,
+  som, render, MP4, legenda em inglês, Short e dicas de publicação no YouTube Studio.
+- Quando o pedido é para melhorar um vídeo, não refaça do zero: aplique as melhorias e mantenha a história, o
+  protagonista, o título e a ideia da thumbnail.
+- Entregue os arquivos finais pelo chat (SendUserFile). Os MP4 grandes não cabem no GitHub (limite de 100 MB): ficam em
+  `out/`, que não é versionado.
+
+## Projetos (uma pasta por vídeo)
+
+| Pasta | O que é | Formato |
+|---|---|---|
+| `zombie-ep1/` | "What If You Woke Up and the World Was Infected by Zombies?", Ep. 1. Bonecos palito sobre cenários 3D do Blender. **É o modelo mais completo para vídeos novos.** | 16:9, 2560x1440, 60 fps, 8:00, mais um Short vertical de 1:30 |
+| `saiyajin/`, `seis-olhos-gojo/`, `cibito-loop-temporal/` | Shorts com o motor anterior (personagens 2D de contorno grosso sobre cenários 3D prontos) | 1080x1920, 24 fps, cerca de 90 s |
+| `ANIMACOES_parte*.zip` | Cópias de segurança antigas | |
+
+Para uma animação nova, crie uma pasta nova (ex.: `zombie-ep2/`) copiando a estrutura de `zombie-ep1/`: `engine/`,
+`tools/`, `blender/blib.py`, `audio.py`, `prep.py`, `build.js`, `render.js`, `pvt.js`, `fonts/`. Depois troque os
+dados, os cenários, os planos e os personagens.
+
+## Fluxo do zombie-ep1 (comandos completos no LEIA-ME dele)
+
+1. **Voz:** `audio/narracao.wav` → `transcrever.py` (faster-whisper, palavra por palavra) → `blocos.py` → `blocos.json`, com blocos de no máximo 4 s.
+2. **Cenários 3D:** `blender/*.py` com o `bpy` instalado no Python (sem o aplicativo Blender), em Cycles. Cada câmera gera
+   `plates/NOME_A.jpg` (fundo), `_B.png` (primeiro plano) e `NOME.json` (câmera, para pôr os bonecos no mundo 3D).
+3. **Tempos:** `gaps.json` (pausas sem narração) e `prep.py` → `engine/data.js` e `audio/gaps_adj.json`.
+4. **Animação:** `engine/` em canvas (`rig.js` boneco, `core.js` luz/projeção/partículas/legendas, `ui.js`, `shots1-3.js`
+   um plano por bloco, `gaps.js` planos das pausas, `main.js` montagem). `node build.js` gera o `story.html`.
+5. **Conferir:** `node pvt.js --blocks previa.jpg 1 24` (folha de contato). Sempre olhe as prévias antes de renderizar tudo.
+6. **Som:** `/opt/zv/bin/python audio.py` → `audio/mix_final.wav` (efeitos sintetizados, trilha original, voz tratada).
+7. **Render:** `node render.js 4 60 1440` → `frames/`, depois o ffmpeg com `loudnorm=I=-14:TP=-1.5`.
+8. **Extras:** `tools/srt.py` (legenda em inglês para o YouTube); Short com `engine/short.js`, `tools/short.js` e `tools/short_audio.py`.
+
+## Padrão de qualidade que o usuário aprovou
+
+- **Gancho nos primeiros 15 s:** abertura sem fala com cortes rápidos de cenas fortes do próprio episódio (flash-forward).
+- **Personagens integrados ao cenário:** sombra no chão, luz e cor da cena, reflexo em piso liso, light wrap e luz de janela.
+- **Animação viva:** respiração, piscadas, cabeça que vira para os sons, pés que pisam no chão certo, nada atravessando
+  objetos (`tools/collide.py` confere).
+- **Câmera:** sempre com movimento (dolly, push, pan, tremor nas cenas de impacto) e close nos momentos de emoção.
+- **Cor:** pouco vermelho e nada escuro demais; a correção de cor é por cena.
+- **Som:** a música fica sempre abaixo da voz, os efeitos são sincronizados com a ação e o volume final é de −14 LUFS.
+- **Ritmo:** pausas sem narração deixam o suspense respirar (o episódio de 5:28 de voz virou 8:00).
+- **Short:** começa na primeira fala, pula as pausas, tem no máximo 1:30 e termina numa pergunta, seguida da cartela
+  "WHAT HAPPENS NEXT? / WATCH THE FULL EPISODE". As legendas são grandes, com a palavra falada em amarelo.
+
+## Ambiente e armadilhas já resolvidas
+
+- **Python** com bpy 5.3, faster-whisper, librosa, numpy, pillow, scipy e soundfile: `/opt/zv/bin/python`. Se faltar:
+  `python3 -m venv /opt/zv && /opt/zv/bin/pip install bpy==5.3.0 faster-whisper librosa numpy pillow scipy soundfile`.
+  O modelo do Whisper vem do huggingface.co, que já está liberado no ambiente "Luis".
+- **Node:** rode com `NODE_PATH=$(npm root -g) node ...`. O Playwright e o Chromium já vêm instalados; não reinstale.
+- **Render por software é lento.** Nada de `filter` de canvas na tela inteira a cada quadro. Os cenários são "assados" uma
+  vez (`bake` em `core.js`) e voltam como `<img>`. Desfoques são feitos num canvas pequeno, com `clip()` na área do boneco.
+- **Escopo global:** todos os scripts do `engine/` dividem o mesmo escopo global, então não repita nomes (ex.: `VC` já existe em `gaps.js`).
+- **Dois relógios:** T é o tempo da narração e τ o tempo do episódio, com as pausas. Converta com `tinv(T)` e `tmap(τ)`.
+- `frames/`, `frames_short/` e `out/` não são versionados (`.gitignore`); os quadros ocupam cerca de 12 GB.
+- Para esperar um render longo, rode em segundo plano e acompanhe; não use `sleep` no primeiro plano.
+
+## Publicação no YouTube (já explicado ao usuário)
+
+- **Idioma do vídeo:** inglês. Título, descrição e tags em inglês, para recomendação nos EUA.
+- **Legenda:** Studio → Legendas → linha "Inglês (Estados Unidos)" → Adicionar → Enviar arquivo → `.srt`. Nunca usar
+  "Baixar", que baixa a legenda automática. A legenda só aparece quando o espectador liga o CC.
+- **Short:** no campo "Vídeo relacionado", escolha o episódio completo. Publique depois do episódio, nunca antes.
