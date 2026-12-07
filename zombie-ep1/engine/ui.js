@@ -131,6 +131,7 @@ function titleCard(lt, top, big, o = {}) {
   X.restore();
 }
 function lowerThird(lt, name, sub) {
+  if (SHORT) return;   // no Short a identificacao e redesenhada no quadro vertical
   X.save(); X.setTransform(1, 0, 0, 1, 0, 0); const a = clamp(lt / .3), w = 520 * eout(lt / .5);
   X.globalAlpha = a; X.fillStyle = 'rgba(0,0,0,.55)'; X.fillRect(110, 760, w, 120); X.fillStyle = '#e8452e'; X.fillRect(110, 760, 10, 120);
   X.restore(); text(name, 145, 800, { size: 54, font: 'Anton', w: 400, align: 'left', ls: 3, a }); text(sub, 147, 852, { size: 24, font: 'Inter', w: 700, align: 'left', ls: 6, col: '#ffb4a6', a });

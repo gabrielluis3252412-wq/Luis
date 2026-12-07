@@ -1,5 +1,6 @@
 // ===================== COLA: plano atual, camera, atores, oclusao, transicoes =====================
 let CUR = null;   // plano em desenho
+var SHORT = false;   // modo Short vertical (engine/short.js): sem legendas/fades do episodio, legendas proprias
 // ---- linha do tempo da historia: a narracao (tempo T do audio) + pausas sem fala (GAPS) ----
 let CLK = 0, INGAP = null;   // CLK: relogio continuo do episodio (respiracao, piscadas, camera na mao)
 const GS = (() => { let off = 0; return GAPS.map(([at, d, id]) => { const g = { at, d, id, s: at + off }; off += d; return g }) })();
@@ -23,7 +24,7 @@ function A(ch, at, p, o = {}) {
   if (!o.noBlink && !CHARS[ch].zombie) q.blink = Math.max(q.blink || 0, blinkAt(CLK, sd));
   q.bob = (q.bob || 0) + Math.sin(CLK * (o.br || 1.6) * 2) * 1.6;
   life(q, CLK, sd, o);
-  return { ch, at, pose: q, front: o.front, lit: o.lit ? LIT[o.lit] : undefined, dir: o.dir ?? 1, k: o.k, z: o.z, seed: sd, blur: o.blur, alpha: o.alpha, glow: o.glow, fog: o.fog, sc: o.sc, s: o.s, cast: o.cast, gz: o.gz, rimK: o.rimK, rot: o.rot, rotY: o.rotY, clip: o.clip };
+  return { ch, at, pose: q, front: o.front, lit: o.lit ? LIT[o.lit] : undefined, dir: o.dir ?? 1, k: o.k, z: o.z, seed: sd, blur: o.blur, alpha: o.alpha, glow: o.glow, fog: o.fog, sc: o.sc, s: o.s, cast: o.cast, gz: o.gz, rimK: o.rimK, rot: o.rot, rotY: o.rotY, clip: o.clip, tk: o.talk && T >= o.talk[0] && T <= o.talk[1] ? 1 : 0 };
 }
 // ---- vida automatica: respiracao, peso, cabeca, olhar, gestos de fala, nervosismo ----
 const NERV = { scared: 1, shock: .8, worried: .55, panic: 1, pain: .7, sad: .3 };
@@ -161,11 +162,11 @@ function drawShot(S, lt, T, d) {
   // acabamento: vinheta, granulacao, transicoes
   X.setTransform(1, 0, 0, 1, 0, 0);
   vignette(S.vig ?? .5);
-  if (S.fin) fill('#000', 1 - clamp(lt / S.fin));
-  if (S.fout) fill('#000', clamp((lt - (d - S.fout)) / S.fout));
+  if (S.fin && !SHORT) fill('#000', 1 - clamp(lt / S.fin));
+  if (S.fout && !SHORT) fill('#000', clamp((lt - (d - S.fout)) / S.fout));
   if (S.flash) fill('#fff', 1 - clamp(lt / S.flash));
   grain(CLK, .045);
-  if (!S.nocap) captions(T);
+  if (!S.nocap && !SHORT) captions(T);
 }
 let TOTAL = 0;
 async function init() {

@@ -35,6 +35,27 @@ ffmpeg -framerate 60 -i frames/%05d.jpg -i audio/mix_final.wav -af loudnorm=I=-1
 python3 tools/srt.py                 # out/zombie-ep1_en.srt: legenda em inglês no tempo do episódio, para enviar ao YouTube
 ```
 
+## Short vertical (YouTube Shorts, 1080x1920, 60 fps, 1:30)
+
+Um recorte de 1:30 para dar curiosidade e levar ao episódio completo. Começa na primeira frase da narração
+("What if you woke up...") e pula a abertura sem fala, a cartela de título e as pausas sem narração. Termina em
+"Are they safe?" com a cartela "WHAT HAPPENS NEXT? / WATCH THE FULL EPISODE".
+
+- `engine/short.js`: escolhe os trechos (`SH_SEGS`, no tempo da narração) e faz o recorte 9:16. O quadro é desenhado em
+  1920 de altura e a janela vertical acompanha os personagens de cada plano: pesa quem aparece maior, quem fala e o
+  Ethan, e é suavizada dentro do plano, com corte seco entre planos. `VHINT` cuida dos planos especiais: os mapas
+  aparecem inteiros sobre um fundo desfocado, e o bombardeio segue cada explosão. Desenha também as legendas grandes,
+  com a palavra falada em amarelo, a identificação do Ethan e a cartela final. No Short ficam desligadas a legenda,
+  a cartela de título e os fades do episódio.
+- `tools/short.js`: renderiza os quadros em `frames_short/`.
+- `tools/short_audio.py`: corta `audio/mix_final.wav` nos mesmos trechos, com cruzamentos de 40 ms, e acrescenta o impacto da cartela final.
+
+```
+/opt/zv/bin/python tools/short_audio.py      # audio/short.wav (precisa do audio/mix_final.wav)
+rm -rf frames_short; node tools/short.js 4 60   # quadros em frames_short/
+ffmpeg -framerate 60 -i frames_short/%05d.jpg -i audio/short.wav -af loudnorm=I=-14:TP=-1.5 -ar 48000 -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart out/zombie-ep1_short.mp4
+```
+
 ## Colisões: personagens não atravessam objetos
 
 Os bonecos são desenhados em 2D sobre o cenário, então nada impede um caminho de passar por dentro de um móvel. Para garantir isso:
