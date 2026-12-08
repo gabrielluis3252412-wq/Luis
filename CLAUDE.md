@@ -20,6 +20,7 @@ parecido antes de começar.
 |---|---|---|
 | `zombie-ep1/` | "What If You Woke Up and the World Was Infected by Zombies?", Ep. 1. Bonecos palito sobre cenários 3D do Blender. **É o modelo mais completo para vídeos novos.** | 16:9, 2560x1440, 60 fps, 8:00, mais um Short vertical de 1:30 |
 | `zombie-ep1-pt/` | Versão dublada em português do Brasil do zombie-ep1 (voz Will do ElevenLabs). Mesma animação; a voz nova entra por uma conversão de tempo bloco a bloco (`prep.py`, `audio/warp.json`), sem refazer os planos. **Modelo para dublar um episódio pronto.** | 16:9, 2560x1440, 60 fps, 8:59, mais um Short de 1:25 |
+| `zombie-ep2-pt/` | Episódio 2, "Os Sobreviventes Estão Escondendo Algo", narrado direto em português (sem conversão de tempo). Daniel, homens de uniforme, a criatura no telhado; oclusão com profundidade (`occDepth`), telas de chat e caderno. **Modelo para um episódio novo em português.** | 16:9, 2560x1440, 60 fps, 8:03, mais um Short de 1:23 |
 | `saiyajin/`, `seis-olhos-gojo/`, `cibito-loop-temporal/` | Shorts com o motor anterior (personagens 2D de contorno grosso sobre cenários 3D prontos) | 1080x1920, 24 fps, cerca de 90 s |
 | `ANIMACOES_parte*.zip` | Cópias de segurança antigas | |
 

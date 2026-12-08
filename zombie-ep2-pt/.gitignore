@@ -1,0 +1,5 @@
+frames/
+out/
+audio/*.wav
+__pycache__/
+frames_short/
