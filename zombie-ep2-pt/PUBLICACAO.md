@@ -47,9 +47,10 @@ Assista ao Episódio 1 antes, se ainda não viu. Inscreva-se e ative o sininho p
 sobreviventes, não confie nos sobreviventes, sobrevivência, animação, desenho animado, história animada, criatura,
 mistério, infecção.
 
-**Miniatura:** a criatura de quatro apoios no telhado, contra o céu do anoitecer, inclinando a cabeça, e o Ethan grande
-e assustado no canto de baixo. Texto curto e grande: "NÃO CONFIE" ou "O QUE É ISSO?". Pouco vermelho, sem cena escura
-demais.
+**Miniatura:** `out/zombie-ep2-pt_thumb.png` (1280x720, cópia em `docs/thumbnail_ep2.jpg`), gerada por
+`NODE_PATH=$(npm root -g) node tools/thumb.js`: o Ethan grande à esquerda com medo e desconfiança, olhando de lado
+para quatro sobreviventes sérios na rua ao anoitecer (um de uniforme segurando a pasta), a criatura do GWT no telhado
+da direita com a cabeça virada para a câmera, a seta vermelha apontando para ela e o texto "NÃO CONFIE NELES!".
 
 **Playlist:** crie (ou use) a playlist "E se você acordasse... (série)" com o Ep. 1 e o Ep. 2, em ordem. No final do
 vídeo, a **Tela final** pode apontar para o Episódio 1 e para a playlist.
