@@ -10,9 +10,10 @@ R = json.load(open(sys.argv[1])); OUT = sys.argv[2]
 byplate = collections.defaultdict(list)
 for r in R:
     if not r[7]: byplate[r[2]].append(r)
-import set_street, set_city, set_interiors
-BUILDERS = [('street-dusk', lambda: set_street.build('dusk')), ('street-blue', lambda: set_street.build('blue')),
-            ('city', set_city.SETS['cty']), ('sky', set_city.SETS['sky'])] + [('int-' + k, f) for k, f in set_interiors.SETS.items()]
+import set_street, set_interiors, set_gas, set_district, set_radio, set_checkpoint
+BUILDERS = [('street-morning', lambda: set_street.build('morning')), ('gas', set_gas.SETS['gas']), ('gin', set_gas.SETS['gin']),
+            ('district', set_district.SETS['district']), ('dusk', set_district.SETS['dusk']), ('radio', set_radio.build),
+            ('checkpoint', set_checkpoint.build)] + [('int-' + k, f) for k, f in set_interiors.SETS.items() if k.startswith('m')]
 done, report = set(), []
 def world_bvh(pts, margin=6.0):
     xs = [p[0] for p in pts]; ys = [p[1] for p in pts]; x0, x1, y0, y1 = min(xs) - margin, max(xs) + margin, min(ys) - margin, max(ys) + margin

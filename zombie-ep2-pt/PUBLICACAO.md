@@ -1,0 +1,72 @@
+# Dicas de publicação no YouTube — Episódio 2 (português, público do Brasil)
+
+Mesmo caminho do Episódio 1 em português: vídeo falado e escrito em português, para o público do Brasil.
+
+## Detalhes do vídeo (Studio → Conteúdo → Detalhes)
+
+**Título** (até uns 60 caracteres aparecem inteiros):
+
+> Os Sobreviventes Estão Escondendo Algo | Zumbis Ep. 2
+
+Outras opções: "E Se Você Acordasse num Mundo de Zumbis? | Ep. 2: Os Sobreviventes" ou "Não Confie nos
+Sobreviventes | Apocalipse Zumbi Ep. 2".
+
+**Descrição:**
+
+```
+"Se você está lendo isto, não confie nos sobreviventes."
+
+Ethan Carter sai da casa da mãe para procurar a família no centro da cidade, para onde todos os sobreviventes estão indo. No caminho ele encontra Daniel, um sobrevivente que escapou de um posto de controle... e descobre que alguém está escondendo a verdade. E não são só os zumbis que estão mudando.
+
+Episódio 2: Os Sobreviventes Estão Escondendo Algo
+
+0:00 Abertura
+0:11 E se você acordasse e o mundo estivesse infectado por zumbis?
+0:23 A mensagem: não confie nos sobreviventes
+0:47 As ruas em silêncio
+1:06 O posto de gasolina
+1:26 Daniel
+2:04 A horda passando
+2:44 O posto de controle
+3:15 A estação de rádio
+4:05 Dentro da rádio
+4:22 O nome no caderno
+4:39 Os homens de uniforme
+5:13 A fuga
+5:39 A mensagem da Emily
+6:19 Anoitecer
+6:35 A criatura no telhado
+7:23 As sirenes e as luzes do centro
+
+Assista ao Episódio 1 antes, se ainda não viu. Inscreva-se e ative o sininho para não perder o Episódio 3.
+
+#zumbis #animação #apocalipsezumbi
+```
+
+**Tags:** apocalipse zumbi, animação de zumbi, zumbis, história de zumbi, e se você acordasse, episódio 2, os
+sobreviventes, não confie nos sobreviventes, sobrevivência, animação, desenho animado, história animada, criatura,
+mistério, infecção.
+
+**Miniatura:** a criatura de quatro apoios no telhado, contra o céu do anoitecer, inclinando a cabeça, e o Ethan grande
+e assustado no canto de baixo. Texto curto e grande: "NÃO CONFIE" ou "O QUE É ISSO?". Pouco vermelho, sem cena escura
+demais.
+
+**Playlist:** crie (ou use) a playlist "E se você acordasse... (série)" com o Ep. 1 e o Ep. 2, em ordem. No final do
+vídeo, a **Tela final** pode apontar para o Episódio 1 e para a playlist.
+
+**Público:** "Não, não é conteúdo para crianças".
+
+## Idioma e legendas
+
+1. Em **Detalhes → Mostrar mais → Idioma e legendas**, escolha **Idioma do vídeo: Português (Brasil)**.
+2. Em **Legendas**, na linha "Português (Brasil)", clique em **Adicionar → Enviar arquivo → Com tempo** e envie
+   `zombie-ep2-pt_pt-BR.srt`. Não use o botão "Baixar", que baixa a legenda automática.
+3. Para alcançar quem fala inglês também: **Adicionar idioma → Inglês** e envie `zombie-ep2-pt_en.srt`.
+
+## Horário e Short
+
+- Publique uma semana depois do Ep. 1 (ou no mesmo dia da semana e no mesmo horário), de **quinta a domingo, entre
+  18h e 21h** (horário de Brasília).
+- Publique o **episódio primeiro**. Depois o **Short**, com o episódio completo no campo **"Vídeo relacionado"**.
+  Título do Short, por exemplo: "Por que o nome da minha mãe estava nessa lista? 🧟 #shorts".
+- Fixe um comentário com uma pergunta: "O que você acha que é aquela criatura? 👇".
