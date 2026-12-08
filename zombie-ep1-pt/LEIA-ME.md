@@ -37,6 +37,10 @@ LEIA-ME do `zombie-ep1/`). Uma conversão de tempo liga esse relógio à voz em 
   `g_quiet` a voz em português lê "Antes que a gente pudesse reagir, alguma coisa atravessou a janela" sem respirar, e o
   corte de 4 s caía no meio da frase. A pausa foi para depois de "Fica quieto." (início do plano `arl_two`, 101,6 s no
   tempo inglês), onde os dois prendem a respiração.
+- **Salto de pose no quarto do Arthur (bloco 53):** o Ethan começava a andar 0,12 s depois do corte e ficava 7 quadros
+  parado na pose de pegar as coisas. Agora a caminhada começa antes do corte (`shots2.js`), e ele já entra andando.
+- Os clarões brancos que restam são de propósito: cortes do cold open, a janela explodindo, as explosões das cidades
+  bombardeadas e o celular reaparecendo no bloco 107.
 
 ## Como gerar
 

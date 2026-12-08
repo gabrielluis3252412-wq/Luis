@@ -98,7 +98,7 @@ S(BT(52), { p: 'arh_cu', cam: (lt, u) => lerp2(camOn('arh_cu', -1.3, 1.0, .9, 1.
 // 53  pega a mascara e a bolsa no quarto
 const ARB_E = [.3, .7];
 S(BT(53), { p: 'arb_wide', cam: dolly([1250, 680, 1.12], [1150, 690, 1.25]),
-  actors: (lt, T) => { const w = walkTo([1.05, -.35], ARB_E, T, 133.4, 134.6, 1), grab = T > 134.9;   // para ao lado da cama (nao dentro dela)
+  actors: (lt, T) => { const w = walkTo([1.05, -.35], ARB_E, T, 133.25, 134.6, 1), grab = T > 134.9;   // ja entra andando (antes: 7 quadros parado na pose de pegar)   // para ao lado da cama (nao dentro dela)
     return [A('ethan', w.p, w.moving ? pose(walkPose(w.ph, w.k, .8), { ex: 'determined' }) : pose(grab ? POSE.hold2() : POSE.grabLow(), { ex: 'determined', turn: grab ? -.3 : .5, hold: grab ? 'mask' : null, holdB: grab ? 'bag' : null }), { T, dir: w.moving ? sdir('arb_wide', [1.05, -.35], ARB_E) : 1, raw: 1 })] } });
 // 54  ao voltar, Arthur tremia
 S(BT(54), { p: 'arh_wide', cam: dolly([1050, 690, 1.15], [1150, 690, 1.3]),
