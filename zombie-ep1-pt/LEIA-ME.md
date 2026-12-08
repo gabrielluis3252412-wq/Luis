@@ -24,6 +24,20 @@ LEIA-ME do `zombie-ep1/`). Uma conversão de tempo liga esse relógio à voz em 
   ritmo local da voz (`K(t)`).
 - Os textos na tela (títulos, celular, mapas, bilhete, cartelas do Short) foram traduzidos; horários no formato 24 h.
 
+## Correções do vídeo longo (tela piscando e narração cortada)
+
+- **Tela piscando:** as pausas sem narração vinham com o instante do inglês ajustado ao silêncio (alguns centésimos antes
+  ou depois do início do bloco). Com isso, 1 a 6 quadros do plano vizinho apareciam logo antes ou logo depois de quase toda
+  pausa. Agora `prep.py` prende cada pausa **exatamente numa troca de plano** (início do bloco, ou o plano de `GAP_AT`) e
+  grava `audio/gaps_en_adj.json`, usado pelo motor e pelo `audio.py`. `tmap` (`engine/main.js`) também impede que um
+  arredondamento leve a animação para o outro lado de uma pausa. A pausa final termina no fim exato da voz.
+  Conferência: nenhum plano com menos de meio segundo, fora a janela antes de quebrar (bloco 41, de propósito).
+- **Narração parando no meio da fala:** o ponto de corte de cada pausa na voz pt agora é escolhido pela energia real do
+  áudio (silêncio medido a cada 10 ms), e não pelos tempos do Whisper, que às vezes mostram uma pausa inexistente. Na
+  `g_quiet` a voz em português lê "Antes que a gente pudesse reagir, alguma coisa atravessou a janela" sem respirar, e o
+  corte de 4 s caía no meio da frase. A pausa foi para depois de "Fica quieto." (início do plano `arl_two`, 101,6 s no
+  tempo inglês), onde os dois prendem a respiração.
+
 ## Como gerar
 
 ```

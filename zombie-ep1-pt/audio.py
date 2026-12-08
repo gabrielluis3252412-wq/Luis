@@ -14,7 +14,7 @@ _WP = json.load(open('audio/warp.json')); _WX = np.array([p[0] for p in _WP]); _
 def W(t): return float(np.interp(t, _WX, _WY))
 def K(t, r=1.0): return (W(t + r) - W(t - r)) / (2 * r)          # ritmo local pt/en (duracao de passos etc.)
 _w = wave.open('audio/narracao.wav'); TOTALA = _w.getnframes() / _w.getframerate(); _w.close(); NA = int(TOTALA * SR)
-GAPS = [tuple(g) for g in json.load(open('audio/gaps_en.json'))]        # (instante na narracao em ingles, duracao, id)
+GAPS = [tuple(g) for g in json.load(open('audio/gaps_en_adj.json'))]    # (instante na narracao em ingles, na troca de plano; duracao, id)
 GAPS_PT = [tuple(g) for g in json.load(open('audio/gaps_pt.json'))]     # mesmas pausas no tempo da voz pt
 def MS(t): return W(t) + sum(d for a, d, _ in GAPS if a < t)     # inicio de trecho -> tempo do episodio
 def ME(t): return W(t) + sum(d for a, d, _ in GAPS if a <= t)    # fim de trecho (inclui a pausa que comeca ali)

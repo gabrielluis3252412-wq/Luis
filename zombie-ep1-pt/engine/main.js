@@ -4,7 +4,9 @@ var SHORT = false;   // modo Short vertical (engine/short.js): sem legendas/fade
 // ---- linha do tempo da historia: a narracao (tempo T do audio) + pausas sem fala (GAPS) ----
 let CLK = 0, INGAP = null;   // CLK: relogio continuo do episodio (respiracao, piscadas, camera na mao)
 const GS = (() => { let off = 0; return GAPS.map(([at, d, id]) => { const g = { at, d, id, s: WF(at) + off }; off += d; return g }) })();   // at: tempo ingles; s: inicio no episodio (voz pt)
-function tmap(tau) { let off = 0; for (const g of GS) { if (tau < g.s) return { T: WI(tau - off) }; if (tau < g.s + g.d) return { T: g.at, g, lt: tau - g.s }; off += g.d } return { T: WI(tau - off) } }
+// fora das pausas: T nunca passa da proxima pausa nem volta para antes da anterior (arredondamento da conversao de tempo:
+// um unico quadro do plano vizinho fazia a tela piscar)
+function tmap(tau) { let off = 0, pa = -1e9; for (const g of GS) { if (tau < g.s) return { T: Math.min(Math.max(WI(tau - off), pa), g.at - 1e-4) }; if (tau < g.s + g.d) return { T: g.at, g, lt: tau - g.s }; off += g.d; pa = g.at } return { T: Math.max(WI(tau - off), pa) } }
 function tinv(T) { let off = 0; for (const g of GS) if (g.at <= T) off += g.d; return WF(T) + off }
 function wt(word, near) {   // tempo da palavra falada mais proxima de 'near'
   let best = null; const w = word.toLowerCase();

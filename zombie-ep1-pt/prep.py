@@ -57,17 +57,39 @@ for i, b in enumerate(B):
     ps = [tm[pidx[j]][0] for j in range(1, len(pidx)) if re.search(r'[.?!]$', S[pidx[j - 1]][0])]
     if es and len(es) == len(ps):
         for x, y in zip(es, ps): anchors[round(x - .03, 3)] = y - .03; sub += 1
-# pausas sem narracao: no silencio da fronteira correspondente (ponto mais quieto)
-GPT = []
+# pausas sem narracao.
+# 1) No tempo ingles, cada pausa fica EXATAMENTE numa troca de plano (inicio do bloco, ou o plano indicado em GAP_AT):
+#    assim nao sobra nenhum quadro do plano vizinho antes ou depois da pausa (a tela piscava).
+# 2) Na voz pt, o corte cai dentro de um silencio REAL, medido na energia do audio a cada 10 ms (os tempos do Whisper
+#    as vezes mostram uma pausa que nao existe: a narracao era cortada no meio da fala).
+GAP_AT = {'g_quiet': 101.6}   # "Fica quieto." [prendem a respiracao] "Antes que a gente pudesse reagir..." (inicio do plano arl_two)
+h10 = int(sr * .01); e10 = np.array([np.sqrt(np.mean(a[i*h10:(i+1)*h10]**2)) for i in range(len(a) // h10)])
+db10 = 20 * np.log10(e10 + 1e-9); SIL = db10 < np.percentile(db10, 95) - 38
+runs = []; i = 0
+while i < len(SIL):
+    if SIL[i]:
+        j = i
+        while j + 1 < len(SIL) and SIL[j + 1]: j += 1
+        runs.append((i / 100, (j + 1) / 100)); i = j + 1
+    else: i += 1
+_ax = sorted(anchors.items()); _ix, _iy = np.array([p[0] for p in _ax] + [B[-1][1]]), np.array([p[1] for p in _ax] + [DURP])
+GPT = []; GADJ = []
 for at, d, gid in GEN:
-    if at <= 0: GPT.append([0.0, d, gid]); continue
+    if at <= 0: GPT.append([0.0, d, gid]); GADJ.append([0.0, d, gid]); continue
     if at > B[-1][0] + .5:   # pausa depois da ultima fala (fim do episodio): mesma distancia do fim da voz
-        tp = round(DURP - (B[-1][1] - at), 3); anchors[round(at, 3)] = tp; GPT.append([tp, d, gid]); continue
-    j = min(range(len(B)), key=lambda j: abs(B[j][0] - at))
-    lo, hi = tm[last[j - 1]][1], tm[first[j]][0]; mid = (lo + hi) / 2
-    c = [f for f in range(int(lo * 30) + 1, int(hi * 30) + 1)] or [int(mid * 30)]
-    f = min(c, key=lambda f: fr[min(f, len(fr) - 1)] + abs(f / 30 - mid) * .02); tp = round(f / 30 + 1 / 60, 3)
-    anchors.pop(round(B[j][0], 3), None); anchors[round(at, 3)] = tp; GPT.append([tp, d, gid])
+        tp = round(DURP, 3); anchors[round(at, 3)] = tp; GPT.append([tp, d, gid]); GADJ.append([at, d, gid]); continue   # no fim exato da voz: nada depois da pausa final
+    if gid in GAP_AT: at2 = GAP_AT[gid]
+    else: j = min(range(len(B)), key=lambda j: abs(B[j][0] - at)); at2 = B[j][0]
+    c = float(np.interp(at2, _ix, _iy))   # onde esse instante cai na voz pt
+    near = [r for r in runs if r[1] > c - .7 and r[0] < c + .7 and r[1] - r[0] >= .12]
+    if not near: raise SystemExit('sem silencio real perto da pausa ' + gid)
+    l, r = max(near, key=lambda r: (r[1] - r[0]) - abs((r[0] + r[1]) / 2 - c) * .8)
+    tp = round(l + .45 * (r - l), 3)
+    if r - l >= .3: tp = round(min(max(tp, l + .12), r - .1), 3)
+    for k_ in [k_ for k_ in anchors if abs(k_ - at2) < .06]: anchors.pop(k_)
+    anchors[round(at2, 3)] = tp; GPT.append([tp, d, gid]); GADJ.append([round(at2, 3), d, gid])
+    print('%-9s en %.3f -> %.3f | voz pt: silencio %.2f-%.2f, corte em %.2f' % (gid, at, at2, l, r, tp))
+GEN = GADJ; json.dump(GEN, open('audio/gaps_en_adj.json', 'w'))
 EN_END = B[-1][1]; anchors[round(EN_END, 3)] = DURP
 WARP = sorted([[k_, round(v, 3)] for k_, v in anchors.items()])
 # garante que os dois lados crescem
