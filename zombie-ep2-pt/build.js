@@ -1,6 +1,6 @@
 // Monta story.html (canvas 1920x1080 + fontes + scripts do motor)
 const fs = require('fs');
-const js = ['data', 'ground', 'rig', 'rig2', 'core', 'ui', 'ui2', 'shots1', 'shots2', 'shots3', 'gaps', 'main'].map(n => `<script src="engine/${n}.js"></script>`).join('\n');
+const js = ['data', 'ground', 'rig', 'rig2', 'creature', 'core', 'ui', 'ui2', 'shots1', 'shots2', 'shots3', 'gaps', 'main'].map(n => `<script src="engine/${n}.js"></script>`).join('\n');
 fs.writeFileSync(__dirname + '/story.html', `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:Montserrat;font-weight:900;src:url(fonts/montserrat900.woff2)}
 @font-face{font-family:Anton;font-weight:400;src:url(fonts/anton.woff2)}

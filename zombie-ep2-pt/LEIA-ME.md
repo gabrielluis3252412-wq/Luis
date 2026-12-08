@@ -37,8 +37,18 @@ Diferente do `zombie-ep1-pt`, aqui não há `warp`: o tempo da voz **é** o temp
 
 - `shots1.js` (blocos 1 a 40), `shots2.js` (41 a 88), `shots3.js` (89 a 134), `gaps.js` (as pausas e a abertura).
 - **Personagens novos:** Daniel (mochila, roupa suja, barba por fazer, desconfiado), os homens de uniforme (`uni1`, `uni2`,
-  sem máscara, com pasta e rádio), o grupo de sete da lembrança e a **criatura** de quatro apoios, corpo alongado, que
-  inclina a cabeça (`rig2.js`). O Ethan está com a máscara pendurada no pescoço.
+  sem máscara, com pasta e rádio) e o grupo de sete da lembrança. O Ethan está com a máscara pendurada no pescoço.
+- **A criatura do GWT** (`engine/creature.js`, design definitivo da série; folha em `docs/criatura_gwt_referencia.png`,
+  gerada por `node tools/crsheet.js`): mesmo traço 2D dos personagens, ~1,5 m de altura e ~3,3 m do espinho do rabo ao
+  focinho, pele cinza-pálida com pequenas manchas, pescoço longo, cabeça pequena com olhos pretos amendoados, patas da
+  frente mais longas (cotovelo para trás, dedos compridos) e patas de trás digitigradas (joelho para a frente, jarrete
+  para trás). Parâmetros: `k` anda, `run` corre (galope), `ph` passada, `neck`, `crouch`, `rear`, `tiltH` (inclinação
+  curiosa), `face` (vira a cabeça para a câmera), `still` (fica imóvel), `look`, `eyeGlow`, `blink`. Os
+  micro-movimentos de quem observa (troca de peso, cabeça que segura e vira rápido, piscada rara) já estão no desenho.
+  Vistas de frente e de costas: `drawCreatureFB`. **Para os próximos episódios, copie `creature.js` sem mudar o desenho.**
+- **Comportamento no episódio** (`creature()` em `shots3.js`): agachada e imóvel; anda devagar no parapeito; para e
+  observa quase imóvel; quando o Ethan dá um passo, vira a cabeça de repente para os dois; inclina a cabeça; some num
+  movimento rápido para trás da borda do telhado (a oclusão `crOcc` esconde).
 - **Oclusão com profundidade** (`occDepth` em `core.js`): cada caixa de primeiro plano (gôndolas, balcão, caminhão,
   parapeito) só cobre o personagem que está **atrás** dela vista da câmera. Os pontos atrás da câmera são descartados.
 - **Personagens no alto** (a criatura no telhado): a escala usa `pxmUp`, o metro horizontal medido na altura do personagem.
@@ -53,9 +63,12 @@ Diferente do `zombie-ep1-pt`, aqui não há `warp`: o tempo da voz **é** o temp
 - Reaproveita os sintetizadores do episódio 1 e acrescenta: passarinhos, zumbido de geladeira, garrafas, lixeira de metal,
   gaveta, página, trinco, botas, estática e bipe de rádio, notificação de mensagem, respiração pesada e estalos da
   criatura, garras no telhado, holofotes acendendo, sirenes por toda a cidade e o brilho da lembrança.
-- **Vozes** (pelo `audio/vozes.json`): Daniel 2,5 semitons mais grave; os homens de uniforme graves, um com timbre mais
-  fechado; o rádio com banda de 450 a 3200 Hz, saturação leve e estática; Emily 2,5 semitons mais aguda; a mensagem do
-  número desconhecido com banda limitada.
+- **Vozes** (pelo `audio/vozes.json`): a narração e o Ethan ficam como vieram do ElevenLabs. Os outros personagens mudam
+  por **PSOLA** (Praat "Change gender" pelo `parselmouth`), que muda o tom e o timbre sem o som metálico e robótico do
+  `librosa.effects.pitch_shift` (não use mais o phase vocoder para vozes). Mudanças pequenas para soar natural: Daniel
+  125 Hz (a narração tem 132) com formantes ×0,95; `uni1` 116 Hz e ×0,92; `uni2` 128 Hz e ×1,04; o rádio 152 Hz com banda
+  de 450 a 3200 Hz, saturação leve e estática; Emily 192 Hz e ×1,07; a mensagem do número desconhecido só com filtro.
+  Para uma voz realmente diferente, gere as falas no ElevenLabs com outra voz e troque o trecho no `narracao.wav`.
 - Trilha original em ré menor por seção; nas pausas a trilha cresce e as pausas de "prender a respiração" (impasse, o nome
   no caderno, o corredor, o caminhão, a criatura) ficam contidas. Música sempre abaixo da voz (ducking).
 

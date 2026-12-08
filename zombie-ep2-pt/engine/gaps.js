@@ -130,14 +130,14 @@ G('g_listen', [0, { p: 'dsk_two', cam: dolly(() => camOn('dsk_two', 3.7, -1.7, 1
 
 // ---------------------------------------------------------------- a criatura se levanta no parapeito (5 s)
 G('g_creature',
-  [0, { p: 'dsk_roof', cam: dolly(() => camOn('dsk_roof', -2.2, CR_Y, CR_Z + .7, 1.6), () => camOn('dsk_roof', -2.2, CR_Y, CR_Z + .8, 2.1)), over: duskOver('dsk_roof'), screen: duskScr(),
-    actors: (lt, T) => { const u = eio(clamp((lt - .4) / 1.8)); return [crAt('dsk_roof', -2.6, T, { crouch: lerp(.75, .2, u), neck: lerp(.2, .6, u), tiltH: Math.sin(CLK * .8) * 3, look: [0, .4], eyeGlow: .6 * u, breath: 1.5 })] } }],
+  [0, { p: 'dsk_roof', cam: dolly(() => camOn('dsk_roof', -1.6, CR_Y, CR_Z + .7, 1.5), () => camOn('dsk_roof', -1.5, CR_Y, CR_Z + .85, 1.95)), over: duskOver('dsk_roof'), screen: duskScr(),
+    actors: (lt, T) => { const u = eio(clamp((lt - .4) / 1.8)); return [crAt('dsk_roof', CR_X0, T, { crouch: lerp(.75, .22, u), neck: lerp(.25, .5, u), still: lerp(.7, .3, u), look: [0, .4], eyeGlow: .6 * u, breath: 1.5 })] } }],
   [2.7, { p: 'dsk_up', cam: dolly([1250, 760, 1.35], [1230, 740, 1.6]), over: duskOver('dsk_up'), screen: duskScr(), handheld: .6,
-    actors: (lt, T) => [crAt('dsk_up', -2.6, T, { crouch: .2, neck: .6, look: [0, .4], breath: 1.5 }, { k: 1.3 })] }]);
+    actors: (lt, T) => [crAt('dsk_up', CR_X0, T, { crouch: .22, neck: .5, still: .3, look: [0, .4], breath: 1.2 }, { k: 1.3 })] }]);
 
 // ---------------------------------------------------------------- ela continua olhando (4 s)
 G('g_watch',
-  [0, { p: 'dsk_roof', cam: dolly(() => camOn('dsk_roof', 4.6, CR_Y, CR_Z + 1.0, 3.1), () => camOn('dsk_roof', 4.6, CR_Y, CR_Z + 1.0, 3.4)), over: duskOver('dsk_roof'), screen: duskScr(),
+  [0, { p: 'dsk_roof', cam: dolly(() => camOn('dsk_roof', 4.9, CR_Y, CR_Z + 1.3, 3.2), () => camOn('dsk_roof', 4.9, CR_Y, CR_Z + 1.3, 3.6)), over: duskOver('dsk_roof'), screen: duskScr(),
     actors: (lt, T) => [creature('dsk_roof', T)] }],
   [2.0, { p: 'dsk_two', cam: dolly(() => camOn('dsk_two', 3.6, -1.8, 1.4, 1.8), () => camOn('dsk_two', 3.6, -1.8, 1.4, 2.0)), over: duskOver('dsk_two'), screen: (lt, T) => { duskGrade(DUSK_K(T)); heartbeat(CLK, .7) },
     actors: (lt, T) => { const L = two(9, T, { ex: 'scared', dex: 'scared', dt: .3, dl: [.3, -1], el: [0, -1], e: { headY: -8 }, d: { headY: -8 } }); L[0].at = [D2E[0] - .1, D2E[1] - .45]; return L } }]);

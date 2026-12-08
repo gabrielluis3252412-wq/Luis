@@ -1,11 +1,14 @@
 # Trilha sonora do episodio 2: efeitos sintetizados, ambiencias e trilha original, mixados SOB a narracao.
-# Vozes (audio/vozes.json): Daniel mais grave, os dois homens de uniforme graves (um com timbre mais fechado), o radio
-# com banda de radio + estatica, as mensagens de Emily mais agudas e o aviso do numero desconhecido com timbre de leitura.
+# Vozes (audio/vozes.json): a narracao e o Ethan ficam como vieram do ElevenLabs. Os outros personagens ganham um timbre
+# proprio por PSOLA (Praat "Change gender": muda o tom e as formantes sem o som metalico do phase vocoder), com mudancas
+# pequenas para soar natural: Daniel quase no tom da narracao com o timbre um pouco mais escuro; os homens de uniforme
+# um pouco mais graves e diferentes entre si; o radio com banda de radio + estatica; Emily mais leve; o aviso do numero
+# desconhecido so com o filtro de leitura.
 # Saida: audio/mix_final.wav (estereo, 44.1 kHz). Rodar com o python que tem librosa (/opt/zv/bin/python).
 # Linha do tempo: tudo e escrito no tempo da narracao (como em blocos.json; BT(i) = inicio do bloco i) e convertido
 # para o tempo do episodio pelas pausas sem narracao de audio/gaps_adj.json (MS/ME/MP). A voz e cortada nas pausas e
 # recolocada; cada pausa ganha seus proprios efeitos e musica (secao PAUSAS, tempo local de cada pausa).
-import numpy as np, wave, json, os, librosa
+import numpy as np, wave, json, os, parselmouth
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SR = 44100
 rng = np.random.default_rng(12)
@@ -480,17 +483,22 @@ def rd(f):
     w = wave.open(f); a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float64) / 32768; ch = w.getnchannels(); w.close()
     return a.reshape(-1, ch).mean(1) if ch > 1 else a
 v = rd('audio/narracao.wav'); voice = np.zeros(NA); voice[:min(NA, len(v))] = v[:NA]
-def treat(t0, t1, st=0, hi=None, lo=None, radio=False):
+def psola(seg, fr=1.0, f0=0, rg=1.0):   # fr: formantes (x), f0: nova mediana do tom em Hz (0 = igual), rg: amplitude da entonacao
+    s = parselmouth.Sound(seg, sampling_frequency=SR)
+    y = parselmouth.praat.call(s, 'Change gender', 60, 400, fr, f0, rg, 1.0).values[0].astype(np.float64)
+    return np.pad(y, (0, max(0, len(seg) - len(y))))[:len(seg)]
+def treat(t0, t1, fr=1.0, f0=0, rg=1.0, hi=None, lo=None, radio=False):
     i0, i1 = int(t0 * SR), min(NA, int(t1 * SR)); seg = voice[i0:i1].copy(); r0 = np.sqrt(np.mean(seg ** 2)) + 1e-9
-    y = librosa.effects.pitch_shift(seg.astype(np.float32), sr=SR, n_steps=st).astype(np.float64) if st else seg
+    y = psola(seg, fr, f0, rg) if (fr != 1 or f0 or rg != 1) else seg
     if hi or lo: y = filt(y, lo=lo, hi=hi)
     if radio: y = np.tanh(filt(y, lo=450, hi=3200, order=3) * 3.0) / 3.0; y = y + static(len(y) / SR, .35)[:len(y)] * r0 * 1.2
     y *= r0 / (np.sqrt(np.mean(y ** 2)) + 1e-9)
     k = int(.03 * SR); w = np.ones(len(y)); w[:k] = np.linspace(0, 1, k); w[-k:] = np.linspace(1, 0, k)
     voice[i0:i1] = voice[i0:i1] * (1 - w) + y * w
 VZ = json.load(open('audio/vozes.json'))   # [inicio, fim, quem] no tempo da voz
-FX = {'daniel': dict(st=-2.5, hi=6000), 'uni1': dict(st=-3.5, hi=5000), 'uni2': dict(st=-1.5, hi=4200, lo=120), 'radio': dict(st=-2.0, radio=True),
-      'emily': dict(st=2.5), 'msg': dict(st=0, lo=250, hi=5200)}
+# tom original medido: narracao 132 Hz, Daniel 132, uni1 132, uni2 146, radio 178, Emily 164
+FX = {'daniel': dict(fr=.95, f0=125, rg=.95, hi=7500), 'uni1': dict(fr=.92, f0=116, rg=.85, hi=6500), 'uni2': dict(fr=1.04, f0=128, rg=.85, lo=110, hi=6000),
+      'radio': dict(fr=.96, f0=152, radio=True), 'emily': dict(fr=1.07, f0=192, rg=1.05, hi=9000), 'msg': dict(lo=200, hi=6000)}
 for a, b, who in VZ:
     if who in FX: treat(a, b, **FX[who])
 # corta a voz nas pausas e recoloca no tempo do episodio (os cortes caem em silencios da narracao)

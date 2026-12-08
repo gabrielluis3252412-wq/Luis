@@ -1,7 +1,7 @@
 // ===================== ROTEIRO DE PLANOS, PARTE 3: blocos 89-134 (radio, fuga, caminhao, Emily, anoitecer, criatura, sirenes) =====================
 Object.assign(LIT, {
   duskLate: { tint: '#dcbcb4', amb: .82, rim: ['#ff9a60', -1, .42] },
-  creature: { tint: '#c4c8d6', amb: .7, rim: ['#ffc9a0', -1, .22] },
+  creature: { tint: '#ccd0dc', amb: .84, rim: ['#ffc9a0', -1, .3] },
 });
 // anoitecer: o ceu escurece aos poucos (grade 2D por cima do cenario assado) e as luzes de emergencia piscam
 const DUSK_K = T => .42 + .4 * clamp((T - 289) / 40);
@@ -96,16 +96,22 @@ function crAt(n, x, T, o = {}, ao = {}) {
 }
 const crWalk = (n, x0, x1, T, t0, t1, o = {}, ao = {}) => { const u = clamp((T - t0) / (t1 - t0)), x = lerp(x0, x1, u), mv = T > t0 && T < t1;
   return crAt(n, x, T, { k: mv ? Math.min(1, (T - t0) * 3, (t1 - T) * 3) : 0, ph: Math.abs(x - x0) / .98, ...o }, { dir: x1 >= x0 ? 1 : -1, ...ao }) };
-// linha do tempo da criatura (tempo da narracao): sobe no parapeito, anda, para, observa, inclina a cabeca, some
-const CR_T = { walk0: 308.9, walk1: 316.6, stop: 316.6, tilt: wtt('inclinou', 323.4), back: wtt('desapareceu', 336.0) };
+// linha do tempo da criatura (tempo da narracao). Comportamento: agachada e imovel; anda devagar e em silencio; para e
+// observa quase imovel (so olhadas rapidas); vira a cabeca de repente para os dois quando Ethan da um passo; inclina a
+// cabeca devagar; some num movimento rapido e inesperado
+const CR_X0 = -2.2, CR_X1 = 3.6;
+const CR_T = { walk0: 308.9, walk1: 316.6, stop: 316.6, step: wtt('passo', 322.3), tilt: wtt('inclinou', 323.4), back: wtt('desapareceu', 336.0) };
 function creature(n, T, ao = {}) {
-  const x = T < CR_T.walk0 ? -2.6 : lerp(-2.6, 3.4, clamp((T - CR_T.walk0) / (CR_T.walk1 - CR_T.walk0)));
-  const mv = T > CR_T.walk0 && T < CR_T.walk1, k = mv ? Math.min(1, (T - CR_T.walk0) * 2, (CR_T.walk1 - T) * 2) : 0;
-  const tl = T > CR_T.tilt ? sw(T, CR_T.tilt, 0, 24, .6) - 10 * clamp((T - CR_T.tilt - 3) / 4) : 0;
-  const obs = clamp((T - CR_T.stop) / 1.2), gone = clamp((T - CR_T.back) / 1.6);
-  const pre = T < 306.55 ? 1 : 0;
-  return crAt(n, x - gone * .3, T, { k, ph: (x + 2.6) / .98, neck: .5 + .35 * obs - .3 * pre, crouch: .2 + .35 * obs + .4 * gone + .55 * pre, tiltH: tl + Math.sin(CLK * .7) * 2 * obs, look: [0, .6 * obs], eyeGlow: .5 * obs, breath: 1.5,
-    y: CR_Y + .9 * eio(Math.min(1, gone * 2)), z: CR_Z - 1.4 * clamp((gone - .3) / .7), rear: 0 }, { dir: 1, ...ao });
+  const u = clamp((T - CR_T.walk0) / (CR_T.walk1 - CR_T.walk0)), e = .1;   // velocidade com rampa nas pontas (os pes nao deslizam)
+  const sm = u < e ? u * u / (2 * e) : u > 1 - e ? 1 - e - (1 - u) * (1 - u) / (2 * e) : u - e / 2, x = lerp(CR_X0, CR_X1, sm / (1 - e));
+  const k = T > CR_T.walk0 && T < CR_T.walk1 ? (u < e ? u / e : u > 1 - e ? (1 - u) / e : 1) : 0;
+  const pre = T < 306.55 ? 1 : 0, obs = eio((T - CR_T.stop) / 1.5), snap = clamp((T - CR_T.step - .12) / .16), snap2 = eio((T - CR_T.step - .12) / .5);
+  const tl = T > CR_T.tilt ? 22 * eio((T - CR_T.tilt) / .8) - 9 * eio((T - CR_T.tilt - 3.5) / 3) : 0;
+  const g1 = clamp((T - CR_T.back) / .15), g2 = eio((T - CR_T.back - .3) / .55);
+  return crAt(n, x + .8 * g2, T, { k: k * .9, ph: (x - CR_X0) / .98 + 3.2 * g2, run: g2 > 0 && g2 < 1 ? 1 : 0, still: pre ? .7 : lerp(.5 * obs, .85, snap),
+    neck: pre ? .25 : lerp(.5 + .35 * obs, .76, snap2) - .3 * g1, crouch: pre ? .75 : .22 + .13 * obs + .5 * clamp((T - CR_T.back) / .3),
+    face: (.35 * obs + .55 * snap) * (1 - g1), tiltH: tl * (1 - g1), headX: 6 * snap2 * (1 - g1), look: [0, .6 * obs], eyeGlow: .5 * obs, breath: 1.2,
+    y: CR_Y + 2.8 * g2, z: CR_Z - .5 * g2 }, { dir: 1, ...ao });
 }
 const PARAPET = [[-4.0, 10.0, 8.0, 20.0, 10.6, 11.4]];
 const crOcc = n => occDepth(n, PARAPET);
@@ -120,20 +126,20 @@ S(BT(115), { p: 'dsk_roof', cam: (lt, u) => { const c = creature('dsk_roof', BT(
 S(BT(116), { p: 'dsk_roof', cam: (lt, u) => { const c = creature('dsk_roof', BT(116) + lt); return camOn('dsk_roof', c.at[0] + lerp(-.8, .9, u), CR_Y, CR_Z + .6, 2.1) }, over: duskOver('dsk_roof'), screen: duskScr(),
   actors: (lt, T) => [creature('dsk_roof', T)] });
 S(BT(117), { p: 'dsk_up', cam: dolly([1250, 760, 1.3], [1250, 740, 1.5]), over: duskOver('dsk_up'), screen: duskScr(), actors: (lt, T) => [creature('dsk_up', T, { k: 1.3 })] });
-S(BT(118), { p: 'dsk_roof', cam: dolly(() => camOn('dsk_roof', 3.6, CR_Y, CR_Z + .7, 1.5), () => camOn('dsk_roof', 3.8, CR_Y, CR_Z + .8, 1.75)), over: duskOver('dsk_roof'), screen: duskScr(),
+S(BT(118), { p: 'dsk_roof', cam: dolly(() => camOn('dsk_roof', 3.7, CR_Y, CR_Z + .75, 1.4), () => camOn('dsk_roof', 3.9, CR_Y, CR_Z + .85, 1.65)), over: duskOver('dsk_roof'), screen: duskScr(),
   actors: (lt, T) => [creature('dsk_roof', T)] });
-S(BT(119), { p: 'dsk_roof', cam: dolly(() => camOn('dsk_roof', 4.6, CR_Y, CR_Z + 1.0, 2.2), () => camOn('dsk_roof', 4.6, CR_Y, CR_Z + 1.0, 2.7)), over: duskOver('dsk_roof'), screen: duskScr(),
+S(BT(119), { p: 'dsk_roof', cam: dolly(() => camOn('dsk_roof', 4.3, CR_Y, CR_Z + 1.0, 2.0), () => camOn('dsk_roof', 4.6, CR_Y, CR_Z + 1.15, 2.5)), over: duskOver('dsk_roof'), screen: duskScr(),
   actors: (lt, T) => [creature('dsk_roof', T)] });
 S(BT(120), { p: 'dsk_two', cam: dolly(() => camOn('dsk_two', ...D2E, 1.5, 1.8), () => camOn('dsk_two', ...D2E, 1.5, 1.95)), over: duskOver('dsk_two'), screen: duskScr(),
   actors: (lt, T) => { const st = wtt('passo', 322.3), u = clamp((T - st) / .5), L = two(9, T, { ex: 'scared', dex: 'scared', dt: .3, dl: [.3, -1], el: [0, -1], e: { headY: -8 }, d: { headY: -8 } });
     L[0].at = [D2E[0] - .1 * u, D2E[1] - .45 * u]; if (u > 0 && u < 1) L[0].pose = { ...L[0].pose, ...walkPose(-u * .5, .6), ex: 'scared', look: [0, -1], headY: -8 }; return L } });
-S(CR_T.tilt - .4, { p: 'dsk_roof', cam: dolly(() => camOn('dsk_roof', 4.6, CR_Y, CR_Z + 1.0, 2.6), () => camOn('dsk_roof', 4.6, CR_Y, CR_Z + 1.0, 3.1)), over: duskOver('dsk_roof'), screen: duskScr(),
+S(CR_T.tilt - .4, { p: 'dsk_roof', cam: dolly(() => camOn('dsk_roof', 4.85, CR_Y, CR_Z + 1.25, 2.8), () => camOn('dsk_roof', 4.9, CR_Y, CR_Z + 1.3, 3.4)), over: duskOver('dsk_roof'), screen: duskScr(),
   actors: (lt, T) => [creature('dsk_roof', T)] });
 S(BT(121) + 1.6, { p: 'dsk_two', cam: dolly(() => camOn('dsk_two', 3.6, -1.8, 1.4, 1.6), () => camOn('dsk_two', 3.6, -1.8, 1.4, 1.8)), over: duskOver('dsk_two'), screen: duskScr(),
   actors: (lt, T) => { const L = two(9, T, { ex: 'scared', dex: 'scared', dt: .3, dl: [.3, -1], el: [0, -1], e: { headY: -8 }, d: { headY: -8 } }); L[0].at = [D2E[0] - .1, D2E[1] - .45]; return L } });
 S(GAT('g_watch'), { p: 'dsk_two', cam: dolly(() => camOn('dsk_two', ...D2D, 1.55, 2.0), () => camOn('dsk_two', ...D2D, 1.55, 2.35)), over: duskOver('dsk_two'), screen: duskScr(),
   actors: (lt, T) => { const L = two(9, T, { ex: 'scared', dex: 'whisper', dt: .55, dl: [-1, -.4], el: [0, -1], e: { headY: -8 }, d: { headY: -3 } }); L[0].at = [D2E[0] - .1, D2E[1] - .45]; L[1] = { ...L[1], pose: { ...L[1].pose } }; return L } });
-S(BT(123), { p: 'dsk_roof', cam: dolly(() => camOn('dsk_roof', 3.7, CR_Y, CR_Z + .8, 1.9), () => camOn('dsk_roof', 3.7, CR_Y, CR_Z + .8, 2.2)), over: duskOver('dsk_roof'), screen: duskScr(),
+S(BT(123), { p: 'dsk_roof', cam: dolly(() => camOn('dsk_roof', 3.9, CR_Y, CR_Z + .9, 1.75), () => camOn('dsk_roof', 4.1, CR_Y, CR_Z + 1.0, 2.05)), over: duskOver('dsk_roof'), screen: duskScr(),
   actors: (lt, T) => [creature('dsk_roof', T)] });
 S(BT(124), { p: 'dsk_up', cam: dolly([1250, 740, 1.45], [1250, 760, 1.6]), occ: crOcc('dsk_up'), over: duskOver('dsk_up'), screen: duskScr(), actors: (lt, T) => [creature('dsk_up', T, { k: 1.3 })] });
 
@@ -150,8 +156,8 @@ S(BT(129), { p: 'dsk_two', cam: dolly(() => camOn('dsk_two', ...D2E, 1.55, 2.2),
   actors: (lt, T) => [A('ethan', D2E, pose(POSE.idle(), { ex: 'sad', turn: .2, look: [.3, 0] }), { T, dir: 1, lit: 'duskLate' })] });
 S(BT(130) + .9, { p: 'gas_road', cam: dolly([1150, 660, 1.2], [1220, 650, 1.35]), handheld: .4, screen: (lt, T) => { duskGrade(.7); fill('#203050', .12) },
   actors: (lt, T) => hordeOut('gas_road', T, { x0: -40, x1: 16, n: 14, t0: 3 }), over: (lt, T) => particles('dust', CLK, { n: 30, col: '255,235,210', a: .4 }) });
-S(BT(131), { p: 'dsk_roof', flash: .25, cam: dolly(() => camOn('dsk_roof', 4.6, CR_Y, CR_Z + 1.0, 2.9), () => camOn('dsk_roof', 4.6, CR_Y, CR_Z + 1.0, 3.4)), over: duskOver('dsk_roof'), screen: duskScr(),
-  actors: (lt, T) => [crAt('dsk_roof', 3.4, T, { neck: .85, crouch: .55, tiltH: 18 + Math.sin(CLK * .7) * 2, look: [0, .6], eyeGlow: .9, breath: 1.5 })] });
+S(BT(131), { p: 'dsk_roof', flash: .25, cam: dolly(() => camOn('dsk_roof', 4.85, CR_Y, CR_Z + 1.1, 3.0), () => camOn('dsk_roof', 4.9, CR_Y, CR_Z + 1.15, 3.6)), over: duskOver('dsk_roof'), screen: duskScr(),
+  actors: (lt, T) => [crAt('dsk_roof', CR_X1, T, { neck: .8, crouch: .5, face: .9, still: .8, tiltH: 12, look: [0, .6], eyeGlow: .9, breath: 1.3 })] });
 S(BT(132), { p: 'dsk_city', cam: dolly([1200, 520, 1.2], [1200, 500, 1.4]), over: cityOver, screen: duskScr((lt, T) => sirenWash(CLK, .06)) });
 S(BT(133), { p: 'dsk_up', cam: dolly([1250, 700, 1.2], [1250, 660, 1.55]), screen: duskScr(),
   over: (lt, T) => { duskOver('dsk_up')(lt, T); if (lt > 2.6) { const p = proj('dsk_up', 8.6, CR_Y + .2, CR_Z + .3), k = clamp((lt - 2.6) / .5); for (const dx of [-7, 7]) glowAt(p[0] + dx, p[1], 12, 'rgba(225,238,255,A)', .9 * k) } } });

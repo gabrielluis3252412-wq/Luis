@@ -20,7 +20,7 @@ parecido antes de começar.
 |---|---|---|
 | `zombie-ep1/` | "What If You Woke Up and the World Was Infected by Zombies?", Ep. 1. Bonecos palito sobre cenários 3D do Blender. **É o modelo mais completo para vídeos novos.** | 16:9, 2560x1440, 60 fps, 8:00, mais um Short vertical de 1:30 |
 | `zombie-ep1-pt/` | Versão dublada em português do Brasil do zombie-ep1 (voz Will do ElevenLabs). Mesma animação; a voz nova entra por uma conversão de tempo bloco a bloco (`prep.py`, `audio/warp.json`), sem refazer os planos. **Modelo para dublar um episódio pronto.** | 16:9, 2560x1440, 60 fps, 8:59, mais um Short de 1:25 |
-| `zombie-ep2-pt/` | Episódio 2, "Os Sobreviventes Estão Escondendo Algo", narrado direto em português (sem conversão de tempo). Daniel, homens de uniforme, a criatura no telhado; oclusão com profundidade (`occDepth`), telas de chat e caderno. **Modelo para um episódio novo em português.** | 16:9, 2560x1440, 60 fps, 8:03, mais um Short de 1:23 |
+| `zombie-ep2-pt/` | Episódio 2, "Os Sobreviventes Estão Escondendo Algo", narrado direto em português (sem conversão de tempo). Daniel, homens de uniforme, a criatura no telhado; oclusão com profundidade (`occDepth`), telas de chat e caderno. **Modelo para um episódio novo em português.** A criatura do GWT tem design definitivo em `engine/creature.js` (folha em `docs/criatura_gwt_referencia.png`): copie esse arquivo igual em todo episódio em que ela aparecer. | 16:9, 2560x1440, 60 fps, 8:03, mais um Short de 1:23 |
 | `saiyajin/`, `seis-olhos-gojo/`, `cibito-loop-temporal/` | Shorts com o motor anterior (personagens 2D de contorno grosso sobre cenários 3D prontos) | 1080x1920, 24 fps, cerca de 90 s |
 | `ANIMACOES_parte*.zip` | Cópias de segurança antigas | |
 
@@ -56,12 +56,15 @@ dados, os cenários, os planos e os personagens.
 
 ## Ambiente e armadilhas já resolvidas
 
-- **Python** com bpy 5.3, faster-whisper, librosa, numpy, pillow, scipy e soundfile: `/opt/zv/bin/python`. Se faltar:
-  `python3 -m venv /opt/zv && /opt/zv/bin/pip install bpy==5.3.0 faster-whisper librosa numpy pillow scipy soundfile`.
+- **Python** com bpy 5.3, faster-whisper, librosa, numpy, pillow, scipy, soundfile e praat-parselmouth: `/opt/zv/bin/python`. Se faltar:
+  `python3 -m venv /opt/zv && /opt/zv/bin/pip install bpy==5.3.0 faster-whisper librosa numpy pillow scipy soundfile praat-parselmouth`.
   O modelo do Whisper vem do huggingface.co, que já está liberado no ambiente "Luis".
 - **Node:** rode com `NODE_PATH=$(npm root -g) node ...`. O Playwright e o Chromium já vêm instalados; não reinstale.
 - **Render por software é lento.** Nada de `filter` de canvas na tela inteira a cada quadro. Os cenários são "assados" uma
   vez (`bake` em `core.js`) e voltam como `<img>`. Desfoques são feitos num canvas pequeno, com `clip()` na área do boneco.
+- **Vozes dos personagens:** quando o mesmo narrador faz outro personagem, mude o tom e o timbre por PSOLA (Praat "Change gender",
+  ver `treat()` no `audio.py` do zombie-ep2-pt), com mudanças pequenas. O `librosa.effects.pitch_shift` deixa a voz robótica e o
+  usuário reprovou vozes graves demais. A voz do protagonista (Ethan) não se mexe.
 - **Escopo global:** todos os scripts do `engine/` dividem o mesmo escopo global, então não repita nomes (ex.: `VC` já existe em `gaps.js`).
 - **Dois relógios:** T é o tempo da narração e τ o tempo do episódio, com as pausas. Converta com `tinv(T)` e `tmap(τ)`.
 - `frames/`, `frames_short/` e `out/` não são versionados (`.gitignore`); os quadros ocupam cerca de 12 GB.
