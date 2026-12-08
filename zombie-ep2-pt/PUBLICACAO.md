@@ -69,7 +69,9 @@ vídeo, a **Tela final** pode apontar para o Episódio 1 e para a playlist.
 - Publique uma semana depois do Ep. 1 (ou no mesmo dia da semana e no mesmo horário), de **quinta a domingo, entre
   18h e 21h** (horário de Brasília).
 - Publique o **episódio primeiro**. Depois o **Short**, com o episódio completo no campo **"Vídeo relacionado"**.
-  Título do Short, por exemplo: "Por que o nome da minha mãe estava nessa lista? 🧟 #shorts".
+  Título do Short (recomendado): "Achei o nome da minha mãe numa lista secreta 😨 #shorts". Outras opções: "Eles
+  estavam separando as pessoas… e minha mãe estava na lista 😨", "O caderno que ninguém deveria encontrar 📓🧟",
+  "Por que o nome da minha mãe estava nessa lista? 🧟 #shorts".
 - **Descrição do Short:**
 
 ```
