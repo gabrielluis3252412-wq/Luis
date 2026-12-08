@@ -69,54 +69,14 @@ const D = path.resolve(__dirname, '..');
     // vinheta
     g = c.createRadialGradient(Wt * .55, Ht * .45, Ht * .35, Wt * .55, Ht * .5, Wt * .75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.62)'); c.fillStyle = g; c.fillRect(0, 0, Wt, Ht);
 
-    // ---------------- Ethan em primeiro plano (o mesmo personagem: rosto branco redondo, cabelo castanho, camisa azul)
-    const [ek, e] = layer(); const R = 330, cx = 560, cy = 560, LWt = 15;
-    e.lineJoin = 'round'; e.lineCap = 'round'; e.strokeStyle = INK;
-    // corpo: camisa azul com botoes, alcas da mochila e a mascara pendurada no pescoco
-    e.fillStyle = '#2f6fd6'; e.lineWidth = LWt; e.beginPath(); e.moveTo(cx - 1.15 * R, Ht + 20); e.bezierCurveTo(cx - 1.1 * R, cy + 1.05 * R, cx - .7 * R, cy + .86 * R, cx, cy + .84 * R); e.bezierCurveTo(cx + .7 * R, cy + .86 * R, cx + 1.1 * R, cy + 1.05 * R, cx + 1.15 * R, Ht + 20); e.closePath(); e.fill();
-    let sg = e.createLinearGradient(cx - 1.1 * R, 0, cx + 1.1 * R, 0); sg.addColorStop(0, 'rgba(0,0,0,.35)'); sg.addColorStop(.6, 'rgba(255,255,255,.06)'); sg.addColorStop(1, 'rgba(255,150,60,.25)'); e.fillStyle = sg; e.fill(); e.stroke();
-    e.strokeStyle = 'rgba(0,0,0,.3)'; e.lineWidth = 8; e.beginPath(); e.moveTo(cx + 10, cy + .95 * R); e.lineTo(cx + 10, Ht); e.stroke();
-    e.fillStyle = '#fff'; for (let i = 0; i < 2; i++) { e.beginPath(); e.arc(cx + 34, cy + 1.12 * R + i * 86, 10, 0, 7); e.fill() }
-    e.strokeStyle = INK; e.lineWidth = LWt; for (const s of [-1, 1]) { e.fillStyle = '#3d4a2c'; e.beginPath(); e.moveTo(cx + s * .55 * R, cy + .9 * R); e.lineTo(cx + s * .8 * R, cy + .92 * R); e.lineTo(cx + s * .92 * R, Ht + 20); e.lineTo(cx + s * .64 * R, Ht + 20); e.closePath(); e.fill(); e.stroke() }
-    e.fillStyle = '#cfe3ee'; e.beginPath(); e.moveTo(cx - .5 * R, cy + .78 * R); e.quadraticCurveTo(cx, cy + 1.08 * R, cx + .5 * R, cy + .78 * R); e.lineTo(cx + .42 * R, cy + .98 * R); e.quadraticCurveTo(cx, cy + 1.22 * R, cx - .42 * R, cy + .98 * R); e.closePath(); e.fill(); e.lineWidth = 11; e.stroke();
-    e.strokeStyle = 'rgba(90,120,140,.6)'; e.lineWidth = 5; for (const dy of [.9, 1.0]) { e.beginPath(); e.moveTo(cx - .4 * R, cy + dy * R); e.quadraticCurveTo(cx, cy + (dy + .2) * R, cx + .4 * R, cy + dy * R); e.stroke() }
-    // orelhas
-    e.strokeStyle = INK; e.lineWidth = LWt; e.fillStyle = '#f3ece1'; for (const s of [-1, 1]) { e.beginPath(); e.ellipse(cx + s * .98 * R, cy + .08 * R, .15 * R, .2 * R, 0, 0, 7); e.fill(); e.stroke() }
-    // cabeca
-    const head = () => { e.beginPath(); e.ellipse(cx, cy, R * 1.0, R * .96, 0, 0, 7) };
-    head(); e.fillStyle = '#f6f1e7'; e.fill();
-    e.save(); head(); e.clip();
-    let hg = e.createRadialGradient(cx + .25 * R, cy - .3 * R, R * .2, cx, cy, R * 1.1); hg.addColorStop(0, 'rgba(255,255,255,.35)'); hg.addColorStop(1, 'rgba(120,100,110,.28)'); e.fillStyle = hg; e.fillRect(cx - R, cy - R, 2 * R, 2 * R);
-    e.filter = 'blur(40px)'; e.fillStyle = 'rgba(110,105,140,.3)'; e.beginPath(); e.ellipse(cx - .75 * R, cy + .15 * R, .62 * R, 1.1 * R, .1, 0, 7); e.fill(); e.filter = 'none';          // sombra do lado esquerdo
-    e.strokeStyle = 'rgba(255,160,70,.75)'; e.lineWidth = 26; e.filter = 'blur(6px)'; e.beginPath(); e.arc(cx, cy, R * .98, -1.2, .9); e.stroke(); e.filter = 'none';   // luz do fogo na borda direita
-    e.restore(); head(); e.strokeStyle = INK; e.lineWidth = LWt; e.stroke();
-    // cabelo castanho com franja varrida para o lado (as mechas pontudas do personagem)
-    const hair = [[-1.02, .02], [-1.12, -.42], [-.95, -.86], [-.55, -1.16], [0, -1.26], [.5, -1.16], [.9, -.9], [1.12, -.52], [1.14, -.14], [1.0, -.1], [.86, -.36], [.74, -.26], [.56, -.5], [.32, -.36], [.1, -.56], [-.16, -.44], [-.4, -.6], [-.62, -.48], [-.82, -.56], [-.9, -.24]];
-    e.beginPath(); hair.forEach(([x, y], i) => { const X = cx + x * R, Y = cy + y * R; i ? e.lineTo(X, Y) : e.moveTo(X, Y) }); e.closePath();
-    e.fillStyle = '#6e3d20'; e.fill();
-    e.save(); e.clip(); e.fillStyle = '#4a2612'; e.beginPath(); e.ellipse(cx - .7 * R, cy - .5 * R, .5 * R, .7 * R, .4, 0, 7); e.fill();
-    e.strokeStyle = '#9a5a32'; e.lineWidth = 16; for (const [a, b2] of [[[-.5, -.95], [-.1, -.6]], [[0, -1.02], [.35, -.62]], [[.45, -.95], [.78, -.6]]]) { e.beginPath(); e.moveTo(cx + a[0] * R, cy + a[1] * R); e.quadraticCurveTo(cx + (a[0] + b2[0]) / 2 * R + 20, cy + (a[1] + b2[1]) / 2 * R - 10, cx + b2[0] * R, cy + b2[1] * R); e.stroke() }
-    e.restore(); e.strokeStyle = INK; e.lineWidth = LWt; e.stroke();
-    // sobrancelhas: uma erguida (medo), a outra franzida (desconfianca)
-    e.lineWidth = 20; e.beginPath(); e.moveTo(cx - .64 * R, cy - .14 * R); e.quadraticCurveTo(cx - .44 * R, cy - .4 * R, cx - .14 * R, cy - .3 * R); e.stroke();
-    e.beginPath(); e.moveTo(cx + .1 * R, cy - .12 * R); e.quadraticCurveTo(cx + .34 * R, cy - .2 * R, cx + .6 * R, cy - .3 * R); e.stroke();
-    // olhos grandes, as pupilas olhando de lado para o grupo
-    const eye = (x, y, rx, ry, px) => { e.fillStyle = '#fff'; e.lineWidth = 13; e.beginPath(); e.ellipse(x, y, rx, ry, 0, 0, 7); e.fill(); e.stroke();
-      e.save(); e.beginPath(); e.ellipse(x, y, rx, ry, 0, 0, 7); e.clip(); e.fillStyle = 'rgba(150,160,190,.25)'; e.fillRect(x - rx, y - ry, 2 * rx, ry * .5); e.restore();
-      e.fillStyle = INK; e.beginPath(); e.arc(x + px * rx, y + .05 * ry, .3 * rx, 0, 7); e.fill(); e.fillStyle = '#fff'; e.beginPath(); e.arc(x + px * rx + .1 * rx, y - .08 * ry, .09 * rx, 0, 7); e.fill() };
-    eye(cx - .36 * R, cy + .06 * R, .25 * R, .29 * R, .45); eye(cx + .34 * R, cy + .1 * R, .23 * R, .2 * R, .5);
-    e.strokeStyle = 'rgba(60,50,70,.45)'; e.lineWidth = 6; for (const [x, w] of [[-.36, .2], [.34, .18]]) { e.beginPath(); e.moveTo(cx + (x - w) * R, cy + .42 * R); e.quadraticCurveTo(cx + x * R, cy + .48 * R, cx + (x + w) * R, cy + .4 * R); e.stroke() }
-    // boca tensa, aberta, mostrando os dentes
-    e.strokeStyle = INK; e.lineWidth = 14; const my = cy + .6 * R;
-    const mouth = () => { e.beginPath(); e.moveTo(cx - .34 * R, my + .1 * R); e.quadraticCurveTo(cx - .02 * R, my - .1 * R, cx + .3 * R, my + .06 * R); e.quadraticCurveTo(cx + .36 * R, my + .2 * R, cx + .24 * R, my + .23 * R);
-      e.quadraticCurveTo(cx, my + .16 * R, cx - .26 * R, my + .26 * R); e.quadraticCurveTo(cx - .38 * R, my + .22 * R, cx - .34 * R, my + .1 * R); e.closePath() };
-    mouth(); e.fillStyle = '#fbfaf6'; e.fill(); e.save(); mouth(); e.clip();
-    e.fillStyle = '#3a1212'; e.beginPath(); e.moveTo(cx - .4 * R, my + .12 * R); e.quadraticCurveTo(cx, my + .04 * R, cx + .4 * R, my + .1 * R); e.lineTo(cx + .4 * R, my + .15 * R); e.quadraticCurveTo(cx, my + .1 * R, cx - .4 * R, my + .18 * R); e.closePath(); e.fill();
-    e.strokeStyle = 'rgba(20,20,24,.7)'; e.lineWidth = 6; for (const x of [-.2, -.08, .04, .16]) { e.beginPath(); e.moveTo(cx + x * R, my - .1 * R); e.lineTo(cx + x * R, my + .3 * R); e.stroke() }
-    e.restore(); mouth(); e.strokeStyle = INK; e.lineWidth = 14; e.stroke();
-    // gotas de suor
-    for (const [x, y, s] of [[.86, -.3, 1], [.74, .02, .7]]) { const X = cx + x * R, Y = cy + y * R, r = 22 * s; e.fillStyle = '#8fd0ff'; e.lineWidth = 7; e.beginPath(); e.moveTo(X, Y - 2.4 * r); e.quadraticCurveTo(X + r * 1.1, Y - .4 * r, X, Y + r); e.quadraticCurveTo(X - r * 1.1, Y - .4 * r, X, Y - 2.4 * r); e.closePath(); e.fill(); e.stroke(); e.fillStyle = '#fff'; e.beginPath(); e.arc(X - .3 * r, Y - .1 * r, .25 * r, 0, 7); e.fill() }
-    // brilho laranja em volta do Ethan (separa do fundo) e o Ethan por cima
+    // ---------------- Ethan em primeiro plano: o MESMO boneco da animacao (drawChar do motor), so que bem grande
+    // (mochila e mascara pendurada no pescoco, como no episodio 2), com medo e olhando de lado para o grupo
+    const [ek, e] = layer(), ES = 6.6, EX = 540, EY = 560 + 232 * ES;
+    e.translate(EX, EY); e.scale(ES, ES);
+    drawChar(e, 'ethan', Object.assign(P0(), POSE.scared(), { ex: 'scared', look: [1, .05], turn: .22, pack: 1, maskNeck: 1, blink: 0 }), 0, { noShadow: 1 });
+    e.setTransform(1, 0, 0, 1, 0, 0); e.globalCompositeOperation = 'source-atop';
+    { const t = e.createLinearGradient(EX - 400, 0, EX + 420, 0); t.addColorStop(0, 'rgba(40,50,95,.16)'); t.addColorStop(.6, 'rgba(0,0,0,0)'); t.addColorStop(1, 'rgba(255,150,60,.16)'); e.fillStyle = t; e.fillRect(0, 0, Wt, Ht) }
+    e.globalCompositeOperation = 'source-over';
     glowOf(ek, 'rgba(255,140,40,1)', 36, 1); glowOf(ek, 'rgba(255,200,90,1)', 8, 1); c.drawImage(ek, 0, 0);
 
     // ---------------- seta vermelha apontando a criatura

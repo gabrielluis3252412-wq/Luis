@@ -48,7 +48,7 @@ sobreviventes, não confie nos sobreviventes, sobrevivência, animação, desenh
 mistério, infecção.
 
 **Miniatura:** `out/zombie-ep2-pt_thumb.png` (1280x720, cópia em `docs/thumbnail_ep2.jpg`), gerada por
-`NODE_PATH=$(npm root -g) node tools/thumb.js`: o Ethan grande à esquerda com medo e desconfiança, olhando de lado
+`NODE_PATH=$(npm root -g) node tools/thumb.js`: o Ethan grande à esquerda (o mesmo boneco da animação, com mochila e máscara no pescoço), com medo, olhando de lado
 para quatro sobreviventes sérios na rua ao anoitecer (um de uniforme segurando a pasta), a criatura do GWT no telhado
 da direita com a cabeça virada para a câmera, a seta vermelha apontando para ela e o texto "NÃO CONFIE NELES!".
 
