@@ -37,6 +37,12 @@ ffmpeg -framerate 60 -i frames/%05d.jpg -i audio/mix_final.wav -af loudnorm=I=-1
 python3 tools/srt.py                 # out/zombie-ep1-pt_pt-BR.srt e out/zombie-ep1-pt_en.srt
 ```
 
+O `loudnorm` de uma passada deixou o episódio em −14,5 LUFS. Para cravar −14, o áudio foi refeito em duas passadas, só
+trocando a trilha de áudio do MP4 (o vídeo é copiado): primeiro `ffmpeg -i audio/mix_final.wav -af
+loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json -f null -`, depois o mesmo filtro com os valores medidos
+(`measured_I`, `measured_TP`, `measured_LRA`, `measured_thresh`, `offset`) e `linear=true`, com `-map 0:v -map 1:a -c:v copy`.
+Resultado: episódio em −14,1 LUFS e Short em −14,0 LUFS.
+
 ## Short vertical (1080x1920, 60 fps, até 1:30)
 
 `SH_SEGS` em `engine/short.js` fica no **tempo da voz em português**. Os comandos são os mesmos do `zombie-ep1/`:
