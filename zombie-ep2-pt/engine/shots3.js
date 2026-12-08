@@ -81,9 +81,9 @@ const D2E = [2.7, -1.4], D2D = [4.6, -2.0];   // os dois na rua de baixo do pred
 const two = (lt, T, o = {}) => { const w = walkTo([o.x0 ?? 6.5, -1.4], D2E, lt + (o.l || 0), o.t0 ?? 0, o.t1 ?? 3.2), wd = walkTo([(o.x0 ?? 6.5) + 1.9, -2.0], D2D, lt + (o.l || 0), (o.t0 ?? 0) - .2, (o.t1 ?? 3.2) - .6);
   return [A('ethan', w.p, w.moving ? pose(walkPose(w.ph, w.k), { ex: 'worried', turn: .1 }) : pose(o.ep ? o.ep() : POSE.idle(), { ex: o.ex || 'worried', turn: o.et ?? .15, look: o.el || [0, 0] }, o.e || {}), { T, dir: w.moving ? sdir('dsk_two', w.p, D2E) : 1, lit: 'duskLate' }),
     A('daniel', wd.p, wd.moving ? pose(walkPose(wd.ph, wd.k), { ex: 'tired', turn: .1 }) : pose(o.dp ? o.dp() : POSE.idle(), { ex: o.dex || 'suspicious', turn: o.dt ?? -.15, look: o.dl || [0, 0] }, o.d || {}), { T, dir: wd.moving ? sdir('dsk_two', wd.p, D2D) : -1, lit: 'duskLate' })] };
-S(BT(109), { p: 'dsk_two', cam: dolly([1250, 700, 1.15], [1220, 720, 1.3]), over: duskOver('dsk_two'), screen: duskScr(), actors: (lt, T) => two(lt, T, { x0: 8.0, t1: 4.6, el: [Math.sin(CLK), -.2] }) });
+S(BT(109), { p: 'dsk_two', cam: dolly([1250, 700, 1.15], [1220, 720, 1.3]), over: duskOver('dsk_two'), screen: duskScr(), actors: (lt, T) => two(lt, T, { x0: 6.2, t1: 4.6, el: [Math.sin(CLK), -.2] }) });
 S(BT(110), { p: 'dsk_two', cam: dolly(() => camOn('dsk_two', 3.7, -1.7, 1.3, 1.4), () => camOn('dsk_two', 3.7, -1.7, 1.3, 1.65)), over: duskOver('dsk_two'), screen: duskScr(),
-  actors: (lt, T) => two(lt, T, { x0: 8.0, l: 2.13, t1: 4.6, ex: 'scared', dex: 'worried', el: [sw(T, 297.4, 0, .8), -.1], dl: [sw(T, 297.2, 0, -.6), -.1], dt: sw(T, 299.6, -.15, .35) }) });
+  actors: (lt, T) => two(lt, T, { x0: 6.2, l: 2.13, t1: 4.6, ex: 'scared', dex: 'worried', el: [sw(T, 297.4, 0, .8), -.1], dl: [sw(T, 297.2, 0, -.6), -.1], dt: sw(T, 299.6, -.15, .35) }) });
 S(BT(111), { p: 'dsk_two', cam: dolly(() => camOn('dsk_two', ...D2D, 1.55, 2.1), () => camOn('dsk_two', ...D2D, 1.55, 2.4)), over: duskOver('dsk_two'), screen: duskScr(),
   actors: (lt, T) => two(9, T, { ex: 'scared', dex: 'whisper', dt: .35, dl: [1, -.1], el: [-1, 0] }) });
 

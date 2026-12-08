@@ -110,7 +110,9 @@ function chatUI(T, lt, c) {
   X.fillStyle = c.col || '#e3679a'; X.beginPath(); X.arc(-122, -288, 28, 0, 7); X.fill(); X.fillStyle = '#fff'; X.font = '800 30px Inter'; X.textAlign = 'center'; X.fillText((c.name || '?')[0], -122, -277);
   X.textAlign = 'left'; X.font = '800 30px Inter'; X.fillText(c.name || '', -80, -284); X.font = '500 19px Inter'; X.fillStyle = '#9fd39a'; X.fillText('online', -80, -258);
   X.beginPath(); X.rect(-182, -244, 364, 560); X.clip();
-  const vis = c.msgs.filter(m => T >= m.t); let y = 300;
+  X.fillStyle = 'rgba(255,255,255,.09)'; rrect(-164, 196, 328, 54, 27); X.fill();   // campo de digitar (a legenda do video passa por cima dele)
+  X.fillStyle = 'rgba(255,255,255,.35)'; X.font = '500 22px Inter'; X.textAlign = 'left'; X.fillText('Mensagem', -138, 231);
+  const vis = c.msgs.filter(m => T >= m.t); let y = 176;   // a mensagem mais nova fica acima da legenda
   X.font = '600 25px Inter';
   const lay = vis.map(m => { const ws = m.txt.split(' '), L = []; let line = ''; for (const w of ws) { const t = line ? line + ' ' + w : w; if (X.measureText(t).width > 262 && line) { L.push(line); line = w } else line = t } if (line) L.push(line); return { m, L, h: L.length * 33 + 34 } });
   for (let i = lay.length - 1; i >= 0; i--) { const { m, L, h } = lay[i], a = clamp((T - m.t) / .3), sl = (1 - eout(a)) * 30;
