@@ -9,7 +9,7 @@ from mathutils.bvhtree import BVHTree
 R = json.load(open(sys.argv[1])); OUT = sys.argv[2]
 byplate = collections.defaultdict(list)
 for r in R:
-    if not r[7]: byplate[r[2]].append(r)
+    if not r[7]: byplate[r[2].split('~')[0]].append(r)   # 'ck_wide~s' (lembranca em sepia) usa a camera ck_wide
 import set_street, set_interiors, set_gas, set_district, set_radio, set_checkpoint
 BUILDERS = [('street-morning', lambda: set_street.build('morning')), ('gas', set_gas.SETS['gas']), ('gin', set_gas.SETS['gin']),
             ('district', set_district.SETS['district']), ('dusk', set_district.SETS['dusk']), ('radio', set_radio.build),
