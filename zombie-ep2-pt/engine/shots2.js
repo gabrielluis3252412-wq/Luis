@@ -26,7 +26,7 @@ function groupWalk(n, T, lt, base, dirv, t0, t1, o = {}) {   // grupo de sete an
 S(BT(45), { p: 'gin_cuD', cam: cuD(1.3, 1.5), actors: (lt, T) => [danCU(T, { ex: 'tired', p: { look: [.2, .4] } })] });
 // a estrada ate o posto: o grupo de sete vai embora da camera, rumo ao portico
 S(BT(46), { p: 'ck_wide~s', cam: dolly([1050, 700, 1.12], [1150, 680, 1.3]), screen: memo,
-  actors: (lt, T) => groupWalk('ck_wide~s', T, lt, [-18.2, -1.3], [1, .05], 0, 3.6, { ex: 'neutral', turn: .1, back: .8 }),
+  actors: (lt, T) => groupWalk('ck_wide~s', T, lt, [-16.0, -1.0], [1, .05], 0, 3.6, { ex: 'neutral', turn: .1, back: .8 }),
   over: (lt, T) => particles('dust', CLK, { n: 40, col: '255,235,210', a: .5 }) });
 S(BT(47), { p: 'ck_gate~s', cam: dolly([1350, 760, 1.15], [1300, 720, 1.3]), screen: memo,
   actors: (lt, T) => groupWalk('ck_gate~s', T, lt, [-4.0, .5], [1, -.25], 0, 2.2, { ex: 'neutral', turn: .2, back: .7 }) });
@@ -37,15 +37,15 @@ S(BT(49), { p: 'ck_gate~s', cam: dolly(() => camOn('ck_gate~s', -.8, 0, 1.3, 1.3
   actors: (lt, T) => [...soldiers('ck_gate~s', T, { pa: lt > .4 ? POSE.stop() : POSE.idle() }), ...groupWalk('ck_gate~s', T, lt + 2.2, [-4.0, .5], [1, -.25], 0, 3.0, { ex: 'worried', turn: .2, back: .7 })] });
 S(BT(50), { p: 'ck_wide~s', cam: dolly(() => camOn('ck_wide~s', -3, 0, 1.4, 1.55), () => camOn('ck_wide~s', -1, 0, 1.4, 1.8)), screen: memo,
   actors: (lt, T) => [...soldiers('ck_wide~s', T, { a: [-1.2, -2.8], b: [-1.2, 2.8], c: [lerp(-2.5, .5, clamp(lt / 2.3)), -1.9], pc: POSE.point() }),
-    ...groupWalk('ck_wide~s', T, lt, [-5.2, -.2], [1, 0], 0, 2.3, { ex: 'worried', turn: .1, back: .75 })] });
+    ...groupWalk('ck_wide~s', T, lt, [-5.2, .55], [1, 0], 0, 2.3, { ex: 'worried', turn: .1, back: .75 })] });
 // fileiras A, B e C: cada um para um lado, sem explicacao
 S(BT(51), { p: 'ck_lanes~s', cam: dolly([1000, 900, 1.12], [1150, 860, 1.3]), screen: memo,
-  actors: (lt, T) => { const who = [['surv4', -5.2, 16.5], ['daniel', -5.6, 18.0], ['surv2', -4.9, 20.5], ['surv1', 0, 15.5], ['surv3', 0.3, 19.0], ['surv2', 5.5, 17]];
+  actors: (lt, T) => { const who = [['surv4', -5.2, 16.5], ['daniel', -5.6, 18.0], ['surv2', -4.9, 20.5], ['surv1', 0, 15.5], ['surv3', 0.3, 19.0], ['surv2', 4.6, 17.6]];
     return [A('uni1', [13.4, -4.4], pose(POSE.point(), { ex: 'stern', turn: .4 }), { T, dir: 1, autoTalk: 0 }), A('uni2', [13.6, 1.4], pose(POSE.point(), { ex: 'stern', turn: .5 }), { T, dir: 1, autoTalk: 0 }),
       ...who.map(([ch, y, x1], i) => { const a = [13.2 + hsh(i) * .6, y + .4], b = [x1, y], w = walkTo(a, b, lt, i * .25, 2.2 + i * .25);
         return A(ch, w.p, w.moving ? pose(walkPose(w.ph, w.k), { ex: i % 2 ? 'scared' : 'worried', back: .5 }) : pose(POSE.idle(), { ex: 'worried', turn: -.4, look: [-1, 0] }), { T, dir: w.moving ? sdir('ck_lanes~s', a, b) : -1, seed: i * 13, autoTalk: 0 }) })] } });
 S(wtt('consegui', 137.0), { p: 'ck_tents~s', cam: dolly([1550, 800, 1.15], [1350, 760, 1.3]), screen: memo, shake: () => .12,
-  actors: (lt, T) => [['daniel', 0], ['surv2', .7], ['surv1', 1.3]].map(([ch, d], i) => { const pts = [[28.6 - d, 5.2 + d * .3], [36, 1.2 + d * .2], [46 - d, -3.5]], w = walkPath(pts, lt, d * .2, 4.2 + d * .2, 1);
+  actors: (lt, T) => [['daniel', 0], ['surv2', .7], ['surv1', 1.3]].map(([ch, d], i) => { const pts = [[28.6 - d, 5.2 - d * .3], [40.5, 4.7 - d * .4], [47 - d, -1.5]], w = walkPath(pts, lt, d * .2, 4.2 + d * .2, 1);
     return A(ch, w.p, pose(walkPose(w.ph, w.moving ? 1 : 0, 1), { ex: 'scared', back: .6 }), { T, dir: sdir('ck_tents~s', w.a, w.b), seed: i * 9, autoTalk: 0 }) }) });
 S(BT(53), { p: 'gin_cuD', cam: cuD(1.45, 1.75), actors: (lt, T) => [danCU(T, { ex: 'sorrow', p: { headY: 8 * eio(lt / 1.2), look: [0, .9] } })] });
 
@@ -76,8 +76,8 @@ const duo = (n, T, lt, pts, t0, t1, o = {}) => { const e = WK(n, 'ethan', pts, l
 S(GAT('g_leave'), { p: 'dst_wide', cam: dolly([1150, 650, 1.12], [1240, 640, 1.28]),
   actors: (lt, T) => duo('dst_wide', T, lt, [[-37, -.6], [-31, -.4]], 0, 4.0, { wp: { back: .8, turn: .1 }, off: [-.8, 1.1] }),
   over: (lt, T) => particles('dust', CLK, { n: 50, col: '255,235,210', a: .6 }) });
-S(BT(66), { p: 'dst_track', cam: (lt, u) => { const x = lerp(-28.5, -22.5, u); return camOn('dst_track', x, 3.0, 1.3, 1.3) },
-  actors: (lt, T) => duo('dst_track', T, lt, [[-29.5, 3.0], [-21.5, 3.2]], 0, 3.8, { off: [-1.4, -.9], ex: 'worried' }),
+S(BT(66), { p: 'dst_track', cam: (lt, u) => { const x = lerp(-28.5, -22.5, u); return camOn('dst_track', x, 4.0, 1.3, 1.3) },
+  actors: (lt, T) => duo('dst_track', T, lt, [[-29.5, 4.4], [-21.5, 4.5]], 0, 3.8, { off: [-1.4, -.75], ex: 'worried' }),
   over: (lt, T) => particles('leaves', CLK, { n: 10, seed: 6 }) });
 S(BT(66) + 1.9, { p: 'dst_wall', cam: dolly([1000, 650, 1.12], [1350, 650, 1.2], e => e),
   actors: (lt, T) => duo('dst_wall', T, lt, [[-42.5, 5.4], [-34.5, 5.4]], 0, 2.4, { off: [-1.5, -.8], ex: 'sad', wp: { look: [0, -.5], turn: .5 } }) });
@@ -89,16 +89,16 @@ S(BT(68), { p: 'rad_door', cam: dolly([1250, 700, 1.04], [1250, 690, 1.12]), und
   actors: (lt, T) => [A('ethan', [24.75, -7.45], pose(lt < .9 ? POSE.door() : POSE.push(), { ex: 'worried', back: .8, turn: 0 }), { T, dir: 1 }), A('daniel', [23.85, -7.1], pose(POSE.idle(), { ex: 'suspicious', back: .5, turn: .1, look: [-1, 0] }), { T, dir: -1 })] });
 
 // ------------------------------------------------------------ 69-78  dentro: equipamentos, papeis, a gaveta, o caderno
-const E_DESK = [2.3, -1.3], D_CON = [.1, 1.05], E_READ = [2.1, -1.0];
+const E_DESK = [2.3, -1.3], D_CON = [-.75, 1.0], E_READ = [2.1, -1.0];
 S(GAT('g_inside'), { p: 'rad_wide', cam: dolly([1150, 660, 1.1], [1250, 650, 1.25]),
-  actors: (lt, T) => { const e = walkPath([[-3.2, 2.0], [-1.0, .2], [1.2, -.6]], lt + 1.5, 0, 4.5), d = walkPath([[-3.6, 2.4], [-2.2, 1.8], D_CON], lt + 1.0, 0, 4.4);
+  actors: (lt, T) => { const e = walkPath([[-3.2, 2.0], [-1.35, -.3], [.5, -1.4]], lt + 1.5, 0, 4.5), d = walkPath([[-3.6, 2.4], [-2.0, 1.25], D_CON], lt + 1.0, 0, 4.4);   // lado a lado na tela, sem um cobrir o outro
     return [A('ethan', e.p, e.moving ? pose(walkPose(e.ph, e.k), { ex: 'worried', look: [Math.sin(CLK * 1.3), -.3] }) : pose(POSE.idle(), { ex: 'worried', look: [Math.sin(CLK), -.3] }), { T, dir: e.moving ? sdir('rad_wide', e.a, e.b) : 1 }),
       A('daniel', d.p, d.moving ? pose(walkPose(d.ph, d.k), { ex: 'suspicious' }) : pose(POSE.idle(), { ex: 'suspicious', back: 1, turn: 0 }), { T, dir: d.moving ? sdir('rad_wide', d.a, d.b) : 1 })] },
   over: (lt, T) => particles('dust', CLK, { n: 40, col: '255,225,190', a: .55 }) });
 S(BT(70), { p: 'rad_two', cam: dolly([1100, 760, 1.15], [1250, 740, 1.3]), handheld: .4, over: (lt, T) => particles('dust', CLK, { n: 30, col: '255,225,190', a: .5 }) });
-S(BT(71), { p: 'rad_two', cam: dolly(() => camOn('rad_two', ...D_CON, 1.2, 1.45), () => camOn('rad_two', ...D_CON, 1.2, 1.7)),
+S(BT(71), { p: 'rad_two', cam: dolly(() => camOn('rad_two', ...D_CON, 1.35, 1.1), () => camOn('rad_two', ...D_CON, 1.35, 1.3)),
   actors: (lt, T) => [A('daniel', D_CON, pose(POSE.reach(), { ex: 'suspicious', back: .9, turn: 0, f: [70 + 10 * Math.sin(CLK * 3), 40] }), { T, dir: 1 }),
-    WK('rad_two', 'ethan', [[1.2, -.6], E_DESK], lt, 0, 1.4, T, { ex: 'worried', stop: () => POSE.grabLow(), sp: { turn: -.6 } })] });
+    WK('rad_two', 'ethan', [[.5, -1.4], E_DESK], lt, 0, 1.4, T, { ex: 'worried', stop: () => POSE.grabLow(), sp: { turn: -.6 } })] });
 let DRAWER = 0;   // abertura da gaveta (0..1) desenhada sobre o cenario
 function drawerFx(n, k) {   // gaveta da escrivaninha (2.7, -2.25): caixa que desliza para fora, com o caderno dentro
   if (k <= 0) return; const x0 = 2.07, x1 = 2.53, y = -1.9 + .38 * k, z0 = .55, z1 = .68;

@@ -57,10 +57,21 @@ function WK(n, ch, pts, lt, t0, t1, T, o = {}) {
 }
 // zumbi andando em grupo (todos para o mesmo lado, como se seguissem alguma coisa)
 const ZK = ['zombie', 'zombie2', 'zombie3'];
+// carros parados (centro x, y, rotacao, meio comprimento, meia largura), como no set_gas.py; a horda contorna (caixa orientada)
+const CARS_GAS = [[-34, 1.6, Math.PI + .15, 2.45, 1.0], [26, -2.3, .6, 2.3, .93]];
+function avoidCars(x, y, cars, m = .45) {   // o lado do desvio sai da faixa do zumbi (constante), entao nao ha salto
+  for (const [cx, cy, th, hl, hw] of cars) {
+    const c = Math.cos(th), s = Math.sin(th), dx = x - cx, dy = y - cy, u = dx * c + dy * s, v = -dx * s + dy * c;
+    const side = Math.sign((y - cy) / c) || 1, need = side * (side * (hw + m) - v) > 0 ? side * (hw + m) - v : 0, w = 1 - clamp((Math.abs(u) - hl - .2) / 2.0);
+    if (need && w > 0) { const k = need * eio(w); x += -s * k; y += c * k }
+  }
+  return [x, y];
+}
 function horde(n, T, o = {}) {
   const L = [], N = o.n || 9, sp = o.speed || .9, x0 = o.x0 ?? -30, x1 = o.x1 ?? 30, lane = o.lane || [-2.5, 2.5];
   for (let i = 0; i < N; i++) { const r1 = hsh(i * 3.3 + 1), r2 = hsh(i * 5.1 + 2), span = x1 - x0;
-    const x = x0 + ((r1 * span + (CLK + (o.t0 || 0)) * sp * (o.dir || 1) * (.85 + .3 * r2)) % span + span) % span, y = lane[0] + (lane[1] - lane[0]) * r2;
+    let x = x0 + ((r1 * span + (CLK + (o.t0 || 0)) * sp * (o.dir || 1) * (.85 + .3 * r2)) % span + span) % span, y = lane[0] + (lane[1] - lane[0]) * r2;
+    if (o.avoid) [x, y] = avoidCars(x, y, o.avoid);
     if (o.only && !o.only(x, y)) continue;
     const ph = (CLK * sp * (.85 + .3 * r2) + r1 * 3) / .98;
     L.push(A(ZK[i % 3], [x, y], pose(zwalk(ph * 1.1), { turn: .35 + .2 * r2 }), { T, dir: o.dir || 1, seed: i * 7 + 3, fog: o.fog, alpha: o.alpha, blur: o.blur }));
@@ -181,7 +192,7 @@ S(BT(34), { p: 'gin_cuD', cam: cuD(1.7, 2.05), actors: (lt, T) => [danCU(T, { ex
 
 // ------------------------------------------------------------ 35-40  barulho na rua; os infectados caminhando juntos
 const GIN_GLASS = [[-7.5, -21.0, .35], [7.5, -21.0, .35], [7.5, -21.0, 2.85], [-7.5, -21.0, 2.85]];
-const hordeOut = (n, T, o = {}) => horde(n, T, { n: 12, x0: -28, x1: 30, lane: [-2.8, 2.6], speed: .85, dir: -1, ...o });
+const hordeOut = (n, T, o = {}) => horde(n, T, { n: 12, x0: -28, x1: 30, lane: [-2.8, 2.6], speed: .85, dir: -1, avoid: CARS_GAS, ...o });
 const E_WIN = [-3.9, -21.85], D_WIN = [-2.9, -21.95];
 S(BT(35), { p: 'gin_wide', occ: ginOcc('gin_wide'), cam: dolly(() => camOn('gin_wide', 2.1, -25.0, 1.2, 1.55), () => camOn('gin_wide', 2.1, -25.0, 1.2, 1.7)),
   actors: (lt, T) => [ethCU(T, { ex: 'confused', hold: null, pose: POSE.idle(), p: { look: [1, 0] } }), danCU(T, { ex: 'sad', p: { headY: 6 } })] });

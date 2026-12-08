@@ -32,7 +32,7 @@ const truckOcc = n => occDepth(n, TRUCK);
 const hidden = (T, o = {}) => [A('ethan', E_H, pose(POSE.crouch(), { ex: o.ex || 'scared', turn: .55, look: o.look || [-1, -.2], ...(o.e || {}) }), { T, dir: -1, br: o.br || 2.4 }),
   A('daniel', D_H, pose(POSE.crouchPeek(), { ex: o.dex || 'worried', turn: .55, look: [-1, -.1], ...(o.d || {}) }), { T, dir: -1, br: o.br || 2.4 })];
 const BOOT_T0 = 250.0;   // os homens descem o beco pelo outro lado do caminhao (1,3 m/s)
-const bootsPass = (n, T, t0 = BOOT_T0) => [['uni1', 35.25, 0], ['uni2', 35.75, .9]].map(([ch, x, d]) => { const y = lerp(-16, -34, clamp((T - t0 - d) / 14));
+const bootsPass = (n, T, t0 = BOOT_T0) => [['uni1', 34.3, 0], ['uni2', 34.65, .9]].map(([ch, x, d]) => { const y = lerp(-16, -34, clamp((T - t0 - d) / 14));
   return A(ch, [x, y], pose(walkPose((T - t0 - d) * 1.25 / .98, 1), { ex: 'stern', turn: .3, look: [-.6, .2], hold: ch == 'uni2' ? 'folder' : null }), { T, dir: sdir(n, [x, -18], [x, -30]), autoTalk: 0 }) });
 S(GAT('g_run'), { p: 'alley_hide', occ: truckOcc('alley_hide'), cam: dolly(() => camOn('alley_hide', 39.4, -29.5, .8, 1.3), () => camOn('alley_hide', 39.4, -29.5, .8, 1.5)),
   actors: (lt, T) => hidden(T, { ex: 'scared', e: { lean: 20 } }), over: (lt, T) => particles('dust', CLK, { n: 25, col: '255,235,210', a: .45 }) });
@@ -74,9 +74,9 @@ S(BT(106), { p: 'alley_hide', occ: truckOcc('alley_hide'), cam: dolly(() => camO
 
 // ------------------------------------------------------------ 107-111  o ceu escurecendo; luzes piscando; o ruido
 S(BT(107), { p: 'dsk_street', cam: dolly([1200, 700, 1.15], [1250, 690, 1.35]), over: duskOver('dsk_street', 0), screen: duskScr(),
-  actors: (lt, T) => duo('dsk_street', T, lt + 2, [[-17, -1.0], [-9, -1.2]], 0, 8.5, { off: [-.3, -1.1], ex: 'worried', wp: { back: .9, turn: 0 } }) });
+  actors: (lt, T) => duo('dsk_street', T, lt + 2, [[-17, -.35], [-9.6, -.45]], 0, 8.5, { off: [-.3, .8], ex: 'worried', wp: { back: .9, turn: 0 } }) });
 S(BT(108), { p: 'dsk_street', cam: dolly([1250, 650, 1.3], [1250, 600, 1.15]), over: duskOver('dsk_street'), screen: duskScr(),
-  actors: (lt, T) => duo('dsk_street', T, lt + 3.93, [[-17, -1.0], [-9, -1.2]], 0, 8.5, { off: [-.3, -1.1], ex: 'worried', wp: { back: .9, turn: 0, look: [Math.sin(CLK * .9), -.6] } }) });
+  actors: (lt, T) => duo('dsk_street', T, lt + 3.93, [[-17, -.35], [-9.6, -.45]], 0, 8.5, { off: [-.3, .8], ex: 'worried', wp: { back: .9, turn: 0, look: [Math.sin(CLK * .9), -.6] } }) });
 const D2E = [2.7, -1.4], D2D = [4.6, -2.0];   // os dois na rua de baixo do predio da criatura (de frente para a camera = de frente para o predio)
 const two = (lt, T, o = {}) => { const w = walkTo([o.x0 ?? 6.5, -1.4], D2E, lt + (o.l || 0), o.t0 ?? 0, o.t1 ?? 3.2), wd = walkTo([(o.x0 ?? 6.5) + 1.9, -2.0], D2D, lt + (o.l || 0), (o.t0 ?? 0) - .2, (o.t1 ?? 3.2) - .6);
   return [A('ethan', w.p, w.moving ? pose(walkPose(w.ph, w.k), { ex: 'worried', turn: .1 }) : pose(o.ep ? o.ep() : POSE.idle(), { ex: o.ex || 'worried', turn: o.et ?? .15, look: o.el || [0, 0] }, o.e || {}), { T, dir: w.moving ? sdir('dsk_two', w.p, D2E) : 1, lit: 'duskLate' }),
@@ -105,7 +105,7 @@ function creature(n, T, ao = {}) {
   const obs = clamp((T - CR_T.stop) / 1.2), gone = clamp((T - CR_T.back) / 1.6);
   const pre = T < 306.55 ? 1 : 0;
   return crAt(n, x - gone * .3, T, { k, ph: (x + 2.6) / .98, neck: .5 + .35 * obs - .3 * pre, crouch: .2 + .35 * obs + .4 * gone + .55 * pre, tiltH: tl + Math.sin(CLK * .7) * 2 * obs, look: [0, .6 * obs], eyeGlow: .5 * obs, breath: 1.5,
-    y: CR_Y + gone * .9, z: CR_Z - gone * 1.4, rear: 0 }, { dir: 1, ...ao });
+    y: CR_Y + .9 * eio(Math.min(1, gone * 2)), z: CR_Z - 1.4 * clamp((gone - .3) / .7), rear: 0 }, { dir: 1, ...ao });
 }
 const PARAPET = [[-4.0, 10.0, 8.0, 20.0, 10.6, 11.4]];
 const crOcc = n => occDepth(n, PARAPET);
@@ -140,12 +140,12 @@ S(BT(124), { p: 'dsk_up', cam: dolly([1250, 740, 1.45], [1250, 760, 1.6]), occ: 
 // ------------------------------------------------------------ 125-134  sirenes; luzes no centro; o comeco
 const CITY_R = [760, 60, 900, 800], CITY_T0 = wtt('luzes', 343.6);
 const cityOver = (lt, T) => { cityLights(T, CITY_T0, CITY_R, { n: 220, beams: T > CITY_T0 + .5 ? 4 : 0 }); beacons('dsk_city', CLK) };
-S(GAT('g_gone'), { p: 'dsk_street', cam: dolly(() => camOn('dsk_street', -14, -1.4, 1.3, 1.45), () => camOn('dsk_street', -14, -1.4, 1.3, 1.7)), shake: (lt, T) => T > 338.3 && T < 339 ? .12 : 0, over: duskOver('dsk_street'),
+S(GAT('g_gone'), { p: 'dsk_street', cam: dolly(() => camOn('dsk_street', -15.3, -1.5, 1.3, 1.45), () => camOn('dsk_street', -15.3, -1.5, 1.3, 1.7)), shake: (lt, T) => T > 338.3 && T < 339 ? .12 : 0, over: duskOver('dsk_street'),
   screen: duskScr((lt, T) => sirenWash(CLK, .1 * clamp((T - 338.2) / .6))),
-  actors: (lt, T) => [A('ethan', [-14, -1.0], pose(POSE.idle(), { ex: 'scared', turn: sw(T, 338.4, .5, .05), look: [-.4, -.2] }), { T, dir: 1, lit: 'duskLate' }), A('daniel', [-13.2, -2.1], pose(POSE.idle(), { ex: 'worried', turn: sw(T, 338.6, .5, .1), look: [-.4, -.2] }), { T, dir: 1, lit: 'duskLate' })] });
+  actors: (lt, T) => [A('ethan', [-15.6, -1.0], pose(POSE.idle(), { ex: 'scared', turn: sw(T, 338.4, .5, .05), look: [-.4, -.2] }), { T, dir: 1, lit: 'duskLate' }), A('daniel', [-15.0, -2.1], pose(POSE.idle(), { ex: 'worried', turn: sw(T, 338.6, .5, .1), look: [-.4, -.2] }), { T, dir: 1, lit: 'duskLate' })] });
 S(BT(126), { p: 'dsk_city', cam: dolly([1200, 560, 1.1], [1200, 520, 1.2]), over: cityOver, screen: duskScr((lt, T) => sirenWash(CLK, .08)) });
-S(GAT('g_sirens'), { p: 'dsk_street', cam: dolly(() => camOn('dsk_street', -14, -1.4, 1.35, 1.6), () => camOn('dsk_street', -14, -1.4, 1.35, 1.85)), over: duskOver('dsk_street'), screen: duskScr((lt, T) => sirenWash(CLK, .08)),
-  actors: (lt, T) => [A('ethan', [-14, -1.0], pose(POSE.idle(), { ex: 'worried', turn: -.6, look: [-1, -.3] }), { T, dir: 1, lit: 'duskLate' }), A('daniel', [-13.2, -2.1], pose(POSE.idle(), { ex: 'suspicious', turn: -.7, look: [-1, -.3] }), { T, dir: 1, lit: 'duskLate' })] });
+S(GAT('g_sirens'), { p: 'dsk_street', cam: dolly(() => camOn('dsk_street', -15.3, -1.5, 1.35, 1.6), () => camOn('dsk_street', -15.3, -1.5, 1.35, 1.85)), over: duskOver('dsk_street'), screen: duskScr((lt, T) => sirenWash(CLK, .08)),
+  actors: (lt, T) => [A('ethan', [-15.6, -1.0], pose(POSE.idle(), { ex: 'worried', turn: -.6, look: [-1, -.3] }), { T, dir: 1, lit: 'duskLate' }), A('daniel', [-15.0, -2.1], pose(POSE.idle(), { ex: 'suspicious', turn: -.7, look: [-1, -.3] }), { T, dir: 1, lit: 'duskLate' })] });
 S(BT(129), { p: 'dsk_two', cam: dolly(() => camOn('dsk_two', ...D2E, 1.55, 2.2), () => camOn('dsk_two', ...D2E, 1.55, 2.5)), over: duskOver('dsk_two'), screen: duskScr(),
   actors: (lt, T) => [A('ethan', D2E, pose(POSE.idle(), { ex: 'sad', turn: .2, look: [.3, 0] }), { T, dir: 1, lit: 'duskLate' })] });
 S(BT(130) + .9, { p: 'gas_road', cam: dolly([1150, 660, 1.2], [1220, 650, 1.35]), handheld: .4, screen: (lt, T) => { duskGrade(.7); fill('#203050', .12) },

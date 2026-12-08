@@ -121,7 +121,7 @@ G('g_call', [0, { p: 'alley_hide', pf: () => 'blur(10px) brightness(.5)', cam: [
 // ---------------------------------------------------------------- o dia acabando (5 s)
 G('g_dusk',
   [0, { p: 'dsk_alley', cam: dolly([1200, 600, 1.12], [1200, 640, 1.22]), screen: (lt) => duskGrade(lerp(.2, .42, lt / 2.5)), over: P_('dust', { n: 25, col: '255,200,170', a: .35 }),
-    actors: (lt, T) => [['daniel', -.5], ['ethan', 0]].map(([ch, d]) => { const w = walkTo([38.8 + d, -26], [38.2 + d, -12], lt, 0, 12); return A(ch, w.p, pose(walkPose(w.ph, 1), { ex: 'tired' }), { T, dir: sdir('dsk_alley', [38, -26], [38, -12]), lit: 'dusk' }) }) }],
+    actors: (lt, T) => [['daniel', -.5], ['ethan', 0]].map(([ch, d]) => { const w = walkTo([39.6 + d, -26], [39.0 + d, -12], lt, 0, 12); return A(ch, w.p, pose(walkPose(w.ph, 1), { ex: 'tired' }), { T, dir: sdir('dsk_alley', [38, -26], [38, -12]), lit: 'dusk' }) }) }],
   [2.5, { p: 'dsk_city', cam: dolly([1200, 600, 1.12], [1200, 560, 1.22]), screen: (lt) => duskGrade(.42) }]);
 
 // ---------------------------------------------------------------- escutando (3 s)
@@ -151,8 +151,8 @@ G('g_gone',
 // ---------------------------------------------------------------- as luzes do centro; sirenes (5 s)
 G('g_sirens',
   [0, { p: 'dsk_city', cam: dolly([1200, 520, 1.22], [1200, 500, 1.32]), over: cityOver, screen: duskScr((lt, T) => sirenWash(CLK, .08)) }],
-  [2.6, { p: 'dsk_street', cam: dolly(() => camOn('dsk_street', -13.6, -1.5, 1.4, 1.9), () => camOn('dsk_street', -13.6, -1.5, 1.4, 2.1)), over: duskOver('dsk_street'), screen: duskScr((lt, T) => sirenWash(CLK, .1)),
-    actors: (lt, T) => [A('ethan', [-14, -1.0], pose(POSE.idle(), { ex: 'worried', turn: .05, look: [-.3, -.3] }), { T, dir: 1, lit: 'duskLate' }), A('daniel', [-13.2, -2.1], pose(POSE.idle(), { ex: 'suspicious', turn: .1, look: [-.3, -.3] }), { T, dir: 1, lit: 'duskLate' })] }]);
+  [2.6, { p: 'dsk_street', cam: dolly(() => camOn('dsk_street', -15.3, -1.5, 1.4, 1.9), () => camOn('dsk_street', -15.3, -1.5, 1.4, 2.1)), over: duskOver('dsk_street'), screen: duskScr((lt, T) => sirenWash(CLK, .1)),
+    actors: (lt, T) => [A('ethan', [-15.6, -1.0], pose(POSE.idle(), { ex: 'worried', turn: .05, look: [-.3, -.3] }), { T, dir: 1, lit: 'duskLate' }), A('daniel', [-15.0, -2.1], pose(POSE.idle(), { ex: 'suspicious', turn: .1, look: [-.3, -.3] }), { T, dir: 1, lit: 'duskLate' })] }]);
 
 // ---------------------------------------------------------------- fim (5 s)
 G('g_end', [0, { p: null, screen: (lt) => { fill('#000', 1); titleCard(3, null, 'FIM DO EPISÓDIO 2', { size: 130 }); fill('#000', clamp((lt - 1.2) / .8) * .85);
