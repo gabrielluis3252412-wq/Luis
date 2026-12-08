@@ -70,6 +70,20 @@ vídeo, a **Tela final** pode apontar para o Episódio 1 e para a playlist.
   18h e 21h** (horário de Brasília).
 - Publique o **episódio primeiro**. Depois o **Short**, com o episódio completo no campo **"Vídeo relacionado"**.
   Título do Short, por exemplo: "Por que o nome da minha mãe estava nessa lista? 🧟 #shorts".
+- **Descrição do Short:**
+
+```
+"Se você está lendo isto, não confie nos sobreviventes." 🧟
+
+Numa estação de rádio abandonada, Ethan encontra um caderno escondido com nomes, datas e códigos. Um dos nomes é o da mãe dele. Por que ela está nessa lista?
+
+▶️ Episódio 2 completo, "Os Sobreviventes Estão Escondendo Algo": toque no link do vídeo logo acima do título.
+
+E você, confiaria no Daniel? Comenta aí 👇
+
+#shorts #zumbis #apocalipsezumbi #animação #mistério #sobrevivência
+```
+
 - **Capa do Short:** `out/zombie-ep2-pt_short_thumb.png` (1080x1920, cópia em `docs/thumbnail_ep2_short.jpg`), gerada
   por `NODE_PATH=$(npm root -g) node tools/thumb_short.js`. Tem os mesmos elementos da miniatura do episódio, na vertical:
   "NÃO CONFIE / NELES!" em duas linhas no alto, a criatura no telhado com a seta vermelha, o Ethan grande no centro e
