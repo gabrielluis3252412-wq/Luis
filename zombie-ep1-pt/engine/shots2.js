@@ -122,8 +122,16 @@ const HD = [[-3.47, 1.3, 0], [-3.47, 2.3, 0], [-3.47, 2.3, 2.1], [-3.47, 1.3, 2.
 S(145.3, { p: 'arl_hdoor', cam: dolly([900, 660, 1.4], [1100, 660, 1.2]), shake: (lt, T) => [145.95, 146.35].some(t => T > t && T < t + .25) ? .9 : .1,
   actors: (lt, T) => { const f = eio(clamp((T - 145.35) / .55)), z = A('arthur', [-3.9, 1.9], pose(POSE.lunge(), { inf: 1, turn: .2 }), { T, dir: 1, glow: ['rgba(150,255,90,.9)', .3, 0] });
     const P = HD.map(v => proj('arl_hdoor', ...v)); z.clip = () => { const L = (a, b) => [lerp(a[0], b[0], f), lerp(a[1], b[1], f)]; const b2 = L(P[0], P[1]), t2 = L(P[3], P[2]); X.moveTo(...b2); X.lineTo(P[1][0], P[1][1]); X.lineTo(P[2][0], P[2][1]); X.lineTo(...t2); X.closePath() };
-    const w = walkPath([[-2.7, 1.5], [-.6, 1.45], [1.5, 1.45], [2.5, .8]], T, 146.6, 147.4, 1);   // corre entre a mesa de centro e o sofa ate a porta da frente
-    return [z, A('ethan', w.p, T < 146.6 ? pose(POSE.push(), { ex: 'scared', turn: -.6 }) : pose(walkPose(w.ph, w.k, 1), { ex: 'scared' }), { T, dir: T < 146.6 ? -1 : 1, raw: 1 })] },
+    const w = walkPath([[-2.76, 1.52], [-.6, 1.45], [1.5, 1.45], [2.5, .8]], T, 146.6, 147.4, 1);   // corre entre a mesa de centro e o sofa ate a porta da frente
+    if (T >= 146.6) return [z, A('ethan', w.p, pose(walkPose(w.ph, w.k, 1), { ex: 'scared' }), { T, dir: 1, raw: 1, front: 1 })];
+    // o Ethan fica NA FRENTE da porta: pega a borda livre e a empurra ate fechar, andando junto com ela; fechada, escora a
+    // porta com as duas maos e o corpo enquanto o Arthur bate do outro lado (os sustos de 145,95 e 146,35 fazem ele tremer)
+    const ep = [lerp(-2.68, -2.76, f), lerp(.76, 1.52, f)], q = proj('arl_hdoor', ep[0], ep[1], 0), sc = pxm('arl_hdoor', ep[0], ep[1]) * 1.75 / 285;
+    const edge = h => { const b2 = [lerp(P[0][0], P[1][0], f), lerp(P[0][1], P[1][1], f)], t2 = [lerp(P[3][0], P[2][0], f), lerp(P[3][1], P[2][1], f)]; return [lerp(b2[0], t2[0], h / 2.1), lerp(b2[1], t2[1], h / 2.1)] };
+    const loc = (e, dx) => T_((e[0] - q[0]) / sc + dx, (e[1] - q[1]) / sc + 95), held = T > 145.92;
+    const wp = walkPose(f * .77 / .98, clamp(4 * Math.min(f, 1 - f)));
+    return [z, A('ethan', ep, pose(POSE.push(), { ex: 'scared', turn: .55, look: [1, 0], lean: held ? 20 : 12, b: loc(edge(.8), held ? -16 : -4), f: loc(edge(.98), held ? -2 : 0),
+      lb: held ? [-24, 0] : f > .02 && f < .98 ? wp.lb : [-14, 0], lf: held ? [22, 0] : f > .02 && f < .98 ? wp.lf : [14, 0] }), { T, dir: 1, raw: 1, front: 1 })] },
   occ: (lt, T) => woodDoor('arl_hdoor', HD, eio(clamp((T - 145.35) / .55))) });
 
 // ------------------------------------------------------------ 58-64  na rua: duvidas, mascara

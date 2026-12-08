@@ -25,7 +25,8 @@ function A(ch, at, p, o = {}) {
   if (ch == 'ethan' && !o.raw) { if (T >= MASK_T) q.mask = Math.max(q.mask || 0, 1); if (T >= PACK_T) q.pack = Math.max(q.pack || 0, 1) }
   if (!o.noBlink && !CHARS[ch].zombie) q.blink = Math.max(q.blink || 0, blinkAt(CLK, sd));
   q.bob = (q.bob || 0) + Math.sin(CLK * (o.br || 1.6) * 2) * 1.6;
-  life(q, CLK, sd, o);
+  life(q, CLK, sd, { ...o, T });
+  startle(q, ch, o);
   return { ch, at, pose: q, front: o.front, lit: o.lit ? LIT[o.lit] : undefined, dir: o.dir ?? 1, k: o.k, z: o.z, seed: sd, blur: o.blur, alpha: o.alpha, glow: o.glow, fog: o.fog, sc: o.sc, s: o.s, cast: o.cast, gz: o.gz, rimK: o.rimK, rot: o.rot, rotY: o.rotY, clip: o.clip, tk: o.talk && T >= o.talk[0] && T <= o.talk[1] ? 1 : 0 };
 }
 // ---- vida automatica: respiracao, peso, cabeca, olhar, gestos de fala, nervosismo ----
@@ -37,8 +38,9 @@ function life(q, T, sd, o) {
   const nv = (NERV[q.ex] || 0) * k;
   // troca de peso (lenta) + respiracao
   const w = noise1(T * .22 + sd, sd) * k;
-  q.lean = (q.lean || 0) + w * 2.2 + Math.sin(T * 1.7 + sd) * .6 * k;
-  if (!crouched && Array.isArray(q.lb) && Array.isArray(q.lf)) { q.lb = [q.lb[0] + w * 5, q.lb[1]]; q.lf = [q.lf[0] + w * 5, q.lf[1]] }
+  q.lean = (q.lean || 0) + w * 3 + Math.sin(T * 1.7 + sd) * .6 * k;
+  if (!crouched && Array.isArray(q.lb) && Array.isArray(q.lf)) { q.lb = [q.lb[0] + w * 7, q.lb[1]]; q.lf = [q.lf[0] + w * 7, q.lf[1]] }
+  q.headX = (q.headX || 0) + w * 1.5;
   q.squash = (q.squash || 0) + Math.sin(T * (2.1 + nv * 2) + sd) * (.10 + nv * .1) * k;
   // bracos: balanco leve; mao tremendo quando nervoso
   const arm = (a, s2) => Array.isArray(a) ? [a[0] + (noise1(T * .5 + s2, sd + s2) * 4 + noise1(T * 9, s2) * 2.5 * nv) * k, a[1] + noise1(T * .7, sd + s2 + 9) * 5 * k]
@@ -54,6 +56,72 @@ function life(q, T, sd, o) {
   if (nv > .5 && !Z) q.shake = Math.max(q.shake || 0, .08 * nv);
   // gestos de fala: aceno de cabeca e enfase com o corpo acompanhando a voz
   if (q.mouth > .05 && !crouched) { const e = clamp(q.mouth); q.tilt += Math.sin(T * 5.3 + sd) * 3.5 * e; q.headY = (q.headY || 0) + Math.sin(T * 7.1) * 1.6 * e; q.lean += e * 2.2 * Math.sin(T * 2.3) }
+  if (!Z && !C.gas && !crouched && !o.noGest) gesture(q, T, sd, o, k);
+}
+// ---- gestos espontaneos: quem esta parado de bracos soltos de vez em quando faz um gesto do seu estado de espirito
+// (pensa com a mao no queixo, coca a cabeca, se abraca de medo, poe a mao na cintura, segura as alcas da mochila, olha em
+// volta). Entra e sai devagar; nunca durante a fala do personagem nem quando a pose do plano ja usa os bracos.
+const GEST = {
+  chin: { over: 'f', b: T(12, -44, -1), f: T(10, -94, 1), tilt: -5, look: [.4, -.5] },
+  scratch: { over: 'f', f: T(48, -156), tilt: -7, look: [.3, -.4] },
+  hips: { b: T(-34, -22, -1), f: T(34, -22, 1), lean: -2 },
+  hug: { b: T(14, -52, -1), f: T(-18, -58, 1), squash: -.3, tilt: 4 },
+  wipe: { over: 'f', f: T(18, -130, 1), tilt: 8, look: [0, .6] },
+  fist: { f: T(14, -46, 1), b: T(-20, -10) },
+  straps: { b: T(-12, -66, -1), f: T(12, -66, 1) },
+  around: { look: 1 },
+};
+const MOOD_G = { neutral: ['chin', 'hips', 'scratch', 'around'], worried: ['hug', 'chin', 'around', 'scratch'], scared: ['hug', 'around', 'hug'],
+  shock: ['around', 'hug'], panic: ['around'], confused: ['scratch', 'chin'], sad: ['hug', 'wipe'], sorrow: ['hug', 'wipe'], cry: ['wipe', 'hug'],
+  determined: ['fist', 'hips'], angry: ['fist', 'hips'], relief: ['hips', 'chin'], happy: ['hips'], smile: ['hips'], whisper: ['around'], pain: ['hug'] };
+const IDLE_B = [-12, -6], IDLE_F = [12, 6];
+function gesture(q, T, sd, o, k) {
+  if (q.hold || q.holdB || q.over || q.sit || o.noGest || o.rot || (q.inf || 0) > .4 || q.back) return;
+  if (!Array.isArray(q.b) || !Array.isArray(q.f) || Math.abs(q.b[0] - IDLE_B[0]) > 16 || Math.abs(q.f[0] - IDLE_F[0]) > 16 || Math.abs(q.b[1] - IDLE_B[1]) > 18 || Math.abs(q.f[1] - IDLE_F[1]) > 18) return;
+  const L = 5.2 + hsh(sd * 1.3) * 1.6, ph = T / L + hsh(sd * 7.1) * 3, slot = Math.floor(ph), v = (ph - slot) * L;
+  if (hsh(slot * 3.7 + sd * 11.3) < .42) return;   // nem todo intervalo tem gesto
+  const dur = 1.5 + hsh(slot + sd) * 1.3, t0 = .5 + hsh(slot * 2.3 + sd) * (L - dur - 1.2);
+  let g = clamp(Math.min((v - t0) / .55, (t0 + dur - v) / .55)); if (g <= 0) return;
+  g = eio(g) * k;
+  if (o.talk && o.T != null) { const dd = o.T < o.talk[0] ? o.talk[0] - o.T : o.T > o.talk[1] ? o.T - o.talk[1] : 0; g *= clamp((dd - .15) / .6) }   // longe da propria fala
+  if (g <= .01) return;
+  const opts = (MOOD_G[q.ex] || MOOD_G.neutral).concat(q.pack > .5 ? ['straps', 'straps'] : []);
+  const G = GEST[opts[Math.floor(hsh(slot * 5.9 + sd * 2.1) * opts.length)]];
+  if (G.look === 1) {   // olha em volta: cabeca para um lado, depois para o outro
+    const dir = hsh(slot + sd * 3) < .5 ? -1 : 1, u = clamp((v - t0) / dur), sgn = u < .5 ? dir : -dir;
+    q.turn = (q.turn ?? .25) + sgn * .45 * g; q.look = [(q.look?.[0] || 0) + sgn * .9 * g, q.look?.[1] || 0]; q.tilt = (q.tilt || 0) + sgn * 3 * g; return;
+  }
+  const ch = q._ch || 'ethan';
+  for (const [f, sdd] of [['b', -1], ['f', 1]]) if (G[f]) {
+    const a = armAng(ch, q, sdd), b = armAng(ch, { ...q, [f]: G[f] }, sdd);
+    q[f] = [lerp(a[0], angWrap(b[0], a[0]), g), lerp(a[1], angWrap(b[1], a[1]), g)];
+  }
+  if (G.over && g > .5) q.over = G.over;
+  for (const f of ['tilt', 'lean', 'squash']) if (G[f]) q[f] = (q[f] || 0) + G[f] * g;
+  if (G.look) q.look = [lerp(q.look?.[0] || 0, G.look[0], g * .7), lerp(q.look?.[1] || 0, G.look[1], g * .7)];
+}
+// ---- sustos: barulhos fortes da trilha de efeitos fazem quem esta em cena se encolher, arregalar os olhos e tremer ----
+// [instante da narracao, forca]; nas pausas: [id, instante dentro da pausa, forca]
+const STARTLE = [[103.3, 1], [109.9, .6], [112.58, .5], [145.95, .75], [146.35, .7], [228.9, .8], [299.1, .5]];
+const STARTLE_G = [['g_window', .8, .6], ['g_hall', 1.9, .5], ['g_inside', 1.15, .35], ['g_gone', 1.5, .45], ['g_listen', 1.3, .3], ['g_hide', .5, .35], ['g_door', .2, .25]];
+let _stl = null;
+function startleK() {
+  if (!_stl) _stl = STARTLE.map(([t, k]) => [tinv(t), k]).concat(STARTLE_G.map(([id, t, k]) => { const g = GS.find(x => x.id == id); return g ? [g.s + t, k] : [-99, 0] }));
+  let s = 0; for (const [t, k] of _stl) { const dt = CLK - t; if (dt > 0 && dt < 2.5) s = Math.max(s, k * (dt < .07 ? dt / .07 : Math.exp(-(dt - .07) / .5))) }
+  return s;
+}
+function startle(q, ch, o) {
+  const C = CHARS[ch] || {}; if (C.zombie || C.gas || o.noStartle || o.rot) return;
+  let e = startleK(); if (e < .01) return;
+  e *= (NERV[q.ex] || 0) > .7 ? .6 : 1; e *= 1 - .7 * clamp(q._walk || 0);
+  const crouched = q.sit || (Array.isArray(q.lb) && Math.abs(q.lb[1]) > 30);
+  q.shake = Math.max(q.shake || 0, .4 * e); q.lean = (q.lean || 0) - 6 * e; q.tilt = (q.tilt || 0) - 4 * e;
+  if (!crouched) { q.squash = (q.squash || 0) + .5 * e; q.air = (q.air || 0) + 3 * e }
+  if (e > .3 && !['scared', 'shock', 'panic', 'pain', 'cry', 'zombie', 'empty'].includes(q.ex)) q.ex = 'shock';
+  if (!q.hold && !q.holdB && !q.over) for (const [f, sdd, tg] of [['b', -1, T(-40, -46)], ['f', 1, T(40, -46)]]) {   // ombros e maos sobem
+    const a = armAng(ch, q, sdd), b = armAng(ch, { ...q, [f]: tg }, sdd), m = .5 * e;
+    if (Array.isArray(a) && Array.isArray(b)) q[f] = [lerp(a[0], angWrap(b[0], a[0]), m), lerp(a[1], angWrap(b[1], a[1]), m)];
+  }
 }
 function walkTo(a, b, lt, t0, t1, run = 0) {   // posicao e fase de caminhada entre dois pontos do chao
   const u = clamp((lt - t0) / (t1 - t0)), d = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -134,6 +202,49 @@ function drawRef(o, lt, d) {
     c[2] *= k * (1 + (o.push || 0) * eio(clamp(lt / d))); c[0] += (o.dx || 0) + (o.pan || 0) * (lt / d - .5); c[1] += o.dy || 0; return c };
   return drawShot(S, Tn - B.t0, Tn, B.t1 - B.t0);
 }
+// ---- fluidez: as poses de cada personagem sao a media ponderada (gaussiana) de 5 instantes em volta do quadro atual.
+// Uma troca de pose de um quadro para o outro (T < x ? pose A : pose B) vira uma transicao suave de ~0,35 s, a pessoa
+// comeca a se mexer um pouco antes (antecipacao) e termina devagar (assentamento). A caminhada em si nao e borrada:
+// o peso da suavizacao cai com a fracao do tempo em que o personagem esta andando.
+const SM_OFF = [-.2, -.1, .1, .2], SM_W = [.135, .607, .607, .135];
+const SM_NUM = ['lean', 'squash', 'bob', 'tilt', 'headX', 'headY', 'tears', 'sweat', 'inf', 'shake', 'air', 'sit'];
+const SM_D0 = P0();
+function smoothActs(S, acts, lt, T, d) {
+  if (S.smooth === 0 || !acts.some(a => a.ch && a.pose)) return;
+  const lock = S.t0 != null && Math.abs(T - lt - S.t0) < 1e-4;   // T anda junto com lt (plano da narracao); nas pausas T fica parado
+  const keys = L => { const n = {}; return L.map(a => a && a.ch && a.pose ? a.ch + '#' + (n[a.ch] = (n[a.ch] || 0) + 1) : null) };
+  const k0 = keys(acts), samp = [];
+  for (let i = 0; i < SM_OFF.length; i++) {
+    const l2 = clamp(lt + SM_OFF[i], 0, Math.max(0, d - 1e-3)); if (Math.abs(l2 - lt) < 1e-4) continue;
+    const L2 = S.actors(l2, lock ? T + (l2 - lt) : T, l2 / d).filter(Boolean), k2 = keys(L2), m = {};
+    L2.forEach((a, j) => { if (k2[j]) m[k2[j]] = a }); samp.push([SM_W[i], m]);
+  }
+  acts.forEach((a, j) => {
+    if (!k0[j]) return;
+    const ws = [1], As = [a];
+    for (const [w, m] of samp) { const b = m[k0[j]]; if (b && b.pose && !b.sc == !a.sc) { ws.push(w); As.push(b) } }
+    if (As.length < 2) return;
+    const W = ws.reduce((x, y) => x + y, 0), P = As.map(b => b.pose), q = a.pose;
+    const avg = f => P.reduce((s, p, i) => s + ws[i] * f(p, i), 0) / W;
+    const wk = clamp(avg(p => p._walk || 0) * 1.15);   // andando: quase nada de suavizacao (passada nitida)
+    const mix = (cur, v) => lerp(v, cur, wk);
+    for (const f of SM_NUM) q[f] = mix(q[f] ?? SM_D0[f], avg(p => p[f] ?? SM_D0[f]));
+    // virar: no espaco do mundo (dir * turn), assim ao inverter o lado o corpo passa de frente em vez de espelhar de uma vez
+    const dir = a.dir || 1, wt = avg((p, i) => clamp(p.turn ?? .25, -1, 1) * (As[i].dir || 1));
+    q.turn = wt * dir;
+    if (P.every(p => Array.isArray(p.look))) q.look = [avg(p => p.look[0]), avg(p => p.look[1])];
+    for (const [f, sd] of [['b', -1], ['f', 1]]) {
+      const ang = P.map(p => armAng(a.ch, p, sd)); if (!ang.every(x => Array.isArray(x))) continue;
+      const r = ang[0], v = [avg((p, i) => angWrap(ang[i][0], r[0])), avg((p, i) => angWrap(ang[i][1], r[1]))];
+      q[f] = wk > .02 && Array.isArray(q[f]) ? [mix(q[f][0], v[0]), mix(q[f][1], v[1])] : wk > .02 ? q[f] : v;
+    }
+    for (const f of ['lb', 'lf']) if (P.every(p => Array.isArray(p[f]))) { const v = [avg(p => p[f][0]), avg(p => p[f][1])]; q[f] = [mix(q[f][0], v[0]), mix(q[f][1], v[1])] }
+    // posicao: suaviza partida e chegada das caminhadas (e pequenos saltos); deslocamentos grandes ficam como estao
+    if (a.at && As.every(b => b.at)) { const v = [avg((p, i) => As[i].at[0]), avg((p, i) => As[i].at[1])]; if (Math.hypot(v[0] - a.at[0], v[1] - a.at[1]) < .6) a.at = v }
+    if (a.sc && As.every(b => b.sc)) { const v = [avg((p, i) => As[i].sc[0]), avg((p, i) => As[i].sc[1])]; if (Math.hypot(v[0] - a.sc[0], v[1] - a.sc[1]) < 120) a.sc = v }
+    if (a.rot != null && As.every(b => b.rot != null)) a.rot = avg((p, i) => As[i].rot);
+  });
+}
 function drawShot(S, lt, T, d) {
   const u = lt / d; CUR = S.p;
   X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.filter = 'none'; X.fillStyle = '#000'; X.fillRect(0, 0, W, H);
@@ -148,6 +259,7 @@ function drawShot(S, lt, T, d) {
     if (S.under) S.under(lt, T, u);
     const L = LIT[S.lit || litFor(S.p)];
     const acts = S.actors ? S.actors(lt, T, u).filter(Boolean) : [];
+    if (S.actors) smoothActs(S, acts, lt, T, d);
     for (const a of acts) if (a.z == null && a.at && !a.sc) a.z = groundZ(S.p, a.at[0], a.at[1]);   // pes sobre calcada/degraus
     acts.forEach(a => { a._w = a.sc ? (a.sc[1] - 5000) * -1 : proj(S.p, a.at[0], a.at[1])[2] }); acts.sort((a, b) => b._w - a._w);
     const drawA = a => { if (a.clip) { X.save(); X.beginPath(); a.clip(); X.clip() } drawA0(a); if (a.clip) X.restore() };

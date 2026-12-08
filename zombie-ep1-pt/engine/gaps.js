@@ -65,12 +65,18 @@ G('g_walk',
     over: P_('leaves', { n: 12 }) }],
   [3.0, { p: 'st_porch', cam: dolly([760, 720, 1.2], [790, 700, 1.3]), under: () => doorSwing('st_porch', DOOR_A, 0, '#120d0a', false), occ: porchOcc,
     actors: (lt, T) => { const a = [9.5, -12.55], w = walkTo(a, ETP, lt, 0, 1.6);
-      const p = w.moving ? pose(walkPose(w.ph, w.k), { ex: 'worried' }) : pose(lt > 2.2 ? POSE.knock(0) : POSE.idle(), { ex: 'worried', turn: -.45, f: lt > 2.2 ? [55, 60] : [12, 6], look: [-1, 0] });
+      // chega, respira fundo e levanta a mao para bater, mas hesita (a mao fica parada perto da porta)
+      const p = w.moving ? pose(walkPose(w.ph, w.k), { ex: 'worried' }) : pose(POSE.idle(), { ex: 'worried', turn: -.6, look: [-1, lt > 2.6 ? .1 : 0],
+        b: lt > 2.1 ? T_(-56, -86) : [-12, -6], squash: lt > 1.7 && lt < 2.1 ? .4 * Math.sin((lt - 1.7) / .4 * Math.PI) : 0, tilt: lt > 2.6 ? -4 : 0 });
       return [A('ethan', w.p, p, { T, z: .6, dir: w.moving ? sdir('st_porch', a, ETP) : 1, raw: 1 })] } }]);
 
 // ---------------------------------------------------------------- porta entreaberta (3 s)
-G('g_door', [0, { p: 'st_porch', cam: dolly([700, 640, 1.6], [690, 630, 1.9], e => e), under: (lt, T) => doorSwing('st_porch', DOOR_A, 68, '#120d0a', false), occ: porchOcc,
-  actors: (lt, T) => porchActors(49.0, { aP: pose(POSE.idle(), { ex: 'scared', turn: -.35, look: [-1, 0], lean: -4 }), eP: pose(POSE.idle(), { ex: 'confused', turn: -.45 }) }) }]);
+// o Arthur espia pela fresta, olha para os lados da rua, ve que e o Ethan e so entao abre a porta; o Ethan recua meio passo
+G('g_door', [0, { p: 'st_porch', cam: dolly([700, 640, 1.6], [690, 630, 1.9], e => e), under: (lt, T) => porchDoor(gDoorAng(lt)), occ: porchOcc,
+  actors: (lt, T) => { const op = clamp((lt - 1.15) / 1.3);
+    return porchActors(49.0, { ang: gDoorAng(lt), aP: pose(POSE.idle(), { ex: op > .2 ? 'worried' : 'scared', turn: lt < .5 ? .25 : lt < 1.0 ? -.3 : .25,
+        look: [lt < .5 ? 1 : lt < 1.0 ? -1 : 1, 0], lean: -4 * (1 - op) }),
+      eP: pose(POSE.idle(), { ex: op > .3 ? 'confused' : 'worried', turn: -.65, look: [-1, -.1], lean: -5 * eio(op), lb: [-6 * eio(op), 0], lf: [8 * eio(op), 0], tilt: -3 * op }) }) } }]);
 
 // ---------------------------------------------------------------- Arthur tranca a porta (5 s)
 G('g_inside', [0, { p: 'arl_wide', fin: .4, cam: dolly([1450, 650, 1.25], [1250, 650, 1.18]),

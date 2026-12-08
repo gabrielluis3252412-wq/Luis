@@ -36,12 +36,27 @@ function mixPose(A, B, t) {
   for (const k of ['b', 'f', 'lb', 'lf', 'look']) if (B[k]) {
     const a = A[k], b = B[k];
     if (a.to || b.to) { const pa = a.to ? a.to : null, pb = b.to ? b.to : null;
-      if (pa && pb) o[k] = { to: [lerp(pa[0], pb[0], t), lerp(pa[1], pb[1], t)], bend: b.bend ?? a.bend }; else o[k] = t < .5 ? a : b; }
+      if (pa && pb) o[k] = { to: [lerp(pa[0], pb[0], t), lerp(pa[1], pb[1], t)], bend: b.bend ?? a.bend };
+      else if (k == 'b' || k == 'f') {   // angulos com alvo: mistura em angulos (antes trocava de uma vez no meio)
+        const sd = k == 'b' ? -1 : 1, x = armAng(A._ch || B._ch || 'ethan', A, sd), y = armAng(A._ch || B._ch || 'ethan', B, sd);
+        o[k] = t <= 0 ? a : t >= 1 ? b : [lerp(x[0], angWrap(y[0], x[0]), t), lerp(x[1], angWrap(y[1], x[1]), t)] }
+      else o[k] = t < .5 ? a : b; }
     else o[k] = [lerp(a[0], b[0], t), lerp(a[1], b[1], t)] }
+  if (A._walk || B._walk) o._walk = lerp(A._walk || 0, B._walk || 0, t);
   if (t > .5) { for (const k of ['ex', 'hold', 'holdB', 'over', 'back']) if (B[k] !== undefined) o[k] = B[k] }
   return o;
 }
 
+// braco em angulos [ombro, cotovelo], mesmo calculo do drawChar: permite misturar uma pose de angulos com uma de alvo (IK)
+// sem salto, e e a base da suavizacao de poses no tempo (main.js) e dos gestos espontaneos
+function armAng(ch, p, side) {
+  const a = side < 0 ? p.b : p.f; if (!a || !a.to) return a;
+  const C = CHARS[ch] || {}, Z = !!C.zombie, kid = C.kid, A1 = kid ? 30 : (Z ? 48 : 42), A2 = kid ? 28 : (Z ? 47 : 40);
+  const bodyH = kid ? 64 : 92, bodyW = kid ? 30 : 34, turn = clamp(p.turn ?? .25, -1, 1), kk = kid ? .62 : 1;
+  const shY = -(bodyH * .84), shX = (bodyW - 6) * (1 - Math.abs(turn) * .35), sx = side * shX + turn * 6;
+  return ik(sx, shY, a.to[0] * kk, a.to[1] * kk, A1, A2, a.bend ?? (side > 0 ? -1 : 1));
+}
+const angWrap = (a, ref) => { let d = a - ref; d -= 360 * Math.round(d / 360); return ref + d };
 // ---------------- partes ----------------
 function seg(c, x, y, a, L) { return [x + sn(a) * L, y + cs(a) * L] }
 function ik(sx, sy, tx, ty, L1, L2, bend) {   // 2 ossos: devolve [a1, a2]
@@ -348,6 +363,7 @@ function drawProp(c, kind, t, side) {
 // ---------------- biblioteca de poses ----------------
 // alvos uteis (coordenadas do tronco, quadril na origem): boca (6,-105) rosto (0,-122) topo da cabeca (+-38,-160) peito (6,-50)
 const T = (x, y, bend) => ({ to: [x, y], bend });
+const T_ = T;   // o mesmo alvo, para usar dentro de funcoes cujo parametro se chama T (tempo)
 const POSE = {
   idle:     () => ({ b: [-12, -6], f: [12, 6], lb: [3, 0], lf: [-3, 0] }),
   talk:     ph => ({ b: [-12, -6], f: [28 + 14 * Math.sin(ph * 2.1), 70 + 25 * Math.sin(ph * 3.3)], lb: [3, 0], lf: [-3, 0] }),
@@ -385,12 +401,12 @@ const POSE = {
   stretch:  () => ({ b: [-168, -8], f: [168, 8], lb: [3, 0], lf: [-3, 0] }),
   fist:     () => ({ b: [-12, -6], f: T(10, -44), lb: [6, 0], lf: [-6, 0] }),
   chest:    () => ({ b: [-12, -6], f: T(4, -52), lb: [3, 0], lf: [-3, 0] }),
-  hug:      () => ({ b: T(10, -50), f: T(-10, -55), lb: [3, 0], lf: [-3, 0] }),
+  hug:      () => ({ b: T(14, -52, -1), f: T(-18, -58, 1), lb: [3, 0], lf: [-3, 0] }),
   door:     () => ({ b: [-12, -6], f: [80, 10], lb: [-5, 0], lf: [8, 0], lean: 6 }),
   push:     () => ({ b: [80, 15], f: [86, 10], lb: [-25, 0], lf: [25, 0], lean: 25 }),
   yawn:     () => ({ over: 'f', b: [-150, -20], f: T(8, -110), lb: [3, 0], lf: [-3, 0] }),
   rub:      ph => ({ over: 'f', b: [-12, -6], f: T(14 + 4 * Math.sin(ph * 12), -126), lb: [3, 0], lf: [-3, 0] }),
-  chin:     () => ({ over: 'f', b: T(10, -40), f: T(10, -96), lb: [3, 0], lf: [-3, 0] }),
+  chin:     () => ({ over: 'f', b: T(12, -44, -1), f: T(10, -94, 1), lb: [3, 0], lf: [-3, 0] }),   // cotovelo na frente do peito
 };
 // ciclo de caminhada/corrida com pe plantado: na fase de apoio o pe recua em velocidade
 // constante (igual ao avanco do quadril), entao nao escorrega no chao. ph em ciclos de 0,98 m.
@@ -414,7 +430,10 @@ function walkPose(ph, k = 1, run = 0) {
   const sw = (22 + 38 * run) * k, el = 14 + 76 * run;
   return { lf, lb, _walk: k,
     f: [-a * sw + 6 * run, el * (.6 + .4 * Math.max(0, -a))], b: [a * sw + 6 * run, el * (.6 + .4 * Math.max(0, a))],
-    bob: 0, lean: (3 + 15 * run) * k + Math.abs(Math.cos(u * Math.PI * 4)) * 1.5 * run, turn: .75, tilt: -run * 4 * k + Math.sin(u * Math.PI * 4) * 1.2 };
+    // corpo desce no apoio (pes afastados) e sobe na passagem; a cabeca balanca levemente atrasada
+    bob: (3 + 4 * run) * k * Math.cos(u * Math.PI * 4), squash: -.08 * k * Math.cos(u * Math.PI * 4),
+    lean: (3 + 15 * run) * k + Math.abs(Math.cos(u * Math.PI * 4)) * 1.5 * run + Math.sin(u * Math.PI * 4 - .6) * 1.2 * k,
+    turn: .75, tilt: -run * 4 * k + Math.sin(u * Math.PI * 4 - .8) * 2.2 * k, headY: Math.cos(u * Math.PI * 4 - .7) * 1.5 * k };
 }
 function zwalk(ph, k = 1) {   // passo arrastado e irregular do zumbi
   const w = walkPose(ph, k * .8, 0); const z = POSE.zombie(ph * 4);
