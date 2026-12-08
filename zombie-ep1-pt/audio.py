@@ -419,7 +419,7 @@ for a, b in VZ['emily']: shift(a, b, 2.5)
 # corta a voz nas pausas e recoloca no tempo do episodio (os cortes caem em silencios da narracao)
 def warp(va):
     out = np.zeros(N); i0 = 0; off = 0; k = int(.008 * SR)
-    for ic, dn in [(int(round(a * SR)), int(d * SR)) for a, d, _ in GAPS_PT] + [(NA, 0)]:
+    for ic, dn in [(min(NA, int(round(a * SR))), int(d * SR)) for a, d, _ in GAPS_PT] + [(NA, 0)]:   # a pausa final cai no ultimo sample da voz
         seg = va[i0:ic].copy()
         if len(seg) > 2 * k: seg[:k] *= np.linspace(0, 1, k); seg[-k:] *= np.linspace(1, 0, k)
         out[i0 + off:ic + off] = seg; off += dn; i0 = ic
