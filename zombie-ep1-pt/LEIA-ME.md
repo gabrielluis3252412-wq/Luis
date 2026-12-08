@@ -42,6 +42,31 @@ LEIA-ME do `zombie-ep1/`). Uma conversão de tempo liga esse relógio à voz em 
 - Os clarões brancos que restam são de propósito: cortes do cold open, a janela explodindo, as explosões das cidades
   bombardeadas e o celular reaparecendo no bloco 107.
 
+## Revisão da animação: personagens menos estáticos e mais fluidos (vídeo longo)
+
+- **Fluidez** (`smoothActs` em `engine/main.js`): a pose de cada personagem em cada quadro é a média ponderada de 5
+  instantes em volta dele (±0,1 s e ±0,2 s). Uma troca de pose de um quadro para o outro vira uma transição de ~0,35 s, com
+  antecipação e assentamento. Os braços são misturados em ângulos (`armAng` em `rig.js`, o mesmo cálculo do `drawChar`),
+  a virada do corpo no espaço do mundo (ao inverter de lado, ele passa de frente), e a posição suaviza a partida e a
+  chegada das caminhadas. O peso cai a zero enquanto o personagem anda, para a passada continuar nítida. `mixPose` também
+  mistura braço em ângulos com braço com alvo sem o salto que havia no meio. Custo: praticamente zero no render.
+- **Menos estáticos:** a caminhada ganhou balanço do corpo (desce no apoio, sobe na passagem) e a troca de peso parado
+  ficou mais visível. Quem está parado de braços soltos faz, de vez em quando, um gesto do seu estado de espírito
+  (`GEST` e `MOOD_G` em `main.js`): mão no queixo, coçar a cabeça, mãos na cintura, se abraçar, limpar o olho, alças da
+  mochila, olhar em volta. Nunca durante a própria fala nem quando a pose do plano já usa os braços. `POSE.chin` e
+  `POSE.hug` passaram a dobrar o cotovelo na frente do peito.
+- **Reação ao ambiente:** os barulhos fortes da trilha (`STARTLE` e `STARTLE_G` em `main.js`: vidro, batidas na porta,
+  telefone, celular vibrando, explosões, rangidos) fazem quem está em cena se encolher, arregalar os olhos e tremer.
+- **Porta do Arthur (blocos 21 a 25 e pausa `g_door`):** antes a porta abria sozinha, o Ethan batia no ar do lado oposto
+  e ficava na frente da fresta, e nos planos 22 e 24 a porta nem era desenhada aberta (o `under` estava dentro de um
+  comentário). Agora o Ethan bate na porta com a mão do lado dela, se assusta com o rangido e dá meio passo para o lado
+  (`ETP2`); a porta abre só uma fresta, o Arthur espia com os dedos na borda da porta (`doorHand`) e, na pausa, abre de
+  vez; ele segura a porta enquanto conversa e a puxa para o Ethan entrar.
+- **Porta do quarto do Arthur (57b):** a porta era desenhada por cima do Ethan. Agora ele fica na frente dela, empurra a
+  borda até fechar andando junto, e a escora com as duas mãos enquanto o Arthur bate do outro lado.
+- Ferramentas novas: `tools/ev.js` (avalia expressões na página do episódio) e `tools/crop.js` (recortes ampliados de
+  vários instantes, para conferir mãos, portas e transições quadro a quadro).
+
 ## Como gerar
 
 ```
