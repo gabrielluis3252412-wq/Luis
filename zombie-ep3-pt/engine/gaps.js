@@ -14,7 +14,7 @@ G('g_watch',
 G('g_study',
   [0, { p: 'n1_roof', cam: dolly(() => camOn('n1_roof', CR1[0] + .3, CR1[1], CR1[2] + .6, 2.4), () => camOn('n1_roof', CR1[0] + .3, CR1[1], CR1[2] + .6, 2.8)), handheld: .25, over: nightOver('n1_roof'),
     screen: nightScr(1, lt => heartbeat(CLK, .6)), actors: (lt, T) => [cr1('n1_roof', T, { tl: 16 * Math.sin(lt * 1.1), look: [.25 * Math.sin(lt * .9), .55] })] }],
-  [1.25, { p: 'n1_hide', cam: dolly([1180, 600, 1.35], [1180, 580, 1.45]), handheld: .3, occ: truckOcc3('n1_hide'), over: nightOver('n1_hide'), screen: nightScr(1),
+  [1.25, { p: 'n1_hide', cam: dolly([980, 800, 1.2], [960, 820, 1.3]), handheld: .3, occ: truckOcc3('n1_hide'), over: nightOver('n1_hide'), screen: nightScr(1),
     actors: (lt, T) => hide1('n1_hide', T, { back: 1 }) }]);
 // ---- o olhar estranho: o Ethan percebe (silencio, so as velas)
 G('g_glance',
@@ -40,11 +40,11 @@ G('g_hosp',
 // ---- a foto da criatura: zoom lento; o rosto do Ethan iluminado pela tela
 G('g_photo',
   [0, { p: null, screen: (lt, T) => { gwtUI(T, lt + 4.9, { mode: 'photo', t0: 0, zd: 5.5, s: lerp(1.02, 1.1, lt / 1.2) }); heartbeat(CLK, .6) } }],
-  [1.1, { p: 'hs_face', cam: push('hs_face', E_F, 1.55, 1.45, 1.6), handheld: .2, over: secOver('hs_face', { dk: .5, mon: () => 0 }),
+  [1.1, { p: 'hs_face', cam: push('hs_face', E_F, 1.55, 1.11, 1.18), handheld: .2, over: secOver('hs_face', { dk: .5, mon: () => 0 }),
     actors: (lt, T) => [A('ethan', E_F, pose(POSE.idle(), { ex: 'shock', turn: 0, look: [0, .1] }), { T, dir: -1, glow: glowMon(1.3) })] }]);
 // ---- o escuro; a lanterna do Marcos acende
 G('g_dark',
-  [0, { p: 'hs_face', cam: push('hs_face', E_F, 1.55, 1.4, 1.5), handheld: .2, over: (lt, T) => darkness(.97, [{ x: 1150, y: 520, r: 420, a: .15 }]),
+  [0, { p: 'hs_face', cam: push('hs_face', E_F, 1.55, 1.09, 1.14), handheld: .2, over: (lt, T) => darkness(.97, [{ x: 1150, y: 520, r: 420, a: .15 }]),
     actors: (lt, T) => [A('ethan', E_F, pose(POSE.idle(), { ex: 'scared', turn: -.2 + .4 * Math.sin(lt * 2), look: [Math.sin(lt * 2), 0] }), { T, dir: -1 })] }],
   [1.05, { p: 'hs_wide', cam: [1350, 860, 1.15], handheld: .5, screen: cutFlash3(.25),
     over: (lt, T) => darkness(.8, [torchBeam('hs_wide', M_S, 1, -10, 1600, 15, .95)]),
@@ -52,7 +52,7 @@ G('g_dark',
       A('daniel', D_S, pose(POSE.idle(), { ex: 'scared', turn: -.4 }), { T, dir: -1 })] }]);
 // ---- a voz: a lembranca se abre (a mae, em sepia, liga o gravador)
 G('g_voice',
-  [0, { p: 'hs_face~s', cam: push('hs_face~s', MG, 1.5, 1.1, 1.25), handheld: .2, fin: .4, over: mgLight('hs_face~s'), screen: (lt, T) => { mgFx()(lt, T); fill('#f0e0c0', .45 * (1 - clamp(lt / .6))) },
+  [0, { p: 'hs_face~s', cam: push('hs_face~s', MG, 1.5, 1.0, 1.02), handheld: .2, fin: .4, over: mgLight('hs_face~s'), screen: (lt, T) => { mgFx()(lt, T); fill('#f0e0c0', .45 * (1 - clamp(lt / .6))) },
     actors: (lt, T) => [marg('hs_face~s', MG, lt, T, { ex: 'worried', glance: .5 })] }]);
 // ---- o silencio depois da gravacao
 G('g_after',

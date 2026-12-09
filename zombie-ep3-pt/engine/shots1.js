@@ -109,7 +109,7 @@ const hide1 = (n, T, o = {}) => [
 ];
 S(BT(7), { p: 'n1_exit', cam: dolly([1500, 700, 1.12], [1300, 720, 1.3]), handheld: .5, over: nightOver('n1_exit'), screen: nightScr(1),
   occ: truckOcc3('n1_exit'), actors: (lt, T) => hide1('n1_exit', T, { edir: -1, ddir: -1 }) });
-S(BT(8), { p: 'n1_hide', cam: dolly([1200, 760, 1.1], [1180, 700, 1.28]), handheld: .5, occ: truckOcc3('n1_hide'), over: nightOver('n1_hide'), screen: nightScr(1),
+S(BT(8), { p: 'n1_hide', cam: dolly([1050, 740, 1.04], [1010, 760, 1.16]), handheld: .5, occ: truckOcc3('n1_hide'), over: nightOver('n1_hide'), screen: nightScr(1),
   actors: (lt, T) => [...hide1('n1_hide', T, { back: 1 }), cr1('n1_hide', T)] });
 S(BT(9), { p: 'n1_roof', cam: dolly(() => camOn('n1_roof', ...CR1, 1.3), () => camOn('n1_roof', CR1[0], CR1[1], CR1[2] + .6, 1.9)), handheld: .4, over: nightOver('n1_roof'), screen: nightScr(1, (lt, T) => heartbeat(CLK, .6)),
   actors: (lt, T) => [cr1('n1_roof', T)] });
@@ -129,7 +129,7 @@ S(BT(15), { p: 'n1_roof', cam: dolly(() => camOn('n1_roof', ...CR1, 1.7), () => 
 S(BT(16), { p: 'n1_roof', cam: dolly(() => camOn('n1_roof', CR1[0] + .3, CR1[1], CR1[2] + .6, 2.6), () => camOn('n1_roof', CR1[0] + .3, CR1[1], CR1[2] + .65, 3.1)), handheld: .25, over: nightOver('n1_roof'), screen: nightScr(1, (lt, T) => heartbeat(CLK, .5)),
   actors: (lt, T) => [cr1('n1_roof', T)] });
 // estudando cada movimento: o Ethan se mexe um pouco e a cabeca dela acompanha
-S(BT(17), { p: 'n1_hide', cam: dolly([1200, 640, 1.2], [1180, 560, 1.42]), handheld: .4, occ: truckOcc3('n1_hide'), over: nightOver('n1_hide'), screen: nightScr(1),
+S(BT(17), { p: 'n1_hide', cam: dolly([1050, 720, 1.08], [1030, 700, 1.2]), handheld: .4, occ: truckOcc3('n1_hide'), over: nightOver('n1_hide'), screen: nightScr(1),
   actors: (lt, T) => { const L = hide1('n1_hide', T, { back: 1 }); L[0].at = [E1[0] + .18 * eio(clamp((lt - .6) / .8)), E1[1] + .1 * eio(clamp((lt - .6) / .8))]; return [...L, cr1('n1_hide', T, { headX: 5 * eio(clamp((lt - 1.0) / .6)) })] } });
 // depois da pausa g_study: "Precisamos sair daqui."
 S(GAT('g_study'), { p: 'n1_faces', cam: push('n1_faces', E1, .98, 2.2, 2.5), handheld: .4, occ: truckOcc3('n1_faces'), over: nightOver('n1_faces'), screen: nightScr(.9),

@@ -66,7 +66,7 @@ S(GAT('g_eyes'), { p: 'nr_roof', cam: dolly(() => camOn('nr_roof', CRN[0], CRN[1
 S(BT(55), { p: 'nr_trio', cam: push('nr_trio', M_N, 1.6, 1.9, 2.2), handheld: .6, over: nrOver('nr_trio'), screen: nrScr(),
   actors: (lt, T) => trio('nr_trio', T, { mex: 'scared', mt: .3, ml: [.6, 0], mp: POSE.torch(), ex: 'scared', eb: 3, db: 3 }) });
 S(BT(56), { p: 'nr_wide', cam: dolly([1150, 820, 1.15], [1000, 900, 1.3]), handheld: .9, over: nrOver('nr_wide'), screen: nrScr(),
-  actors: (lt, T) => [WK('nr_wide', 'marcos', [M_N, [1.2, -4]], lt, 0, 2.2, T, { run: .9, ex: 'scared', wp: { hold: 'flashlight' } }), WK('nr_wide', 'ethan', [E_N, [-.8, -4]], lt, .2, 2.4, T, { run: .9, ex: 'scared' }), WK('nr_wide', 'daniel', [D_N, [.3, -4]], lt, .35, 2.6, T, { run: .9, ex: 'scared' })] });
+  actors: (lt, T) => [WK('nr_wide', 'marcos', [M_N, [1.25, .9]], lt, 0, 2.3, T, { run: .9, ex: 'scared', wp: { hold: 'flashlight' } }), WK('nr_wide', 'ethan', [E_N, [-.6, .6]], lt, .2, 2.5, T, { run: .9, ex: 'scared' }), WK('nr_wide', 'daniel', [D_N, [.35, 1.2]], lt, .35, 2.7, T, { run: .9, ex: 'scared' })] });
 
 // ============================================================ 57-62  o hospital antigo; a passagem de servico
 const hpScr = (k = .9, extra) => (lt, T) => { nightGrade(k); if (extra) extra(lt, T) };
@@ -83,9 +83,9 @@ S(GAT('g_hosp'), { p: 'hp_arrive', cam: dolly(() => camOn('hp_arrive', -2.3, 4.2
 const flick = t => { const a = Math.sin(t * 37) > .2 ? 1 : .25, b = hsh(Math.floor(t * 9)) > .78 ? .15 : 1; return a * b };
 const corrLamp = (n, k = 1) => { const p = proj(n, 0, 2, 2.93), m = pxm(n, 0, 2), f = flick(CLK); X.save(); X.globalCompositeOperation = 'lighter'; glowAt(p[0], p[1], m * 2.4, 'rgba(200,230,255,A)', .35 * f * k); X.restore(); darkness(.35 * (1 - f) * k, []) };
 S(BT(59), { p: 'hc_corr', cam: dolly([1200, 640, 1.1], [1200, 620, 1.35]), handheld: .3, over: (lt, T) => { corrLamp('hc_corr'); amberAlarm('hc_corr', CLK, .25, [[-1.23, -6, 2.55], [-1.23, 6, 2.55]]); particles('dust', CLK, { n: 30, col: '220,235,255', a: .45 }) } });
-const PAS = [[24.6, 3.6], [23.2, 7.0], [21.9, 10.6], [21.2, 12.6]];
+const PAS = [[23.6, 6.0], [22.4, 9.0], [21.5, 11.6], [21.2, 12.6]];
 S(BT(60), { p: 'hp_side', cam: dolly([1150, 820, 1.12], [1200, 760, 1.28]), handheld: .45, over: (lt, T) => { const p = proj('hp_side', 20.24, 14, 2.8); X.save(); X.globalCompositeOperation = 'lighter'; glowAt(p[0], p[1], 90, 'rgba(255,200,140,A)', .35); X.restore(); hpOver('hp_side')(lt, T) }, screen: hpScr(.85),
-  actors: (lt, T) => [WK('hp_side', 'ethan', PAS, lt + 1.5, 0, 6, T, { ex: 'worried', wp: { hold: 'map', b: [-12, -6], f: TG(40, -62) } }), WK('hp_side', 'marcos', PAS.map(p => [p[0] + .7, p[1] - .9]), lt + 1.5, 0, 6.2, T, { ex: 'stern', wp: { hold: 'flashlight' } }), WK('hp_side', 'daniel', PAS.map(p => [p[0] + 1.1, p[1] - 1.9]), lt + 1.5, 0, 6.4, T, { ex: 'tired' })] });
+  actors: (lt, T) => [WK('hp_side', 'ethan', PAS, lt + .3, 0, 5.6, T, { ex: 'worried', wp: { hold: 'map', b: [-12, -6], f: TG(40, -62) } }), WK('hp_side', 'marcos', PAS.map(p => [p[0] - .45, p[1] + 1.1]), lt + .3, 0, 5.4, T, { ex: 'stern', wp: { hold: 'flashlight' } }), WK('hp_side', 'daniel', PAS.map(p => [p[0] + .55, p[1] - .8]), lt + .3, .2, 5.9, T, { ex: 'tired' })] });
 const SVD = [[20.07, 13.2, 0], [20.07, 14.8, 0], [20.07, 14.8, 2.24], [20.07, 13.2, 2.24]], SVD_T = BT(61) + 1.0;
 const E_L = [21.15, 12.4], M_L = [20.85, 13.3], D_L = [21.9, 11.8];
 S(BT(61), { p: 'hp_look', cam: dolly(() => camOn('hp_look', 21.0, 13.4, 1.4, 1.35), () => camOn('hp_look', 20.6, 14.0, 1.3, 1.6)), handheld: .4, under: (lt, T) => { if (T > SVD_T) doorSwing('hp_look', SVD, 80 * eout(clamp((T - SVD_T) / 1.1)), '#06070a') },
@@ -101,7 +101,7 @@ S(BT(62), { p: 'hc_corr', cam: dolly([1200, 680, 1.12], [1210, 640, 1.35]), hand
     WK('hc_corr', 'ethan', CORR, lt + .6, 0, 4.4, T, { ex: 'worried', wp: { back: 1, turn: 0 } }), WK('hc_corr', 'daniel', CORR.map(p => [p[0] + .35, p[1] - 1.2]), lt + .6, 0, 4.6, T, { ex: 'tired', wp: { back: 1, turn: 0 } })] });
 
 // ============================================================ 63-73  a sala de seguranca: o computador, a pasta, a foto; a energia cai
-const E_S = [5.75, -.4], D_S = [4.75, .55], M_S = [4.55, -1.25], BATT = [5.95, 1.15], E_F = [5.35, -.5];
+const E_S = [5.75, -.4], D_S = [4.75, .55], M_S = [4.55, -1.25], BATT = [5.95, 1.15], E_F = [4.2, -.5];
 const MON_T = BT(63) + 3.0;   // o monitor acende
 const secLights = (n, o = {}) => { const L = []; if (o.mon) { const p = proj(n, 6.79, -.6, 1.12); L.push({ x: p[0], y: p[1], r: pxm(n, 6.79, -.6) * 2.2 * o.mon, a: .85 * o.mon }) } if (o.torch) L.push(o.torch); if (o.extra) L.push(...o.extra); return L };
 const secOver = (n, o = {}) => (lt, T) => { if (o.mon) monitorFx(n, o.mon(lt, T), '80,150,255', o.scr ? o.scr(lt, T) : {}); darkness(o.dk ?? .55, secLights(n, { mon: o.mon ? o.mon(lt, T) : 0, torch: o.torch ? o.torch(lt, T) : null })); particles('dust', CLK, { n: 22, col: '200,220,255', a: .4 }) };
@@ -118,7 +118,7 @@ const GWT_ON = BT(65);
 S(BT(65), { p: null, screen: (lt, T) => gwtUI(T, lt, { mode: 'folder', t0: 0, sub: 1.4, s: lerp(1.0, 1.08, lt / 2.3) }) });
 const ETH_CALL = wtt('daniel', 173.6) - .15;
 S(BT(66), { p: null, screen: (lt, T) => gwtUI(T, T - GWT_ON, { mode: 'folder', t0: -1, sub: 0, open: eio(clamp(lt / 2)) * .3, s: lerp(1.08, 1.15, lt / 2) }) });
-S(ETH_CALL, { p: 'hs_face', cam: dolly(() => camOn('hs_face', ...E_F, 1.55, 1.2), () => camOn('hs_face', ...E_F, 1.55, 1.32)), handheld: .35,
+S(ETH_CALL, { p: 'hs_face', cam: dolly(() => camOn('hs_face', ...E_F, 1.55, 1.0), () => camOn('hs_face', ...E_F, 1.55, 1.05)), handheld: .35,
   over: secOver('hs_face', { dk: .5, extra: [] , mon: () => 0 }),
   actors: (lt, T) => [A('ethan', E_F, pose(POSE.idle(), { ex: lt < .3 ? 'shock' : 'scared', turn: sw(lt, .1, 0, .7), look: [sw(lt, .05, 0, .9), .1] }), { T, dir: -1, glow: glowMon(1.2) })] });
 S(BT(67), { p: null, screen: (lt, T) => gwtUI(T, lt, { mode: 'grid', t0: .1, s: lerp(1.0, 1.06, lt / 3.8) }) });
@@ -128,18 +128,18 @@ S(BT(68), { p: 'hs_desk', cam: dolly([1250, 680, 1.25], [1250, 680, 1.45]), hand
 S(BT(69), { p: null, screen: (lt, T) => gwtUI(T, lt, { mode: 'photo', t0: 0, zd: 5.5, s: 1.02 }) });
 // depois da pausa g_photo: o Marcos e o Daniel atras do Ethan (contra-plano a partir do monitor)
 const D_S2 = [4.0, .25], M_S2 = [4.1, -1.15];
-S(GAT('g_photo'), { p: 'hs_face', cam: dolly(() => camOn('hs_face', M_S2[0], M_S2[1], 1.5, 1.3, 80), () => camOn('hs_face', M_S2[0], M_S2[1], 1.5, 1.45, 80)), handheld: .3,
+S(GAT('g_photo'), { p: 'hs_face', cam: dolly(() => camOn('hs_face', M_S2[0], M_S2[1], 1.5, 1.1, 80), () => camOn('hs_face', M_S2[0], M_S2[1], 1.5, 1.23, 80)), handheld: .3,
   over: secOver('hs_face', { dk: .45, torch: () => ({ x: 600, y: 900, r: 300, a: .35 }) }),
   actors: (lt, T) => [A('marcos', M_S2, pose(POSE.torchLow(), { ex: 'stern', turn: -.35, look: [.5, .1], hold: 'flashlightOn' }), { T, dir: -1, glow: glowMon(1) }),
     A('daniel', D_S2, pose(POSE.idle(), { ex: 'worried', turn: -.3, look: [-.3, .1] }), { T, dir: -1, glow: glowMon(.9), blur: 3 }),
     A('ethan', [5.3, -.1], pose(POSE.idle(), { ex: 'scared', turn: .6 }), { T, dir: -1, glow: glowMon(1.2), blur: 7, k: .55 })] });
-S(BT(71), { p: 'hs_face', cam: dolly(() => camOn('hs_face', D_S2[0], D_S2[1], 1.55, 1.3, -60), () => camOn('hs_face', D_S2[0], D_S2[1], 1.55, 1.5, -60)), handheld: .3,
+S(BT(71), { p: 'hs_face', cam: dolly(() => camOn('hs_face', D_S2[0], D_S2[1], 1.55, 1.1, -60), () => camOn('hs_face', D_S2[0], D_S2[1], 1.55, 1.27, -60)), handheld: .3,
   over: secOver('hs_face', { dk: .45 }),
   actors: (lt, T) => [A('daniel', D_S2, pose(POSE.idle(), { ex: 'suspicious', turn: -.3, look: [-.5, .1] }), { T, dir: -1, glow: glowMon(1) }),
     A('marcos', M_S2, pose(POSE.torchLow(), { ex: 'stern', turn: -.2, hold: 'flashlightOn' }), { T, dir: -1, glow: glowMon(.8), blur: 3 }),
     A('ethan', [5.3, -.85], pose(POSE.idle(), { ex: 'scared', turn: -.6 }), { T, dir: -1, glow: glowMon(1.2), blur: 7, k: .55 })] });
 const OFF_T = wtt('acabou', 194.3);
 S(BT(72), { p: null, screen: (lt, T) => gwtUI(T, lt, { mode: 'grid', t0: -2, off: OFF_T - BT(72), glitch: clamp((lt - (OFF_T - BT(72) - 1.2)) / 1.2), s: 1.05 }) });
-S(OFF_T + .45, { p: 'hs_face', cam: dolly(() => camOn('hs_face', ...E_F, 1.55, 1.25), () => camOn('hs_face', ...E_F, 1.55, 1.4)), handheld: .25,
+S(OFF_T + .45, { p: 'hs_face', cam: dolly(() => camOn('hs_face', ...E_F, 1.55, 1.02), () => camOn('hs_face', ...E_F, 1.55, 1.09)), handheld: .25,
   over: (lt, T) => darkness(.92, [{ x: 1200, y: 700, r: 520 * (1 - clamp(lt / 2.2)) + 120, a: .55 * (1 - clamp(lt / 2.6)) + .12 }]),
   actors: (lt, T) => [A('ethan', E_F, pose(POSE.idle(), { ex: 'scared', turn: 0, look: [0, 0] }), { T, dir: -1, glow: glowMon(1 - clamp(lt / .8)) })] });
