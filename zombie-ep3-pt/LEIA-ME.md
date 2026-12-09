@@ -1,0 +1,88 @@
+# Acordei em um Mundo Dominado por Zumbis: Episódio 3, "Eles Estão Nos Observando"
+
+Episódio 3, em **português do Brasil**: 16:9, 2560x1440, 60 fps, **6:07** (5:40 de voz e 27 s de pausas sem narração).
+O motor, as ferramentas e o fluxo são os do `zombie-ep2-pt/`. Este arquivo descreve só o que é novo.
+
+## Voz: um arquivo por personagem
+
+O roteiro (`roteiro_pt-BR.txt`; o texto do usuário está em `roteiro_original.txt`) foi gerado no ElevenLabs com **uma voz
+por personagem** (`narracao_elevenlabs.md` explica como gerar). Os arquivos ficam em `audio/vozes/`:
+
+| Arquivo | Quem |
+|---|---|
+| `1_narrador.mp3` | narrador (a mesma voz do Ethan, escolha do usuário) |
+| `2_ethan.mp3` | Ethan |
+| `3_daniel.mp3` | Daniel |
+| `4_marcos.mp3` | Marcos (personagem novo) |
+| `5_clara.mp3` | Clara (personagem novo) |
+| `6_margaret.mp3` | Margaret, a mãe do Ethan, na gravação |
+| `7_voz_automatica.mp3` | a mensagem dos alto-falantes do hospital |
+
+O `montar.py` transcreve cada arquivo, encontra cada fala e monta tudo na ordem do roteiro em `audio/narracao.wav`,
+gerando também `audio/vozes.json`, ou seja, quem fala em cada trecho. A abertura (`margaret_t`) é a primeira frase da
+gravação da Margaret. Depois o fluxo é o do Ep. 2: `transcrever.py` → `audio/tokens.json`, `blocos.py` → `blocos.json`
+(126 blocos de até 4 s), `gaps.json` → `prep.py` → `audio/gaps_adj.json` (13 pausas, 26,8 s).
+
+## Abertura: a voz da mãe sobre cortes rápidos (sem a abertura muda)
+
+O usuário notou que a abertura muda de 11 s do Ep. 2 fazia as pessoas saírem do vídeo. Aqui a primeira coisa que se
+ouve é a **voz gravada da Margaret**: "Ethan... se você estiver ouvindo isso, alguma coisa deu muito errado". Ela toca
+sobre cinco cortes de imagens fortes do próprio episódio: o gravador no escuro, o rosto do Ethan chorando, a criatura
+virando a cabeça, as três silhuetas e a foto da família (`TZ` em `shots1.js`). Cada corte tem um impacto, e um riser
+leva ao título aos 6 s.
+
+## Cenários 3D novos (`blender/`, bpy + Cycles)
+
+| Script | Cenário | Câmeras |
+|---|---|---|
+| `set_district.py -- night` | a rua do caminhão logo depois do anoitecer, com a criatura no telhado (cena 1 e o final) | `n1_*` |
+| `set_shelter.py` | o prédio dos sobreviventes por fora e por dentro (velas, mesa com o mapa) | `sh_*`, `si_*` |
+| `set_narrow.py` | a rua estreita com os infectados parados e o prédio da criatura | `nr_*` |
+| `set_hospital.py` | o hospital por fora (chegada, passagem lateral, saída e o prédio em frente), o corredor e a sala de segurança (monitores, mesa com a gaveta aberta) | `hp_*`, `hc_*`, `hs_*` |
+
+`blender/queue3.sh "night shelter narrow hospital"` renderiza um cenário por vez. A gaveta (`desk_drawer` em
+`set_hospital.py`) fica aberta e virada para a sala, para a câmera `hs_drawer` ver o gravador e o cartão lá dentro.
+
+## Planos e personagens (`engine/`)
+
+- `shots1.js` (blocos 1 a 42), `shots2.js` (43 a 73), `shots3.js` (74 a 126), `gaps.js` (as 13 pausas).
+- **Personagens novos:** Marcos (desconfiado, troca olhares com o Daniel) e Clara (séria, entrega o mapa). O Ethan, o Daniel,
+  a Margaret e a família mantêm o desenho dos episódios anteriores. A criatura usa o `creature.js` do Ep. 2 sem mudanças.
+- **Telas novas** (`ui3.js`): `gwtUI` (o computador do Projeto GWT: pasta, grade de fotos de vigilância, a foto da
+  mesma criatura), `recUI` (o gravador tocando, com a onda da voz, a interferência e o LED que apaga), `mapPaperUI`
+  (o mapa da Clara), `amberAlarm`/`amberWash` (o alarme âmbar pulsando a 1,2 Hz) e `darkness` (escuro com lanternas).
+- **A mensagem da mãe:** a Margaret aparece em sépia (`~s`) na mesma sala de segurança, segurando o gravador, intercalada
+  com closes do Ethan (`hs_face`). Há lágrimas, a foto da família e a interferência com estática que corta a imagem e a voz.
+- **A criatura:** na cena 1 inclina a cabeça quando o Ethan se mexe ("estudando"); na rua estreita vira a cabeça em câmera
+  lenta para o Ethan e some atrás do telhado; na saída do hospital são **três** criaturas que se levantam devagar; no fim,
+  uma delas segue o trio pelo telhado e vira para a câmera antes do preto e da cartela **FIM DO EPISÓDIO 3**.
+- **Closes na sala de segurança:** `hs_face` com o Ethan a ~2,2 m da câmera (`E_F`/`EF3` = [4,2, −0,5]) e zoom de 1,0 a 1,1.
+
+## Som (`audio.py` → `audio/mix_final.wav`)
+
+- Efeitos novos: chiado de gravador, lâmpada fluorescente falhando, ventoinha, bipe de computador ligando, faíscas da
+  bateria, teclado, queda de energia, alarme de dois tons (no mesmo ritmo da luz âmbar), aviso dos alto-falantes e velas.
+- **Vozes:** a narração, o Ethan, o Marcos e a Clara ficam como vieram. O Daniel tem o timbre um pouco mais escuro (PSOLA,
+  formantes ×0,95). A Margaret soa como **gravação** (banda de 280 a 3800 Hz, leve saturação, chiado) e falha na
+  interferência (`gate`). A voz automática sai pelos **alto-falantes** (banda estreita, eco do corredor).
+- **Trilha mais emocional que a do Ep. 2:** a trilha passa por um compressor (`comp`) para as cordas e o piano aparecerem,
+  e não só os tambores, e fica cerca de 10 dB abaixo da voz. Em cinco trechos ela sobe de 3 a 4,5 dB: o abrigo, a
+  mensagem da mãe (tema de piano e violoncelo), a decisão do Ethan, o tema da mãe que volta no fim e a promessa do Ethan.
+  A música corta junto com a energia (`OFF_T`).
+
+## Como gerar
+
+```
+/opt/zv/bin/python montar.py && /opt/zv/bin/python transcrever.py audio/narracao.wav medium pt
+python3 blocos.py && python3 prep.py
+NODE_PATH=$(npm root -g) node build.js
+NODE_PATH=$(npm root -g) node pvt.js --blocks previa.jpg 1 42
+NODE_PATH=$(npm root -g) node pvt.js --gaps previa_gaps.jpg .25,.75
+/opt/zv/bin/python audio.py                   # audio/mix_final.wav (366,82 s)
+rm -rf frames; NODE_PATH=$(npm root -g) node render.js 4 60 1440
+ffmpeg -framerate 60 -i frames/%05d.jpg -i audio/mix_final.wav -af loudnorm=I=-14:TP=-1.5 -ar 48000 -c:v libx264 -preset medium -crf 23 -maxrate 14M -bufsize 28M -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart out/zombie-ep3-pt.mp4
+python3 tools/srt.py                          # out/zombie-ep3-pt_pt-BR.srt e out/zombie-ep3-pt_en.srt
+```
+
+Para cravar −14 LUFS, o áudio é refeito em duas passadas: meça com `loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json`,
+depois aplique os valores medidos com `linear=true`, copiando o vídeo.
