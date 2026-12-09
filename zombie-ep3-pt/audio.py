@@ -1,9 +1,8 @@
-# Trilha sonora do episodio 2: efeitos sintetizados, ambiencias e trilha original, mixados SOB a narracao.
-# Vozes (audio/vozes.json): a narracao e o Ethan ficam como vieram do ElevenLabs. Os outros personagens ganham um timbre
-# proprio por PSOLA (Praat "Change gender": muda o tom e as formantes sem o som metalico do phase vocoder), com mudancas
-# pequenas para soar natural: Daniel quase no tom da narracao com o timbre um pouco mais escuro; os homens de uniforme
-# um pouco mais graves e diferentes entre si; o radio com banda de radio + estatica; Emily mais leve; o aviso do numero
-# desconhecido so com o filtro de leitura.
+# Trilha sonora do episodio 3 ("Eles Estao Nos Observando"): efeitos sintetizados, ambiencias e trilha original, mixados SOB
+# a narracao. Vozes (audio/vozes.json): cada personagem ja tem a sua voz do ElevenLabs. A narracao, o Ethan, o Marcos e a
+# Clara ficam como vieram. O Daniel (mesma voz base do Ethan) ganha o timbre um pouco mais escuro por PSOLA (Praat "Change
+# gender"), com mudanca pequena. A Margaret e a voz de uma gravacao: banda de gravador barato, leve saturacao, chiado e as
+# falhas de interferencia do roteiro. A voz automatica do hospital sai pelos alto-falantes (banda estreita, eco do corredor).
 # Saida: audio/mix_final.wav (estereo, 44.1 kHz). Rodar com o python que tem librosa (/opt/zv/bin/python).
 # Linha do tempo: tudo e escrito no tempo da narracao (como em blocos.json; BT(i) = inicio do bloco i) e convertido
 # para o tempo do episodio pelas pausas sem narracao de audio/gaps_adj.json (MS/ME/MP). A voz e cortada nas pausas e
@@ -299,183 +298,174 @@ def Araw(s0, s1, gen, v=1.0, f=.4):
     s = gen(s1 - s0 + f); k = int(f * SR); s[:k] *= np.linspace(0, 1, k); s[-k:] *= np.linspace(1, 0, k); add(amb, s0, s, v)
 def A(t0, t1, gen, v=1.0, f=.4): Araw(MS(t0), ME(t1), gen, v, f)   # ambiencia com fades (tempo da narracao)
 
+# ---- efeitos novos do episodio 3 ----
+def hiss(d, k=1.0):        # chiado do gravador (fita/eletronica barata)
+    n = int(d * SR); t = T(d); return (filt(noise(n), lo=2500, hi=9000) * .05 + filt(noise(n), lo=120, hi=600) * .02 * (1 + .3 * np.sin(2 * np.pi * .7 * t))) * k
+def fluo(d, k=1.0):        # lampada fluorescente falhando: zumbido de 120 Hz com estalos
+    t = T(d); n = len(t); x = (osc(120, d) * .5 + osc(240, d) * .3 + osc(360, d) * .15) * .05 + filt(noise(n), lo=2000, hi=6000) * .01; g = np.ones(n)
+    for _ in range(int(d * 1.5)):
+        L = int((.03 + .08 * rng.random()) * SR); i = int(rng.random() * max(1, n - L)); g[i:i + L] = .15
+        x[i:i + L] += (filt(noise(L), lo=1500, hi=7000) * dec(L, 20) * .25)[:len(x[i:i + L])]
+    return x * sm_(g, .004) * k
+def fan(d, k=1.0):         # ventoinha do computador
+    t = T(d); n = len(t); return (filt(noise(n), lo=300, hi=2500) * .06 + osc(180, d) * .012) * np.minimum(1, t / .8) * k
+def bootbeep():
+    d = .35; return norm(osc(1000, d, 'tri') * np.minimum(1, T(d) / .005) * np.minimum(1, (d - T(d)) / .02), .35)
+def spark():               # a bateria conectada: estalos eletricos
+    d = .5; n = int(d * SR); x = np.zeros(n)
+    for k in range(6): L = int(.02 * SR); i = int((k * .035 + .01 * rng.random()) * SR); x[i:i + L] += filt(noise(L), lo=2500, hi=9000) * dec(L, 25)
+    return norm(x + osc(60, d) * dec(n, 8) * .2, .6)
+def typing(d, rate=7.0):   # teclado
+    n = int(d * SR); x = np.zeros(n); t = .02
+    while t < d - .07: c = click(); i = int(t * SR); x[i:i + len(c)] += c[:len(x[i:i + len(c)])] * (.35 + .4 * rng.random()); t += 1 / rate * (.6 + .8 * rng.random())
+    return x
+def powercut():            # a energia cai: zumbido que despenca e um baque seco
+    d = 2.2; t = T(d); n = len(t); x = osc(120 * np.exp(-t * 1.8) + 18, d, 'saw') * np.exp(-t * 1.2) * .4 + filt(noise(n), lo=1500, hi=7000) * dec(n, 40) * .6 + pad(thump(), n) * .9
+    return norm(reverb(filt(x, hi=3000), 1.5, .35), .9)
+def alarm(d):              # alarme ambar: dois tons pulsando junto com a luz (1,2 Hz)
+    t = T(d); ph = (t * 1.2) % 1; f = np.where(ph < .5, 640, 520); g = sm_((np.sin(2 * np.pi * 1.2 * t - np.pi / 2) > -.6).astype(float), .01)
+    return norm(reverb(filt(osc(f, d, 'saw') * g, lo=300, hi=3000), 1.6, .45, 3000), .6)[:len(t)]
+def chime():               # aviso dos alto-falantes (dois tons)
+    d = 1.4; n = int(d * SR); x = pad(note(76, 1.4, 'piano'), n) + pad(np.concatenate([np.zeros(int(.45 * SR)), note(72, .95, 'piano')]), n)
+    return norm(reverb(filt(x, lo=300, hi=3500), 1.8, .45), .55)
+def crackle(d):            # pavio das velas
+    n = int(d * SR); x = np.zeros(n)
+    for _ in range(int(d * 5)): L = int(.01 * SR); i = int(rng.random() * max(1, n - L)); x[i:i + L] += filt(noise(L), lo=1500, hi=6000) * dec(L, 30) * rng.random()
+    return x * .15
+def AF(t0, t1, gen, v=1.0, f=.15):   # efeito continuo (tempo da narracao) no canal de efeitos
+    s0, s1 = MS(t0), ME(t1); s = gen(s1 - s0 + f); k = int(f * SR); s[:k] *= np.linspace(0, 1, k); s[-k:] *= np.linspace(1, 0, k); add(fx, s0, s, v)
+
+# ---- instantes da animacao (iguais aos do engine/shots*.js) ----
+SNAP = wt('virou', 136.9) + .1; GONE = wt('desapareceu', 141.6) + .25; DOOR_T = BT(23) + .9; SVD_T = BT(61) + 1.0; MON_T = BT(63) + 3.0
+OFF_T = wt('acabou', 194.3); PLAY_T = wt('reproduzir', 204.6) + .25; AL_T = BT(96) + .2; RISE = wt('silhuetas', 289.6) - .6; CRAWL = BT(124) + .9; HUNT = 325.09
+CUTS = [BT(2), BT(3), wt('muito', 4.6), wt('errado', 5.3)]
+
 # ---- ambiencias por cena (tempo da narracao) ----
-A(0, GT('g_title'), wind, 1.0); A(0, GT('g_title'), city, .6)
-A(GT('g_title'), BT(8), room, 1.0); A(GT('g_title'), GT('g_dawn'), crickets, .7); A(BT(8), BT(10), wind, .9); A(BT(10), GT('g_dawn'), room, 1.0)
-A(GT('g_dawn'), BT(18), wind, .8); A(GT('g_dawn'), GT('g_silent'), birds, 1.0)
-A(BT(18), GT('g_leave'), room, 1.0); A(BT(18), GT('g_leave'), hum, 1.0); A(BT(37), BT(41), wind, .5)
-A(GT('g_leave'), GT('g_inside'), wind, .9); A(GT('g_leave'), GT('g_inside'), city, .5)
-A(GT('g_inside'), BT(92), room, 1.1); A(GT('g_inside'), BT(92), lambda d: hum(d, 60, .7), 1.0)
-A(BT(92), GT('g_dusk'), wind, .8); A(BT(92), GT('g_dusk'), city, .4)
-A(GT('g_dusk'), TOTALA, wind, 1.0); A(BT(109), GT('g_gone'), rumble, .35)
+A(0, BT(4), hiss, 1.4)
+A(BT(4), BT(21), wind, 1.0); A(BT(4), BT(21), city, .5); A(BT(4), BT(21), crickets, .5)
+A(BT(21), BT(26), wind, .9); A(BT(21), BT(26), crickets, .4)
+A(BT(26), GT('g_glance'), room, 1.0); A(BT(26), GT('g_glance'), crackle, 1.0); A(BT(26), GT('g_glance'), lambda d: wind(d, .35), 1.0)
+A(GT('g_glance'), BT(43), wind, .9); A(GT('g_glance'), BT(43), crickets, .35)
+A(BT(43), BT(57), wind, .8); A(BT(43), BT(57), lambda d: hum(d, 60, .5), .6)
+A(BT(57), BT(59), wind, 1.0); A(BT(57), BT(59), city, .4); A(BT(59), BT(60), room, 1.0); A(BT(60), BT(62), wind, .9); A(BT(62), BT(63), room, 1.0)
+A(BT(63), BT(105), room, 1.1)
+A(BT(105), BT(113), wind, 1.0); A(BT(105), BT(113), city, .4)
+A(BT(113), TOTALA, wind, 1.0); A(BT(113), TOTALA, city, .35); A(BT(113), TOTALA, crickets, .35)
+# continuos no canal de efeitos: sirenes da cidade, lampadas do corredor, ventoinha, chiado do gravador, alarme
+AF(wt('sirenes', 15.0) - .3, BT(21), sirens, .45)
+AF(BT(59), BT(60), fluo, .7); AF(BT(62), BT(63), fluo, .6)
+AF(MON_T, OFF_T, fan, .55); AF(MON_T, OFF_T, lambda d: hum(d, 60, .8), .5)
+AF(PLAY_T, BT(93) + .7, hiss, 1.0)
+AF(AL_T, BT(105), alarm, .55); AF(BT(105), BT(107), lambda d: far(alarm(d), 900), .4)
+AF(BT(113), BT(119), lambda d: far(sirens(d), 700), .25)
 
 # ---- efeitos pontuais (tempo da narracao) ----
-MSG_T = [BT(97) - .05, BT(98) - .05, wt('noah', 266.2) - .1, BT(99) - .05, BT(102) - .05, BT(103) - .05]
 S = [
- # abertura do episodio, titulos, a mensagem
- (0.0, far(growl(1.8, .8)), .3), (1.6, far(growl(1.4, 1.0)), .25), (BT(2), whoosh(.6), .4), (BT(2), far(hit()), .3), (4.5, hit(), .45),
- (BT(3), whoosh(.6), .35), (BT(4) + .3, vibrate(1.0), .7), (BT(4) + .6, ding(), .35),
- (BT(5) + .2, click(), .3), (BT(5) + .5, click(), .25), (BT(5) + .9, click(), .25), (15.1, hit(), .55), (15.1, whoosh(.4), .3),
- (BT(8), whoosh(.9), .25), (BT(10) + .3, rustle(.4), .3),
- # de manha: sai da casa, ruas silenciosas, o posto
- (BT(11) + .2, creak(1.0), .35), (BT(11) + .6, steps(2.4, 1.9, .8), .5), (BT(12) + .2, steps(BT(16) - BT(12) - .3, 1.9, .6), .4),
- (GT('g_silent') + .1, steps(BT(18) - GT('g_silent') - .2, 1.9, .65), .45), (BT(19) + 1.6, creak(.8), .45),
- # a agua; a voz atras dele; Daniel
- (BT(20) + 1.0, clink(), .7), (BT(20) + 2.2, clink(), .6), (57.7, whoosh(.3), .5), (57.75, clink(), .6), (57.7, hit(), .3),
- (BT(22), steps(1.4, 1.6, .6), .4), (68.2, rustle(.5), .4),
- # barulho na rua; a horda
- (94.3, clang(), .9), (94.4, gasp(), .4), (BT(36) + 2.1, steps(1.9, 2.4, .7), .5),
- (BT(37), steps(BT(41) - BT(37), 1.1, .7, True), .35), (BT(37) + .3, far(growl(2.0, .9)), .45), (99.5, far(growl(1.6, 1.1)), .4),
- (BT(38) + .4, growl(1.8, .85), .45), (BT(39) + .5, far(growl(2.2, .75)), .4), (BT(40) + .4, growl(1.6, 1.0), .4), (106.0, far(growl(2.0, .9)), .35),
- (BT(41) + .2, steps(1.7, 1.9, .55), .4), (BT(41), steps(BT(44) - BT(41), 1.0, .5, True), .3), (110.5, far(growl(2.0, .8)), .3), (BT(43) + .5, far(growl(2.4, .8), 500), .25),
- # a historia do Daniel (lembranca)
- (BT(46) - .9, memory(), .7), (BT(46), steps(BT(48) - BT(46), 1.8, .45), .3), (BT(49), steps(BT(50) - BT(49), 1.8, .45), .3), (BT(50), boots(2.2, 1.7, .5), .3),
- (BT(51) + .2, whoosh(.4), .2), (wt('consegui', 137.0), run(3.0, 3.8, .6), .45), (wt('consegui', 137.0) + .3, gasp(), .3),
- # a mensagem; a estacao de radio
- (BT(54), memory(), .4), (BT(54) + .3, vibrate(.8), .35), (BT(59), static(BT(61) - BT(59)), .22), (BT(59) + .1, beep(), .35), (BT(60) + .2, beep(), .3),
- (BT(64) + .4, steps(2.2, 1.9, .6), .45),
- # o distrito; a porta destrancada
- (GT('g_leave') + .05, steps(BT(67) - GT('g_leave'), 1.9, .5), .4), (BT(67), steps(2.2, 1.9, .5), .4), (BT(68) + .8, latch(), .6), (BT(68) + .9, creak(1.4), .5),
- # dentro: equipamentos, a gaveta, o caderno
- (GT('g_inside') + .05, steps(3.2, 1.8, .5), .35), (BT(71) + .2, click(), .5), (BT(71) + .6, click(), .4), (BT(71) + 1.1, click(), .45), (BT(71) + .8, far(static(.8), 4000), .2),
- (BT(72) + .5, scrape(.7), .7), (BT(72) + 1.6, rustle(.4), .4), (BT(73) + .1, page(), .7), (BT(75) + .2, page(), .6),
- (198.0, hit(), .55), (198.0, whoosh(.4), .3),
- # a porta; os homens de uniforme
- (BT(79) + .25, far(latch(), 2500), .6), (BT(79) + .35, far(creak(1.3), 1800), .45), (BT(80) + .2, rustle(.6), .35), (BT(80) + .4, gasp(), .2),
- (BT(81), boots(BT(83) - BT(81), 1.55, .6, (.5, 1.0)), .55), (BT(82) + .4, rustle(.5), .25), (BT(83) + 1.2, rustle(.4), .2),
- (BT(88) + .1, static(BT(90) - BT(88) + .1), .28), (BT(88) + .1, beep(), .45), (BT(89) - .05, beep(), .4), (BT(90) - .1, beep(), .45),
- (BT(90) + .4, boots(2.6, 1.6, .7, (.6, 1.0)), .6),
- # a fuga pela porta lateral; o caminhao
- (BT(91) + .3, rustle(.5), .45), (BT(91) + .9, run(1.8, 4.0, .8), .6), (BT(91) + 1.7, latch(), .8), (BT(91) + 2.1, gasp(), .35),
- (BT(92), slam(), .9), (BT(92) + .1, run(2.0, 4.2, .9), .7), (BT(92) + .6, far(boots(1.5, 2.5, 1.0), 2500), .5), (BT(92) + 1.0, gasp(), .35),
- (BT(93), gasp(), .45), (BT(93) + .7, gasp(), .3), (BT(93), heart(BT(96) - BT(93)), .6),
- (BT(94) - .6, boots(BT(96) - BT(94) + .6, 1.5, .9, (.6, .4)), .75), (BT(94) + .5, rustle(.5), .15),
- # o celular; as mensagens de Emily; a chamada
- (wt('vibrou', 259.4), vibrate(1.4), .9), *[(t, pop(), .55) for t in MSG_T], (274.6, vibrate(1.0), .7),
- (BT(104) + .7, click(), .45), (BT(104) + .9, ringback(.9), .4),
- # anoitecer; a respiracao; a criatura
- (BT(108) + .6, far(beep(), 1500), .2), (BT(109) + .5, breath(BT(112) - BT(109) + 1, .4, .9), .55), (299.6, steps(.3, 3, .5), .3),
- (BT(112) + .3, breath(2.3, .4, 1.0), .6), (BT(113) + .5, chitter(.6), .35), (BT(113) + 1.2, far(growl(1.8, .6), 500), .3),
- (BT(115), claws(BT(118) + .4 - BT(115), 2.3), .55), (BT(118) + .2, breath(BT(120) - BT(118), .35, 1.0), .5), (BT(119) + .4, chitter(.5), .3),
- (wt('passo', 322.3), step(.9), .6), (wt('passo', 322.3), gasp(), .3), (wt('inclinou', 323.4), chitter(.4), .45), (wt('inclinou', 323.4), whoosh(.3), .2),
- (BT(121), breath(3.5, .35, .9), .5), (BT(122), heart(BT(124) - BT(122)), .55), (BT(123) + .5, chitter(.6), .3),
- (wt('desapareceu', 336.0), scrape(.6), .5), (wt('desapareceu', 336.0) + .3, claws(1.0, 3.2), .5), (wt('desapareceu', 336.0) + 1.0, far(thump(), 900), .35),
- # sirenes; as luzes do centro; o fim
- (338.2, sirens(MS(TOTALA) - MS(338.2) + 2), .75), (wt('luzes', 343.6), whump(), .8), (wt('luzes', 343.6) + .2, far(boom(), 400), .35),
- (BT(130) + .9, far(growl(2.0, .9)), .45), (BT(130) + 1.5, growl(1.6, 1.1), .35), (BT(131), hit(), .6), (BT(131), screech(), .35), (BT(131) + .4, chitter(.8), .4),
- (BT(133) + 2.6, chitter(.5), .3), (BT(134), boom(), .8),
+ # abertura: o play do gravador e um impacto por corte; o titulo
+ (0.0, click(), .6), (0.05, far(growl(1.8, .8)), .2), *[(t, stab(), .5) for t in CUTS], (BT(3) + .15, chitter(.6), .45), (CUTS[2] + .1, breath(1.2, .6, 1.0), .4),
+ (CUTS[3] + .1, static(.5), .5), (CUTS[3] + .1, riser(BT(4) - CUTS[3] - .1), .5), (BT(4), drop(), .75), (BT(5) + .1, far(hit()), .3),
+ # cena 1: atras do caminhao; a criatura vigia
+ (BT(9) + .3, breath(3.2, .4, .9), .4), (BT(10) + .2, rustle(.4), .2), (BT(13), breath(2.6, .4, .9), .4), (BT(14), heart(BT(17) - BT(14)), .45),
+ (BT(15) + .2, breath(2.4, .35, 1.0), .45), (wt('estudando', 42.1), chitter(.6), .4), (BT(16) + .4, chitter(.4), .3),
+ (BT(19) + .15, rustle(.4), .35), (BT(19) + .3, run(3.0, 4.0, .8), .55), (BT(19) + 1.2, gasp(), .3), (BT(20) + .3, chitter(.5), .3),
+ # o abrigo: a porta; dentro, a luz das velas; o mapa
+ (BT(21), steps(BT(23) - BT(21), 1.9, .55), .4), (BT(23) - .15, knock(), .55), (DOOR_T - .2, latch(), .6), (DOOR_T, creak(1.4), .5),
+ (BT(26) + .1, steps(2.0, 1.8, .5), .35), (BT(26) + .2, creak(.8), .2), (BT(37) + .5, rustle(.5), .4), (BT(38) + .05, page(), .6), (BT(38) + .3, scrape(1.5), .12),
+ (GT('g_glance') + .05, creak(1.2), .4), (GT('g_glance') + .2, steps(BT(43) - GT('g_glance'), 1.9, .5), .35),
+ # a rua estreita: os infectados; a criatura; a cabeca vira; some
+ (BT(43) + .1, steps(2.0, 1.8, .5), .35), (BT(44) + .3, far(growl(2.0, .85)), .4), (BT(45) + .4, far(growl(1.8, 1.0)), .35), (BT(46) + .2, breath(2.6, .4, .9), .4),
+ (BT(47) + .4, steps(4.0, 1.0, .55, True), .4), (BT(47) + .6, growl(1.8, .9), .35), (BT(48) + .2, far(claws(1.6, 1.2), 5000), .25), (BT(49) + .3, steps(6.0, 1.3, .55, True), .45),
+ (BT(49) + .8, far(growl(2.2, .8)), .35), (SNAP, hit(), .6), (SNAP, whoosh(.3), .3), (SNAP + .05, chitter(.6), .5), (SNAP + .15, heart(GONE - SNAP), .55),
+ (GONE, scrape(.5), .4), (GONE + .2, far(claws(.9, 3.2), 5000), .4), (BT(55) - .1, gasp(), .3), (BT(56) + .05, run(2.6, 4.2, .9), .6), (BT(56) + .4, run(2.4, 4.0, .8), .45),
+ # o hospital; a passagem lateral; o corredor
+ (BT(57), run(3.0, 4.0, .8), .5), (BT(57) + 2.6, gasp(), .3), (BT(60) + .1, steps(BT(61) - BT(60) + 1.0, 1.9, .5), .35), (SVD_T - .2, latch(), .55), (SVD_T, creak(1.3), .45),
+ (BT(62), steps(BT(63) - BT(62), 1.8, .6), .45),
+ # a sala de seguranca: a bateria, o computador, a pasta, as fotos; a energia cai
+ (BT(63) + .3, rustle(.6), .35), (BT(63) + 1.6, spark(), .5), (BT(63) + 1.9, click(), .45), (MON_T, bootbeep(), .35), (BT(64) + .2, typing(1.6), .45), (wt('pasta', 168.5), click(), .4),
+ (BT(65), far(hit()), .4), (BT(65) + .1, memory(), .3), (BT(66) + .3, click(), .4), (BT(67) + .1, click(), .35), (BT(67) + .2, whoosh(.3), .2), (BT(68) + .2, click(), .3),
+ (BT(69) + .3, click(), .35), (BT(69) + .5, stab(), .45), (BT(69) + .5, heart(2.6), .55), (BT(72) + .3, typing(1.3), .45), (OFF_T - .25, click(), .4), (OFF_T, powercut(), .8),
+ # no escuro: a gaveta, o gravador, o play
+ (BT(74) + .3, rustle(1.0), .4), (BT(74) + 1.7, scrape(.5), .35), (BT(75) + 1.3, rustle(.6), .35), (BT(75) + 2.2, click(), .3), (BT(76) + .4, rustle(.4), .25), (PLAY_T, click(), .7),
+ # a interferencia na gravacao; o fim da gravacao
+ (240.42, static(.55, 1.4), .6), (241.0, static(2.4, .5), .25), (243.5, static(.3, 1.2), .45), (243.95, static(.12, 1.5), .5), (244.9, static(.15, 1.5), .5), (245.95, static(.1, 1.5), .45),
+ (246.6, static(.14, 1.5), .5), (247.75, static(.25, 1.3), .4), (BT(93) + .6, click(), .6),
+ # Daniel: precisamos sair; o alarme; a voz automatica
+ (BT(95) + .1, rustle(.5), .3), (AL_T, hit(), .45), (BT(98) - 1.2, chime(), .55), (BT(101) + 1.5, rustle(.5), .4), (BT(104), run(2.8, 4.4, 1.0), .65), (BT(104) + .2, run(2.6, 4.2, .9), .5),
+ # a saida; as tres criaturas
+ (BT(105), slam(), .65), (BT(105) + .1, run(2.0, 4.2, .9), .55), (BT(106) + .7, gasp(), .35), (BT(107) + .2, breath(2.6, .35, 1.0), .45), (RISE, far(claws(.9, 2.6), 5000), .3),
+ (RISE + .5, chitter(.6), .35), (BT(108) + .2, heart(BT(110) - BT(108)), .5), (BT(110) + .2, breath(2.2, .4, 1.0), .35), (BT(111) + .4, far(claws(2.6, 2.8), 5000), .35), (BT(112) + .3, scrape(.5), .3),
+ # naquela noite: lampejos; a familia; a pergunta; a criatura os segue
+ (BT(113) + .2, steps(BT(114) - BT(113) + 1.0, 1.6, .45), .3), (wt('descobriu', 303.4) - .1, whoosh(.4), .3), (wt('descobriu', 303.4) - .1, far(hit()), .3), (BT(115) + .1, click(), .2),
+ (BT(116), whoosh(.4), .3), (BT(116), far(hit()), .3), (BT(117) - .2, memory(), .45), (BT(118) + .1, steps(BT(119) - BT(118), 1.6, .45), .3), (BT(119) + .3, breath(3.0, .35, .9), .35),
+ (BT(120) + .2, steps(BT(121) - BT(120), 1.6, .35), .2), (HUNT, hit(), .55), (HUNT, whoosh(.3), .3), (HUNT + .05, chitter(.6), .45),
+ (BT(123) + .1, steps(BT(124) - BT(123), 1.6, .35), .25), (BT(124) + .2, breath(2.0, .4, .9), .35), (CRAWL, claws(4.2, 2.6), .45),
 ]
 for t, s, v in S: add(fx, MP(t), s, v)
 # gemidos distantes de infectados nas cenas externas (baixos, sob a voz)
-for t, v in [(2.6, .15), (31.5, .1), (44.8, .12), (171.0, .14), (175.0, .12), (247.0, .1), (292.6, .12)]: add(fx, MP(t), far(growl(1.8, .8 + .3 * rng.random())), v)
+for t, v in [(8.5, .12), (18.0, .1), (35.5, .12), (52.0, .1), (113.5, .14), (150.0, .1), (157.0, .1), (281.0, .1), (305.0, .1), (320.0, .1)]: add(fx, MP(t), far(growl(1.8, .8 + .3 * rng.random())), v)
 
 # ---------------- TRILHA (original, re menor) ----------------
-# 1) gancho, titulo e a mensagem
-drone(0, BT(4), (38, 44), .32); pulse(.2, BT(4), 1.5, 26, .4); P(4.5, taiko() * 1.4, 1); piano(BT(2), [74, 0, 73, 0, 70, 0, 69], 1.0, .12)
-drone(BT(4), BT(11), (38, 41, 45), .24); ticks(BT(5), BT(7), .5, .25); P(15.1, taiko() * 1.2, 1); piano(BT(7), [62, 0, 65, 0, 64, 0, 0, 62, 0, 60, 0, 57], .95, .12)
-# 2) de manha: ruas silenciosas
-drone(BT(11), BT(18), (50, 57, 62), .18); piano(BT(11) + .5, [69, 0, 0, 67, 0, 0, 65, 0, 0, 64, 0, 62, 0, 0, 64, 0, 0, 65], .95, .1)
-# 3) o posto: tensao contida; a voz atras dele
-drone(BT(18), 57.7, (38, 45), .22); ticks(BT(19), 57.7, .6, .22); P(57.7, taiko() * 1.4, 1)
-drone(57.7, 69.4, (37, 38, 44), .28); pulse(57.9, 69.4, .9, 25, .38)
-# 4) o dialogo
-drone(69.4, 94.3, (38, 41, 45), .22); pulse(69.4, 94.3, 1.2, 26, .25); piano(84.0, [69, 0, 67, 0, 65, 0, 64, 0, 62], .9, .1)
-# 5) a horda passando
-P(94.3, taiko() * 1.5, 1); drone(94.3, BT(44), (37, 38, 44), .3); ticks(94.3, BT(44), .5, .28); pulse(96.0, BT(43), .6, 25, .42)
-# 6) a historia do Daniel (lembranca)
-drone(BT(44), BT(54), (50, 53, 57, 62), .2)
-for t, m, d in [(BT(45), 62, 4), (BT(47), 60, 4), (BT(49), 58, 4), (BT(51), 57, 4), (BT(53), 55, 3)]: P(t, note(m, d, 'cello'), .14)
-piano(BT(45) + .3, [74, 0, 72, 0, 70, 0, 69, 0, 70, 72, 0, 69, 0, 67, 0, 65, 0, 64, 0, 62], .95, .1); pulse(wt('consegui', 137.0), BT(53), .4, 25, .4)
-# 7) a mensagem; a estacao de radio; a decisao
-drone(BT(54), BT(65), (38, 45, 50), .24); pulse(BT(59), BT(61), .75, 26, .35); P(BT(64) + .3, taiko(), .7)
-# 8) o distrito comercial
-drone(BT(65), BT(69), (50, 57), .2); piano(GT('g_leave') + .2, [62, 0, 65, 0, 69, 0, 67, 0, 65, 0, 64], .8, .1)
-# 9) dentro da radio; o caderno
-drone(BT(69), 197.9, (38, 41, 45), .22); ticks(BT(73), 197.9, .5, .22); P(197.95, taiko() * 1.4, 1); drone(197.9, BT(79), (37, 38, 44), .3); P(198.2, note(62, 4.0, 'cello'), .16)
-# 10) os homens no corredor; o radio
-drone(BT(79), BT(91), (37, 38, 44), .3); pulse(BT(81), BT(91), .9, 26, .35); ticks(BT(88), BT(91), .4, .25)
-# 11) a fuga
-drums(BT(91), BT(93), .26, .7); drone(BT(91), BT(93), (38, 44, 50), .3); P(BT(91), taiko() * 1.5, 1)
-drone(BT(93), BT(96), (37, 38), .3); ticks(BT(93), BT(96), .8, .2)
-# 12) as mensagens de Emily
-drone(BT(96), BT(104), (50, 54, 57, 62), .22); piano(BT(97), [66, 0, 69, 0, 74, 0, 73, 0, 71, 0, 69, 0, 66, 0, 69, 71, 0, 74], .7, .13); P(BT(100), note(62, 3.5, 'cello'), .16)
-drone(BT(104), BT(107), (38, 45), .22); P(GT('g_call') + .1, note(50, 3.0, 'cello'), .14)
-# 13) anoitecer; o ruido
-drone(BT(107), BT(112), (38, 45, 50), .24); ticks(BT(109), BT(112), .7, .22)
-# 14) a criatura
-drone(BT(112), GT('g_gone'), (25, 26, 37, 38), .32); P(306.62, taiko() * 1.5, 1); pulse(BT(115), BT(118), .9, 25, .35)
-for t, m in [(BT(114), 74), (BT(116), 75), (BT(119), 74), (BT(121), 73), (BT(123), 74)]: P(t, note(m, 3.2, 'cello'), .07)
-P(wt('inclinou', 323.4), taiko(), .7)
-# 15) sirenes; as luzes; o comeco
-drone(GT('g_gone'), BT(134), (38, 44, 45, 50), .3); pulse(BT(125), BT(130), .75, 26, .4); P(wt('luzes', 343.6), taiko() * 1.4, 1)
-drone(BT(130), BT(134), (38, 41, 45, 50), .3); drums(BT(130) + .9, BT(134), .3, .5); P(BT(131), taiko() * 1.3, 1)
-P(BT(134), taiko() * 1.8, 1); drone(BT(134), TOTALA, (25, 26), .4); P(BT(134) + .1, note(38, 2.2, 'cello') + note(45, 2.2, 'cello'), .3)
+MT = [62, 0, 65, 0, 69, 0, 67, 0, 65, 0, 64, 0, 62]   # tema da Margaret (a voz da mae)
+# 1) abertura: a voz da mae sobre cortes rapidos; o titulo
+drone(0, BT(4), (38, 44), .3); piano(.3, [74, 0, 72, 0, 69, 0, 0, 65], .75, .12); P(BT(4), taiko() * 1.6, 1); P(BT(4) + .05, note(26, 3.0, 'bass'), .4)
+drone(BT(4), BT(7), (38, 45, 50), .26); P(BT(5), note(62, 3.6, 'cello'), .14); P(BT(6), note(57, 3.0, 'cello'), .12)
+# 2) cena 1: a criatura observa; a fuga
+drone(BT(7), BT(19), (37, 38, 44), .26); pulse(BT(9), BT(19), .9, 26, .32); ticks(BT(14), BT(19), .5, .2)
+for t, m in [(BT(9), 74), (BT(13), 75), (BT(16), 74)]: P(t, note(m, 3.0, 'cello'), .05)
+P(BT(19), taiko() * 1.3, 1); drums(BT(19), BT(21), .3, .55); drone(BT(19), BT(21), (38, 44, 50), .28)
+# 3) o abrigo: velas, gente escondida, o mapa
+drone(BT(21), BT(28), (50, 57), .18); piano(BT(22) + .3, [69, 0, 0, 67, 0, 0, 65, 0, 0, 64], .8, .09)
+drone(BT(28), BT(35), (50, 53, 57, 62), .18); piano(BT(33), [62, 0, 65, 0, 69, 0, 70, 0, 69], .8, .1); P(BT(33), note(57, 4.0, 'cello'), .14)
+drone(BT(35), GT('g_glance'), (38, 45, 50), .22); P(BT(38), note(62, 3.4, 'cello'), .12); pulse(BT(39), GT('g_glance'), 1.2, 26, .22)
+# 4) a saida; a rua estreita
+drone(GT('g_glance'), BT(43), (38, 45), .2); ticks(GT('g_glance'), BT(43), .6, .18)
+drone(BT(43), SNAP, (37, 38, 44), .28); pulse(BT(46), SNAP, .8, 25, .3); for_ = [P(t, note(m, 3.0, 'cello'), .06) for t, m in [(BT(46), 74), (BT(48), 75)]]
+P(SNAP, taiko() * 1.7, 1); P(SNAP, note(74, 3.2, 'cello') + note(75, 3.2, 'cello'), .09); drone(SNAP, BT(55), (25, 26, 37), .34)
+drums(BT(55), BT(57), .3, .6); P(BT(55), taiko() * 1.4, 1)
+# 5) o hospital; a passagem; o corredor
+drone(BT(57), BT(63), (38, 45, 50), .22); piano(BT(58), [62, 0, 0, 61, 0, 0, 57], .8, .08); ticks(BT(62), BT(63), .5, .2)
+# 6) a sala de seguranca: o Projeto GWT; a foto; a energia cai (a musica corta junto)
+drone(BT(63), BT(65), (50, 53, 57), .18); P(BT(65), taiko() * 1.3, 1); P(BT(65), note(62, 3.4, 'cello'), .14)
+drone(BT(65), OFF_T, (37, 38, 44), .26); pulse(BT(66), OFF_T, .75, 26, .3); P(BT(69) + .5, note(74, 3.4, 'cello') + note(75, 3.4, 'cello'), .09); P(BT(69) + .5, taiko() * 1.4, 1)
+# 7) o escuro; o gravador; "era sua mae"
+drone(BT(73) + .3, BT(77), (26, 38), .16); P(BT(77), note(50, 3.2, 'cello'), .12); P(BT(78), note(57, 3.0, 'cello'), .14); piano(BT(78) + .2, [69, 0, 0, 65], .6, .11)
+# 8) a mensagem da mae: o tema, cordas que crescem; "estao aprendendo" escurece; a interferencia; o laboratorio
+drone(BT(79), BT(87), (50, 57, 62, 65), .2); piano(BT(79) + .2, MT, .78, .12); piano(BT(82) + .4, [62, 0, 65, 0, 70, 0, 69, 0, 67, 0, 65], .78, .1)
+for t, m, d in [(BT(79), 62, 4), (BT(81), 60, 4), (BT(83), 58, 3), (BT(85), 57, 4), (BT(86), 62, 3)]: P(t, note(m, d, 'cello'), .14)
+piano(BT(85) + .1, [69, 0, 74, 0, 73, 0, 69], .7, .12)
+drone(BT(87), BT(90), (37, 38, 44, 50), .26); P(BT(88), note(74, 3.0, 'cello') + note(75, 3.0, 'cello'), .07); P(BT(89), taiko(), .6)
+drone(BT(91), BT(93), (50, 57, 62), .2); P(BT(91), note(62, 2.5, 'cello'), .16); P(BT(92), note(65, 3.2, 'cello'), .16); P(BT(92) + 1.4, note(69, 2.0, 'cello'), .14)
+P(BT(93) + .6, note(62, 3.0, 'piano'), .12)
+# 9) "minha familia esta envolvida nisso?"; "precisamos sair"
+drone(BT(94), BT(96), (50, 57), .16); P(BT(94), note(57, 2.6, 'cello'), .12); pulse(BT(95), BT(96), .6, 26, .3)
+# 10) o alarme; a voz automatica; a decisao; a corrida
+drone(BT(96), BT(102), (37, 38, 44), .3); pulse(AL_T, BT(102), .6, 26, .38); P(AL_T, taiko() * 1.5, 1)
+drone(BT(102), BT(104), (50, 57, 62), .26); for_ = [P(t, note(m, 2.8, 'cello'), .16) for t, m in [(BT(102), 57), (BT(103), 60), (BT(103) + 1.4, 62)]]
+P(BT(102), taiko(), .8); drums(BT(104), BT(106), .27, .7); P(BT(104), taiko() * 1.5, 1)
+# 11) o predio em frente: as tres criaturas
+drone(BT(106), BT(113), (25, 26, 37, 38), .32); P(BT(107), taiko() * 1.2, 1); P(BT(107), note(74, 3.4, 'cello') + note(75, 3.4, 'cello'), .07)
+P(RISE, taiko() * 1.4, 1); pulse(BT(108), BT(111), .85, 25, .35); P(BT(110), note(62, 2.6, 'cello'), .1)
+# 12) naquela noite: o tema da mae volta; a pergunta escurece; a promessa do Ethan; a criatura os segue
+drone(BT(113), BT(118), (50, 57, 62), .2); piano(BT(113) + .1, MT, .75, .11); P(BT(117), note(57, 4.0, 'cello'), .14); P(BT(117), note(62, 4.0, 'cello'), .1)
+drone(BT(118), HUNT, (37, 38, 44), .26); ticks(BT(119), HUNT, .5, .2); pulse(BT(120), HUNT, .7, 26, .3); P(HUNT, taiko() * 1.7, 1)
+drone(HUNT + .8, BT(123), (50, 57, 62), .26); P(wt('eu', 326.2), note(57, 3.2, 'cello'), .16); P(BT(122), note(62, 3.0, 'cello'), .16); P(BT(122) + 1.3, note(65, 2.0, 'cello'), .14)
+drone(BT(123), BT(126), (25, 26, 37, 38), .3); ticks(BT(124), BT(126), .45, .22); pulse(CRAWL, BT(126), .7, 25, .32)
+P(BT(126), taiko() * 1.6, 1); P(BT(126) + .05, note(26, 4.0, 'bass'), .4); P(BT(126), note(38, 4.5, 'cello') + note(45, 4.5, 'cello'), .2)
 
 # ---------------- PAUSAS SEM NARRACAO: efeitos e musica proprios (tempo local de cada pausa) ----------------
-# abertura: um impacto por corte; a criatura, os homens, a fuga, a horda, o caderno, a mensagem, as luzes, o olho
-X('g_open', 0.0, stab(), .8); X('g_open', .1, breath(1.4, .7, 1.0), .7); X('g_open', .7, chitter(.6), .45)
-X('g_open', 1.45, whoosh(.3), .4); X('g_open', 1.5, stab(), .6); X('g_open', 1.5, boots(1.1, 2.2, 1.0), .7)
-X('g_open', 2.6, slam(), .9); X('g_open', 2.65, run(1.1, 4.4, 1.0), .7); X('g_open', 2.8, gasp(), .4)
-X('g_open', 3.7, stab(), .7); X('g_open', 3.7, growl(1.4, .9), .6); X('g_open', 3.9, growl(1.2, 1.15), .45)
-X('g_open', 4.9, heart(1.1), .9); X('g_open', 4.95, hit(), .5)
-X('g_open', 6.0, vibrate(.9), .8); X('g_open', 6.1, pop(), .5)
-X('g_open', 7.2, sirens(1.2), .6); X('g_open', 7.2, whump(), .6); X('g_open', 7.6, riser(2.1), .8)
-X('g_open', 8.4, screech(), .4); X('g_open', 9.7, drop(), 1.0)
-M('g_open', 0, note(38, 9.7, 'cello'), .14); M('g_open', 0, note(26, 9.7, 'bass'), .2); M('g_open', 7.2, note(62, 2.4, 'cello'), .08)
-# titulo
-X('g_title', .1, far(hit()), .25); M('g_title', .1, note(62, 3.0, 'cello'), .16); pianoG('g_title', .3, [74, 0, 69], .9, .14)
-# na manha seguinte
-for k in range(5): X('g_dawn', .4 + k * .45, tick(), .45)
-Ag('g_dawn', 2.4, 6, birds, 1.2); M('g_dawn', 2.4, note(57, 3.6, 'cello'), .12); pianoG('g_dawn', 2.6, [69, 0, 74, 0, 73], .7, .11)
-# rua vazia; o posto ao longe
-X('g_silent', .1, steps(2.4, 1.9, .5), .35); X('g_silent', 2.9, far(growl(1.8, .7), 500), .14); Ag('g_silent', 0, 5, birds, .5)
-# dentro da loja
-X('g_store', .3, creak(.5), .15); X('g_store', 2.0, steps(3.0, 1.9, .55), .4); M('g_store', 0, note(45, 5.0, 'cello'), .12)
-# impasse
-X('g_standoff', 0, heart(3.0), .8)
-# a horda passando la fora
-X('g_horde', 0, steps(7.0, 1.2, .8, True), .5); X('g_horde', .2, growl(2.2, .9), .55); X('g_horde', 1.4, growl(1.8, 1.1), .45); X('g_horde', 2.6, far(growl(2.0, .8)), .45)
-X('g_horde', 2.4, heart(2.4), .5); X('g_horde', 4.8, growl(2.0, .95), .55); X('g_horde', 5.6, far(growl(1.4, 1.2)), .4)
-# esperando o grupo sumir
-X('g_wait', 0, steps(2.6, 1.0, .5, True), .3); X('g_wait', .5, far(growl(2.0, .8), 500), .25); X('g_wait', 3.2, gasp(), .25); X('g_wait', 3.4, rustle(.5), .3)
-pianoG('g_wait', 2.6, [62, 0, 61, 0, 57], .6, .09)
-# nunca mais vi os outros
-X('g_flash', 1.0, memory(), .5); M('g_flash', 0, note(57, 4.0, 'cello'), .14); pianoG('g_flash', .2, [69, 0, 67, 0, 62], .7, .11)
-# saindo da loja
-X('g_leave', .1, creak(.8), .4); X('g_leave', .3, steps(2.8, 1.9, .7), .5); X('g_leave', 3.0, steps(3.0, 1.9, .45), .35); Ag('g_leave', 3, 6, wind, 1.0)
-M('g_leave', .2, note(50, 5.6, 'cello'), .14); pianoG('g_leave', .4, [62, 0, 0, 65, 0, 0, 69, 0, 0, 67], .6, .1)
-# o distrito; a estacao
-X('g_district', .2, steps(4.6, 1.9, .5), .35); X('g_district', 1.2, far(growl(1.8, .8), 500), .12); X('g_district', 2.6, far(beep(), 3000), .2)
-M('g_district', 0, note(53, 5.0, 'cello'), .12)
-# a porta destrancada; o corredor escuro
-X('g_inside', .1, creak(1.6), .5); X('g_inside', 1.8, steps(2.2, 1.8, .55), .45); M('g_inside', 0, note(45, 4.0, 'cello'), .13)
-# o nome no caderno
-X('g_notebook', 0, heart(4.0), 1.0); M('g_notebook', 0, note(62, 4.0, 'cello'), .14)
-# imoveis embaixo da janela
-X('g_corridor', 0, heart(3.0), .8); X('g_corridor', .8, rustle(.6), .25)
-# correndo ate o caminhao
-X('g_run', 0, run(2.5, 4.2, 1.0), .75); X('g_run', .3, run(2.2, 4.0, .9), .6); X('g_run', 2.4, thump(), .5); X('g_run', 2.6, gasp(), .45); X('g_run', 3.3, gasp(), .35)
-X('g_run', .4, far(boots(2.0, 2.4, 1.0), 2000), .45); M('g_run', 0, taiko() * 1.3, 1)
-# os passos se afastam
-X('g_hide', 0, boots(2.8, 1.5, .8, (.5, .1)), .7); X('g_hide', 0, heart(3.0), .5); X('g_hide', 3.6, gasp(), .35); X('g_hide', 4.4, gasp(), .2)
-# chamando...
-X('g_call', .0, ringback(4.0), .45)
-# o dia acabando
-Ag('g_dusk', 0, 5, wind, 1.0); X('g_dusk', .2, steps(2.4, 1.9, .5), .3); X('g_dusk', 2.6, far(sirens(2.2), 600), .12)
-M('g_dusk', 0, note(50, 5.0, 'cello'), .14); pianoG('g_dusk', .3, [62, 0, 0, 61, 0, 0, 57], .7, .1)
-# escutando
-X('g_listen', 0, breath(3.0, .4, 1.0), .6); X('g_listen', .2, heart(2.8), .45)
-# a criatura se levanta
-X('g_creature', .2, breath(2.6, .45, 1.0), .55); X('g_creature', .9, chitter(.7), .45); X('g_creature', 2.7, chitter(.5), .35); X('g_creature', 2.9, far(growl(1.6, .55), 500), .35)
-M('g_creature', 0, note(74, 5.0, 'cello') * .5 + note(75, 5.0, 'cello') * .5, .08)
-# ela continua olhando
-X('g_watch', 0, breath(2.0, .35, .9), .45); X('g_watch', 2.0, heart(2.0), .7)
-# o telhado vazio
-X('g_gone', .2, far(claws(.8, 3.0), 3000), .3); X('g_gone', 1.6, gasp(), .35); X('g_gone', 2.3, gasp(), .2)
-# as luzes do centro; sirenes
-X('g_sirens', 0, far(boom(), 500), .35); X('g_sirens', 1.2, heli(3.6), .3); Ag('g_sirens', 0, 5, wind, .9)
-# continua...
-M('g_end', .1, note(38, 3.9, 'cello'), .16); M('g_end', .1, note(45, 3.9, 'cello'), .12); pianoG('g_end', .4, [62, 0, 57], .9, .12)
+X('g_watch', 0, breath(2.0, .4, 1.0), .5); X('g_watch', .1, heart(1.9), .55); M('g_watch', 0, note(74, 2.0, 'cello') + note(75, 2.0, 'cello'), .05)
+X('g_study', .3, chitter(.5), .35); X('g_study', 0, heart(2.1), .45); X('g_study', 1.2, gasp(), .2)
+X('g_glance', .2, rustle(.3), .15); M('g_glance', 0, note(50, 2.3, 'cello'), .12); pianoG('g_glance', .3, [62, 0, 61], .6, .08)
+X('g_follow', 0, steps(2.6, 1.2, .6, True), .45); X('g_follow', .3, far(growl(2.0, .9)), .4); X('g_follow', 1.4, growl(1.4, 1.0), .3); M('g_follow', 0, note(26, 2.6, 'bass'), .25)
+X('g_eyes', 0, hit(), .5); X('g_eyes', 0, heart(2.0), .9); X('g_eyes', .1, breath(1.9, .45, 1.0), .4); M('g_eyes', 0, note(74, 2.0, 'cello') + note(75, 2.0, 'cello'), .07)
+X('g_hosp', .1, gasp(), .35); X('g_hosp', .9, gasp(), .25); Ag('g_hosp', 0, 1.8, wind, 1.0); M('g_hosp', 0, note(50, 1.9, 'cello'), .12)
+X('g_photo', 0, heart(2.0), .8); M('g_photo', 0, note(74, 2.0, 'cello') + note(75, 2.0, 'cello'), .07)
+X('g_dark', .25, gasp(), .3); X('g_dark', 1.05, click(), .8); X('g_dark', 1.08, far(hit(), 600), .3)
+X('g_voice', 0, memory(), .5); M('g_voice', .1, note(62, 1.6, 'cello'), .12); pianoG('g_voice', .2, [69, 0, 65], .5, .11)
+M('g_after', 0, note(50, 2.5, 'cello'), .14); M('g_after', 0, note(57, 2.5, 'cello'), .1); pianoG('g_after', .3, [62, 0, 0, 57], .6, .12)
+X('g_three', 0, heart(2.2), .8); X('g_three', .9, chitter(.6), .35); M('g_three', 0, note(74, 2.2, 'cello') + note(75, 2.2, 'cello'), .07); M('g_three', 0, note(25, 2.2, 'bass'), .25)
+X('g_final', .5, hit(), .55); X('g_final', .5, chitter(.6), .45); X('g_final', 0, heart(1.8), .6); X('g_final', 1.88, drop(), .8); M('g_final', 0, note(74, 1.9, 'cello') + note(75, 1.9, 'cello'), .07)
+M('g_card', 0, note(38, 2.0, 'cello'), .14); M('g_card', 0, note(45, 2.0, 'cello'), .1)
 mus = reverb(mus, 2.2, .3)[:N]
 
 # ---------------- VOZES: separa os personagens ----------------
@@ -487,20 +477,31 @@ def psola(seg, fr=1.0, f0=0, rg=1.0):   # fr: formantes (x), f0: nova mediana do
     s = parselmouth.Sound(seg, sampling_frequency=SR)
     y = parselmouth.praat.call(s, 'Change gender', 60, 400, fr, f0, rg, 1.0).values[0].astype(np.float64)
     return np.pad(y, (0, max(0, len(seg) - len(y))))[:len(seg)]
-def treat(t0, t1, fr=1.0, f0=0, rg=1.0, hi=None, lo=None, radio=False):
+PA_TAIL = np.zeros(N + int(4 * SR))   # cauda de eco da voz automatica (tempo da voz, recolocado no warp)
+def treat(t0, t1, fr=1.0, f0=0, rg=1.0, hi=None, lo=None, radio=False, rec=False, pa=False):
     i0, i1 = int(t0 * SR), min(NA, int(t1 * SR)); seg = voice[i0:i1].copy(); r0 = np.sqrt(np.mean(seg ** 2)) + 1e-9
     y = psola(seg, fr, f0, rg) if (fr != 1 or f0 or rg != 1) else seg
     if hi or lo: y = filt(y, lo=lo, hi=hi)
     if radio: y = np.tanh(filt(y, lo=450, hi=3200, order=3) * 3.0) / 3.0; y = y + static(len(y) / SR, .35)[:len(y)] * r0 * 1.2
+    if rec:   # gravador de bolso: banda estreita, um pouco de saturacao e chiado de fita por baixo
+        y = np.tanh(filt(y, lo=280, hi=3800, order=2) * 2.2) / 2.2; y = y + hiss(len(y) / SR + .1)[:len(y)] * r0 * 1.6
+    if pa:    # alto-falantes do hospital: banda de corneta, saturacao e o eco longo do corredor
+        y = np.tanh(filt(y, lo=380, hi=3600, order=3) * 2.6) / 2.6; ry = r0 / (np.sqrt(np.mean(y ** 2)) + 1e-9)
+        e = np.zeros(len(y) + int(3 * SR))
+        for k_, g_ in enumerate((.42, .26, .15)): j = int((k_ + 1) * .21 * SR); e[j:j + len(y)] += y * g_
+        e = reverb(e, 2.4, .55, 2600)[:len(e)] * ry; PA_TAIL[i0:i0 + len(e)] += e
     y *= r0 / (np.sqrt(np.mean(y ** 2)) + 1e-9)
     k = int(.03 * SR); w = np.ones(len(y)); w[:k] = np.linspace(0, 1, k); w[-k:] = np.linspace(1, 0, k)
     voice[i0:i1] = voice[i0:i1] * (1 - w) + y * w
 VZ = json.load(open('audio/vozes.json'))   # [inicio, fim, quem] no tempo da voz
-# tom original medido: narracao 132 Hz, Daniel 132, uni1 132, uni2 146, radio 178, Emily 164
-FX = {'daniel': dict(fr=.95, f0=125, rg=.95, hi=7500), 'uni1': dict(fr=.92, f0=116, rg=.85, hi=6500), 'uni2': dict(fr=1.04, f0=128, rg=.85, lo=110, hi=6000),
-      'radio': dict(fr=.96, f0=152, radio=True), 'emily': dict(fr=1.07, f0=192, rg=1.05, hi=9000), 'msg': dict(lo=200, hi=6000)}
+# tom medido: narracao 135 Hz, Ethan 172, Daniel 119, Marcos 117, Clara 208, Margaret 211 (abertura 204), voz automatica 105
+FX = {'daniel': dict(fr=.95, f0=0, rg=.95, hi=7500), 'margaret': dict(fr=.97, f0=196, rg=.95, rec=True), 'margaret_t': dict(fr=.97, f0=192, rg=.95, rec=True),
+      'auto': dict(pa=True)}
 for a, b, who in VZ:
     if who in FX: treat(a, b, **FX[who])
+def gate(t0, t1, g=.08, r=.02):   # a voz some na interferencia
+    i0, i1 = int(t0 * SR), int(t1 * SR); k = int(r * SR); sh = np.full(i1 - i0, float(g)); sh[:k] = np.linspace(1, g, k); sh[-k:] = np.linspace(g, 1, k); voice[i0:i1] *= sh
+for t0, t1, g in [(240.45, 240.8, .35), (243.92, 244.08, .06), (244.9, 245.06, .08), (245.93, 246.04, .06), (246.6, 246.76, .05), (247.75, 247.98, .2)]: gate(t0, t1, g)
 # corta a voz nas pausas e recoloca no tempo do episodio (os cortes caem em silencios da narracao)
 def warp(va):
     out = np.zeros(N); i0 = 0; off = 0; k = int(.008 * SR)
@@ -519,6 +520,7 @@ def polish(v):
     thr = np.percentile(env[env > 1e-3], 70); g = np.where(env > thr, (env / thr) ** (1 / 3 - 1), 1.0)
     v = v * g; return v * r0 / (np.sqrt(np.mean(v ** 2)) + 1e-9)
 voice = polish(voice)
+voice[:NA] += PA_TAIL[:NA] * .8
 voice = warp(voice)
 
 # ---------------- MIXAGEM ----------------
@@ -526,11 +528,22 @@ k = int(.12 * SR); ve = np.convolve(np.abs(voice), np.ones(k) / k, mode='same');
 sm = np.zeros(N); a_, r_ = 1 - np.exp(-1 / (.02 * SR)), 1 - np.exp(-1 / (.2 * SR)); st = 64
 for i in range(0, N, st):
     prev = sm[i - 1] if i else 0; x = vl[i]; c = a_ if x > prev else r_; sm[i:i + st] = prev + (x - prev) * (1 - (1 - c) ** st)
-fxm = np.tanh(fx * .9); Mu = norm(mus, 1)
+def comp(x, thr=.06, ratio=4.0, att=.005, rel=.35):   # compressor da trilha: os tambores nao ditam o volume, as cordas aparecem
+    k = int(.01 * SR); e = np.sqrt(np.convolve(x ** 2, np.ones(k) / k, mode='same')) + 1e-6
+    st = 64; env = np.zeros_like(e); a_, r_ = 1 - np.exp(-st / (att * SR)), 1 - np.exp(-st / (rel * SR)); p = 0
+    for i in range(0, len(e), st):
+        y = e[i]; p += (y - p) * (a_ if y > p else r_); env[i:i + st] = p
+    return x * np.where(env > thr, (env / thr) ** (1 / ratio - 1), 1.0)
+fxm = np.tanh(fx * .9); Mu = norm(comp(norm(mus, 1)), 1)
 # nas pausas sem narracao a trilha cresce (dB de musica, ambiencia, efeitos); as pausas de 'prender a respiracao' ficam contidas
-GB = {'g_open': (2, 0, 5), 'g_standoff': (3, 2, 2), 'g_notebook': (3, 2, 2), 'g_corridor': (2, 2, 2), 'g_hide': (2, 2, 2),
-      'g_listen': (2, 3, 3), 'g_creature': (3, 2, 3), 'g_watch': (2, 2, 2), 'g_call': (3, 2, 2)}
+GB = {'g_watch': (2, 2, 3), 'g_study': (2, 2, 3), 'g_glance': (4, 2, 2), 'g_follow': (4, 3, 4), 'g_eyes': (2, 2, 4), 'g_hosp': (5, 3, 3),
+      'g_photo': (3, 2, 3), 'g_dark': (0, 0, 3), 'g_voice': (6, 1, 3), 'g_after': (9, 2, 2), 'g_three': (2, 2, 3), 'g_final': (2, 2, 4), 'g_card': (6, 0, 2)}
 em, ea, ef = np.ones(N), np.ones(N), np.ones(N)
+# trechos de emocao: a trilha sobe alguns dB (ainda abaixo da voz): o abrigo, a mensagem da mae, a decisao do Ethan,
+# o tema da mae no fim e a promessa do Ethan
+for t0, t1, db in [(BT(28), BT(37), 3), (BT(78), BT(93) + 1.0, 4.5), (BT(102), BT(104), 3), (BT(113), BT(118), 3.5), (HUNT + .8, BT(123), 3)]:
+    i0, i1 = int(MS(t0) * SR), min(N, int(ME(t1) * SR)); r = int(.8 * SR)
+    sh = np.ones(i1 - i0); sh[:r] = np.linspace(0, 1, r); sh[-r:] = np.minimum(sh[-r:], np.linspace(1, 0, r)); em[i0:i1] *= 1 + (10 ** (db / 20) - 1) * sh
 for a0, d0, gid in GAPS:
     s0 = GS[gid][0]; i0, i1 = int(s0 * SR), min(N, int((s0 + d0) * SR)); r = int(.6 * SR)
     sh = np.ones(i1 - i0); sh[:r] = np.linspace(0, 1, r); sh[-r:] = np.minimum(sh[-r:], np.linspace(1, 0, r))
@@ -538,10 +551,11 @@ for a0, d0, gid in GAPS:
 def dip(gid, l0, l1, g, envs, r=.08):    # mergulho de volume (silencio tenso) dentro de uma pausa
     s0 = GS[gid][0]; i0, i1 = int((s0 + l0) * SR), int((s0 + l1) * SR); k = int(r * SR); sh = np.full(i1 - i0, float(g)); sh[:k] = np.linspace(1, g, k); sh[-k:] = np.linspace(g, 1, k)
     for e in envs: e[i0:i1] *= sh
-dip('g_open', 4.85, 5.95, .35, (em, ea)); dip('g_open', 9.75, 11.5, .45, (em, ea))
+dip('g_dark', 0, 1.0, .3, (em, ea)); dip('g_final', 1.85, 2.2, .2, (em, ea, ef))
 fxm *= ef; amb *= ea; Mu = Mu * em
 dm, da, df = 1 - .6 * sm, 1 - .45 * sm, 1 - .35 * sm
 mix = voice * 1.0 + fxm * .38 * df + amb * .5 * da + Mu * .24 * dm
+if os.environ.get('STEMS'): np.savez(os.environ['STEMS'], v=voice, f=fxm * .38 * df, a=amb * .5 * da, m=Mu * .24 * dm, mus=mus, sm=sm, em=em)
 d = int(.012 * SR); SB = fxm * .38 * df + Mu * .24 * dm + amb * .3; side = np.concatenate([np.zeros(d), SB[:-d]]) - SB
 L = mix + .3 * side; R = mix - .3 * side
 fo = int(2.0 * SR); L[-fo:] *= np.linspace(1, 0, fo); R[-fo:] *= np.linspace(1, 0, fo)

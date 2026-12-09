@@ -50,7 +50,9 @@ S(BT(48), { p: 'nr_roof', cam: dolly(() => camOn('nr_roof', CRN[0], CRN[1], CRN[
 S(BT(49), { p: 'nr_wide', cam: dolly([1200, 760, 1.35], [1200, 700, 1.55]), handheld: .3, over: nrOver('nr_wide'), screen: nrScr(),
   actors: (lt, T) => [...trio('nr_wide', T, { e: { back: 1 }, d: { back: 1 }, m: { back: 1 }, et: 0, dt: 0, mt: 0 }), ...zN('nr_wide', T, { blur: 1 })] });
 // depois da pausa g_follow
-S(GAT('g_follow'), { p: 'nr_trio', cam: push('nr_trio', E_N, 1.55, 2.0, 2.3), handheld: .35, over: nrOver('nr_trio'), screen: nrScr(),
+S(GAT('g_follow'), { p: 'nr_trio', cam: push('nr_trio', D_N, 1.5, 1.8, 2.0), handheld: .35, over: nrOver('nr_trio'), screen: nrScr(),
+  actors: (lt, T) => trio('nr_trio', T, { dex: 'worried', dl: [.2, -.5], dt: .15, ex: 'scared', eb: 3, mb: 3 }) });
+S(wtt('o', 131.06) - .2, { p: 'nr_trio', cam: push('nr_trio', E_N, 1.55, 2.0, 2.3), handheld: .35, over: nrOver('nr_trio'), screen: nrScr(),
   actors: (lt, T) => trio('nr_trio', T, { ex: 'whisper', el: [-.2, -.3], et: -.15, dex: 'worried', db: 3, mb: 3 }) });
 S(BT(51), { p: 'nr_trio', cam: push('nr_trio', D_N, 1.5, 1.85, 2.1), handheld: .35, over: nrOver('nr_trio'), screen: nrScr(),
   actors: (lt, T) => trio('nr_trio', T, { dex: 'suspicious', dl: [.3, -.5], dt: .2, ex: 'scared', eb: 3, mb: 3 }) });
