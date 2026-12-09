@@ -1,0 +1,296 @@
+[
+[
+"margaret_t",
+"Ethan... se você estiver ouvindo isso, alguma coisa deu muito errado.",
+0.35,
+6.0
+],
+[
+"narr",
+"Acordei em um mundo dominado por zumbis... Episódio 3. Eles estão nos observando.",
+6.9,
+14.06
+],
+[
+"narr",
+"As sirenes continuavam tocando pela cidade. Ethan e Daniel estavam escondidos atrás de um caminhão, observando a criatura que havia aparecido no telhado.",
+14.51,
+24.59
+],
+[
+"daniel",
+"Ethan... ela ainda está olhando para nós.",
+25.01,
+27.85
+],
+[
+"ethan",
+"O que é aquela coisa?",
+28.17,
+29.41
+],
+[
+"daniel",
+"Não sei. Mas tenho certeza de que ela não é como os outros infectados.",
+29.73,
+34.46
+],
+[
+"narr",
+"Ethan percebeu algo estranho. A criatura não estava tentando atacar. Apenas observava, como se estivesse estudando cada movimento deles.",
+34.88,
+44.22
+],
+[
+"ethan",
+"Precisamos sair daqui.",
+44.64,
+45.95
+],
+[
+"narr",
+"Os dois abandonaram o esconderijo e seguiram por uma rua lateral. Depois de alguns minutos, encontraram um prédio onde algumas pessoas estavam escondidas. Um homem chamado Marcos abriu a porta.",
+46.37,
+59.04
+],
+[
+"marcos",
+"Quem são vocês?",
+59.46,
+60.65
+],
+[
+"daniel",
+"Sobreviventes. Estamos procurando informações.",
+60.97,
+63.91
+],
+[
+"narr",
+"Dentro do prédio, conheceram Clara e outros sobreviventes.",
+64.33,
+68.11
+],
+[
+"clara",
+"Vocês estão indo para o centro da cidade?",
+68.53,
+71.01
+],
+[
+"ethan",
+"Minha esposa e meus filhos estão lá. Preciso encontrá-los.",
+71.33,
+74.11
+],
+[
+"narr",
+"Clara ficou séria.",
+74.53,
+75.9
+],
+[
+"clara",
+"Então tome cuidado. Algumas pessoas são levadas para aquele lugar e nunca mais voltam.",
+76.32,
+82.41
+],
+[
+"ethan",
+"O que fazem com elas?",
+82.73,
+83.96
+],
+[
+"marcos",
+"Ninguém sabe. Dizem que estão sendo transferidas para instalações de segurança.",
+84.28,
+88.86
+],
+[
+"narr",
+"Clara entregou um mapa a Ethan.",
+89.28,
+91.13
+],
+[
+"clara",
+"Meu irmão desapareceu depois de investigar o hospital antigo. Ele marcou uma passagem de serviço neste mapa. Talvez vocês encontrem alguma resposta lá.",
+91.55,
+101.37
+],
+[
+"narr",
+"Ethan pegou o mapa, mas percebeu que Daniel e Marcos trocaram olhares estranhos. Os três seguiram pelo caminho indicado no mapa. Ao entrarem em uma rua estreita, encontraram vários infectados parados, todos olhando na mesma direção. No alto de um prédio estava a criatura. Um dos infectados começou a caminhar até ela. A criatura recuou lentamente e os outros infectados começaram a segui-la.",
+101.79,
+128.97
+],
+[
+"daniel",
+"Isso não é normal...",
+129.39,
+130.7
+],
+[
+"ethan",
+"O que está acontecendo?",
+131.02,
+132.21
+],
+[
+"daniel",
+"Acho que aquela coisa consegue influenciar os outros.",
+132.53,
+135.48
+],
+[
+"narr",
+"De repente, a criatura virou a cabeça e olhou diretamente para Ethan. Depois, desapareceu atrás do telhado.",
+135.9,
+143.82
+],
+[
+"marcos",
+"Não podemos ficar aqui!",
+144.24,
+145.75
+],
+[
+"narr",
+"Os três correram em direção ao hospital. Finalmente, chegaram ao antigo hospital. O lugar estava abandonado, mas alguns equipamentos ainda funcionavam. Seguindo o mapa, encontraram uma passagem lateral que levava a uma sala de segurança. Ethan conseguiu ligar um computador conectado a uma bateria de emergência. Na tela, apareceu uma pasta. Projeto GWT. Registros de observação.",
+146.17,
+173.01
+],
+[
+"ethan",
+"Daniel, venha ver isso!",
+173.43,
+175.05
+],
+[
+"narr",
+"Os arquivos mostravam fotografias de infectados e criaturas desconhecidas. Até que Ethan encontrou a imagem da mesma criatura que os estava observando.",
+175.47,
+185.13
+],
+[
+"marcos",
+"Então eles já conheciam essa coisa...",
+185.55,
+187.96
+],
+[
+"daniel",
+"Esse hospital estava envolvido no projeto.",
+188.28,
+190.62
+],
+[
+"narr",
+"Ethan tentou abrir outro arquivo, mas a energia acabou. A tela ficou preta. Enquanto procurava alguma coisa que pudesse ajudá-los, Ethan encontrou um gravador e um cartão de memória dentro de uma gaveta. Ao reproduzir o arquivo, reconheceu imediatamente a voz. Era sua mãe, Margaret.",
+191.04,
+210.47
+],
+[
+"margaret",
+"Ethan... se você estiver ouvindo isso, alguma coisa deu muito errado. Disseram que nossa família estaria protegida. Prometeram segurança, comida e abrigo. Mas estavam escondendo a verdade.",
+210.89,
+225.07
+],
+[
+"narr",
+"Ethan se aproximou do aparelho.",
+225.49,
+227.56
+],
+[
+"margaret",
+"Encontre Emily e as crianças. Não confie no centro de evacuação. O GWT não está apenas transformando pessoas. Algumas criaturas estão mudando... estão aprendendo.",
+227.98,
+240.44
+],
+[
+"narr",
+"A gravação apresentou uma interferência.",
+240.86,
+243.15
+],
+[
+"margaret",
+"Ethan... não deixe que levem sua família para o laboratório.",
+243.57,
+247.8
+],
+[
+"narr",
+"A gravação terminou.",
+248.22,
+249.81
+],
+[
+"ethan",
+"Minha família está envolvida nisso?",
+250.23,
+252.13
+],
+[
+"daniel",
+"Ethan, precisamos sair. Agora!",
+252.45,
+254.76
+],
+[
+"narr",
+"Um alarme começou a tocar pelos corredores. Uma mensagem automática foi reproduzida pelos alto-falantes.",
+255.18,
+261.42
+],
+[
+"auto",
+"Atenção, sobreviventes. Dirijam-se ao ponto de evacuação mais próximo. O transporte será realizado em breve.",
+261.84,
+268.96
+],
+[
+"narr",
+"Ethan guardou o gravador e o cartão de memória.",
+269.38,
+272.2
+],
+[
+"ethan",
+"Vamos encontrar esse laboratório. Preciso descobrir o que fizeram com minha família.",
+272.62,
+277.32
+],
+[
+"narr",
+"Os três correram para a saída. Mas antes de deixar o hospital, Ethan olhou para o prédio em frente. No telhado estava a criatura. Desta vez, havia outras duas silhuetas semelhantes atrás dela. Marcos também percebeu.",
+277.74,
+294.0
+],
+[
+"marcos",
+"Ethan... estamos cercados?",
+294.42,
+296.46
+],
+[
+"narr",
+"As três criaturas desapareceram atrás da estrutura do telhado. Naquela noite, Ethan descobriu que o GWT escondia muito mais do que uma epidemia. Existia um laboratório. Existiam criaturas desconhecidas. E sua família parecia estar no centro de tudo. Mas uma pergunta não saía de sua cabeça. Se aquelas criaturas estavam aprendendo a observar os humanos, o que aconteceria quando começassem a caçá-los?",
+296.88,
+325.65
+],
+[
+"ethan",
+"Eu vou encontrar minha família. Não importa o que exista naquele laboratório.",
+326.07,
+330.43
+],
+[
+"narr",
+"Ethan ainda não sabia, mas aquela criatura já havia começado a segui-los. Fim do episódio 3.",
+330.85,
+338.82
+]
+]

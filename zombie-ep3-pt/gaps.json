@@ -1,0 +1,15 @@
+[
+ ["g_watch", "b10", 2.0, "a criatura parada no telhado, observando; coracao"],
+ ["g_study", "b18", 2.2, "ela inclina a cabeca; Ethan engole em seco"],
+ ["g_glance", "w:estranhos.@106.6", 2.2, "o olhar trocado entre Daniel e Marcos"],
+ ["g_follow", "b50", 2.6, "os infectados seguem a criatura em silencio"],
+ ["g_eyes", "b54", 2.0, "os olhos da criatura e o rosto do Ethan"],
+ ["g_hosp", "b58", 1.8, "o hospital abandonado"],
+ ["g_photo", "w:observando.@184.3", 2.0, "a foto da mesma criatura"],
+ ["g_dark", "b74", 1.8, "escuro total; a lanterna acende"],
+ ["g_voice", "b79", 1.4, "chiado do gravador antes da voz"],
+ ["g_after", "b94", 2.4, "a gravacao terminou; silencio"],
+ ["g_three", "w:dela.@291.1", 2.2, "as tres criaturas olhando"],
+ ["g_final", "b126", 2.2, "a criatura segue os tres de longe"],
+ ["g_card", "end", 2.0, "FIM DO EPISODIO 3"]
+]
