@@ -45,7 +45,7 @@ O escuro do vão é desenhado por cima dos atores (`voidDark`) e quem entra nele
 **Vozes da abertura (ElevenLabs):** `audio/vozes/0_policial.mp3` com os quatro gritos do policial, separados por pausas
 ("Socorro!" / "Socorro! Alguém me ajuda!" / "Socorro!" / "Socorrooo!"). O `audio.py` corta o arquivo nos silêncios e põe
 cada grito no tempo da cena (`COP_V` em `cold.js`); o último acaba seco quando ele some. Opcional:
-`audio/vozes/0_abertura.mp3` com o narrador ("Achávamos que os infectados..."), no silêncio do fim. Os tempos vão para
+`audio/vozes/0_abertura.mp3` com o narrador ("Os infectados não eram a única coisa nos caçando.", até uns 4 s), no silêncio do fim. Os tempos vão para
 `audio/abertura.json`, que o `tools/srt.py` usa nas legendas. O primeiro plano do início original entra com um clarão.
 
 ## O final: "FIM DO EPISÓDIO 3" e o botão DEIXE O LIKE

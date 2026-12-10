@@ -31,9 +31,9 @@ for lang in ('pt-BR', 'en'):
     tt = json.load(open(AB)) if os.path.exists(AB) else []
     if not any(x[0] == 'pol' for x in tt): tt = [['pol', .45, 1.25], ['pol', 5.75, 7.0], ['pol', 11.95, 12.75], ['pol', 12.85, 14.95]] + [x for x in tt if x[0] == 'narr']
     COLD = {'pt-BR': {'pol': ['Socorro!', 'Socorro! Alguém me ajuda!', 'Socorro!', 'Socorrooo!'],
-                      'narr': ['Achávamos que os infectados eram a única coisa a temer... Mas outra coisa estava nos caçando.']},
+                      'narr': ['Os infectados não eram a única coisa nos caçando.']},
             'en': {'pol': ['Help!', 'Help! Somebody help me!', 'Help!', 'Heeelp!'],
-                   'narr': ['We thought the infected were the only things we had to fear... But something else was hunting us.']}}
+                   'narr': ['The infected weren't the only thing hunting us.']}}
     cc, k = [], {'pol': 0, 'narr': 0}
     for who, t0, t1 in tt:
         L = COLD[lang][who]

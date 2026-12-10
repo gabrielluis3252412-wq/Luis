@@ -658,7 +658,7 @@ voice = warp(voice)
 # o que passar do fim do trecho e cortado com um fade curto (o ultimo grito acaba seco quando ele some no escuro).
 #  audio/vozes/0_policial.mp3: os gritos do policial (engine/cold.js, COP_V): "Socorro!" | "Socorro! Alguem me ajuda!" |
 #      "Socorro!" | "Socorrooo!" (o grito longo do arrasto)
-#  audio/vozes/0_abertura.mp3 (opcional): o narrador, "Achavamos que os infectados..." no silencio do fim (15,3-19,2 s)
+#  audio/vozes/0_abertura.mp3 (opcional): o narrador, "Os infectados nao eram a unica coisa nos cacando." (ate ~4 s) no silencio do fim (15,3-19,2 s)
 import subprocess
 def clips(path, gap=.3):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
