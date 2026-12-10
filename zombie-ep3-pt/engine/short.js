@@ -14,8 +14,9 @@ function shT(t) { let o = 0; for (const [a, b] of SH_SEGS) { if (t < o + b - a) 
 const blockOf = S => { const i = BLOCKS.findIndex(b => Math.abs(b[0] - S.t0) < 1e-6); return i < 0 ? 0 : i + 1 };
 
 // enquadramento especial por bloco: x fixo (logico) ou funcao (lt, T) -> x; 'fit' mostra o quadro inteiro
-const VHINT = {};
-const CAPY = {};
+// telas do computador do Projeto GWT: o recorte abre para a tela caber inteira (fundo desfocado em cima e embaixo)
+const VHINT = { 65: { x: W / 2, z: 1.5 }, 66: { x: W / 2, z: 1.8 }, 67: { x: W / 2, z: 2.6 }, 69: { x: W / 2, z: 2.1 }, 72: { x: W / 2, z: 2.6 }, 87: { x: W / 2, z: 2.6 } };
+const CAPY = { 65: 1440, 66: 1440, 67: 1440, 68: 1440, 69: 1440, 70: 1440, 72: 1440, 87: 1440 };   // legenda abaixo da tela do computador
 function camOf(S, lt, u) {   // mesma camera de drawShot (sem tremor)
   let c = typeof S.cam == 'function' ? S.cam(lt, u) : S.cam ? (Array.isArray(S.cam[0]) ? key(lt, S.cam) : S.cam) : [1200, 675, 1];
   const cam = { x: c[0], y: c[1], z: Math.max(1.04, c[2]) }, hw = 1200 / cam.z; cam.x = clamp(cam.x, hw + 12, 2400 - hw - 12); return cam;
