@@ -152,8 +152,11 @@ ffmpeg -framerate 60 -i frames/%05d.jpg -i audio/mix_final.wav -af loudnorm=I=-1
 python3 tools/srt.py                          # out/zombie-ep3-pt_pt-BR.srt e out/zombie-ep3-pt_en.srt
 ```
 
-Para cravar −14 LUFS, o áudio é refeito em duas passadas: meça com `loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json`,
-depois aplique os valores medidos com `linear=true`, copiando o vídeo.
+Para cravar −14 LUFS sem estourar o pico, o áudio é refeito copiando o vídeo. Meça a mixagem com
+`loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json` e aplique o ganho que falta antes de um limitador
+(`aresample=192000,volume=GdB,alimiter=limit=0.62:level=0:attack=1:release=60,aresample=48000`). Meça de novo e corrija
+o ganho até a saída limitada dar −14 sozinha (duas ou três voltas). Assim, os impactos graves da abertura não passam de
+−3 dBFS depois do AAC. Na última versão: ganho 7,3 dB, −14,1 LUFS, pico −3,1 dBFS.
 
 ## Short vertical (1080x1920, 60 fps, 1:28)
 
