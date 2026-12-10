@@ -25,25 +25,28 @@ gravação da Margaret. Depois o fluxo é o do Ep. 2: `transcrever.py` → `audi
 
 ## Abertura fria de 20 s (`engine/cold.js`, pausa `g_cold` em 0 no `gaps.json`)
 
-Pedido do usuário ("PROFESSIONAL VIDEO IMPROVEMENT PROMPT"): 20 s de cena de série de TV antes do início original, sem
-logo nem título. **É só uma prévia, uma cena à parte:** o usuário pediu que ela não mude nada da história. O sobrevivente
-(personagem `sobrev`: jaqueta marrom, mochila, barba por fazer) não é nenhum personagem do episódio, e nada do que
-acontece na abertura entra na trama. Ela só mostra o perigo (a criatura) e os lugares (a rua, o hospital) antes do início.
+Pedido do usuário: 20 s de cena de série de TV antes do início original, sem logo nem título; depois ele pediu a
+criatura perseguindo um policial, o policial gritando "socorro" e ela o puxando para um lugar escuro. **É só uma prévia,
+uma cena à parte:** o usuário pediu que ela não mude nada da história. O policial (personagens `policial` e `policial2`,
+o mesmo sem o boné depois da queda: farda azul, distintivo dourado, rádio, lanterna) não é nenhum personagem do episódio,
+e nada do que acontece na abertura entra na trama.
 
 | Tempo | Cena | Cenários |
 |---|---|---|
-| 0–5 s | a perseguição: ele corre pela calçada, pela viela com entulho e em close, sempre olhando para trás | `n1_exit`, `nr_wide` |
-| 5–10 s | a criatura (o mesmo `creature.js`): galope na beirada do telhado, salto, baque na rua, close da cabeça correndo; ele chega ao hospital | `nr_roof`, `nr_wide`, `hp_wide` |
-| 10–16 s | a porta de serviço (a mesma que o Ethan usa depois) abre e fecha; ele se esconde atrás da maca com a mão na boca; lá fora a criatura chega e fareja a porta | `hp_look`, `hc_corr` |
-| 16–20 s | a sala de segurança vazia: seis monitores (cenários mapeados nas telas, cinza de câmera de segurança); a câmera da porta em tela cheia: a criatura ergue a cabeça para a lente, salta, chiado e corte seco para o gravador | `hs_desk`, `hp_cctv` (novo), `hc_cctv` (novo) |
+| 0–7,9 s | a perseguição: ele corre pela calçada e pela viela com a lanterna, gritando "Socorro!"; a criatura (o mesmo `creature.js`) galopa na beirada do telhado, salta, cai na rua e corre atrás dele; o rosto dele gritando; a cabeça dela correndo | `n1_exit`, `nr_wide`, `nr_roof` |
+| 7,9–12,7 s | ele tropeça na frente de uma porta de aço meio aberta (o vão embaixo é preto) e cai; a lanterna e o boné voam; sentado no chão, olha para trás: nada; no escuro do vão, dois olhos se abrem; ele vira e grita | `nr_side` (novo) |
+| 12,7–15,1 s | a cabeça dela sai do escuro, morde o tornozelo e ela o arrasta, gritando, para dentro do vão; corte seco no silêncio quando ele some | `nr_side` |
+| 15,1–20 s | a lanterna caída apontando para o vão; os olhos no escuro; a cabeça dela entra na luz; ela salta na câmera; clarão e corte para o gravador | `nr_low` (novo), `nr_side` |
 
-Os dois ângulos de câmera de segurança (`hp_cctv` e `hc_cctv`) são câmeras novas em `set_hospital.py`:
-`/opt/zv/bin/python blender/set_hospital.py -- int hc_cctv` e `-- ext hp_cctv`. A narração da abertura vem de um arquivo
-próprio do ElevenLabs (voz do narrador): `audio/vozes/0_abertura.mp3`, com o texto "Achávamos que os infectados eram a
-única coisa a temer... Mas outra coisa estava nos caçando.". O `audio.py` corta no maior silêncio: a primeira frase entra
-aos 11,9 s (o esconderijo) e a segunda perto dos 17,2 s (a câmera de segurança). Os tempos vão para
-`audio/abertura.json`, que o `tools/srt.py` usa nas legendas. O primeiro plano do início original entra com um clarão,
-sem preto.
+A porta de aço e as câmeras `nr_side` e `nr_low` estão em `blender/set_narrow.py`, no trecho da viela atrás da câmera
+`nr_wide` (y < 0), para os planos da história não mudarem: `EXPN=-.9 /opt/zv/bin/python blender/set_narrow.py -- nr_side nr_low`.
+O escuro do vão é desenhado por cima dos atores (`voidDark`) e quem entra nele é recortado pelo batente (`voidClip`).
+
+**Vozes da abertura (ElevenLabs):** `audio/vozes/0_policial.mp3` com os quatro gritos do policial, separados por pausas
+("Socorro!" / "Socorro! Alguém me ajuda!" / "Socorro!" / "Socorrooo!"). O `audio.py` corta o arquivo nos silêncios e põe
+cada grito no tempo da cena (`COP_V` em `cold.js`); o último acaba seco quando ele some. Opcional:
+`audio/vozes/0_abertura.mp3` com o narrador ("Achávamos que os infectados..."), no silêncio do fim. Os tempos vão para
+`audio/abertura.json`, que o `tools/srt.py` usa nas legendas. O primeiro plano do início original entra com um clarão.
 
 ## O final: "FIM DO EPISÓDIO 3" e o botão DEIXE O LIKE
 
@@ -68,7 +71,7 @@ leva ao título aos 6 s.
 |---|---|---|
 | `set_district.py -- night` | a rua do caminhão logo depois do anoitecer, com a criatura no telhado (cena 1 e o final) | `n1_*` |
 | `set_shelter.py` | o prédio dos sobreviventes por fora e por dentro (velas, mesa com o mapa) | `sh_*`, `si_*` |
-| `set_narrow.py` | a rua estreita com os infectados parados e o prédio da criatura | `nr_*` |
+| `set_narrow.py` | a rua estreita com os infectados parados e o prédio da criatura; atrás da câmera da viela, a porta de aço meio aberta da abertura fria | `nr_*` (`nr_side` e `nr_low` com `EXPN=-.9`) |
 | `set_hospital.py` | o hospital por fora (chegada, passagem lateral, saída e o prédio em frente), o corredor e a sala de segurança (monitores, mesa com a gaveta aberta) | `hp_*`, `hc_*`, `hs_*` |
 
 `blender/queue3.sh "night shelter narrow hospital"` renderiza um cenário por vez. A gaveta (`desk_drawer` em

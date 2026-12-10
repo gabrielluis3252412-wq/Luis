@@ -11,6 +11,7 @@
 
 Object.assign(CHARS, {
   policial: { shirt: '#3d5d94', shirt2: '#31507f', pants: '#1c2232', skin: '#f0e2d0', hair: 'cap', h: 1.80, uniform: 1, radio: 1, police: 1 },
+  policial2: { shirt: '#3d5d94', shirt2: '#31507f', pants: '#1c2232', skin: '#f0e2d0', hair: 'short', h: 1.80, uniform: 1, radio: 1, police: 1 },   // sem o bone (caiu na queda)
 });
 Object.assign(POSE, {
   propBack: () => ({ b: [-38, 12], f: [-28, 20], lb: [82, 6], lf: [70, 24], lean: -12, sit: 1 }),         // sentado no chao, apoiado nas maos
@@ -82,7 +83,10 @@ const roofX = lt => lerp(-2.6, 4.6, lt / 1.25);
 const MAN = [-3.05, -9.35];        // nr_side: onde ele fica sentado depois da queda (quadril)
 const TORCH = [-2.55, -7.75];      // onde a lanterna cai
 const CAP = [-2.35, -8.55];        // o bone
-const CREYE = [-3.55, -7.15, .52]; // os olhos dela no escuro do vao
+// os olhos dela no escuro do vao: a cabeca fica ~1,55 m a esquerda do ponto dos pes e ~0,5 m do chao (pose baixa, de frente)
+const CRLOW = { neck: 1, crouch: .9, face: 1, look: [0, -.1], headY: 118 };
+function crGlints(n, y, z, k = 1) { if (k <= 0) return; const m = pxm(n, -3.4, y); X.save(); X.globalCompositeOperation = 'lighter';
+  for (const d of [-.13, .13]) { const p = proj(n, -3.4, y + d, z); glowAt(p[0], p[1], Math.max(5, m * .07), 'rgba(225,238,255,A)', .95 * k); glowAt(p[0], p[1], Math.max(2, m * .022), 'rgba(255,255,255,A)', k) } X.restore() }
 const RUN7 = [[-2.75, -2.6], [-3.0, -8.35]];
 const sideCam = (y, z, zoom, dx = 0, dy = 0) => camOn('nr_side', -3.0, y, z, zoom, dx, dy);
 
@@ -91,12 +95,12 @@ const sideCam = (y, z, zoom, dx = 0, dy = 0) => camOn('nr_side', -3.0, y, z, zoo
 function copFall(n, lt, T, L) {
   if (lt < .8) return [PR(n, RUN7, lt, 0, .8, T, L, { wp: lookBack(CO.glance(lt, .2, .62), -.1) })];
   const u = clamp((lt - .8) / .24), sl = clamp((lt - 1.04) / .3), y = -8.35 - .35 * eout(u) - .3 * eout(sl);
-  return [pivotA(n, 'policial', [-3.0, y], pose(POSE.fallReach(), { ex: 'shock', mouth: .7, sweat: 1, turn: .2 }), T, -84 * ein(u * .6 + .4 * eout(u)) - 3 * Math.sin(Math.PI * sl), 0, { dir: -1 })];
+  return [pivotA(n, lt > .97 ? 'policial2' : 'policial', [-3.0, y], pose(POSE.fallReach(), { ex: 'shock', mouth: .7, sweat: 1, turn: .2 }), T, -84 * ein(u * .6 + .4 * eout(u)) - 3 * Math.sin(Math.PI * sl), 0, { dir: -1 })];
 }
 const torchFly = lt => { const u = clamp((lt - .84) / .3); return { x: lerp(-3.0, TORCH[0], u), y: lerp(-8.6, TORCH[1], u), z: .045 + 1.0 * (1 - u) + .7 * Math.sin(Math.PI * u), ang: -60 + 720 * eout(u) + 20 * Math.sin(lt * 9) * (1 - clamp((lt - 1.14) / .2)) } };
 const capFly = lt => { const u = clamp((lt - .95) / .3); return { x: lerp(-3.0, CAP[0], u), y: lerp(-9.1, CAP[1], u), z: .05 + 1.45 * (1 - u) + .3 * Math.sin(Math.PI * u), ang: lerp(-80, 25, eout(u)) } };
 // sentado no chao, apoiado nas maos, ofegante
-const copSit = (T, o = {}, L = 0) => A('policial', MAN, pose(POSE.propBack(), { ex: 'scared', turn: .55, look: [.9, .05], sweat: 1, mouth: .35 + .2 * Math.sin(CLK * 7), lean: -12 + 3 * Math.sin(CLK * 6), ...o, ...scrFace(L) }), { T, dir: 1, br: 3.6, noBlink: o.noBlink });
+const copSit = (T, o = {}, L = 0) => A('policial2', MAN, pose(POSE.propBack(), { ex: 'scared', turn: .55, look: [.9, .05], sweat: 1, mouth: .35 + .2 * Math.sin(CLK * 7), lean: -12 + 3 * Math.sin(CLK * 6), ...o, ...scrFace(L) }), { T, dir: 1, br: 3.6, noBlink: o.noBlink });
 // a criatura no vao (de frente para a esquerda; a cabeca ~1,35 m a esquerda do ponto dos pes), recortada pela porta
 const crVoid = (n, y, T, o = {}) => { const a = crAt3(n, -3.32, y, 0, T, { k: 0, neck: .85, crouch: .75, face: .35, look: [-.4, .3], eyeGlow: 1, still: .7, breath: 1.6, ...o }, { dir: -1 }); a.clip = voidClip(n); return a };
 // o arrasto: a criatura recua para dentro do vao com o tornozelo dele na boca; ele deitado de costas, os bracos para tras
@@ -106,7 +110,7 @@ function copDrag(n, lt, T, L) {
   const cr = crVoid(n, cy, T, { neck: lt < .15 ? lerp(.85, 1, lt / .15) : 1, crouch: .85, jaw, face: .25, look: [-.6, .5], tiltH: 10 * Math.sin(CLK * 9), headY: (lt < .15 ? lerp(70, 128, eout(lt / .15)) : 128) + 6 * Math.sin(CLK * 14) * (lt > .15 ? 1 : 0), k: lt > .2 ? .5 : 0, ph: -cy * 1.2 });
   if (lt < .15) return [copSit(T, { ex: 'shock', mouth: .9, turn: .3, look: [.5, .5] }, L), cr];
   const fy = cy - 1.2, yank = clamp((lt - .15) / .08), rot = lerp(-25, -82, eout(yank)) + 4 * Math.sin(CLK * 11);
-  const m = pivotA(n, 'policial', [-3.05, fy, .12], pose(POSE.dragged(CLK * 9), { ex: 'shock', mouth: .8 + .2 * Math.abs(Math.sin(CLK * 13)), sweat: 1, turn: .45, look: [-.2, -.6] }), T, rot, 0, { dir: 1, noBlink: 1 });
+  const m = pivotA(n, 'policial2', [-3.05, fy, .12], pose(POSE.dragged(CLK * 9), { ex: 'shock', mouth: .8 + .2 * Math.abs(Math.sin(CLK * 13)), sweat: 1, turn: .45, look: [-.2, -.6] }), T, rot, 0, { dir: 1, noBlink: 1 });
   m.clip = voidClip(n); m.alpha = 1 - clamp((lt - 2.18) / .08);
   return [m, cr];
 }
@@ -115,7 +119,7 @@ const torchAng = lt => lt < .55 ? 0 : lerp(0, -430, eout(clamp((lt - .55) / .9))
 const beamHit = n => proj(n, -3.42, -7.35, .32);   // onde o feixe bate no escuro do vao
 // ultima cena: a criatura no vao (pes em y) e o ponto da cabeca dela na tela (~1,2 m a esquerda, rente ao chao)
 const crY17 = lt => lerp(-5.95, -6.45, eio(clamp((lt - 1.0) / .8)));
-const crHead17 = lt => proj('nr_side', -3.4, crY17(lt) - 1.45, lerp(.6, .68, clamp((lt - 1.95) / .3)));
+const crHead17 = lt => proj('nr_side', -3.4, crY17(lt) - 1.55, lerp(.52, .62, clamp((lt - 1.95) / .3)));
 const h0x = () => proj('nr_side', -3.42, -7.1, .45)[0], h0y = () => proj('nr_side', -3.42, -7.1, .45)[1];
 
 G('g_cold',
@@ -138,23 +142,23 @@ G('g_cold',
     actors: (lt, T) => { const p = WKpos([[-1.3, 14.0], [-.9, 8.4]], lt, 0, 1.05); return [crGal('nr_wide', p[0], p[1], 0, lt * 5.4, T, { neck: .3, jaw: .35 + .2 * Math.sin(CLK * 11), eyeGlow: 1, face: .12 })] } }],
   // a queda na frente da porta de aco
   [7.95, { p: 'nr_side', cam: (lt, u) => sideCam(lerp(-3.6, -7.6, eio(clamp(lt / 1.15))), .8, lerp(1.25, 1.42, u)), handheld: 1.0, shake: lt => lt > 1.02 && lt < 1.3 ? .6 : 0, over: (lt, T) => { const t = torchFly(lt), c = capFly(lt);
-      if (lt > .84) { groundTorch('nr_side', t.x, t.y, t.ang, t.z > .1 ? .45 : 1, t.z); copCap('nr_side', c.x, c.y, c.ang) } voidDark('nr_side'); nrOver('nr_side')(lt, T) }, screen: nrScr(.85),
+      if (lt > .84) { groundTorch('nr_side', t.x, t.y, t.ang, t.z > .1 ? .12 : 1, t.z); copCap('nr_side', c.x, c.y, c.ang) } voidDark('nr_side'); nrOver('nr_side')(lt, T) }, screen: nrScr(.85),
     actors: (lt, T) => copFall('nr_side', lt, T, 7.95 + lt) }],
   // sentado no chao: olha para tras, para a viela... nada
   [9.3, { p: 'nr_side', cam: (lt, u) => sideCam(-9.0, .55, lerp(2.5, 2.75, eio(u))), handheld: .6, over: (lt, T) => { groundTorch('nr_side', ...TORCH, 0, .9 + .1 * Math.sin(CLK * 3)); copCap('nr_side', ...CAP, 25); voidDark('nr_side'); nrOver('nr_side')(lt, T) },
     screen: nrScr(.85, lt => heartbeat(CLK, .9)),
     actors: (lt, T) => [copSit(T, { turn: lerp(.2, .75, eio(clamp((lt - .2) / .5))), look: [lerp(.2, 1, eio(clamp((lt - .2) / .5))), .05] }, 9.3 + lt)] }],
   // no escuro do vao, dois olhos se abrem (ele nao ve)
-  [10.8, { p: 'nr_side', cam: (lt, u) => sideCam(-7.9, .65, lerp(1.55, 1.7, u)), handheld: .5, over: (lt, T) => { groundTorch('nr_side', ...TORCH, 0, 1); copCap('nr_side', ...CAP, 25); voidDark('nr_side'); eyeGlints('nr_side', [CREYE], clamp((lt - .35) / .25) * (Math.abs(lt - .8) < .04 ? .15 : 1)); nrOver('nr_side')(lt, T) },
+  [10.8, { p: 'nr_side', cam: (lt, u) => sideCam(-7.9, .65, lerp(1.55, 1.7, u)), handheld: .5, over: (lt, T) => { groundTorch('nr_side', ...TORCH, 0, 1); copCap('nr_side', ...CAP, 25); voidDark('nr_side'); crGlints('nr_side', -5.85 - 1.55, .44, clamp((lt - .35) / .25) * (Math.abs(lt - .8) < .04 ? .15 : 1)); nrOver('nr_side')(lt, T) },
     screen: nrScr(.85, lt => heartbeat(CLK, .6)),
-    actors: (lt, T) => [copSit(T, { turn: .75, look: [1, .05] }, 10.8 + lt), crVoid('nr_side', -5.85, T, { still: 1 })] }],
+    actors: (lt, T) => [copSit(T, { turn: .75, look: [1, .05] }, 10.8 + lt), crVoid('nr_side', -5.85, T, { ...CRLOW, still: 1 })] }],
   // ele ouve, vira para o vao... "SOCORRO!"
   [11.8, { p: 'nr_side', cam: (lt, u) => sideCam(-9.0, .6, lerp(2.7, 3.0, eio(u))), handheld: .5, over: (lt, T) => { groundTorch('nr_side', ...TORCH, 0, 1); voidDark('nr_side'); nrOver('nr_side')(lt, T) },
     screen: nrScr(.85, lt => heartbeat(CLK, 1)),
     actors: (lt, T) => [copSit(T, { turn: lerp(.75, .25, eio(clamp(lt / .3))), look: [lerp(1, .55, eio(clamp(lt / .3))), lerp(.05, .55, eio(clamp(lt / .3)))], ex: 'shock', lean: -18 }, 11.8 + lt)] }],
   // 3. o arrasto para dentro do escuro
   [12.7, { p: 'nr_side', cam: (lt, u) => sideCam(lerp(-7.6, -6.6, eio(clamp((lt - .2) / 2))), .55, lerp(1.6, 1.45, eio(u))), handheld: .9, shake: lt => lt < .3 ? 1.1 - lt * 2 : lt > 1.95 && lt < 2.3 ? .7 : .2,
-    flash: .05, over: (lt, T) => { groundTorch('nr_side', ...TORCH, torchAng(lt), 1); copCap('nr_side', ...CAP, 25); const h = beamHit('nr_side'), on = clamp((lt - 1.3) / .3);
+    flash: .05, over: (lt, T) => { groundTorch('nr_side', ...TORCH, torchAng(lt), lt > .5 && lt < 1.5 ? .6 : 1); copCap('nr_side', ...CAP, 25); const h = beamHit('nr_side'), on = clamp((lt - 1.3) / .3);
       const hd = proj('nr_side', -3.3, dragY(lt) - 1.2, .25), hk = clamp(lt / .08) * (1 - clamp((lt - 1.2) / .5));   // a cabeca dela na luz da lanterna, na mordida
       voidDark('nr_side', 1, [{ x: h[0], y: h[1], r: 170, a: .35 * on }, { x: hd[0], y: hd[1], r: 120, a: .7 * hk }]); nrOver('nr_side')(lt, T) },
     screen: nrScr(.85), actors: (lt, T) => copDrag('nr_side', lt, T, 12.7 + lt) }],
@@ -163,9 +167,9 @@ G('g_cold',
       const h = proj('nr_low', -3.42, -7.35, .32); voidDark('nr_low', 1, [{ x: h[0], y: h[1], r: 150, a: .35 * f }]); particles('dust', CLK, { n: 26, col: '255,236,200', a: .4 }) },
     screen: nrScr(.85) }],
   // os olhos no escuro; a cabeca dela, rente ao chao, entra na luz da lanterna; ela salta na camera
-  [17.3, { p: 'nr_side', cam: (lt, u) => { const lu = clamp((lt - 1.95) / .3), h = crHead17(lt); return [lerp(h0x(), h[0], lu), lerp(h0y(), h[1], lu), lerp(2.1, 2.75, eio(clamp(lt / 1.9))) + 2.4 * ein(lu)] }, handheld: .35, shake: lt => lt > 1.95 ? 1.4 : 0,
+  [17.3, { p: 'nr_side', cam: (lt, u) => { const lu = clamp((lt - 1.95) / .3), h = crHead17(lt); return [lerp(h0x(), h[0], eout(lu)), lerp(h0y(), h[1], eout(lu)), lerp(2.1, 2.75, eio(clamp(lt / 1.9))) + 2.6 * eout(lu) * eout(lu)] }, handheld: .35, shake: lt => lt > 1.95 ? 1.4 : 0,
     over: (lt, T) => { const f = lt > 1.6 && lt < 1.75 ? .3 : 1; groundTorch('nr_side', ...TORCH, -70, f); const h = crHead17(lt), em = clamp((lt - 1.0) / .8);
-      voidDark('nr_side', 1, [{ x: h[0], y: h[1], r: 60 + 120 * em, a: .85 * em * f }]); eyeGlints('nr_side', [CREYE], clamp((lt - .5) / .3) * (1 - em) * (Math.abs(lt - .95) < .04 ? .1 : 1)) },
+      voidDark('nr_side', 1, [{ x: h[0], y: h[1], r: 60 + 120 * em, a: .85 * em * f }]); crGlints('nr_side', crY17(lt) - 1.55, .46, clamp((lt - .5) / .3) * (1 - em) * (Math.abs(lt - .95) < .04 ? .1 : 1)) },
     screen: nrScr(.85, lt => { heartbeat(CLK, 1); if (lt > 2.2) fill('#f4f1ea', clamp((2.3 - lt) / .1) * clamp((lt - 2.2) / .04)); fill('#000', clamp((lt - 2.3) / .02)) }),
     actors: (lt, T) => { const em = clamp((lt - 1.0) / .8), lu = clamp((lt - 1.95) / .3);
       const a = crAt3('nr_side', -3.4 + .9 * ein(lu), crY17(lt), 0, T, { k: 0, neck: lerp(.7, 1, em), crouch: .9, face: 1, look: [0, -.1], eyeGlow: 1, still: .9, jaw: lerp(.1, .4, em) + .6 * lu, tiltH: 18 * em * (1 - lu), headY: lerp(120, 95, em) - 60 * eout(lu) + 6 * Math.sin(CLK * 2) }, { dir: -1 });
