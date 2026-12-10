@@ -684,10 +684,23 @@ def fit(c, d):   # corta no tamanho do trecho, com fade curto no fim
 AB = []
 POL0 = 'audio/vozes/0_policial.mp3'
 if os.path.exists(POL0):
-    cs = clips(POL0) or [np.zeros(int(.2 * SR))]; slots = [(.45, 1.0), (5.75, 1.3), (11.95, .85), (12.85, 2.1)]   # (inicio, duracao maxima) = COP_V do cold.js
+    # (inicio, duracao maxima) = COP_V do cold.js; o 2o grito ("Socorro! Alguem me ajuda!") continua sobre o close da criatura
+    cs = clips(POL0) or [np.zeros(int(.2 * SR))]; slots = [(.45, 1.0), (5.75, 1.85), (11.95, .85), (12.85, 2.1)]
+    def long_tail(c, total=1.95, split=.5):   # o ultimo grito dura o arrasto todo: so a vogal final e alongada (PSOLA), e
+        # vai abafando (passa-baixas progressivo) enquanto ele e puxado para dentro do escuro
+        if len(c) / SR >= total - .05: return c
+        i = int(len(c) * split); head, tail = c[:i], c[i:]
+        f = (total - len(head) / SR) / (len(tail) / SR)
+        s_ = parselmouth.Sound(tail, sampling_frequency=SR)
+        y = parselmouth.praat.call(s_, 'Lengthen (overlap-add)', 75, 900, f).values[0].astype(np.float64)
+        k = int(.03 * SR); y[:k] = y[:k] * np.linspace(0, 1, k) + tail[:k] * np.linspace(1, 0, k)
+        out = np.concatenate([head, y]); n = len(out); u = np.clip((np.arange(n) / SR - (total - .75)) / .75, 0, 1)
+        return (out * (1 - u) + filt(out, hi=700) * u) * (1 - .5 * u)
+
     if len(cs) > len(slots): cs = cs[:len(slots) - 1] + [np.concatenate(cs[len(slots) - 1:])]
     if len(cs) < len(slots): slots = slots[:len(cs) - 1] + [slots[-1]] if len(cs) > 1 else [slots[0]]
-    g = REF_N * 1.15 / act_rms(np.concatenate(cs))
+    g = REF_N * 1.7 / act_rms(np.concatenate(cs))   # gritos acima da perseguicao (a trilha tambem abaixa embaixo deles, ver dip)
+    if len(cs) == len(slots): cs[-1] = long_tail(cs[-1])
     for c, (t0, d) in zip(cs, slots):
         c = reverb(fit(c * g, d), .35, .12)[:len(fit(c, d)) + int(.25 * SR)]; add(voice, s0c + t0, c); AB.append(['pol', s0c + t0, s0c + t0 + min(len(c) / SR, d)])
     print('abertura: %d gritos do policial' % len(cs))
@@ -728,6 +741,8 @@ def dip(gid, l0, l1, g, envs, r=.08):    # mergulho de volume (silencio tenso) d
     s0 = GS[gid][0]; i0, i1 = int((s0 + l0) * SR), int((s0 + l1) * SR); k = int(r * SR); sh = np.full(i1 - i0, float(g)); sh[:k] = np.linspace(1, g, k); sh[-k:] = np.linspace(g, 1, k)
     for e in envs: e[i0:i1] *= sh
 dip('g_dark', 0, 1.0, .3, (em, ea)); dip('g_final', 1.85, 2.2, .2, (em, ea, ef)); dip('g_cold', 14.95, 15.5, .15, (em, ef), .03); dip('g_cold', 19.62, 20.0, .12, (em, ea, ef), .02)
+for who, a_, b_ in AB:   # embaixo dos gritos do policial a trilha e os efeitos abaixam (os gritos cortam a perseguicao)
+    if who == 'pol': dip('g_cold', a_ - s0c, min(b_ - s0c, 14.95), .65, (em, ef), .06)
 fxm *= ef; amb *= ea; Mu = Mu * em
 dm, da, df = 1 - .6 * sm, 1 - .45 * sm, 1 - .35 * sm
 mix = voice * 1.0 + fxm * .38 * df + amb * .5 * da + Mu * .24 * dm

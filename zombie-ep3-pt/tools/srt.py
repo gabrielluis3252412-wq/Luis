@@ -33,7 +33,7 @@ for lang in ('pt-BR', 'en'):
     COLD = {'pt-BR': {'pol': ['Socorro!', 'Socorro! Alguém me ajuda!', 'Socorro!', 'Socorrooo!'],
                       'narr': ['Os infectados não eram a única coisa nos caçando.']},
             'en': {'pol': ['Help!', 'Help! Somebody help me!', 'Help!', 'Heeelp!'],
-                   'narr': ['The infected weren't the only thing hunting us.']}}
+                   'narr': ["The infected weren't the only thing hunting us."]}}
     cc, k = [], {'pol': 0, 'narr': 0}
     for who, t0, t1 in tt:
         L = COLD[lang][who]
