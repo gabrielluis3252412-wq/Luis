@@ -11,12 +11,14 @@ O caminho é o mesmo do Episódio 2: vídeo falado e escrito em português, para
 Outras opções: "A Gravação da Minha Mãe Mudou Tudo | Zumbis Ep. 3" e "As Criaturas Estão Aprendendo... | Apocalipse
 Zumbi Ep. 3".
 
-**Descrição:**
+**Descrição** (troque os dois `LINK` pelos endereços dos Episódios 1 e 2 antes de publicar):
 
 ```
-"Socorro! Alguém me ajuda!"
+Não estamos sozinhos... A criatura do telhado não ataca: ela observa. E está aprendendo. 😨
 
-A criatura do telhado não ataca. Ela observa. Ethan e Daniel encontram um grupo de sobreviventes escondidos, recebem um mapa e seguem até um hospital abandonado. Numa sala de segurança, os arquivos do Projeto GWT mostram a mesma criatura que os vigia... e, dentro de uma gaveta, um gravador com a voz da mãe de Ethan.
+No Episódio 3 desta série de animação sobre o apocalipse zumbi, Ethan e Daniel encontram um grupo de sobreviventes escondidos, recebem um mapa e seguem até um hospital abandonado. Numa sala de segurança, os arquivos do Projeto GWT mostram a mesma criatura que está vigiando os dois... e, dentro de uma gaveta, um gravador guarda a voz da mãe de Ethan.
+
+O que ela sabia? E o que essas criaturas querem com a família dele?
 
 Episódio 3: Eles Estão Nos Observando
 
@@ -36,20 +38,27 @@ Episódio 3: Eles Estão Nos Observando
 5:43 O que o GWT esconde
 6:13 Ela já está nos seguindo
 
-Assista aos Episódios 1 e 2 antes, se ainda não viu. Inscreva-se e ative o sininho para não perder o Episódio 4.
+▶️ Episódio 1: LINK
+▶️ Episódio 2: LINK
+🔔 Inscreva-se e ative o sininho para não perder o Episódio 4.
+💬 Quem você acha que está por trás do Projeto GWT? Conta nos comentários!
 
-#zumbis #animação #apocalipsezumbi
+#apocalipsezumbi #zumbis #animação
 ```
 
-**Tags:** apocalipse zumbi, animação de zumbi, zumbis, história de zumbi, acordei em um mundo dominado por zumbis,
-episódio 3, eles estão nos observando, projeto GWT, criatura, hospital abandonado, gravação, mistério, sobrevivência,
-animação, desenho animado, história animada.
+As duas primeiras linhas aparecem na busca e acima do "mais", por isso trazem o gancho da capa ("Não estamos
+sozinhos...") e as palavras "apocalipse zumbi" e "animação". As três hashtags do fim aparecem acima do título.
 
-**Miniatura:** `out/zombie-ep3-pt_thumb.png` (1280x720; cópia em `docs/thumbnail_ep3.jpg`), gerada por
-`NODE_PATH=$(npm root -g) node tools/thumb.js`. Mostra o Ethan grande à esquerda (o mesmo boneco da animação),
-chorando com o gravador da mãe na mão. Atrás dele, no telhado do prédio em frente ao hospital, estão as três criaturas,
-com os olhos brilhando e uma seta vermelha apontando para elas. Embaixo vem o texto "MINHA MÃE SABIA!", que complementa
-o título sem repetir.
+**Tags** (429 de 500 caracteres; copie a linha inteira e cole no campo Tags):
+
+```
+apocalipse zumbi, animação de zumbi, zumbis, história de zumbi, desenho de zumbi, série animada de zumbi, acordei em um mundo dominado por zumbis, e se o mundo fosse dominado por zumbis, episódio 3, eles estão nos observando, não estamos sozinhos, projeto GWT, criatura misteriosa, hospital abandonado, mensagem da mãe, mistério, sobrevivência, terror animado, história animada, animação 2d, animação em português
+```
+
+**Miniatura:** `out/zombie-ep3-pt_thumb_mae.png` (1280x720; cópia em `docs/thumbnail_ep3_mae.jpg`), gerada por
+`NODE_PATH=$(npm root -g) node tools/thumb_mae.js`. O Ethan fica grande à esquerda, assustado. A mãe dele chora no meio,
+com a criatura de frente, inclinada por cima do ombro dela. Embaixo vem o texto "NÃO ESTAMOS SOZINHOS...", que
+complementa o título sem repetir. A capa antiga ("MINHA MÃE SABIA!", `tools/thumb.js`) continua guardada.
 
 **Playlist:** adicione o vídeo à playlist da série, depois do Ep. 2. Na **Tela final**, aponte para o Episódio 2 e para a
 playlist.
@@ -88,8 +97,8 @@ E você, acha que a família do Ethan ainda está viva? Comenta aí 👇
 #shorts #zumbis #apocalipsezumbi #animação #mistério #sobrevivência
 ```
 
-- **Capa do Short:** `out/zombie-ep3-pt_short_thumb.png` (1080x1920; cópia em `docs/thumbnail_ep3_short.jpg`), gerada
-  por `NODE_PATH=$(npm root -g) node tools/thumb_short.js`. No alto fica "MINHA MÃE / SABIA!", no meio as três
-  criaturas com a seta e embaixo o Ethan chorando com o gravador. Os 20% de baixo ficam sem texto, porque o YouTube
-  cobre essa faixa com o título.
+- **Capa do Short e do trailer:** `out/zombie-ep3-pt_short_thumb_mae.png` (1080x1920; cópia em
+  `docs/thumbnail_ep3_short_mae.jpg`), da mesma ferramenta da miniatura. No alto fica "NÃO ESTAMOS / SOZINHOS...", no
+  meio a criatura curvada atrás da mãe e embaixo o Ethan. A capa antiga ("MINHA MÃE / SABIA!",
+  `tools/thumb_short.js`) continua guardada.
 - Fixe um comentário com uma pergunta, por exemplo: "Se as criaturas estão aprendendo... o que elas querem com o Ethan? 👇".
