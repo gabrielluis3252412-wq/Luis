@@ -1,10 +1,11 @@
 // ===================== SHORT VERTICAL (9:16, 1080x1920) =====================
 // Carregado so por tools/short.js, depois do episodio. O quadro do episodio e desenhado em 1920 de altura (story.html?h=1920)
 // e recortado na vertical acompanhando os personagens de cada plano. Legendas grandes e cartela final sao desenhadas aqui.
-// Trechos (tempo da voz): a pergunta do gancho; a mensagem ('nao confie nos sobreviventes'); a voz atras dele; Daniel
-// avisando para nao ir ao centro; a historia do posto de controle; a estacao de radio; o caderno, ate 'Por que o nome dela
-// estava naquele caderno?' -- termina numa pergunta. Os cortes caem nos silencios da narracao; nenhum trecho contem pausa.
-const SH_SEGS = [[0, 4.3], [9.2, 16.5], [55.6, 60.0], [75.5, 90.8], [118.85, 141.05], [146.05, 149.55], [150.5, 153.6], [185.15, 205.9]];
+// Trechos (tempo da voz): o Daniel avisando que a criatura ainda olha para eles; ela so observa, estudando; a cabeca que
+// vira para o Ethan; o Projeto GWT e a foto da mesma criatura; a energia acaba; o gravador na gaveta; a mensagem da mae;
+// 'estao aprendendo'; o laboratorio; termina na pergunta 'Minha familia esta envolvida nisso?'. Os cortes caem nos
+// silencios da narracao; nenhum trecho contem pausa.
+const SH_SEGS = [[24.785, 34.62], [36.985, 44.41], [135.675, 140.815], [169.055, 175.23], [180.465, 185.265], [190.82, 196.47], [199.76, 210.685], [210.7, 225.255], [227.725, 240.605], [243.555, 249.83], [249.975, 252.245]];
 const SH_END = 1.9;                            // cartela final (s)
 const SH_NAR = SH_SEGS.reduce((a, [x, y]) => a + y - x, 0), SH_DUR = SH_NAR + SH_END;
 const VW = 1080, VH = 1920, CW = H * 9 / 16;   // CW: largura do recorte no quadro logico 1920x1080
@@ -13,11 +14,8 @@ function shT(t) { let o = 0; for (const [a, b] of SH_SEGS) { if (t < o + b - a) 
 const blockOf = S => { const i = BLOCKS.findIndex(b => Math.abs(b[0] - S.t0) < 1e-6); return i < 0 ? 0 : i + 1 };
 
 // enquadramento especial por bloco: x fixo (logico) ou funcao (lt, T) -> x; 'fit' mostra o quadro inteiro
-const VHINT = {
-  2: 'fit',                                                          // titulo 'E SE VOCE ACORDASSE...' no meio da cidade
-  73: { x: W / 2, z: 2 }, 74: { x: W / 2, z: 2 }, 75: { x: W / 2, z: 2 }, 76: { x: W * .55, z: 2.4 }, 78: { x: W * .55, z: 2.4 },   // o caderno: a linha inteira
-};
-const CAPY = { 5: 850, 6: 850, 73: 1440, 74: 1440, 75: 1440, 76: 1440, 78: 1440 };                                     // no celular, a legenda fica entre o relogio e a notificacao
+const VHINT = {};
+const CAPY = {};
 function camOf(S, lt, u) {   // mesma camera de drawShot (sem tremor)
   let c = typeof S.cam == 'function' ? S.cam(lt, u) : S.cam ? (Array.isArray(S.cam[0]) ? key(lt, S.cam) : S.cam) : [1200, 675, 1];
   const cam = { x: c[0], y: c[1], z: Math.max(1.04, c[2]) }, hw = 1200 / cam.z; cam.x = clamp(cam.x, hw + 12, 2400 - hw - 12); return cam;
@@ -71,8 +69,8 @@ function vcaps(T) {
 }
 function vtext(s, x, y, o = {}) { SVX.save(); SVX.font = `${o.w || 900} ${o.size || 60}px ${o.font || 'Montserrat'}`; SVX.textAlign = o.align || 'center'; SVX.textBaseline = 'middle'; SVX.globalAlpha = o.a ?? 1;
   if ('letterSpacing' in SVX) SVX.letterSpacing = (o.ls || 0) + 'px'; if (o.stroke) { SVX.lineWidth = o.stroke; SVX.strokeStyle = '#000'; SVX.lineJoin = 'round'; SVX.strokeText(s, x, y) } SVX.fillStyle = o.col || '#fff'; SVX.fillText(s, x, y); SVX.restore() }
-const TAGS = [[9.2, 12.56, 'ETHAN CARTER', 'EPISÓDIO 2', '#e8452e', '#ffb4a6'], [79.81, 83.52, 'DANIEL', 'SOBREVIVENTE', '#d9a441', '#f3d9a8']];
-function nameTag(T) {   // identificacao dos personagens, no terco de cima: Ethan (a mensagem) e Daniel (o aviso)
+const TAGS = [[24.785, 27.9, 'ETHAN CARTER', 'EPISÓDIO 3', '#e8452e', '#ffb4a6'], [210.7, 213.7, 'MARGARET', 'A MÃE DO ETHAN', '#d9a441', '#f3d9a8']];
+function nameTag(T) {   // identificacao dos personagens, no terco de cima: Ethan (no inicio) e a Margaret (a gravacao)
   for (const [t0, t1, n1, n2, c1, c2] of TAGS) {
     const lt = T - t0; if (lt < 0 || T >= t1) continue; const a = clamp(lt / .3) * clamp((t1 - T) / .3), w = 640 * eout(lt / .5);
     SVX.save(); SVX.globalAlpha = a; SVX.fillStyle = 'rgba(0,0,0,.6)'; SVX.fillRect(80, 300, w, 150); SVX.fillStyle = c1; SVX.fillRect(80, 300, 12, 150); SVX.restore();
