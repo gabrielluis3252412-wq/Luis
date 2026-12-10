@@ -1,6 +1,7 @@
 // ===================== COLA: plano atual, camera, atores, oclusao, transicoes =====================
 let CUR = null;   // plano em desenho
 var SHORT = false;   // modo Short vertical (engine/short.js): sem legendas/fades do episodio, legendas proprias
+var CAMMOD = null;   // trailer (engine/trailer.js): muda a camera do plano (zoom e centro), depois dos limites do cenario
 // ---- linha do tempo da historia: a narracao (tempo T do audio) + pausas sem fala (GAPS) ----
 let CLK = 0, INGAP = null;   // CLK: relogio continuo do episodio (respiracao, piscadas, camera na mao)
 const GS = (() => { let off = 0; return GAPS.map(([at, d, id]) => { const g = { at, d, id, s: WF(at) + off }; off += d; return g }) })();   // at: tempo ingles; s: inicio no episodio (voz pt)
@@ -380,6 +381,7 @@ function drawShot(S, lt, T, d) {
     let cam = typeof S.cam == 'function' ? S.cam(lt, u) : S.cam ? (Array.isArray(S.cam[0]) ? key(lt, S.cam) : S.cam) : [1200, 675, 1];
     cam = { x: cam[0], y: cam[1], z: Math.max(1.04, cam[2]), r: cam[3] || 0 };
     const hw = 1200 / cam.z, hh = 675 / cam.z; cam.x = clamp(cam.x, hw + 12, 2400 - hw - 12); cam.y = clamp(cam.y, hh + 8, 1350 - hh - 8);
+    if (CAMMOD) cam = CAMMOD(cam, S);
     const amp = S.shake ? S.shake(lt, T) : 0, hand = S.handheld ?? .6;
     const sh = [noise1(CLK * 1.7, 3) * 7 * hand + noise1(CLK * 25, 5) * amp * 18, noise1(CLK * 1.3, 4) * 5 * hand + noise1(CLK * 25, 6) * amp * 14];
     setCam(cam, sh);

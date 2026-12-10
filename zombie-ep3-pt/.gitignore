@@ -3,3 +3,5 @@ out/
 audio/*.wav
 __pycache__/
 frames_short/
+frames_trailer/
+audio/*.npz

@@ -177,3 +177,44 @@ ffmpeg -framerate 60 -i frames_short/%05d.jpg -i audio/short.wav -af loudnorm=I=
 NODE_PATH=$(npm root -g) node tools/thumb.js          # miniatura do episódio: out/zombie-ep3-pt_thumb.png
 NODE_PATH=$(npm root -g) node tools/thumb_short.js    # capa do Short: out/zombie-ep3-pt_short_thumb.png
 ```
+
+## Trailer promocional vertical (1080x1920, 60 fps, 51 s)
+
+Não é um resumo: são cenas curtas do próprio episódio, sempre na velocidade normal, cortadas nos silêncios da narração
+(conferidos no áudio da voz, não só nos tempos do Whisper). A lista de trechos fica em `TRL` no `engine/trailer.js`; o
+`tools/trailer_audio.py` lê a mesma lista. Partes:
+
+| Tempo | Parte | Cenas |
+|---|---|---|
+| 0–4 s | Gancho | a criatura no telhado vira a cabeça ("De repente, a criatura virou a cabeça"), os olhos dela de perto com o braam, corte no preto |
+| 4–18,6 s | A criatura e o mistério | "Apenas observava...", "todos olhando na mesma direção", "A criatura recuou... os outros infectados começaram a segui-la", Daniel: "Acho que aquela coisa consegue influenciar os outros" |
+| 18,6–33,5 s | Projeto GWT | a pasta "PROJETO GWT / REGISTROS DE OBSERVAÇÃO", as câmeras (sem fala, com cliques), a foto OBSERVAÇÃO 014, Marcos: "Então eles já conheciam essa coisa", Daniel: "Esse hospital estava envolvido no projeto" |
+| 33,5–43,5 s | Suspense final | "mas a energia acabou" (a tela congela no preto), o quarto escuro com o arranhado no teto, as duas silhuetas atrás dela, Marcos: "Ethan, estamos cercados?", corte seco no silêncio e os olhos brilhando no escuro |
+| 43,5–51 s | Chamada | o Ethan assustado, texto "EPISÓDIO 3 / COMPLETO / NO CANAL!" entrando linha por linha, com um golpe em cada linha |
+
+Ficam de fora as revelações grandes: a mensagem da mãe, a família, o laboratório e "estão aprendendo".
+
+Como funciona o quadro: `CAMMOD` (gancho em `drawShot`, `engine/main.js`) troca o zoom e o centro da câmera do plano,
+então nos planos da criatura o zoom é de câmera e os bonecos saem nítidos. O ponto seguido (`cam.f` no início, `cam.f1` no
+fim) é medido na tela original. Os outros trechos usam recorte (`x`, `y`, `z`). `hold` congela a história num instante e
+deixa o relógio correr (o Ethan da chamada respira e pisca). As telas do computador usam `z` < 1 (a tela inteira com
+faixas pretas) e ficam sem legenda, porque a tela já mostra o texto falado.
+
+Som: voz, efeitos e ambiência do episódio vêm das trilhas separadas do `audio.py` (`STEMS=...`); a música do episódio não
+entra. A trilha nova (gancho, ostinato do mistério, tique-taque e falhas de tela no GWT, queda de energia, o coração no
+escuro, braam nas silhuetas, corte seco no silêncio, golpes no texto final) fica cerca de 10 dB abaixo da voz.
+
+**Narração da chamada final:** "Mas isso é só o começo... Descubra o que acontece no Episódio 3 completo!", voz Will do
+ElevenLabs, em `audio/vozes/0_trailer_cta.mp3`. O `trailer_audio.py` encaixa sozinho quando o arquivo existe (tira o
+silêncio das pontas, iguala o volume com a voz do episódio e abaixa a trilha por baixo dela).
+
+```
+STEMS=audio/stems.npz /opt/zv/bin/python audio.py      # trilhas separadas do episódio (cerca de 1 GB, não versionado)
+TR_STEMS=audio/stems.npz /opt/zv/bin/python tools/trailer_audio.py   # -> audio/trailer.wav
+NODE_PATH=$(npm root -g) node tools/trailer.js --pv /tmp/pv 0.5 3 20 45     # prévia de alguns instantes
+rm -rf frames_trailer; NODE_PATH=$(npm root -g) node tools/trailer.js 4 60  # cerca de 25 min
+ffmpeg -framerate 60 -i frames_trailer/%05d.jpg -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p video.mp4
+```
+
+O áudio vai para −14 LUFS do mesmo jeito do episódio (ganho antes do limitador até a saída limitada dar −14) e entra no
+MP4 com `-c:v copy`: `out/zombie-ep3-pt_trailer.mp4`.
