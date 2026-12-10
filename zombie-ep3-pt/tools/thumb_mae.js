@@ -1,9 +1,9 @@
-// Capa do Episodio 3 "MINHA MAE ME DISSE ALGO..." (versao melhorada da capa da mae com a criatura, tools/thumb2.js).
+// Capa do Episodio 3 "NAO ESTAMOS SOZINHOS..." (versao melhorada da capa da mae com a criatura, tools/thumb2.js).
 // Os mesmos personagens do motor: o Ethan igual ao da animacao, grande a esquerda, com medo; a mae (Margaret) maior, de
 // frente, chorando, com medo e urgencia, olhando para o filho; e a criatura do GWT de frente (drawCreatureFB, sem mudar a
 // anatomia), curvada logo atras dela, com o corpo na sombra, a silhueta recortada por luz fria e os olhos com brilho.
 // Fundo: a rua estreita do episodio mais desfocada e escura (menos detalhe), luz laranja atras da criatura, luz azul da lua
-// e nevoa entre a criatura e a mae (profundidade). Texto em duas linhas: MINHA MAE (branco) e ME DISSE ALGO... (amarelo).
+// e nevoa entre a criatura e a mae (profundidade). Texto em duas linhas: NAO ESTAMOS (branco) e SOZINHOS... (amarelo).
 // A mae e a criatura sao posicionadas pelo rosto: um desenho de teste mede onde ficam os olhos e o desenho final encaixa.
 // NODE_PATH=$(npm root -g) node tools/thumb_mae.js
 //   -> out/zombie-ep3-pt_thumb_mae.png (1280x720, episodio) e out/zombie-ep3-pt_short_thumb_mae.png (1080x1920, Short e
@@ -14,14 +14,14 @@ const D = path.resolve(__dirname, '..');
 const LAYOUTS = {
   long: { W: 2560, H: 1440, out: [1280, 720], plate: { s: 1.25, vx: 1500, vy: 700 },
     ethan: { x: 540, face: 560, s: 6.6 },
-    mom: { face: [1590, 640], s: 5.1 }, beast: { eyes: [2000, 410], s: 5.9, tilt: 14, rot: -.1 },
+    mom: { face: [1590, 630], s: 5.1 }, beast: { eyes: [2000, 410], s: 5.9, tilt: 14, rot: -.1 },
     glow: [1700, 700], moon: [2300, 60],
-    text: { lines: [[['MINHA MÃE', 0]], [['ME DISSE ALGO...', 1]]], size: [186, 280], at: [[2140, 1132], [2140, 1398]], align: ['right', 'right'], max: [1e9, 2140] } },
+    text: { lines: [[['NÃO ESTAMOS', 0]], [['SOZINHOS...', 1]]], size: [190, 300], at: [[460, 1092], [460, 1404]], align: ['left', 'left'], max: [1e9, 2140] } },   // comeca no peito do Ethan (cobre o braco dobrado) e para antes do selo de duracao
   short: { W: 2160, H: 3840, out: [1080, 1920], plate: { s: 3.25, vx: 1250, vy: 1950 },
     ethan: { x: 660, face: 2930, s: 10.5 },
     mom: { face: [1500, 1930], s: 7.0 }, beast: { eyes: [1500, 1170], s: 7.2, tilt: -12, rot: 0 },
     glow: [1560, 1500], moon: [1900, 200],
-    text: { lines: [[['MINHA MÃE', 0]], [['ME DISSE ALGO...', 1]]], size: [300, 290], at: [[1080, 530], [1080, 830]], align: ['center', 'center'], max: [1e9, 1980] } },
+    text: { lines: [[['NÃO ESTAMOS', 0]], [['SOZINHOS...', 1]]], size: [290, 330], at: [[1080, 520], [1080, 860]], align: ['center', 'center'], max: [1980, 1980] } },
 };
 (async () => {
   const b = await chromium.launch({ args: ['--allow-file-access-from-files', '--disable-web-security'] }); const pg = await b.newPage({ viewport: { width: 1280, height: 720 } });
@@ -156,7 +156,7 @@ const LAYOUTS = {
     e.globalCompositeOperation = 'source-over';
     glowOf(ek, 'rgba(255,140,40,1)', 36 * U, 1); glowOf(ek, 'rgba(255,200,90,1)', 8 * U, 1); c.drawImage(ek, 0, 0);
 
-    // ---------------- texto: MINHA MAE (branco) / ME DISSE ALGO... (amarelo)
+    // ---------------- texto: NAO ESTAMOS (branco) / SOZINHOS... (amarelo)
     const T = L.text, info = [];
     T.lines.forEach((parts, li) => {
       const S = T.size[li]; c.save(); c.font = `${S}px Anton`; c.textBaseline = 'alphabetic';

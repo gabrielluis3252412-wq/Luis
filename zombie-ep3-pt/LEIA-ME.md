@@ -197,8 +197,8 @@ NODE_PATH=$(npm root -g) node tools/thumb2.js         # versão 3: out/zombie-ep
 NODE_PATH=$(npm root -g) node tools/thumb2.js grupo   # versão 2: out/zombie-ep3-pt_thumb2.png e out/zombie-ep3-pt_short_thumb2.png
 ```
 
-**Capa final "MINHA MÃE ME DISSE ALGO..." (`tools/thumb_mae.js`)**: é a versão 3 melhorada, sem mudar a ideia. A
-primeira entrega desta capa dizia "MINHA MÃE ESCONDIA ALGO..." (está no histórico do git).
+**Capa final "NÃO ESTAMOS SOZINHOS..." (`tools/thumb_mae.js`)**: é a versão 3 melhorada, sem mudar a ideia. As
+entregas anteriores desta capa diziam "MINHA MÃE ESCONDIA ALGO..." e "MINHA MÃE ME DISSE ALGO..." (estão no histórico do git).
 
 - **Ethan:** igual ao das capas anteriores.
 - **A mãe:** maior e de frente, chorando, olhando para o Ethan. Tem olhos arregalados e marejados, lágrimas grandes com
@@ -208,7 +208,8 @@ primeira entrega desta capa dizia "MINHA MÃE ESCONDIA ALGO..." (está no histó
   luz fria (lua) e laranja, e a boca reta, fria. Na horizontal ela se inclina por cima do ombro da mãe, e os três rostos
   formam um triângulo. Na vertical ela fica curvada logo acima da mãe, com os braços em volta.
 - **Fundo:** mais desfocado e escuro, para ter menos detalhe e mais profundidade.
-- **Texto:** em duas linhas, "MINHA MÃE" em branco e "ME DISSE ALGO..." em amarelo. Na horizontal ele termina antes do
+- **Texto:** em duas linhas, "NÃO ESTAMOS" em branco e "SOZINHOS..." em amarelo. Na horizontal ele começa no peito do Ethan (cobre
+  o braço dobrado dele, que apareceria embaixo) e termina antes do
   canto da duração do vídeo.
 
 A mãe e a criatura são posicionadas pelos olhos: um desenho de teste mede onde eles ficam.
