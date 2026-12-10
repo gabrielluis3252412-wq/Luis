@@ -11,7 +11,8 @@ const darkOver = (n, o = {}) => (lt, T) => { darkness(o.dk ?? .78, [...(o.torch 
 const mBeam = (n, at, ang, dir = 1, sp = 15) => (lt, T) => torchBeam(n, at, dir, ang + 9 * Math.sin(CLK * .8) + 5 * Math.sin(CLK * 2.1), 1500, sp, .9);
 // Ethan procurando no escuro
 S(GAT('g_dark'), { p: 'hs_wide', cam: dolly([1350, 860, 1.15], [1300, 880, 1.3]), handheld: .5,
-  over: darkOver('hs_wide', { dk: .8, torch: (lt, T) => torchBeam('hs_wide', M_S, 1, -20 + 26 * Math.sin(CLK * .7), 1600, 15, .9) }),
+  // gancho: um arranhar no teto; a lanterna do Marcos sobe ate o forro e todos olham (nao ha nada)
+  over: darkOver('hs_wide', { dk: .8, torch: (lt, T) => { const v = renv(CLK - tinv(HK.scrape) - .15, 1.2); return torchBeam('hs_wide', M_S, 1, lerp(-20 + 26 * Math.sin(CLK * .7), -58 + 6 * Math.sin(CLK * 2.3), v), 1600, 15, .9) } }),
   actors: (lt, T) => [A('ethan', lt < 1.6 ? E3 : WKpos([E3, [5.0, -1.3]], lt, 1.6, 3.0), lt < 1.6 ? pose(lt < .8 ? POSE.grabLow() : POSE.reach(), { ex: 'worried', turn: .25 }) : pose(walkPose((lt - 1.6) * 1.6, 1), { ex: 'worried', turn: -.4 }), { T, dir: lt < 1.6 ? 1 : -1 }),
     A('marcos', M_S, pose(POSE.torch(), { ex: 'stern', turn: .3, hold: 'flashlightOn' }), { T, dir: 1 }),
     A('daniel', D_S, pose(lt % 2 < 1 ? POSE.reach() : POSE.idle(), { ex: 'tired', turn: -.5, back: .6 }), { T, dir: -1 })] });

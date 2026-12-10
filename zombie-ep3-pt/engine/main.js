@@ -31,6 +31,7 @@ function A(ch, at, p, o = {}) {
   q.bob = (q.bob || 0) + Math.sin(CLK * (o.br || 1.6) * 2) * 1.6;
   life(q, CLK, sd, { ...o, T });
   startle(q, ch, o);
+  react(q, ch, o);
   return { ch, at, pose: q, front: o.front, lit: o.lit ? LIT[o.lit] : undefined, dir: o.dir ?? 1, k: o.k, z: o.z, seed: sd, blur: o.blur, alpha: o.alpha, glow: o.glow, fog: o.fog, sc: o.sc, s: o.s, cast: o.cast, gz: o.gz, rimK: o.rimK, rot: o.rot, rotY: o.rotY, clip: o.clip, tk: o.talk && T >= o.talk[0] && T <= o.talk[1] ? 1 : 0 };
 }
 // ---- vida automatica: respiracao, peso, cabeca, olhar, gestos de fala, nervosismo ----
@@ -60,6 +61,7 @@ function life(q, T, sd, o) {
   if (nv > .5 && !Z) q.shake = Math.max(q.shake || 0, .08 * nv);
   // gestos de fala: aceno de cabeca e enfase com o corpo acompanhando a voz
   if (q.mouth > .05 && !crouched) { const e = clamp(q.mouth); q.tilt += Math.sin(T * 5.3 + sd) * 3.5 * e; q.headY = (q.headY || 0) + Math.sin(T * 7.1) * 1.6 * e; q.lean += e * 2.2 * Math.sin(T * 2.3) }
+  if (!Z && !C.gas && !crouched && o.T != null && !INGAP && !SHORT) talkGest(q, o.T, sd, o, k);
   if (!Z && !C.gas && !crouched && !o.noGest) gesture(q, T, sd, o, k);
 }
 // ---- gestos espontaneos: quem esta parado de bracos soltos de vez em quando faz um gesto do seu estado de espirito
@@ -107,7 +109,8 @@ function gesture(q, T, sd, o, k) {
 // ---- sustos: barulhos fortes da trilha de efeitos fazem quem esta em cena se encolher, arregalar os olhos e tremer ----
 // [instante da narracao, forca]; nas pausas: [id, instante dentro da pausa, forca]
 // episodio 3: a cabeca da criatura virando de repente, a energia caindo, o alarme
-const STARTLE = [[wtt('cabeça', 137.6) + .15, .5], [wtt('acabou', 194.3), .75], [BT(96) + .25, .85], [BT(55), .3]];
+const STARTLE = [[wtt('cabeça', 137.6) + .15, .5], [wtt('acabou', 194.3), .75], [BT(96) + .25, .85], [BT(55), .3], [BT(59) + 1.9, .45], [BT(74) + 1.7, .3]];
+const AL_T0 = BT(96) + .2;
 const STARTLE_G = [['g_eyes', .15, .35], ['g_dark', 1.05, .25]];
 let _stl = null;
 function startleK() {
@@ -128,6 +131,123 @@ function startle(q, ch, o) {
     if (Array.isArray(a) && Array.isArray(b)) q[f] = [lerp(a[0], angWrap(b[0], a[0]), m), lerp(a[1], angWrap(b[1], a[1]), m)];
   }
 }
+// ===================== vida 2: maos na fala, olhares entre os personagens, reacao aos sons =====================
+// Nada aleatorio: cada movimento vem da voz (quem fala, palavras fortes, fim de frase) ou de um som da trilha.
+// ---- gestos de fala: quem fala com os bracos livres acompanha a frase com as maos. Um gesto por bloco de fala, escolhido
+// pelo sentido da frase (familia: mao no peito; pergunta: palmas abertas; urgencia: chama com a mao; aviso: mao baixa) e,
+// nos outros blocos, alternando entre poucos gestos (alguns blocos ficam sem gesto). A mao sobe um pouco antes de cada
+// palavra longa e desce nela (a batida da fala). Entra e sai devagar; nervoso, o gesto e menor.
+const TGS = {   // [x, y, bend] alvo da mao em repouso do gesto e na subida da batida (b = braco de tras, f = da frente)
+  open: { f: [50, -46, -1], fu: [56, -60, -1] },
+  both: { b: [36, -38, -1], bu: [40, -50, -1], f: [50, -44, -1], fu: [56, -58, -1] },
+  chest: { f: [8, -60, 1], fu: [10, -66, 1] },
+  low: { f: [46, -26, -1], fu: [50, -34, -1] },
+  call: { f: [58, -56, -1], fu: [40, -70, -1] },
+  ask: { b: [32, -32, -1], bu: [36, -42, -1], f: [48, -38, -1], fu: [54, -50, -1] },
+};
+const TG_RX = [[/fam[ií]lia|esposa|filhos|minha|meu irm|preciso|eu vou|vamos encontrar/i, 'chest'], [/\?/, 'ask'],
+  [/agora|sair daqui|n[ãa]o podemos|venha ver|cuidado/i, 'call'], [/ningu[ée]m sabe|dizem que|n[ãa]o sei/i, 'low']];
+const TG_ROT = ['open', 'both', null, 'low', 'open', null, 'both'];
+const TG_TYPE = BLOCKS.map((b, i) => { for (const [rx, g] of TG_RX) if (rx.test(b[2])) return g; return TG_ROT[Math.floor(hsh(i * 3.1 + 7) * TG_ROT.length)] });
+const STRESS = WORDS.filter(w => w[0].replace(/[^a-zA-ZÀ-ú]/g, '').length >= 5).map(w => w[1]);
+function blockAt(T) { let lo = 0, hi = BLOCKS.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (BLOCKS[m][0] <= T) lo = m; else hi = m - 1 } return lo }
+function speechIn(ch, a, b) {   // trecho [s0, s1] em que 'ch' fala dentro de [a, b]
+  let s0 = 1e9, s1 = -1e9; for (const s of VOZ) if (s[2] == ch && s[1] > a && s[0] < b) { s0 = Math.min(s0, Math.max(a, s[0])); s1 = Math.max(s1, Math.min(b, s[1])) }
+  return s1 > s0 ? [s0, s1] : null;
+}
+function beatAt(T) {   // 0..1: a mao sobe antes da palavra forte e cai nela
+  let lo = 0, hi = STRESS.length - 1, v = 0; while (lo < hi) { const m = (lo + hi) >> 1; if (STRESS[m] < T - .5) lo = m + 1; else hi = m }
+  for (let i = lo; i < STRESS.length && STRESS[i] < T + .4; i++) { const x = (T - (STRESS[i] - .34)) / .44; if (x > 0 && x < 1) v = Math.max(v, Math.sin(Math.PI * x)) }
+  return v;
+}
+function talkGest(q, T, sd, o, k) {
+  if (q.holdB || q.over || q.sit || o.noGest || o.rot || q.back || (q.inf || 0) > .4) return;
+  const ch = q._ch, i = blockAt(T), B = BLOCKS[i];
+  let e = 0, g = null;
+  for (const j of [i - 1, i, i + 1]) {   // o bloco atual e os vizinhos (o gesto comeca um pouco antes e termina um pouco depois)
+    if (j < 0 || j >= BLOCKS.length || !TG_TYPE[j]) continue;
+    const s = speechIn(ch, BLOCKS[j][0], BLOCKS[j][1]); if (!s || s[1] - s[0] < .6) continue;
+    const same = (jj, dd) => jj >= 0 && jj < BLOCKS.length && TG_TYPE[jj] == TG_TYPE[j] && speechIn(ch, BLOCKS[jj][0], BLOCKS[jj][1]) && Math.abs((dd < 0 ? BLOCKS[jj][1] : BLOCKS[jj][0]) - (dd < 0 ? s[0] : s[1])) < .35;
+    const a = same(j - 1, -1) ? 1 : (T - s[0] + .25) / .5, b = same(j + 1, 1) ? 1 : (s[1] - T + .1) / .55, v = eio(clamp(Math.min(a, b)));
+    if (v > e) { e = v; g = TG_TYPE[j] }
+  }
+  if (e <= .01 || !g) return;
+  const G = TGS[g], nerv = (NERV[q.ex] || 0) > .7 ? .55 : 1, bt = beatAt(T) * (g == 'chest' ? .5 : 1);
+  e *= k * nerv;
+  const idle = (a, ref) => Array.isArray(a) && Math.abs(a[0] - ref[0]) < 18 && Math.abs(a[1] - ref[1]) < 20;
+  for (const [f, sdd, A0, Au] of [['f', 1, G.f, G.fu], ['b', -1, G.b, G.bu]]) {
+    if (!A0 || (f == 'f' && q.hold) || !idle(q[f], f == 'f' ? IDLE_F : IDLE_B)) continue;
+    const tg = { to: [lerp(A0[0], Au[0], bt), lerp(A0[1], Au[1], bt)], bend: A0[2] };
+    const a = armAng(ch, q, sdd), b = armAng(ch, { ...q, [f]: tg }, sdd);
+    q[f] = [lerp(a[0], angWrap(b[0], a[0]), e), lerp(a[1], angWrap(b[1], a[1]), e)];
+  }
+  q.lean = (q.lean || 0) + (g == 'call' ? 3 : 1.5) * e * bt;   // o corpo acompanha a batida
+  if (g == 'chest') q.tilt = (q.tilt || 0) - 3 * e;
+  q._tg = e;
+}
+// ---- reacao aos sons: [instante do episodio (tau), lado da tela de onde vem o som (-1 esquerda, 1 direita), altura do
+// olhar (-1 para cima), forca, segura (s)]. Quem esta em cena vira os olhos e a cabeca para o som (rapido), segura e volta
+// devagar; o rosto fica preocupado. Os instantes vem da trilha de efeitos (audio.py usa os mesmos).
+const REACT_T = [];   // preenchido abaixo, depois que os tempos dos ganchos existem
+function renv(dt, hold) { return dt < 0 || dt > hold + 1.4 ? 0 : dt < .2 ? backOut(dt / .2) : dt < hold ? 1 : 1 - eio((dt - hold) / 1.4) }
+function reactK(t) {
+  if (!REACT_T.length) for (const [T0, sd, up, k, h] of REACT) REACT_T.push([tinv(T0), sd, up, k, h]);
+  let best = null; for (const r of REACT_T) { const v = renv(t - r[0], r[4]) * r[3]; if (v > .001 && (!best || v > best[0])) best = [v, r] }
+  return best;
+}
+function react(q, ch, o) {
+  const C = CHARS[ch] || {}; if (C.zombie || C.gas || C.creature || o.noReact || o.rot || INGAP && !o.reactGap) return;
+  const r = reactK(CLK); if (!r || r[0] < .01) return;
+  const [v, [, side, up]] = r, d = o.dir ?? 1, loc = side * d;
+  if (q.back) { q.turn = (q.turn || 0) + loc * .35 * v; q.tilt = (q.tilt || 0) + loc * 4 * v; return }
+  const wk = clamp(q._walk || 0);   // andando: o corpo segue, so a cabeca e os olhos procuram o som
+  q.turn = lerp(q.turn ?? .25, loc * .7, .6 * v * (1 - .65 * wk));
+  q.look = [lerp(q.look?.[0] || 0, loc * 1, .9 * v), lerp(q.look?.[1] || 0, up * .8, .8 * v)];
+  q.headY = (q.headY || 0) - 2 * v; q.lean = (q.lean || 0) - 2.5 * v;
+  if (v > .4 && ['neutral', 'tired', 'stern', 'smile', 'happy', 'determined', 'sad', 'suspicious'].includes(q.ex)) q.ex = 'worried';
+}
+// ---- olhares: quem ouve olha para quem fala (os olhos primeiro, a cabeca acompanha em parte) e acena de leve no fim das
+// frases; quem fala olha de relance para quem ouve. So entre personagens no mesmo plano; S.gaze = 0 desliga num plano.
+function segStart(ch, T) { let s0 = null; for (const s of VOZ) if (s[2] == ch && s[0] <= T + .2 && s[0] > (s0 ?? -1e9)) s0 = s[0]; return s0 }
+function spkW(ch, T) {   // 0..1 suave: quanto 'ch' esta falando na janela [T-1.1, T+.2] (antecipa um pouco e demora a soltar)
+  const a = T - 1.1, b = T + .2; let ov = 0; for (const s of VOZ) if (s[2] == ch && s[1] > a && s[0] < b) ov += Math.min(b, s[1]) - Math.max(a, s[0]);
+  return eio(clamp(ov / (b - a) * 1.7));
+}
+const CALM = ['neutral', 'worried', 'sad', 'sorrow', 'tired', 'stern', 'suspicious', 'determined', 'confused', 'smile', 'relief'];
+function gazeActs(S, acts, T) {
+  if (INGAP || S.gaze === 0 || T == null || SHORT) return;
+  const H = acts.filter(a => a.ch && a.pose && a.at && CHARS[a.ch] && !CHARS[a.ch].zombie && !CHARS[a.ch].creature && !CHARS[a.ch].gas && !a.rot && (a.alpha ?? 1) > .3);
+  if (H.length < 2) return;
+  const P = H.map(a => a.sc || proj(S.p, a.at[0], a.at[1], a.z || 0)), W = H.map(a => spkW(a.ch, T)), g = S.gaze ?? 1;
+  H.forEach((a, i) => {
+    const q = a.pose; if (q.back > .5) return;
+    let j = -1, w = 0;
+    H.forEach((b, k) => { if (k != i && b.ch != a.ch && W[k] > w) { w = W[k]; j = k } });
+    let wt = .85 * w * (1 - W[i]);
+    if (j >= 0 && (NERV[q.ex] || 0) > .7) { const s0 = segStart(H[j].ch, T); wt *= s0 == null ? .3 : Math.max(.3, 1 - clamp((T - s0 - 1.3) / .8) * .7) }
+    if (W[i] > .3) {   // quem fala: relance para quem esta mais perto na tela
+      let dm = 1e9; H.forEach((b, k) => { if (k != i && b.ch != a.ch) { const d = Math.abs(P[k][0] - P[i][0]); if (d < dm) { dm = d; j = k } } });
+      wt = .4 * W[i];
+    }
+    if (j < 0 || wt < .02) return;
+    const dx = P[j][0] - P[i][0]; if (Math.abs(dx) < 30) return;
+    const loc = Math.sign(dx) * (a.dir || 1), dy = clamp((P[j][1] - P[i][1]) / 400, -.6, .6);
+    wt *= g;
+    q.turn = lerp(q.turn ?? .25, loc * .55, .5 * wt);
+    q.look = [lerp(q.look?.[0] || 0, loc * .95, wt), lerp(q.look?.[1] || 0, dy, .5 * wt)];
+    // aceno de quem ouve no fim de cada frase de quem fala (conversa calma)
+    if (W[i] < .2 && w > .5 && CALM.includes(q.ex)) {
+      const bi = blockAt(T); for (const k of [bi - 1, bi]) { if (k < 0) continue; const be = BLOCKS[k][1], x = (T - be - .05) / .55;
+        if (x > 0 && x < 1 && spkAt(be - .2) == H[j].ch && hsh(k * 1.7 + i) < .7) { const n = Math.sin(Math.PI * x); q.headY = (q.headY || 0) + 5 * n * g; q.look[1] += .25 * n } }
+    }
+  });
+}
+// ---- ganchos de suspense (PARTE 5): acontecimentos pequenos, coerentes com a historia, nos trechos mais calmos
+// HK.truck: farois de um transporte passam pelas frestas da janela do abrigo enquanto a Clara fala das pessoas levadas
+// HK.clang: um estrondo metalico no fundo do corredor do hospital, a lampada apaga por um instante; os tres olham para tras
+// HK.scrape: no escuro, um arranhar no teto; a lanterna do Marcos sobe e todos olham (nao ha nada)
+const HK = { truck: BT(32) + .5, clang: BT(59) + 1.9, scrape: BT(74) + 1.7 };
+const REACT = [[HK.truck + .35, -1, -.1, .9, 1.7], [HK.clang + .05, -1, 0, 1, 1.5], [HK.scrape + .05, 1, -.8, .9, 1.3], [AL_T0 + .05, 0, -.9, .8, 1.4]];
 function walkTo(a, b, lt, t0, t1, run = 0) {   // posicao e fase de caminhada entre dois pontos do chao
   const u = clamp((lt - t0) / (t1 - t0)), d = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const uu = run ? u : u;   // velocidade constante
@@ -267,7 +387,7 @@ function drawShot(S, lt, T, d) {
     if (S.under) S.under(lt, T, u);
     const L = LIT[S.lit || litFor(S.p)];
     const acts = S.actors ? S.actors(lt, T, u).filter(Boolean) : [];
-    if (S.actors) smoothActs(S, acts, lt, T, d);
+    if (S.actors) { smoothActs(S, acts, lt, T, d); gazeActs(S, acts, T) }
     for (const a of acts) if (a.z == null && a.at && !a.sc) a.z = groundZ(S.p, a.at[0], a.at[1]);   // pes sobre calcada/degraus
     acts.forEach(a => { a._w = a.sc ? (a.sc[1] - 5000) * -1 : proj(S.p, a.at[0], a.at[1])[2] }); acts.sort((a, b) => b._w - a._w);
     const drawA = a => { if (a.clip) { X.save(); X.beginPath(); a.clip(); X.clip() } drawA0(a); if (a.clip) X.restore() };

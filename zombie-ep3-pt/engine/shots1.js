@@ -195,7 +195,31 @@ S(BT(30), { p: 'si_table', cam: push('si_table', C_, 1.5, 2.0, 2.3, -60), handhe
   actors: (lt, T) => [clara(T, { ex: 'stern', l: [-.4, .2], t: -.1 }), ethI(T, { blur: 5, t: .6 })] });
 S(BT(31), { p: 'si_table', cam: push('si_table', C_, 1.5, 2.1, 2.35, -60), handheld: .3, occ: siOcc('si_table'), over: siOver('si_table'),
   actors: (lt, T) => [clara(T, { ex: 'stern', l: [-.6, 0], t: -.15 }), ethI(T, { blur: 5, t: .6 })] });
-S(BT(32), { p: 'si_wide', cam: dolly(() => camOn('si_wide', -3.9, .2, .9, 2.1), () => camOn('si_wide', -3.9, .3, .9, 2.4)), handheld: .35, occ: siOcc('si_wide'), over: siOver('si_wide'),
+// gancho: os farois de um transporte passam la fora; a luz entra pelas frestas das tabuas da janela e corre pela parede do
+// fundo (os sobreviventes olham para a janela; ninguem fala nada). Raios do farol (na rua, y=-9) pelas frestas das duas
+// janelas tapadas (x=.6 e 3.6, parede y=-4) ate a parede do fundo (x=-5.5) ou a da direita (y=4).
+const TRUCK_D = 2.6;
+let TLC = null, TLB = null;   // canvas pequenos (1/6 da tela) para desfocar a luz dos farois sem custo
+function truckLight(n, a = 1) {
+  const u = (CLK - tinv(HK.truck)) / TRUCK_D; if (u <= 0 || u >= 1) return;
+  const S0 = [lerp(22, -4, u), -9, 1.15], env = Math.sin(Math.PI * u) * a, k = 6;
+  if (!TLC) { TLC = document.createElement('canvas'); TLB = document.createElement('canvas'); TLC.width = TLB.width = Math.ceil(W / k); TLC.height = TLB.height = Math.ceil(H / k) }
+  const c = TLC.getContext('2d'), M = X.getTransform(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, TLC.width, TLC.height);
+  c.globalCompositeOperation = 'lighter';
+  for (const wx of [.6, 3.6]) for (const z0 of [1.08, 1.47, 1.86, 2.25]) {   // frestas entre as tabuas
+    const C = [[wx - .62, z0], [wx + .62, z0], [wx + .62, z0 + .13], [wx - .62, z0 + .13]].map(([x, z]) => [x, -4.0, z]);
+    const hit = q => { const d = [q[0] - S0[0], q[1] - S0[1], q[2] - S0[2]]; let t = 1e9;
+      if (d[0] < 0) t = Math.min(t, (-5.45 - q[0]) / d[0]); if (d[1] > 0) t = Math.min(t, (3.95 - q[1]) / d[1]); if (d[2] > 0) t = Math.min(t, (2.95 - q[2]) / d[2]);
+      return [q[0] + d[0] * t, q[1] + d[1] * t, q[2] + d[2] * t] };
+    const P = C.map(hit).map(q => proj(n, q[0], q[1], q[2])); if (P.some(q => q[2] < .05)) continue;
+    const Q = P.map(q => [(M.a * q[0] + M.c * q[1] + M.e) / k, (M.b * q[0] + M.d * q[1] + M.f) / k]);
+    c.fillStyle = `rgba(255,236,204,${.42 * env})`; c.beginPath(); Q.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.fill();
+  }
+  const b = TLB.getContext('2d'); b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, TLB.width, TLB.height); b.filter = 'blur(2.2px)'; b.drawImage(TLC, 0, 0); b.filter = 'none';
+  X.save(); X.setTransform(1, 0, 0, 1, 0, 0); X.globalCompositeOperation = 'lighter'; X.drawImage(TLB, 0, 0, W, H); X.restore();
+}
+S(BT(32), { p: 'si_wide', cam: dolly(() => camOn('si_wide', -3.9, .2, .9, 2.1), () => camOn('si_wide', -3.9, .3, .9, 2.4)), handheld: .35, occ: siOcc('si_wide'),
+  under: () => truckLight('si_wide'), over: (lt, T) => { siOver('si_wide')(lt, T); const u = (CLK - tinv(HK.truck)) / TRUCK_D; if (u > 0 && u < 1) fill('#ffe8c8', .05 * Math.sin(Math.PI * u)) },
   actors: (lt, T) => [...SURV('si_wide', T, { hug: 1, wex: 'sad', oex: 'sad' })] });
 const ETH_Q = wtt('que', 82.4);
 S(BT(33), { p: 'si_table', cam: (lt, u) => BT(33) + lt < ETH_Q ? camOn('si_table', C_[0], C_[1], 1.5, 2.2, -60) : camOn('si_table', E_I[0], E_I[1], 1.45, 1.6), handheld: .3, occ: siOcc('si_table'), over: siOver('si_table'),

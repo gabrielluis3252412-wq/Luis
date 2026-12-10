@@ -401,6 +401,21 @@ S = [
  (BT(123) + .1, steps(BT(124) - BT(123), 1.6, .35), .25), (BT(124) + .2, breath(2.0, .4, .9), .35), (CRAWL, claws(4.2, 2.6), .45),
 ]
 for t, s, v in S: add(fx, MP(t), s, v)
+# ---- ganchos de suspense (PARTE 5; os mesmos tempos de engine/main.js, HK): o transporte passando la fora do abrigo, o
+# estrondo metalico no fundo do corredor do hospital, o arranhar no forro da sala escura
+HK_TRUCK, HK_CLANG, HK_SCRAPE = BT(32) + .5, BT(59) + 1.9, BT(74) + 1.7
+def engine(d):   # caminhao passando do lado de fora: ronco grave que chega e vai embora (o tom cai quando passa), pneus no asfalto
+    t = T(d); n = len(t); u = t / d; f0 = 46 * (1.06 - .12 * np.clip((u - .35) / .35, 0, 1))
+    x = osc(f0, d, 'saw') * .5 + osc(f0 * 2, d, 'saw') * .25 + filt(noise(n), lo=30, hi=260) * 1.2 + filt(noise(n), lo=900, hi=3500) * .18
+    return norm(filt(x, hi=520) * np.sin(np.pi * u) ** 1.8, .8)
+def clang():     # algo de metal caindo longe, num corredor comprido (parciais inarmonicas + eco longo)
+    d = 1.6; t = T(d); n = len(t)
+    x = sum(a * osc(f, d) * np.exp(-t * k) for f, a, k in ((392, 1, 3.5), (917, .7, 5), (1563, .5, 7), (2231, .35, 9), (3020, .2, 12)))
+    x += filt(noise(n), lo=600, hi=5000) * np.exp(-t * 40) * .8
+    y = np.concatenate([x, np.zeros(int(.3 * SR))]); y[int(.21 * SR):int(.21 * SR) + n] += x * .35   # quica uma vez
+    return norm(reverb(filt(y, hi=2600), 2.8, .6, 2500), .9)
+for t, s_, v in [(HK_TRUCK - 1.0, engine(4.6), .55), (HK_CLANG, clang(), .7), (HK_CLANG + .02, spark(), .3), (HK_CLANG + .45, fluo(.6, 1.0), .35),
+                 (HK_SCRAPE, far(knock(), 1200), .45), (HK_SCRAPE + .8, creak(.7), .18)]: add(fx, MP(t), s_, v)
 # gemidos distantes de infectados nas cenas externas (baixos, sob a voz)
 for t, v in [(8.5, .12), (18.0, .1), (35.5, .12), (52.0, .1), (113.5, .14), (150.0, .1), (157.0, .1), (281.0, .1), (305.0, .1), (320.0, .1)]: add(fx, MP(t), far(growl(1.8, .8 + .3 * rng.random())), v)
 
@@ -521,23 +536,68 @@ Ag(G0, 15.1, 19.6, wind, .7); XC(15.1, fluo(2.1, .35), .25); XC(15.75, static(.5
 XC(16.2, far(drag(.8), 600), .25)
 XC(17.8, breath(1.4, .5, .9), .5); XC(18.6, growl(.8, 1.2), .5); XC(18.92, sniff(), .3)
 XC(19.22, whoosh(.4), .6); XC(19.25, screech()[:int(.37 * SR)] * np.linspace(1, 0, int(.37 * SR)) ** .5, .85); XC(19.27, hit(), .7)   # o grito dela corta junto com a imagem
-# trilha: tambores correndo ate a queda; no chao, um drone com o coracao; o bote com cordas desafinadas; o arrasto corta
-# seco no silencio; a ultima cena sobe num riser ate o salto
-MC(0, note(26, 5.0, 'bass'), .3); MC(0, taiko() * 1.6, 1)
+# trilha de tensao (PARTE 5): cordas graves em ostinato (spiccato) no pulso da corrida, violinos em tremolo num cluster
+# dissonante que cresce, "braams" graves de trailer nos golpes (a criatura aparece, aterrissa, a queda, a mordida, o bote),
+# um tom que sobe acelerando a perseguicao; no chao, silencio tenso com um harmonico agudo crescendo e o pulso grave do
+# coracao; o arrasto com o ostinato dobrado; silencio; e a ultima cena acelera ate o bote e corta no preto
+def spic(m, d=.16, k=1.0):   # corda grave em spiccato: ataque seco, cai rapido
+    t = T(d); x = (osc(hz(m) * .996, d, 'saw') + osc(hz(m) * 1.004, d, 'saw')) / 2
+    return filt(x, hi=700 + 1500 * k) * np.minimum(1, t / .004) * np.exp(-t * 16) * k
+def trem(ms, d, rate=12.5, cres=1.6):   # violinos em tremolo (cluster), crescendo ate o fim do trecho
+    t = T(d); x = sum(filt((osc(hz(m) * .997, d, 'saw') + osc(hz(m) * 1.003, d, 'saw')) / 2, lo=350, hi=4200) for m in ms) / len(ms)
+    am = .5 + .5 * np.abs(np.sin(np.pi * rate * t)) ** .6
+    return x * am * np.minimum(1, t / .25) * (.3 + .7 * (t / d) ** cres) * np.minimum(1, np.maximum(0, d - t) / .06)
+def braam(d=2.6, m=26, k=1.0):   # metal grave de trailer: serras em oitava e quinta, saturadas; o filtro abre no golpe
+    t = T(d); n = len(t)
+    x = np.tanh(sum(osc(hz(mm) * dt, d, 'saw') for mm in (m, m + 12, m + 19) for dt in (.994, 1.006)) / 6 * 2.4)
+    op = np.minimum(1, t / .1) * np.exp(-t * 1.4); y = filt(x, hi=200) * (1 - op) + filt(x, hi=1700) * op
+    return norm(y * np.minimum(1, t / .02) * np.exp(-t * 1.05 / k) + pad(taiko(), n) * .7, 1)
+def whine(m, d):   # harmonico agudo de corda, quase parado, crescendo
+    t = T(d); f = hz(m); x = osc(f * (1 + .003 * np.sin(2 * np.pi * 5.5 * t)), d) + .25 * osc(2.003 * f, d)
+    return x * (t / d) ** 1.6 * np.minimum(1, np.maximum(0, d - t) / .06)
+def subp(d=.5):    # pulso grave (sub) do coracao na trilha
+    t = T(d); return osc(52 * np.exp(-t * 3) + 30, d) * np.exp(-t * 9)
+def climb(d, m0, m1):   # tom de serra que sobe (acelera a perseguicao)
+    t = T(d); f = hz(m0) * (hz(m1) / hz(m0)) ** (t / d)
+    return filt((osc(f, d, 'saw') + osc(f * 1.5, d, 'saw') * .4), hi=1400) * (t / d) ** 1.3 * np.minimum(1, np.maximum(0, d - t) / .05)
+def ost(l0, l1, pat, step=.16, k0=.8, k1=1.0, acc=None):   # ostinato: padrao de notas, crescendo de k0 a k1
+    lt, i = l0, 0
+    while lt < l1 - .02:
+        u = (lt - l0) / max(.01, l1 - l0); k = k0 + (k1 - k0) * u
+        MC(lt, spic(pat[i % len(pat)], min(.2, step * 1.25), k), .5 * (1.25 if i % 4 == 0 else 1))
+        lt += step if acc is None else step * (1 - acc * u); i += 1
+PA = [38, 38, 50, 38, 38, 38, 51, 38]            # Re grave com a segunda menor (Mib) roendo
+PB = [38, 50, 38, 51, 38, 50, 38, 53]
+PC = [38, 50, 51, 50, 38, 50, 51, 53]
+# 1. a perseguicao (0-8,98): tambor no pulso, ostinato, tremolo crescendo; o golpe quando a criatura aparece (3,0) e aterrissa (4,45)
+MC(0, taiko() * 1.6, 1); MC(0, braam(2.2, 26, .8), .55)
 tc, kc = s0c, 0
 while tc < s0c + 8.9:
-    Ps(tc, taiko(), .55 * (1 if kc % 4 == 0 else .55) * (1.25 if tc > s0c + 4.25 else 1))
-    if kc % 2: Ps(tc + .16, tick(), .45)
+    Ps(tc, taiko(), .42 * (1 if kc % 4 == 0 else .5) * (1.25 if tc > s0c + 4.25 else 1))
+    if kc % 2: Ps(tc + .16, tick(), .4)
     tc += .32; kc += 1
-for lt in np.arange(0, 8.9, .64): MC(lt, note(26 if lt < 4.25 else 25, .7, 'bass'), .35)
-for lt, ms in [(0, (38, 45)), (4.25, (37, 38, 44))]:
-    for m in ms: MC(lt, note(m, 4.6, 'pad'), .1)
-MC(3.0, taiko() * 1.8, 1); MC(3.0, note(74, 4.0, 'cello') + note(75, 4.0, 'cello'), .07); MC(4.45, taiko() * 1.6, 1); MC(7.0, taiko() * 1.5, 1); MC(8.98, taiko() * 1.7, 1)
-MC(9.3, note(74, 3.4, 'cello') + note(75, 3.4, 'cello'), .05); MC(9.3, note(38, 3.4, 'pad'), .14); MC(9.3, note(26, 3.4, 'bass'), .2)
-for lt in np.arange(9.3, 12.7, .5): MC(lt, tick(), .22)
-MC(12.78, taiko() * 1.9, 1); MC(12.78, note(25, 2.2, 'bass'), .4); MC(12.78, note(73, 2.2, 'cello') + note(74, 2.2, 'cello') + note(80, 2.2, 'cello'), .08)
-MC(15.3, note(37, 4.0, 'pad'), .1); MC(15.3, note(26, 4.0, 'bass'), .15); MC(17.3, riser(1.95), .55)
-MC(19.25, taiko() * 1.9, 1); MC(19.25, note(25, .8, 'bass'), .4)
+ost(0, 3.0, PA, .16, .55, .8); ost(3.0, 4.45, PA, .16, .85, .9); ost(4.45, 8.95, PB, .16, .9, 1.1)
+ost(7.0, 8.95, [50, 62, 51, 62], .16, .5, .8)        # dobra na oitava de cima: a criatura esta chegando
+MC(0, trem((74, 75), 3.0), .16); MC(3.0, trem((74, 75, 80), 5.98, cres=2.0), .2)
+for lt in np.arange(0, 8.9, .64): MC(lt, note(26 if lt < 4.25 else 25, .7, 'bass'), .3)
+MC(3.0, braam(2.6, 26), .8); MC(3.0, taiko() * 1.8, 1); MC(4.45, braam(2.2, 25), .7); MC(4.45, taiko() * 1.6, 1)
+MC(4.45, climb(4.5, 50, 62), .1); MC(7.0, taiko() * 1.5, 1); MC(7.0, braam(1.9, 27, .7), .45)
+# 2. a queda (8,98): golpe e corte; no chao, silencio tenso: drone, o harmonico agudo subindo, o pulso do coracao
+MC(8.98, braam(3.0, 26, 1.2), .85); MC(8.98, taiko() * 1.7, 1)
+MC(9.3, note(38, 3.4, 'pad'), .12); MC(9.3, note(39, 3.4, 'pad'), .07); MC(9.3, note(26, 3.4, 'bass'), .15); MC(9.3, whine(86, 3.45), .06)
+for lt in np.arange(9.4, 12.7, .62): MC(lt, subp(), .35); MC(lt + .2, subp() * .6, .3)
+for lt in np.arange(9.3, 12.7, .5): MC(lt, tick(), .18)
+# 3. o bote e o arrasto (12,78-14,95): o maior golpe, cluster de cordas, ostinato dobrado em semicolcheias; corta seco
+MC(12.78, braam(3.2, 25, 1.2), 1.0); MC(12.78, taiko() * 1.9, 1); MC(12.78, note(25, 2.2, 'bass'), .35)
+MC(12.78, note(73, 2.2, 'cello') + note(74, 2.2, 'cello') + note(80, 2.2, 'cello'), .07); MC(12.85, trem((73, 74, 80, 86), 2.1, 15, 1.2), .22)
+ost(12.85, 14.95, PC, .08, .9, 1.15)
+for lt in np.arange(12.78, 14.9, .32): MC(lt, taiko(), .45)
+# 4. o silencio (15,1-17,3) e a ultima cena: o grave fica, o harmonico volta; o ostinato acelera ate o bote (19,25) e corta
+MC(15.3, note(37, 4.0, 'pad'), .1); MC(15.3, note(26, 4.0, 'bass'), .12); MC(15.4, whine(87, 3.85), .045)
+for lt in np.arange(15.5, 17.3, .9): MC(lt, subp(), .25)
+MC(17.3, riser(1.95), .5); ost(17.3, 19.22, PA, .2, .45, 1.1, acc=.6); MC(17.3, trem((74, 75), 1.92, 15, 2.4), .2)
+MC(19.25, braam(1.6, 25, .6), .9); MC(19.25, taiko() * 1.9, 1); MC(19.25, note(25, .8, 'bass'), .35)
+P(HK_CLANG, taiko() * .9, .5); P(HK_CLANG + .05, note(26, 2.0, 'bass'), .2)
 mus = reverb(mus, 2.2, .3)[:N]
 
 # ---------------- VOZES: separa os personagens ----------------
@@ -653,7 +713,7 @@ def comp(x, thr=.06, ratio=4.0, att=.005, rel=.35):   # compressor da trilha: os
 fxm = np.tanh(fx * .9); Mu = norm(comp(norm(mus, 1)), 1)
 # nas pausas sem narracao a trilha cresce (dB de musica, ambiencia, efeitos); as pausas de 'prender a respiracao' ficam contidas
 GB = {'g_watch': (2, 2, 3), 'g_study': (2, 2, 3), 'g_glance': (4, 2, 2), 'g_follow': (4, 3, 4), 'g_eyes': (2, 2, 4), 'g_hosp': (5, 3, 3),
-      'g_photo': (3, 2, 3), 'g_dark': (0, 0, 3), 'g_voice': (6, 1, 3), 'g_after': (9, 2, 2), 'g_three': (2, 2, 3), 'g_final': (2, 2, 4), 'g_card': (6, 0, 2), 'g_cold': (5, 3, 5)}
+      'g_photo': (3, 2, 3), 'g_dark': (0, 0, 3), 'g_voice': (6, 1, 3), 'g_after': (9, 2, 2), 'g_three': (2, 2, 3), 'g_final': (2, 2, 4), 'g_card': (6, 0, 2), 'g_cold': (6.5, 3, 5)}
 em, ea, ef = np.ones(N), np.ones(N), np.ones(N)
 # trechos de emocao: a trilha sobe alguns dB (ainda abaixo da voz): o abrigo, a mensagem da mae, a decisao do Ethan,
 # o tema da mae no fim e a promessa do Ethan

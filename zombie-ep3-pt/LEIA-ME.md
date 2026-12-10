@@ -92,6 +92,40 @@ leva ao título aos 6 s.
   uma delas segue o trio pelo telhado e vira para a câmera antes do preto e da cartela **FIM DO EPISÓDIO 3**.
 - **Closes na sala de segurança:** `hs_face` com o Ethan a ~2,2 m da câmera (`E_F`/`EF3` = [4,2, −0,5]) e zoom de 1,0 a 1,1.
 
+## Movimento natural e suspense contínuo (PARTE 5)
+
+Pedido do usuário: personagens mais vivos e algo novo a cada 30 a 45 s, **sem mudar a história, as falas nem os planos**.
+Nenhum movimento é aleatório: cada um vem da voz (quem fala, palavras fortes, fim de frase) ou de um som da trilha.
+Tudo fica em `engine/main.js` ("vida 2") e vale para o episódio inteiro (o Short não muda).
+
+- **Mãos na fala** (`talkGest`): quem fala com os braços livres faz um gesto por bloco de fala. A frase escolhe o gesto
+  (família, "preciso", "eu vou": mão no peito; pergunta: palmas abertas; "agora!", "cuidado": chama com a mão; "ninguém
+  sabe", "dizem que": mão baixa). Os outros blocos alternam entre palma aberta, as duas mãos ou nenhum gesto. A mão sobe
+  antes de cada palavra longa e desce nela, no ritmo da voz (`STRESS`, das palavras do `WORDS`). Com medo, o gesto é menor.
+  Ninguém gesticula andando, sentado ou com as mãos ocupadas.
+- **Olhares** (`gazeActs`): no mesmo plano, quem ouve vira os olhos e um pouco a cabeça para quem fala e acena de leve no
+  fim das frases. Quem fala olha de relance para quem ouve. Assustado, o personagem só dá uma olhada e volta para a
+  ameaça. `S.gaze = 0` desliga num plano.
+- **Reação aos sons** (`REACT` e `react`): quem está em cena vira a cabeça e os olhos para o som, segura e volta devagar;
+  andando, só a cabeça. Há também sustos novos no `STARTLE`.
+- **Ganchos novos** (`HK` em `main.js`, com os mesmos tempos no `audio.py`): pequenos acontecimentos nos trechos mais
+  calmos, coerentes com a história e sem ninguém novo em cena.
+  - `HK.truck`, no bloco 32: enquanto a Clara diz que as pessoas são levadas, os faróis de um transporte passam lá fora.
+    A luz entra pelas frestas das tábuas e corre pela parede do fundo (`truckLight` em `shots1.js`, raios do farol pelas
+    frestas e desfoque num canvas pequeno), com o ronco do caminhão. Os sobreviventes olham para a janela.
+  - `HK.clang`, no bloco 59: um estrondo de metal no fundo do corredor do hospital e a lâmpada apaga por um instante. No
+    plano seguinte, os três olham para trás.
+  - `HK.scrape`, no bloco 74: no escuro, batidas e um arranhar no forro. A lanterna do Marcos sobe até o teto e todos
+    olham, mas não há nada.
+  - A história já tinha uma novidade a cada 10 a 20 s (Marcos, Clara, o mapa, os olhares, a rua estreita, o Projeto GWT, a
+    foto, a energia, o gravador, a voz da mãe, o alarme, as três criaturas). Os ganchos cobrem os trechos sem som novo.
+- **Trilha de tensão na abertura** (`audio.py`, bloco do `g_cold`): ostinato de cordas graves em spiccato (`spic`, `ost`)
+  no pulso da corrida e violinos em trêmulo (`trem`) num cluster dissonante que cresce. Há impactos graves de trailer
+  (`braam`) quando a criatura aparece (3,0 s), aterrissa (4,45 s), na queda (8,98 s), na mordida (12,78 s) e no bote
+  (19,25 s), e um tom que sobe acelerando a perseguição (`climb`). No chão, silêncio tenso com um harmônico agudo crescendo
+  (`whine`) e o pulso grave do coração (`subp`). O arrasto leva o ostinato dobrado e corta seco. No fim, o ostinato acelera
+  até o bote. A música do `g_cold` subiu de +5 para +6,5 dB (`GB`).
+
 ## Som (`audio.py` → `audio/mix_final.wav`)
 
 - Efeitos novos: chiado de gravador, lâmpada fluorescente falhando, ventoinha, bipe de computador ligando, faíscas da

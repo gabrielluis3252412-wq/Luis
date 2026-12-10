@@ -84,7 +84,11 @@ S(GAT('g_hosp'), { p: 'hp_arrive', cam: dolly(() => camOn('hp_arrive', -2.3, 4.2
 // lampada fluorescente piscando no corredor (unica que ainda acende)
 const flick = t => { const a = Math.sin(t * 37) > .2 ? 1 : .25, b = hsh(Math.floor(t * 9)) > .78 ? .15 : 1; return a * b };
 const corrLamp = (n, k = 1) => { const p = proj(n, 0, 2, 2.93), m = pxm(n, 0, 2), f = flick(CLK); X.save(); X.globalCompositeOperation = 'lighter'; glowAt(p[0], p[1], m * 2.4, 'rgba(200,230,255,A)', .35 * f * k); X.restore(); darkness(.35 * (1 - f) * k, []) };
-S(BT(59), { p: 'hc_corr', cam: dolly([1200, 640, 1.1], [1200, 620, 1.35]), handheld: .3, over: (lt, T) => { corrLamp('hc_corr'); amberAlarm('hc_corr', CLK, .25, [[-1.23, -6, 2.55], [-1.23, 6, 2.55]]); particles('dust', CLK, { n: 30, col: '220,235,255', a: .45 }) } });
+// gancho: um estrondo metalico no fundo do corredor; a lampada apaga por um instante e volta piscando (ninguem aparece)
+const clangDt = () => CLK - tinv(HK.clang);
+const clangLamp = () => { const dt = clangDt(); return dt < 0 ? 1 : dt < .5 ? .05 : dt < 1.0 ? (hsh(Math.floor(CLK * 14)) > .45 ? .9 : .1) : 1 };
+S(BT(59), { p: 'hc_corr', cam: dolly([1200, 640, 1.1], [1200, 620, 1.35]), handheld: .3, shake: () => { const dt = clangDt(); return dt > 0 && dt < .45 ? .3 * (1 - dt / .45) : 0 },
+  over: (lt, T) => { const lk = clangLamp(); corrLamp('hc_corr', lk); if (lk < .5) darkness(.5 * (1 - lk), []); amberAlarm('hc_corr', CLK, .25, [[-1.23, -6, 2.55], [-1.23, 6, 2.55]]); particles('dust', CLK, { n: 30, col: '220,235,255', a: .45 }) } });
 const PAS = [[23.6, 6.0], [22.4, 9.0], [21.5, 11.6], [21.2, 12.6]];
 S(BT(60), { p: 'hp_side', cam: dolly([1150, 820, 1.12], [1200, 760, 1.28]), handheld: .45, over: (lt, T) => { const p = proj('hp_side', 20.24, 14, 2.8); X.save(); X.globalCompositeOperation = 'lighter'; glowAt(p[0], p[1], 90, 'rgba(255,200,140,A)', .35); X.restore(); hpOver('hp_side')(lt, T) }, screen: hpScr(.85),
   actors: (lt, T) => [WK('hp_side', 'ethan', PAS, lt + .3, 0, 5.6, T, { ex: 'worried', wp: { hold: 'map', b: [-12, -6], f: TG(40, -62) } }), WK('hp_side', 'marcos', PAS.map(p => [p[0] + .29, p[1] + 1.1]), lt + .3, 0, 5.4, T, { ex: 'stern', wp: { hold: 'flashlight' } }), WK('hp_side', 'daniel', PAS.map(p => [p[0] - .72, p[1] + .24]), lt + .3, .1, 5.7, T, { ex: 'tired' })] });
