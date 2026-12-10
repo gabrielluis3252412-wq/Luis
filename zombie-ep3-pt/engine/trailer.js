@@ -56,9 +56,9 @@ function trF(tau, clk) {   // o mesmo F() do episodio, com o relogio (CLK) separ
     return drawShot(S, m.lt - L[i][0], m.g.at, t1 - L[i][0]) }
   INGAP = null; const S = shotAt(m.T); if (S.ref != null) return drawRef(S, m.T - S.t0, S.t1 - S.t0); return drawShot(S, m.T - S.t0, m.T, S.t1 - S.t0);
 }
-// palavras de cada trecho com voz, em grupos de ate 3 (quebra na pontuacao e nas respiracoes)
+// palavras de cada trecho com voz (CAPW: 'segui-la.' inteiro), em grupos de ate 3 (quebra na pontuacao e nas respiracoes)
 function trWords(c) {
-  const ws = WORDS.map(w => [w[0], tinv(w[1]), tinv(w[2])]).filter(w => w[1] >= c.s - .03 && w[1] < c.s + c.d - .06), G = []; let cur = [];
+  const ws = CAPW.map(w => [w[0], tinv(w[1]), tinv(w[2])]).filter(w => w[1] >= c.s - .03 && w[1] < c.s + c.d - .06), G = []; let cur = [];
   ws.forEach((w, i) => { cur.push(w); const nx = ws[i + 1]; if (/[.,?!:;]$/.test(w[0]) || cur.length >= 3 || (nx && nx[1] - w[2] > .35) || !nx) { G.push(cur); cur = [] } });
   return G.map((g, i) => ({ ws: g, a: g[0][1] - .05, b: Math.min(G[i + 1] ? G[i + 1][0][1] - .05 : g[g.length - 1][2] + .3, c.s + c.d) }));
 }
