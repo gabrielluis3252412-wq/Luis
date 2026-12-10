@@ -86,3 +86,20 @@ python3 tools/srt.py                          # out/zombie-ep3-pt_pt-BR.srt e ou
 
 Para cravar −14 LUFS, o áudio é refeito em duas passadas: meça com `loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json`,
 depois aplique os valores medidos com `linear=true`, copiando o vídeo.
+
+## Short vertical (1080x1920, 60 fps, 1:28)
+
+`SH_SEGS` em `engine/short.js` (tempo da voz). O Short começa com o Daniel dizendo "Ethan... ela ainda está olhando para
+nós", depois mostra a criatura que só observa, a cabeça que vira para o Ethan, o Projeto GWT e a foto da mesma criatura,
+a energia que acaba, o gravador na gaveta e a mensagem da mãe ("estão aprendendo", "não deixe que levem sua família para
+o laboratório"). Termina na pergunta **"Minha família está envolvida nisso?"**, seguida da cartela "O QUE VAI ACONTECER? /
+ASSISTA AO EPISÓDIO COMPLETO". As identificações aparecem no início (ETHAN CARTER, Episódio 3) e na gravação (MARGARET,
+a mãe do Ethan).
+
+```
+/opt/zv/bin/python tools/short_audio.py
+rm -rf frames_short; NODE_PATH=$(npm root -g) node tools/short.js 4 60
+ffmpeg -framerate 60 -i frames_short/%05d.jpg -i audio/short.wav -af loudnorm=I=-14:TP=-1.5 -ar 48000 -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart out/zombie-ep3-pt_short.mp4
+NODE_PATH=$(npm root -g) node tools/thumb.js          # miniatura do episódio: out/zombie-ep3-pt_thumb.png
+NODE_PATH=$(npm root -g) node tools/thumb_short.js    # capa do Short: out/zombie-ep3-pt_short_thumb.png
+```

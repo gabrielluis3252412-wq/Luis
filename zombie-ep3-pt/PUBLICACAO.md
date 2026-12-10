@@ -45,6 +45,12 @@ Assista aos Episódios 1 e 2 antes, se ainda não viu. Inscreva-se e ative o sin
 episódio 3, eles estão nos observando, projeto GWT, criatura, hospital abandonado, gravação, mistério, sobrevivência,
 animação, desenho animado, história animada.
 
+**Miniatura:** `out/zombie-ep3-pt_thumb.png` (1280x720; cópia em `docs/thumbnail_ep3.jpg`), gerada por
+`NODE_PATH=$(npm root -g) node tools/thumb.js`. Mostra o Ethan grande à esquerda (o mesmo boneco da animação),
+chorando com o gravador da mãe na mão. Atrás dele, no telhado do prédio em frente ao hospital, estão as três criaturas,
+com os olhos brilhando e uma seta vermelha apontando para elas. Embaixo vem o texto "MINHA MÃE SABIA!", que complementa
+o título sem repetir.
+
 **Playlist:** adicione o vídeo à playlist da série, depois do Ep. 2. Na **Tela final**, aponte para o Episódio 2 e para a
 playlist.
 
@@ -57,8 +63,30 @@ playlist.
    `zombie-ep3-pt_pt-BR.srt`. Não use o botão "Baixar", que baixa a legenda automática.
 3. Para alcançar quem fala inglês também, clique em **Adicionar idioma → Inglês** e envie `zombie-ep3-pt_en.srt`.
 
-## Horário
+## Horário e Short
 
 - Publique uma semana depois do Ep. 2, no mesmo dia da semana e no mesmo horário: de **quinta a domingo, entre 18h e
   21h** (horário de Brasília).
+- Publique o **episódio primeiro**. Depois publique o **Short** (`out/zombie-ep3-pt_short.mp4`, 1:28) e escolha o
+  episódio completo no campo **"Vídeo relacionado"**. O título recomendado é "Minha mãe deixou uma mensagem… e ela
+  sabia de tudo 😨 #shorts". Outras opções: "Encontrei a voz da minha mãe num hospital abandonado 😨" e "As criaturas
+  estão aprendendo… 🧟 #shorts".
+- **Descrição do Short:**
+
+```
+"Ethan... se você estiver ouvindo isso, alguma coisa deu muito errado." 😨
+
+Num hospital abandonado, Ethan encontra os arquivos do Projeto GWT... e um gravador com a voz da mãe dele. As criaturas não estão só observando. Elas estão aprendendo.
+
+▶️ Episódio 3 completo, "Eles Estão Nos Observando": toque no link do vídeo logo acima do título.
+
+E você, acha que a família do Ethan ainda está viva? Comenta aí 👇
+
+#shorts #zumbis #apocalipsezumbi #animação #mistério #sobrevivência
+```
+
+- **Capa do Short:** `out/zombie-ep3-pt_short_thumb.png` (1080x1920; cópia em `docs/thumbnail_ep3_short.jpg`), gerada
+  por `NODE_PATH=$(npm root -g) node tools/thumb_short.js`. No alto fica "MINHA MÃE / SABIA!", no meio as três
+  criaturas com a seta e embaixo o Ethan chorando com o gravador. Os 20% de baixo ficam sem texto, porque o YouTube
+  cobre essa faixa com o título.
 - Fixe um comentário com uma pergunta, por exemplo: "Se as criaturas estão aprendendo... o que elas querem com o Ethan? 👇".
