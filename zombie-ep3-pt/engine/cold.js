@@ -142,7 +142,8 @@ G('g_cold',
     actors: (lt, T) => { const p = WKpos([[-1.3, 14.0], [-.9, 8.4]], lt, 0, 1.05); return [crGal('nr_wide', p[0], p[1], 0, lt * 5.4, T, { neck: .3, jaw: .35 + .2 * Math.sin(CLK * 11), eyeGlow: 1, face: .12 })] } }],
   // a queda na frente da porta de aco
   [7.95, { p: 'nr_side', cam: (lt, u) => sideCam(lerp(-3.6, -7.6, eio(clamp(lt / 1.15))), .8, lerp(1.25, 1.42, u)), handheld: 1.0, shake: lt => lt > 1.02 && lt < 1.3 ? .6 : 0, over: (lt, T) => { const t = torchFly(lt), c = capFly(lt);
-      if (lt > .84) { groundTorch('nr_side', t.x, t.y, t.ang, t.z > .1 ? .12 : 1, t.z); copCap('nr_side', c.x, c.y, c.ang) } voidDark('nr_side'); nrOver('nr_side')(lt, T) }, screen: nrScr(.85),
+      if (lt > .84) { groundTorch('nr_side', t.x, t.y, t.ang, t.z > .1 ? .12 : 1, t.z); copCap('nr_side', c.x, c.y, c.ang) } nrOver('nr_side')(lt, T) }, screen: nrScr(.85),
+    under: () => voidDark('nr_side'),   // aqui ele passa NA FRENTE do vao: o escuro fica por baixo dele
     actors: (lt, T) => copFall('nr_side', lt, T, 7.95 + lt) }],
   // sentado no chao: olha para tras, para a viela... nada
   [9.3, { p: 'nr_side', cam: (lt, u) => sideCam(-9.0, .55, lerp(2.5, 2.75, eio(u))), handheld: .6, over: (lt, T) => { groundTorch('nr_side', ...TORCH, 0, .9 + .1 * Math.sin(CLK * 3)); copCap('nr_side', ...CAP, 25); voidDark('nr_side'); nrOver('nr_side')(lt, T) },
