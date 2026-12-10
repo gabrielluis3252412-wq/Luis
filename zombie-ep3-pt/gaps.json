@@ -1,5 +1,5 @@
 [
- ["g_cold", 0, 20.0, "abertura fria: perseguicao, a criatura, o esconderijo, o monitor de seguranca"],
+ ["g_cold", 0, 20.0, "abertura fria (so uma previa, fora da historia): perseguicao, a criatura, o esconderijo, o monitor de seguranca"],
  ["g_watch", "b10", 2.0, "a criatura parada no telhado, observando; coracao"],
  ["g_study", "b18", 2.2, "ela inclina a cabeca; Ethan engole em seco"],
  ["g_glance", "w:estranhos.@106.6", 2.2, "o olhar trocado entre Daniel e Marcos"],
@@ -12,5 +12,5 @@
  ["g_after", "b94", 2.4, "a gravacao terminou; silencio"],
  ["g_three", "w:dela.@291.1", 2.2, "as tres criaturas olhando"],
  ["g_final", "b126", 2.2, "a criatura segue os tres de longe"],
- ["g_card", "end", 6.5, "FIM DO EPISODIO 3 + botao DEIXE O LIKE sobre a cidade a noite"]
+ ["g_card", "end", 6.5, "FIM DO EPISODIO 3 (tela preta original) + botao DEIXE O LIKE"]
 ]

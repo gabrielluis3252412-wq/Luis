@@ -467,7 +467,6 @@ X('g_three', 0, heart(2.2), .8); X('g_three', .9, chitter(.6), .35); M('g_three'
 X('g_final', .5, hit(), .55); X('g_final', .5, chitter(.6), .45); X('g_final', 0, heart(1.8), .6); X('g_final', 1.88, drop(), .8); M('g_final', 0, note(74, 1.9, 'cello') + note(75, 1.9, 'cello'), .07)
 M('g_card', 0, note(38, 6.5, 'cello'), .13); M('g_card', 0, note(45, 6.5, 'cello'), .09); pianoG('g_card', .5, [62, 0, 65, 0, 69, 0, 67, 0, 65], .62, .09)
 X('g_card', 0, whoosh(.45), .3); X('g_card', 1.25, pop(), .6); X('g_card', 1.25, click(), .3)   # o botao DEIXE O LIKE: entra e 'aperta'
-Ag('g_card', 0, 6.5, wind, .9); Ag('g_card', 0, 6.5, crickets, .4)
 # ---- ABERTURA FRIA (g_cold, 20 s; engine/cold.js): a perseguicao, a criatura, o esconderijo, o monitor de seguranca ----
 def pant(d, rate=2.7, k=1.0):   # respiracao ofegante de quem corre (inspira curta e aguda, expira mais longa)
     n = int(d * SR); x = np.zeros(n); t = 0
@@ -629,7 +628,7 @@ def comp(x, thr=.06, ratio=4.0, att=.005, rel=.35):   # compressor da trilha: os
 fxm = np.tanh(fx * .9); Mu = norm(comp(norm(mus, 1)), 1)
 # nas pausas sem narracao a trilha cresce (dB de musica, ambiencia, efeitos); as pausas de 'prender a respiracao' ficam contidas
 GB = {'g_watch': (2, 2, 3), 'g_study': (2, 2, 3), 'g_glance': (4, 2, 2), 'g_follow': (4, 3, 4), 'g_eyes': (2, 2, 4), 'g_hosp': (5, 3, 3),
-      'g_photo': (3, 2, 3), 'g_dark': (0, 0, 3), 'g_voice': (6, 1, 3), 'g_after': (9, 2, 2), 'g_three': (2, 2, 3), 'g_final': (2, 2, 4), 'g_card': (6, 2, 2), 'g_cold': (5, 3, 5)}
+      'g_photo': (3, 2, 3), 'g_dark': (0, 0, 3), 'g_voice': (6, 1, 3), 'g_after': (9, 2, 2), 'g_three': (2, 2, 3), 'g_final': (2, 2, 4), 'g_card': (6, 0, 2), 'g_cold': (5, 3, 5)}
 em, ea, ef = np.ones(N), np.ones(N), np.ones(N)
 # trechos de emocao: a trilha sobe alguns dB (ainda abaixo da voz): o abrigo, a mensagem da mae, a decisao do Ethan,
 # o tema da mae no fim e a promessa do Ethan

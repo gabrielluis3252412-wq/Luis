@@ -1,16 +1,17 @@
 // ===================== ABERTURA FRIA (20 s antes do inicio original) E O BOTAO "DEIXE O LIKE" NO FINAL =====================
 // A abertura e a pausa g_cold (anchor 0 em gaps.json): T fica parado em 0 e lt corre de 0 a 20. Quatro cenas, cortes de 1 a 2 s:
-//  1. a perseguicao (0-5 s): um sobrevivente (o irmao da Clara, o que sumiu investigando o hospital) corre pela cidade vazia
-//     olhando para tras;
+// E SO UMA PREVIA, uma cena a parte que nao muda nada da historia (pedido do usuario): o sobrevivente nao e nenhum personagem
+// do episodio e nada do que acontece aqui entra na trama.
+//  1. a perseguicao (0-5 s): um sobrevivente desconhecido corre pela cidade vazia olhando para tras;
 //  2. a criatura (5-10 s): galopa pela beirada do telhado, salta para a rua e alcanca o homem (o mesmo desenho do creature.js);
-//  3. o esconderijo (10-16 s): ele entra pela porta de servico do hospital (a mesma que o Ethan usa depois) e se esconde atras
+//  3. o esconderijo (10-16 s): ele entra pela porta de servico do hospital e se esconde atras
 //     de uma maca com a mao na boca; la fora a criatura chega e fareja a porta;
 //  4. o misterio (16-20 s): a sala de seguranca vazia, a parede de monitores; a camera da porta em tela cheia: a criatura olha
 //     para a lente, salta, chiado, e o corte seco para o gravador da abertura original.
-// O final: a cidade a noite (sem tela preta), "FIM DO EPISODIO 3" e o botao DEIXE O LIKE (so um elemento visual).
+// O final do episodio fica como era ("FIM DO EPISODIO 3" na tela preta); o botao DEIXE O LIKE entra por cima (so um elemento visual).
 
 Object.assign(CHARS, {
-  irmao: { shirt: '#7a4b38', shirt2: '#633c2c', pants: '#2c3039', skin: '#f4e9dc', hair: 'short', h: 1.78, jacket: 1, dirt: 1, stubble: 1, packCol: '#3e4a3a', packCol2: '#313b2e' },
+  sobrev: { shirt: '#7a4b38', shirt2: '#633c2c', pants: '#2c3039', skin: '#f4e9dc', hair: 'short', h: 1.78, jacket: 1, dirt: 1, stubble: 1, packCol: '#3e4a3a', packCol2: '#313b2e' },
 });
 Object.assign(POSE, {
   hideMouth: () => ({ over: 'f', b: TG(36, -30), f: TG(8, -104), lb: [-62, 118], lf: [82, -125], lean: 6 }),
@@ -19,7 +20,7 @@ const CO = { glance: (lt, a, b) => clamp(Math.min((lt - a) / .14, (b - lt) / .2)
 // olhar para tras correndo: a cabeca gira para o lado de onde ele veio (g 0..1), olhos arregalados
 const lookBack = (g, to = -.4) => g > .02 ? { turn: lerp(.75, to, g), look: [-g * .9, -.1 * g], ex: g > .35 ? 'panic' : 'scared', tilt: -6 * g } : {};
 // o sobrevivente correndo (mochila, suor, boca aberta de cansaco)
-const IR = (n, pts, lt, t0, t1, T, o = {}) => WK(n, 'irmao', pts, lt, t0, t1, T, { run: o.run ?? 1, ex: 'scared', A: o.A,
+const IR = (n, pts, lt, t0, t1, T, o = {}) => WK(n, 'sobrev', pts, lt, t0, t1, T, { run: o.run ?? 1, ex: 'scared', A: o.A,
   wp: { lean: 24, pack: 1, sweat: .8, mouth: .45 + .25 * Math.sin(CLK * 9), ...(o.wp || {}) }, sp: { pack: 1, ...(o.sp || {}) }, stop: o.stop, sdir: o.sdir });
 // a criatura correndo (galope); x,y,z no mundo; d = distancia percorrida (fase do galope)
 const crGal = (n, x, y, z, d, T, o = {}, ao = {}) => crAt3(n, x, y, z, T, { run: 1, k: 0, ph: d / .98, neck: .4, crouch: .32, face: .1, look: [0, .3], eyeGlow: .9, still: .65, breath: 1.4, ...o }, { dir: 1, ...ao });
@@ -126,18 +127,18 @@ G('g_cold',
     over: (lt, T) => { lampGlow('hp_look'); hpOver('hp_look')(lt, T) }, screen: hpScr(.85),
     actors: (lt, T) => {
       if (lt < 1.0) return [IR('hp_look', CO5, lt, 0, 1.0, T)];
-      if (lt < 1.3) return [A('irmao', [20.85, 13.55], pose(POSE.door(), { ex: 'panic', pack: 1, sweat: .9, turn: .7, lean: 12 }), { T, dir: -1 })];
-      const u = clamp((lt - 1.3) / .32), p = [lerp(20.85, 19.7, u), lerp(13.55, 14.05, u)], a = A('irmao', p, pose(walkPose(u * 2.4, 1, 1), { ex: 'panic', pack: 1, lean: 20 }), { T, dir: -1, alpha: 1 - clamp((u - .5) / .4) });
+      if (lt < 1.3) return [A('sobrev', [20.85, 13.55], pose(POSE.door(), { ex: 'panic', pack: 1, sweat: .9, turn: .7, lean: 12 }), { T, dir: -1 })];
+      const u = clamp((lt - 1.3) / .32), p = [lerp(20.85, 19.7, u), lerp(13.55, 14.05, u)], a = A('sobrev', p, pose(walkPose(u * 2.4, 1, 1), { ex: 'panic', pack: 1, lean: 20 }), { T, dir: -1, alpha: 1 - clamp((u - .5) / .4) });
       a.clip = () => { const f0 = proj('hp_look', 20.07, 14.8, 0), f1 = proj('hp_look', 20.07, 14.8, 3.0); X.moveTo(f0[0], f0[1] + 300); X.lineTo(f1[0], f1[1] - 300); X.lineTo(2600, f1[1] - 300); X.lineTo(2600, f0[1] + 300); X.closePath() };
       return [a] } }],
   [11.7, { p: 'hc_corr', cam: push('hc_corr', IRH, 1.0, 1.85, 2.35), handheld: .5, occ: HIDE_OCC,
     over: (lt, T) => { const f = flick(CLK); darkness(.36 + .22 * (1 - f), [{ x: 1200, y: 420, r: 340, a: .45 * f }]); corrLamp('hc_corr', .8); particles('dust', CLK, { n: 26, col: '220,235,255', a: .4 }) },
     screen: (lt, T) => heartbeat(CLK, .8),
-    actors: (lt, T) => [A('irmao', IRH, pose(POSE.hideMouth(), { ex: 'scared', pack: 1, sweat: 1, tears: .35, turn: .2, look: [.85 * Math.sin(lt * 1.6), .1] }), { T, dir: 1, br: 3.2 })] }],
+    actors: (lt, T) => [A('sobrev', IRH, pose(POSE.hideMouth(), { ex: 'scared', pack: 1, sweat: 1, tears: .35, turn: .2, look: [.85 * Math.sin(lt * 1.6), .1] }), { T, dir: 1, br: 3.2 })] }],
   [13.4, { p: 'hc_corr', cam: push('hc_corr', IRH, 1.0, 3.5, 3.95, 0, 0), handheld: .35, occ: HIDE_OCC,
     over: (lt, T) => { const f = flick(CLK); darkness(.3 + .2 * (1 - f), [{ x: 1200, y: 420, r: 340, a: .45 * f }]); corrLamp('hc_corr', .8) },
     screen: (lt, T) => heartbeat(CLK, 1),
-    actors: (lt, T) => [A('irmao', IRH, pose(POSE.hideMouth(), { ex: 'scared', pack: 1, sweat: 1, tears: .6, turn: lerp(.2, -.05, eio(clamp((lt - .5) / .3))), look: [lerp(.8, -.2, eio(clamp((lt - .5) / .3))), lerp(.1, -.15, clamp((lt - .5) / .3))] }), { T, dir: 1, br: 3.6 })] }],
+    actors: (lt, T) => [A('sobrev', IRH, pose(POSE.hideMouth(), { ex: 'scared', pack: 1, sweat: 1, tears: .6, turn: lerp(.2, -.05, eio(clamp((lt - .5) / .3))), look: [lerp(.8, -.2, eio(clamp((lt - .5) / .3))), lerp(.1, -.15, clamp((lt - .5) / .3))] }), { T, dir: 1, br: 3.6 })] }],
   [14.6, { p: 'hp_look', cam: dolly(() => camOn('hp_look', 22.9, 10.5, 1.0, 1.35), () => camOn('hp_look', 21.6, 12.8, 1.0, 1.8)), handheld: .5, under: () => doorSwing('hp_look', SVD, 4, '#06070a'),
     over: (lt, T) => { lampGlow('hp_look', .9); hpOver('hp_look')(lt, T) }, screen: hpScr(.9, lt => heartbeat(CLK, .7)),
     actors: (lt, T) => { const w = walkPath(CRD, lt, 0, 1.0), s = clamp((lt - 1.0) / .2), mv = lt < 1.0;
@@ -148,7 +149,7 @@ G('g_cold',
       darkness(.66, [0, 1, 2].flatMap(i => [0, 1].map(j => { const q = feedQuad('hs_desk', i, j); return { x: (q.tl[0] + q.br[0]) / 2, y: (q.tl[1] + q.br[1]) / 2 + 80, r: 520, a: .5 } })));
       const tq = Math.floor(lt * 12) / 12;
       feed('hs_desk', 1, 0, 'hp_cctv', { label: 'CAM 02 — ENTRADA DE SERVIÇO', lt: lt + 2, acts: [crAt3('hp_cctv', ...WKpos(CRD, tq + .2, 0, 1.6), 0, T, { k: .6, ph: tq * 2.6, neck: .8, crouch: .45, face: .12, eyeGlow: .7, still: .3 }, { dir: -1 })] });
-      feed('hs_desk', 0, 0, 'hc_cctv', { label: 'CAM 04 — CORREDOR B', lt: lt + 5, acts: [A('irmao', IRH, pose(POSE.hideMouth(), { ex: 'scared', pack: 1 }), { T, dir: 1 })] });
+      feed('hs_desk', 0, 0, 'hc_cctv', { label: 'CAM 04 — CORREDOR B', lt: lt + 5, acts: [A('sobrev', IRH, pose(POSE.hideMouth(), { ex: 'scared', pack: 1 }), { T, dir: 1 })] });
       feed('hs_desk', 1, 1, null);
       feed('hs_desk', 2, 0, 'hp_wide', { label: 'CAM 01 — RUA', lt: lt + 9 });
       feed('hs_desk', 0, 1, 'hp_arrive', { label: 'CAM 03 — EMERGÊNCIA', lt: lt + 1 });
@@ -199,12 +200,7 @@ function likeCTA(lt, d, o = {}) {
   X.restore();
 }
 
-// ---- o final sem tela preta: a cidade a noite, a criatura no telhado (a mesma do inicio do episodio), o titulo e o botao
-// b126 ("Fim do episodio 3.") e a pausa g_card usam o mesmo plano, com a camera no relogio do episodio (sem salto no corte)
-const endShot = (o = {}) => ({ p: 'n1_wide', nocap: 1, handheld: .2, occ: truckOcc3('n1_wide'), fin: o.fin, fout: o.fout,
-  cam: () => { const t = CLK - tinv(BT(126)); return [lerp(1265, 1205, clamp(t / 10)), lerp(700, 640, clamp(t / 10)), lerp(1.1, 1.28, eio(clamp(t / 10)))] },
-  over: nightOver('n1_wide', { extra: () => eyeGlints('n1_wide', [[CR1[0] + .25, CR1[1], CR1[2] + .62]], .55 + .35 * Math.sin(CLK * 1.7)) }),
-  actors: (lt, T) => [crAt3('n1_wide', ...CR1, T, { neck: .7, crouch: .5, still: .9, face: .85, look: [0, .4], eyeGlow: 1, breath: 1 }, { dir: 1 })],
-  screen: (lt, T) => { nightGrade(1); fill('#04060c', .4); titleCard(o.tt ? o.tt(lt) : lt, null, 'FIM DO EPISÓDIO 3', { size: 86, dy: -70 }); if (o.cta) o.cta(lt) } });
-S(GAT('g_final'), endShot({ fin: .8, tt: lt => lt - .5 }));
-G('g_card', [0, endShot({ tt: lt => lt + 5, cta: lt => likeCTA(lt, 6.05), fout: .45 })]);
+// ---- o final: o MESMO do episodio original (tela preta, "FIM DO EPISODIO 3"); so o botao entra por cima, depois da ultima cena.
+// O b126 comeca no fim da pausa g_final (GAT), para nao piscar o plano anterior por 0,1 s.
+S(GAT('g_final'), { p: null, nocap: 1, screen: (lt, T) => { fill('#000', 1); titleCard(lt, null, 'FIM DO EPISÓDIO 3', { size: 86 }) } });
+G('g_card', [0, { p: null, nocap: 1, fout: .45, screen: lt => { fill('#000', 1); titleCard(lt + 3.1, null, 'FIM DO EPISÓDIO 3', { size: 86 }); likeCTA(lt, 6.05) } }]);

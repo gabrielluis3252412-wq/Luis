@@ -26,8 +26,9 @@ gravação da Margaret. Depois o fluxo é o do Ep. 2: `transcrever.py` → `audi
 ## Abertura fria de 20 s (`engine/cold.js`, pausa `g_cold` em 0 no `gaps.json`)
 
 Pedido do usuário ("PROFESSIONAL VIDEO IMPROVEMENT PROMPT"): 20 s de cena de série de TV antes do início original, sem
-logo nem título. O sobrevivente é o **irmão da Clara** (personagem `irmao`: jaqueta marrom, mochila, barba por fazer),
-que sumiu investigando o hospital (bloco 37). Assim a abertura antecipa a história.
+logo nem título. **É só uma prévia, uma cena à parte:** o usuário pediu que ela não mude nada da história. O sobrevivente
+(personagem `sobrev`: jaqueta marrom, mochila, barba por fazer) não é nenhum personagem do episódio, e nada do que
+acontece na abertura entra na trama. Ela só mostra o perigo (a criatura) e os lugares (a rua, o hospital) antes do início.
 
 | Tempo | Cena | Cenários |
 |---|---|---|
@@ -44,10 +45,11 @@ aos 11,9 s (o esconderijo) e a segunda perto dos 17,2 s (a câmera de segurança
 `audio/abertura.json`, que o `tools/srt.py` usa nas legendas. O primeiro plano do início original entra com um clarão,
 sem preto.
 
-## O final: a cidade, "FIM DO EPISÓDIO 3" e o botão DEIXE O LIKE
+## O final: "FIM DO EPISÓDIO 3" e o botão DEIXE O LIKE
 
-O bloco 126 e a pausa `g_card` (6,5 s) usam o mesmo plano (`endShot` em `cold.js`): a rua do caminhão à noite com a
-criatura agachada no telhado, olhos brilhando, e o título por cima. Nada de tela preta. Aos 0 s do `g_card` entra o
+O final da história é o original: a criatura seguindo os três, o corte para o preto e "FIM DO EPISÓDIO 3" (bloco 126,
+agora em `cold.js`, começando no fim da pausa `g_final`). A pausa `g_card` passou de 2 s para 6,5 s e mantém o título.
+Aos 0 s do `g_card` entra o
 **botão DEIXE O LIKE** (`likeCTA`): uma pílula de vidro escuro no centro de baixo, que cresce com overshoot e tem um brilho
 que passa. Aos 1,25 s o joinha "aperta": o círculo fica vermelho, solta um anel e faíscas, com o som de um pop. Ele fica
 cerca de 6 s na tela. É só um elemento visual, não um botão de verdade.
