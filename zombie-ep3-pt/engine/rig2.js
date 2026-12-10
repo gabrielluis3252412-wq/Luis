@@ -39,6 +39,8 @@ function torsoExtra(c, ch, C, p, w, top, bodyH, turn, t) {
     c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 2.5; for (const s of [-1, 1]) { c.beginPath(); c.roundRect(turn * 8 + s * 18 - 10, top + 24, 20, 18, 3); c.stroke() }   // bolsos do peito
     c.fillStyle = '#c9c3b0'; c.beginPath(); c.roundRect(turn * 8 + 8, top + 18, 22, 6, 2); c.fill();   // plaqueta de nome
     c.fillStyle = '#5e6676'; c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.arc(w * .75 + turn * 4, top + 14, 8, 0, 7); c.fill(); c.stroke();   // emblema no ombro
+    if (C.police) { const bx = turn * 8 - 18, by = top + 34; c.fillStyle = '#e2b94c'; c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath();   // distintivo dourado (policial da abertura)
+      c.moveTo(bx, by - 12); c.lineTo(bx + 10, by - 7); c.lineTo(bx + 8, by + 5); c.lineTo(bx, by + 12); c.lineTo(bx - 8, by + 5); c.lineTo(bx - 10, by - 7); c.closePath(); c.fill(); c.stroke() }
     if (C.radio) {   // radio no ombro com antena e luz
       const rx = -w * .45 + turn * 6, ry = top + 6; c.fillStyle = '#121418'; c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect(rx - 8, ry - 4, 16, 24, 3); c.fill(); c.stroke();
       c.strokeStyle = '#121418'; c.lineWidth = 3; c.beginPath(); c.moveTo(rx + 4, ry - 4); c.lineTo(rx + 5, ry - 20); c.stroke();

@@ -37,6 +37,18 @@ def build():
     for y in (4, 12, 21): wires((-3.4, y, 8.5), (3.4, y + 1.5, 9.0), .7, 2)
     # poca d'agua (reflexo)
     for (x, y, r) in ((.8, 3.5, 1.2), (-1.0, 15, 1.6), (.6, 24, 1.3)): cyl((x, y, .006), r, .004, mat('puddle', (.02, .02, .025), .02, var=0, bump=0), 32)
+    # ABERTURA FRIA (so as cameras nr_side e nr_low; y < 0 fica atras da camera nr_wide, os planos da historia nao mudam):
+    # porta de aco entortada e meio aberta na parede esquerda (y -8,4..-5,6); embaixo dela, o vao preto (o lugar escuro)
+    box((-3.42, -7.0, .72), (.04, 2.8, 1.44), mat('void', (.003, .003, .004), .95, var=0, bump=0), 0, name='void')
+    box((-3.37, -7.0, 2.1), (.07, 2.8, 1.7), mat('shutter2', (.34, .35, .37), .55, metal=.6, kind='siding', var=.3, scale=1, bump=.6), .005, (math.radians(4), 0, 0), 'shut2')
+    box((-3.33, -7.0, 1.28), (.1, 2.8, .07), MM['metal'], .01, (math.radians(4), 0, 0), 'shutbar')
+    for y in (-8.5, -5.5): box((-3.34, y, 1.5), (.14, .14, 3.0), MM['metal'], .01, name='post')
+    box((-3.34, -7.0, 3.02), (.16, 3.14, .16), MM['metal'], .01, name='lintel')
+    trashbag((-2.6, -4.6, 0), .3)
+    box((0, -14, -.0065), (6, 12.4, .02), wet, 0, name='lane2')
+    for sx in (-1, 1): box((sx * 3.3, -14, .07), (.6, 12.2, .14), MM['conc'], .01, name='curb2')
+    box((3.45, -6.2, 3.6), (.4, .08, .08), MM['black'], .01); sph((3.15, -6.2, 3.5), .1, emat('sodium', (1, .62, .25), 10), 1)
+    point((3.05, -6.2, 3.3), 150, (1, .6, .28), .15, 'sodium2')
     # luz: noite, lua fria + poste amarelo na parede + brilho da cidade; neblina baixa
     sky('night', .5, .5, stars=1.0)
     sun((math.radians(58), 0, math.radians(200)), .35, (.62, .72, 1.0), .02)
@@ -50,6 +62,8 @@ def build():
     cam('nr_roof', (-.6, 9, 1.65), (0, 34, 11.8), 50)
     cam('nr_trio', (-1.2, 6.5, 1.45), (.6, 1.5, 1.3), 30)
     cam('nr_mob', (2.0, 8.0, 1.0), (-.5, 26, 3.5), 24)
+    cam('nr_side', (2.5, -5.4, 1.1), (-3.6, -6.2, .95), 22)    # abertura fria: de lado, o vao preto da porta de aco
+    cam('nr_low', (-2.0, -9.6, .25), (-3.45, -6.6, .55), 28)   # abertura fria: rente ao chao, a lanterna caida e o vao
 
 if __name__ == '__main__':
     a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []

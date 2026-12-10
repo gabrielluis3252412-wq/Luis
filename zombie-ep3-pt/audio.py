@@ -467,7 +467,8 @@ X('g_three', 0, heart(2.2), .8); X('g_three', .9, chitter(.6), .35); M('g_three'
 X('g_final', .5, hit(), .55); X('g_final', .5, chitter(.6), .45); X('g_final', 0, heart(1.8), .6); X('g_final', 1.88, drop(), .8); M('g_final', 0, note(74, 1.9, 'cello') + note(75, 1.9, 'cello'), .07)
 M('g_card', 0, note(38, 6.5, 'cello'), .13); M('g_card', 0, note(45, 6.5, 'cello'), .09); pianoG('g_card', .5, [62, 0, 65, 0, 69, 0, 67, 0, 65], .62, .09)
 X('g_card', 0, whoosh(.45), .3); X('g_card', 1.25, pop(), .6); X('g_card', 1.25, click(), .3)   # o botao DEIXE O LIKE: entra e 'aperta'
-# ---- ABERTURA FRIA (g_cold, 20 s; engine/cold.js): a perseguicao, a criatura, o esconderijo, o monitor de seguranca ----
+# ---- ABERTURA FRIA (g_cold, 20 s; engine/cold.js): so uma previa, fora da historia. A criatura persegue um policial, ele
+# grita socorro e ela o arrasta para o escuro do vao de uma porta de aco ----
 def pant(d, rate=2.7, k=1.0):   # respiracao ofegante de quem corre (inspira curta e aguda, expira mais longa)
     n = int(d * SR); x = np.zeros(n); t = 0
     while t < d - .3:
@@ -483,52 +484,60 @@ def gallop(d, rate=2.8, k=1.0):   # galope da criatura no asfalto: quatro apoios
             sg = osc(95 * np.exp(-T(.09) * 30) + 45, .09) * dec(L, 18) * .8 + filt(noise(L), lo=1800, hi=7500) * dec(L, 45) * .55; x[i:i + L] += sg[:len(x[i:i + L])]
         t += 1 / rate
     return norm(reverb(x, .5, .2), .7) * k
-def crtwhine(d, k=1.0):   # monitores ligados: zumbido de 60 Hz + agudo baixinho
-    n = int(d * SR); return (filt(osc(60, d, 'saw'), hi=400) * .05 + osc(14800, d) * .012 + filt(noise(n), lo=4000, hi=9000) * .02) * k
-def doorhit():   # porta de metal fechando
-    d = 1.0; n = int(d * SR); return norm(reverb(osc(140 * np.exp(-T(d) * 6) + 70, d) * dec(n, 9) + filt(noise(n), lo=500, hi=3500) * dec(n, 25) * .6, .9, .3), .8)
+def drag(d, k=1.0):   # corpo arrastado no asfalto: ruido grave e aspero que pulsa com os puxoes, e unhas raspando
+    n = int(d * SR); t = np.arange(n) / SR; pul = .55 + .45 * np.abs(np.sin(t * 2 * np.pi * 1.6))
+    x = filt(noise(n), lo=90, hi=900) * pul * .7 + filt(noise(n), lo=1500, hi=6000) * pul ** 3 * .25
+    for t0 in np.arange(.1, d - .3, .37):   # as unhas dele no chao
+        m = int(.16 * SR); i0 = int(t0 * SR); x[i0:i0 + m] += (filt(noise(m), lo=2500, hi=8000) * dec(m, 14) * .5)[:len(x[i0:i0 + m])]
+    return norm(reverb(x, .5, .15), .7) * k
+def clatter():       # lanterna de metal caindo e quicando no asfalto
+    d = .9; n = int(d * SR); x = np.zeros(n)
+    for t0, a in ((0, 1.0), (.16, .55), (.29, .35), (.38, .2)):
+        m = int(.12 * SR); i0 = int(t0 * SR); x[i0:i0 + m] += (osc(2600, .12) * .4 + osc(3900, .12) * .25 + filt(noise(m), lo=1200, hi=7000) * .5)[:m] * dec(m, 30) * a
+    return norm(reverb(x, .4, .2), .6)
 G0 = 'g_cold'; s0c = GS[G0][0]
 def XC(lt, s, v=1.0): X(G0, lt, s, v)
 def MC(lt, s, g=1.0): M(G0, lt, s, g)
-# 1. a perseguicao (0-5): passos correndo, a respiracao dele, sirenes e vento; cada corte ganha um sopro
-Ag(G0, 0, 10.0, wind, 1.1); Ag(G0, 0, 10.0, sirens, .6); Ag(G0, 0, 5.0, city, .5)
-XC(0, hit(), .55); XC(0, whoosh(.5), .5)
-XC(0, run(1.6, 3.4, 1.0), .75); XC(1.55, run(1.55, 3.6, .8), .6); XC(3.05, run(1.95, 3.5, 1.0), .7)
-XC(0, pant(5.0, 2.8), .55); XC(3.05, pant(1.95, 3.1), .35)
-XC(.75, gasp(), .25); XC(4.0, gasp(), .3); XC(2.45, clink(), .35); XC(1.5, whoosh(.35), .35); XC(3.0, whoosh(.35), .35); XC(3.05, heart(1.95), .4)
-# 2. a criatura (5-10): grito ao longe, galope no telhado, o salto, o baque na rua, o galope chegando, o close, o rosto dele
-XC(4.92, whoosh(.4), .45); XC(5.0, far(screech(), 1800), .45); XC(5.0, claws(1.0, 5.5), .9); XC(5.95, whoosh(.5), .5)
-XC(6.45, boom(2.0), .55); XC(6.45, scrape(.4), .3); XC(6.55, chitter(.5), .4)
-XC(6.6, gallop(1.15, 2.6), .75); XC(6.3, run(1.45, 3.6, .8), .5); XC(6.3, pant(1.4, 3.2), .3)
-XC(7.72, whoosh(.3), .4); XC(7.75, gallop(1.0, 3.0, 1.2), .9); XC(7.85, screech(), .55); XC(7.75, breath(1.0, 1.6, 1.0), .5)
-XC(8.72, whoosh(.35), .45); XC(8.75, gasp(), .45); XC(8.75, run(1.25, 3.6, .9), .6); XC(8.75, pant(1.25, 3.2), .4)
-# 3. o esconderijo (10-16): a porta de servico, o corredor em silencio, o coracao; la fora as garras e o farejar
-XC(10.0, run(1.0, 3.8, .9), .6); XC(11.02, latch(), .7); XC(11.05, creak(.6), .4); XC(11.6, doorhit(), .6)
-Ag(G0, 11.7, 14.6, room, 1.2); XC(11.7, fluo(2.9, 1.0), .6)
-XC(11.7, heart(4.3), .75); XC(11.7, filt(pant(2.9, 2.2), hi=1200), .3); XC(13.5, gasp(), .12)
-Ag(G0, 14.6, 16.0, wind, 1.0); XC(14.6, claws(1.0, 2.2), .7); XC(15.1, sniff(), .55); XC(15.5, sniff(), .5); XC(14.8, breath(1.2, .9, 1.0), .5); XC(14.55, whoosh(.3), .3)
-# 4. o misterio (16-20): a sala de seguranca, os monitores; a camera da porta; a cabeca vira; o salto; chiado; corte seco
-Ag(G0, 16.0, 17.45, room, 1.2); XC(16.0, crtwhine(1.4), .8); XC(16.0, static(1.4, .5), .35)
-XC(17.4, click(), .4); XC(17.4, crtwhine(2.2), 1.0); XC(17.4, static(2.2, .35), .3)
-XC(18.15, hit(), .55); XC(18.15, chitter(.6), .55); XC(18.6, static(.12, 3.0), .8)
-XC(19.25, screech(), .8); XC(19.25, whoosh(.4), .6); XC(19.6, static(.4, 4.0), .45)
-# trilha da abertura: tambores correndo e o baixo pulsando; o salto ganha impactos; no esconderijo tudo cai num drone
-# agudo com tique-taque; na sala de seguranca um riser sobe ate o chiado e corta seco no gravador
+# 1. a perseguicao (0-7,95): passos, a respiracao dele, sirenes, o radio chiando; a criatura no telhado, o baque, o galope
+Ag(G0, 0, 7.95, wind, 1.1); Ag(G0, 0, 7.95, sirens, .75); Ag(G0, 0, 1.6, city, .5)
+XC(0, hit(), .5); XC(0, whoosh(.5), .5); XC(.12, static(.35, 1.0), .25)
+XC(0, run(1.6, 3.4, 1.0), .75); XC(1.6, run(1.4, 3.6, .8), .6); XC(0, pant(3.0, 2.8), .45)
+XC(1.55, whoosh(.35), .35); XC(2.4, clink(), .3); XC(2.6, gasp(), .25)
+XC(2.95, whoosh(.4), .45); XC(3.0, far(screech(), 1800), .45); XC(3.0, claws(1.0, 5.5), .9); XC(3.95, whoosh(.5), .5)
+XC(4.45, boom(2.0), .55); XC(4.45, scrape(.4), .3); XC(4.55, chitter(.5), .4)
+XC(4.6, gallop(1.1, 2.6), .75); XC(4.25, run(1.45, 3.6, .8), .5); XC(4.25, pant(1.45, 3.2), .3)
+XC(5.68, whoosh(.3), .4); XC(5.7, run(1.3, 3.6, 1.0), .7); XC(5.7, heart(1.3), .4)
+XC(6.97, whoosh(.3), .4); XC(7.0, gallop(.95, 3.0, 1.2), .9); XC(7.05, screech(), .55); XC(7.0, breath(.95, 1.6, 1.0), .5)
+# 2. a queda (7,95-12,7): ele tropeca, cai, a lanterna quica, o bone; o silencio, o coracao; um rosnado no escuro do vao
+XC(7.92, whoosh(.35), .45); XC(7.95, run(.85, 3.8, .9), .65); XC(7.95, pant(1.0, 3.2), .4)
+XC(8.78, gasp(), .45); XC(8.98, boom(1.2), .5); XC(8.98, hit(), .45); XC(9.0, scrape(.35), .45); XC(9.06, clatter(), .5)
+Ag(G0, 9.3, 15.1, wind, .8); XC(9.3, pant(3.4, 2.3), .5); XC(9.3, heart(3.4), .55)
+XC(11.3, growl(1.2, .8), .35); XC(11.8, growl(1.0, 1.0), .55); XC(11.8, gasp(), .35); XC(12.0, heart(.7), .8)
+# 3. o arrasto (12,7-15,1): o bote, a mordida, o corpo arrastado no asfalto, a lanterna chutada; corte seco quando ele some
+XC(12.7, whoosh(.3), .55); XC(12.78, hit(), .7); XC(12.8, chitter(.6), .6); XC(12.82, screech(), .45)
+XC(12.9, drag(2.05), .75); XC(13.25, clatter(), .4); XC(13.0, breath(1.9, 1.2, 1.2), .45); XC(14.6, scrape(.35), .5)
+# 4. o silencio (15,1-20): o vento, o radio dele chiando no escuro, a lanterna; a respiracao dela; o salto na camera
+Ag(G0, 15.1, 19.6, wind, .7); XC(15.1, fluo(2.1, .35), .25); XC(15.75, static(.5, .8), .3); XC(16.8, static(.3, .6), .22)
+XC(16.2, far(drag(.8), 600), .25)
+XC(17.8, breath(1.4, .5, .9), .5); XC(18.6, growl(.8, 1.2), .5); XC(18.92, sniff(), .3)
+XC(19.22, whoosh(.4), .6); XC(19.25, screech()[:int(.37 * SR)] * np.linspace(1, 0, int(.37 * SR)) ** .5, .85); XC(19.27, hit(), .7)   # o grito dela corta junto com a imagem
+# trilha: tambores correndo ate a queda; no chao, um drone com o coracao; o bote com cordas desafinadas; o arrasto corta
+# seco no silencio; a ultima cena sobe num riser ate o salto
 MC(0, note(26, 5.0, 'bass'), .3); MC(0, taiko() * 1.6, 1)
 tc, kc = s0c, 0
-while tc < s0c + 10.0:
-    Ps(tc, taiko(), .55 * (1 if kc % 4 == 0 else .55) * (1.25 if tc > s0c + 5 else 1))
+while tc < s0c + 8.9:
+    Ps(tc, taiko(), .55 * (1 if kc % 4 == 0 else .55) * (1.25 if tc > s0c + 4.25 else 1))
     if kc % 2: Ps(tc + .16, tick(), .45)
     tc += .32; kc += 1
-for lt in np.arange(0, 10.0, .64): MC(lt, note(26 if lt < 5 else 25, .7, 'bass'), .35)
-for lt, ms in [(0, (38, 45)), (5.0, (37, 38, 44))]:
-    for m in ms: MC(lt, note(m, 5.4, 'pad'), .1)
-MC(5.0, taiko() * 1.8, 1); MC(5.0, note(74, 4.0, 'cello') + note(75, 4.0, 'cello'), .07); MC(6.45, taiko() * 1.6, 1); MC(7.75, taiko() * 1.5, 1); MC(10.0, taiko() * 1.4, 1)
-MC(11.7, note(74, 4.4, 'cello') + note(75, 4.4, 'cello'), .06); MC(11.7, note(38, 4.4, 'pad'), .14); MC(11.7, note(26, 4.4, 'bass'), .2)
-for lt in np.arange(11.7, 16.0, .5): MC(lt, tick(), .25)
-MC(14.6, note(25, 1.5, 'bass'), .3)
-MC(16.0, riser(3.55), .6); MC(16.0, note(37, 3.6, 'pad'), .12); MC(16.0, note(44, 3.6, 'pad'), .1)
-MC(18.15, taiko() * 1.4, 1); MC(19.25, taiko() * 1.9, 1); MC(19.25, note(25, 1.0, 'bass'), .4)
+for lt in np.arange(0, 8.9, .64): MC(lt, note(26 if lt < 4.25 else 25, .7, 'bass'), .35)
+for lt, ms in [(0, (38, 45)), (4.25, (37, 38, 44))]:
+    for m in ms: MC(lt, note(m, 4.6, 'pad'), .1)
+MC(3.0, taiko() * 1.8, 1); MC(3.0, note(74, 4.0, 'cello') + note(75, 4.0, 'cello'), .07); MC(4.45, taiko() * 1.6, 1); MC(7.0, taiko() * 1.5, 1); MC(8.98, taiko() * 1.7, 1)
+MC(9.3, note(74, 3.4, 'cello') + note(75, 3.4, 'cello'), .05); MC(9.3, note(38, 3.4, 'pad'), .14); MC(9.3, note(26, 3.4, 'bass'), .2)
+for lt in np.arange(9.3, 12.7, .5): MC(lt, tick(), .22)
+MC(12.78, taiko() * 1.9, 1); MC(12.78, note(25, 2.2, 'bass'), .4); MC(12.78, note(73, 2.2, 'cello') + note(74, 2.2, 'cello') + note(80, 2.2, 'cello'), .08)
+MC(15.3, note(37, 4.0, 'pad'), .1); MC(15.3, note(26, 4.0, 'bass'), .15); MC(17.3, riser(1.95), .55)
+MC(19.25, taiko() * 1.9, 1); MC(19.25, note(25, .8, 'bass'), .4)
 mus = reverb(mus, 2.2, .3)[:N]
 
 # ---------------- VOZES: separa os personagens ----------------
@@ -585,34 +594,50 @@ def polish(v):
 voice = polish(voice)
 voice[:NA] += PA_TAIL[:NA] * .8
 voice = warp(voice)
-# narracao da abertura fria (voz do narrador do ElevenLabs): audio/vozes/0_abertura.mp3. Duas frases: a primeira sobre o
-# esconderijo, a segunda sobre a camera de seguranca (corta no maior silencio do arquivo). Nivel igual ao da narracao.
+# vozes da abertura fria (ElevenLabs). Cada arquivo e cortado nos silencios (> 0,3 s) e cada trecho entra num tempo da cena;
+# o que passar do fim do trecho e cortado com um fade curto (o ultimo grito acaba seco quando ele some no escuro).
+#  audio/vozes/0_policial.mp3: os gritos do policial (engine/cold.js, COP_V): "Socorro!" | "Socorro! Alguem me ajuda!" |
+#      "Socorro!" | "Socorrooo!" (o grito longo do arrasto)
+#  audio/vozes/0_abertura.mp3 (opcional): o narrador, "Achavamos que os infectados..." no silencio do fim (15,3-19,2 s)
+import subprocess
+def clips(path, gap=.3):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    cl = np.frombuffer(raw, np.float32).astype(float); kk = int(.02 * SR)
+    en = np.sqrt(np.convolve(cl ** 2, np.ones(kk) / kk, mode='same')); on = en > np.max(en) * .05
+    out, i, n, g = [], 0, len(cl), int(gap * SR)
+    while i < n:
+        if not on[i]: i += 64; continue
+        j = i
+        while j < n:
+            if on[j]: j += 64; continue
+            k = j
+            while k < n and not on[k]: k += 64
+            if k - j >= g or k >= n: break
+            j = k
+        out.append(cl[max(0, i - int(.04 * SR)):min(n, j + int(.1 * SR))]); i = j
+    return [c for c in out if len(c) > .12 * SR]
+def act_rms(x): kk = int(.02 * SR); e = np.sqrt(np.convolve(x ** 2, np.ones(kk) / kk, mode='same')); return np.sqrt(np.mean(x[e > np.max(e) * .1] ** 2))
+REF_N = act_rms(np.concatenate([voice[int(MS(a) * SR):int(ME(b) * SR)] for a, b, who in VZ if who == 'narr'][:6]))
+def fit(c, d):   # corta no tamanho do trecho, com fade curto no fim
+    if len(c) > d * SR: c = c[:int(d * SR)].copy(); f = int(.03 * SR); c[-f:] *= np.linspace(1, 0, f)
+    return c
+AB = []
+POL0 = 'audio/vozes/0_policial.mp3'
+if os.path.exists(POL0):
+    cs = clips(POL0) or [np.zeros(int(.2 * SR))]; slots = [(.45, 1.0), (5.75, 1.3), (11.95, .85), (12.85, 2.1)]   # (inicio, duracao maxima) = COP_V do cold.js
+    if len(cs) > len(slots): cs = cs[:len(slots) - 1] + [np.concatenate(cs[len(slots) - 1:])]
+    if len(cs) < len(slots): slots = slots[:len(cs) - 1] + [slots[-1]] if len(cs) > 1 else [slots[0]]
+    g = REF_N * 1.15 / act_rms(np.concatenate(cs))
+    for c, (t0, d) in zip(cs, slots):
+        c = reverb(fit(c * g, d), .35, .12)[:len(fit(c, d)) + int(.25 * SR)]; add(voice, s0c + t0, c); AB.append(['pol', s0c + t0, s0c + t0 + min(len(c) / SR, d)])
+    print('abertura: %d gritos do policial' % len(cs))
+else: print('AVISO: falta audio/vozes/0_policial.mp3 (os gritos do policial na abertura fria)')
 NAR0 = 'audio/vozes/0_abertura.mp3'
 if os.path.exists(NAR0):
-    import subprocess
-    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', NAR0, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
-    cl = np.frombuffer(raw, np.float32).astype(float)
-    kk = int(.02 * SR); en = np.sqrt(np.convolve(cl ** 2, np.ones(kk) / kk, mode='same')); on = en > np.max(en) * .04
-    idx = np.where(on)[0]; cl = cl[max(0, idx[0] - int(.05 * SR)):idx[-1] + int(.12 * SR)]; on = on[max(0, idx[0] - int(.05 * SR)):idx[-1] + int(.12 * SR)]
-    # maior silencio interno (fim da primeira frase)
-    best, cur, st0 = (0, 0), 0, 0
-    for i in range(0, len(on), 64):
-        if not on[i]:
-            if cur == 0: st0 = i
-            cur += 64
-            if cur > best[0]: best = (cur, st0)
-        else: cur = 0
-    cut = best[1] + best[0] // 2 if best[0] > .25 * SR else len(cl)
-    p1, p2 = cl[:cut], cl[cut:]
-    def act_rms(x): e = np.sqrt(np.convolve(x ** 2, np.ones(kk) / kk, mode='same')); return np.sqrt(np.mean(x[e > np.max(e) * .1] ** 2))
-    ref = act_rms(np.concatenate([voice[int(MS(a) * SR):int(ME(b) * SR)] for a, b, who in VZ if who == 'narr'][:6]))
-    p1 = polish(p1); g = ref / act_rms(np.concatenate([p1, p2])) if len(p2) else ref / act_rms(p1); p1 *= g
-    add(voice, s0c + 11.9, p1); AB = [[s0c + 11.9, s0c + 11.9 + len(p1) / SR]]
-    if len(p2) > SR * .3:
-        p2 = polish(p2) * g; t2 = min(s0c + 17.2, s0c + 19.6 - len(p2) / SR); add(voice, max(s0c + 16.1, t2), p2); AB.append([max(s0c + 16.1, t2), max(s0c + 16.1, t2) + len(p2) / SR])
-    print('abertura: narracao %.2f s + %.2f s' % (len(p1) / SR, len(p2) / SR))
-    json.dump([[round(x, 3) for x in ab] for ab in AB], open('audio/abertura.json', 'w'))
-else: print('AVISO: falta audio/vozes/0_abertura.mp3 (narracao da abertura fria)')
+    cs = clips(NAR0, .25); nar = np.concatenate([np.concatenate([c, np.zeros(int(.35 * SR))]) for c in cs])[:-int(.35 * SR)]
+    nar = polish(nar) * REF_N / act_rms(nar); t0 = max(15.15, min(15.4, 19.25 - len(nar) / SR)); nar = fit(nar, 19.55 - t0)
+    add(voice, s0c + t0, nar); AB.append(['narr', s0c + t0, s0c + t0 + len(nar) / SR]); print('abertura: narracao %.2f s' % (len(nar) / SR))
+json.dump([[a[0], round(a[1], 3), round(a[2], 3)] for a in AB], open('audio/abertura.json', 'w'))
 
 # ---------------- MIXAGEM ----------------
 k = int(.12 * SR); ve = np.convolve(np.abs(voice), np.ones(k) / k, mode='same'); vl = np.clip(ve / .06, 0, 1)
@@ -642,7 +667,7 @@ for a0, d0, gid in GAPS:
 def dip(gid, l0, l1, g, envs, r=.08):    # mergulho de volume (silencio tenso) dentro de uma pausa
     s0 = GS[gid][0]; i0, i1 = int((s0 + l0) * SR), int((s0 + l1) * SR); k = int(r * SR); sh = np.full(i1 - i0, float(g)); sh[:k] = np.linspace(1, g, k); sh[-k:] = np.linspace(g, 1, k)
     for e in envs: e[i0:i1] *= sh
-dip('g_dark', 0, 1.0, .3, (em, ea)); dip('g_final', 1.85, 2.2, .2, (em, ea, ef)); dip('g_cold', 19.62, 20.0, .12, (em, ea))
+dip('g_dark', 0, 1.0, .3, (em, ea)); dip('g_final', 1.85, 2.2, .2, (em, ea, ef)); dip('g_cold', 14.95, 15.5, .15, (em, ef), .03); dip('g_cold', 19.62, 20.0, .12, (em, ea, ef), .02)
 fxm *= ef; amb *= ea; Mu = Mu * em
 dm, da, df = 1 - .6 * sm, 1 - .45 * sm, 1 - .35 * sm
 mix = voice * 1.0 + fxm * .38 * df + amb * .5 * da + Mu * .24 * dm
