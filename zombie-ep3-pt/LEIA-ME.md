@@ -178,18 +178,18 @@ NODE_PATH=$(npm root -g) node tools/thumb.js          # miniatura do episódio: 
 NODE_PATH=$(npm root -g) node tools/thumb_short.js    # capa do Short: out/zombie-ep3-pt_short_thumb.png
 ```
 
-**Capas "ELES ESCONDEM ALGO!"**, no estilo da capa do Ep. 2 ("NÃO CONFIE NELES!"), com o Ethan grande à esquerda, com
-medo. As duas versões saem do mesmo script (`LAYOUTS` em `tools/thumb2.js`); em cada uma, a horizontal é para o episódio
+**Capas novas**, no estilo da capa do Ep. 2 ("NÃO CONFIE NELES!"), com o Ethan grande à esquerda, com medo. As duas versões saem do mesmo script (`LAYOUTS` em `tools/thumb2.js`); em cada uma, a horizontal é para o episódio
 longo e a vertical para o Short e o trailer:
 
-- **Versão 3 (a escolhida, `mae`):** a mãe do Ethan (Margaret) com o gravador, chorando e olhando para ele, e a criatura
+- **Versão 3 (a escolhida, `mae`), "MINHA MÃE ME DISSE ALGO...":** a mãe do Ethan (Margaret) com o gravador, chorando e olhando para ele, e a criatura
   enorme de frente (`drawCreatureFB`), curvada logo atrás dela com os braços em volta. Uma sombra escura em volta da mãe a
   separa do peito claro da criatura.
-- **Versão 2 (`grupo`):** os quatro sobreviventes do Ep. 3 (Marcos, Clara, o adolescente de capuz e o senhor do abrigo, que
+- **Versão 2 (`grupo`), "ELES ESCONDEM ALGO!":** os quatro sobreviventes do Ep. 3 (Marcos, Clara, o adolescente de capuz e o senhor do abrigo, que
   esconde uma pasta nas costas) e a criatura de lado, agachada no telhado.
 
 O fundo é a rua estreita do episódio, com névoa, luz laranja atrás dos personagens e luz azul da lua. O texto fica embaixo na
-horizontal e em cima na vertical, sempre longe dos rostos. As capas antigas ("MINHA MÃE SABIA!") continuam em
+horizontal e em cima na vertical, sempre longe dos rostos; na horizontal ele termina antes do canto de baixo à direita,
+onde o YouTube põe a duração do vídeo. As capas antigas ("MINHA MÃE SABIA!") continuam em
 `tools/thumb.js` e `tools/thumb_short.js`.
 
 ```

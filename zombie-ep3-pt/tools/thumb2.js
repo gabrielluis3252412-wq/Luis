@@ -1,4 +1,4 @@
-// Capas novas do Episodio 3: "ELES ESCONDEM ALGO!". O Ethan da animacao (o mesmo boneco do motor) grande a esquerda, com
+// Capas novas do Episodio 3 ("MINHA MAE ME DISSE ALGO..." na versao mae, "ELES ESCONDEM ALGO!" na versao grupo). O Ethan da animacao (o mesmo boneco do motor) grande a esquerda, com
 // medo e desconfiado, e do outro lado:
 //   mae (padrao): a mae do Ethan (Margaret) com o gravador, preocupada, e a criatura do GWT enorme logo atras dela, saindo
 //     da nevoa com a cabeca por cima do ombro dela;
@@ -12,9 +12,12 @@
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const D = path.resolve(__dirname, '..');
 const CAST = process.argv[2] == 'grupo' ? 'grupo' : 'mae', VER = CAST == 'grupo' ? 2 : 3;
-const TEXT = {
+const TEXT = CAST == 'grupo' ? {
   long: { lines: [[['ELES ESCONDEM ', 0], ['ALGO!', 1]]], size: 250, y: [1372], max: 2420, cx: 1300 },
   short: { lines: [[['ELES ESCONDEM', 0]], [['ALGO!', 1]]], size: 330, y: [620, 1010], max: 1960, cx: 1080, big: [1, 1.35] },
+} : {
+  long: { lines: [[['MINHA MÃE ME DISSE ', 0], ['ALGO...', 1]]], size: 250, y: [1345], max: 2300, cx: 1225 },   // termina antes do selo de duracao do YouTube (canto de baixo a direita)
+  short: { lines: [[['MINHA MÃE ME DISSE', 0]], [['ALGO...', 1]]], size: 330, y: [600, 1000], max: 1980, cx: 1080, big: [1, 1.35] },
 };
 const LAYOUTS = CAST == 'grupo' ? {
   long: { W: 2560, H: 1440, out: [1280, 720], plate: { s: 1.25, vx: 1500, vy: 700 },
