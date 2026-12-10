@@ -80,21 +80,29 @@ Os capítulos já contam a abertura nova de 20 s (a prévia: o policial persegui
 - Publique uma semana depois do Ep. 2, no mesmo dia da semana e no mesmo horário: de **quinta a domingo, entre 18h e
   21h** (horário de Brasília).
 - Publique o **episódio primeiro**. Depois publique o **Short** (`out/zombie-ep3-pt_short.mp4`, 1:28) e escolha o
-  episódio completo no campo **"Vídeo relacionado"**. O título recomendado é "Minha mãe deixou uma mensagem… e ela
-  sabia de tudo 😨 #shorts". Outras opções: "Encontrei a voz da minha mãe num hospital abandonado 😨" e "As criaturas
-  estão aprendendo… 🧟 #shorts".
+  episódio completo no campo **"Vídeo relacionado"**. O título recomendado é "Não estamos sozinhos… e minha mãe
+  sabia 😨 #shorts", que repete o gancho da capa vertical. Outras opções: "A voz da minha mãe num hospital
+  abandonado… 😨 #shorts" e "Elas não atacam. Elas observam… 🧟 #shorts".
 - **Descrição do Short:**
 
 ```
-"Ethan... se você estiver ouvindo isso, alguma coisa deu muito errado." 😨
+"Ethan... ela ainda está olhando para nós." 😨
 
-Num hospital abandonado, Ethan encontra os arquivos do Projeto GWT... e um gravador com a voz da mãe dele. As criaturas não estão só observando. Elas estão aprendendo.
+A criatura não ataca. Ela observa. Num hospital abandonado, Ethan encontra os arquivos do Projeto GWT, a foto da mesma criatura... e um gravador com a voz da mãe dele: "Algumas criaturas estão mudando... estão aprendendo."
+
+Não estamos sozinhos.
 
 ▶️ Episódio 3 completo, "Eles Estão Nos Observando": toque no link do vídeo logo acima do título.
 
-E você, acha que a família do Ethan ainda está viva? Comenta aí 👇
+💬 A família do Ethan está envolvida nisso? Comenta aí 👇
 
-#shorts #zumbis #apocalipsezumbi #animação #mistério #sobrevivência
+#shorts #apocalipsezumbi #zumbis #animação #mistério #terror
+```
+
+- **Tags do Short** (275 de 500 caracteres):
+
+```
+apocalipse zumbi, zumbis, shorts de zumbi, animação de zumbi, história de zumbi, série animada de zumbi, não estamos sozinhos, eles estão nos observando, mensagem da mãe, criatura misteriosa, projeto GWT, hospital abandonado, mistério, terror animado, animação 2d
 ```
 
 - **Capa do Short e do trailer:** `out/zombie-ep3-pt_short_thumb_mae.png` (1080x1920; cópia em
