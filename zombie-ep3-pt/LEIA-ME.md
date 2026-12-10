@@ -197,6 +197,25 @@ NODE_PATH=$(npm root -g) node tools/thumb2.js         # versão 3: out/zombie-ep
 NODE_PATH=$(npm root -g) node tools/thumb2.js grupo   # versão 2: out/zombie-ep3-pt_thumb2.png e out/zombie-ep3-pt_short_thumb2.png
 ```
 
+**Capa final "MINHA MÃE ESCONDIA ALGO..." (`tools/thumb_mae.js`)**: é a versão 3 melhorada, sem mudar a ideia.
+
+- **Ethan:** igual ao das capas anteriores.
+- **A mãe:** maior e de frente, chorando, olhando para o Ethan. Tem olhos arregalados e marejados, lágrimas grandes com
+  contorno e brilho, boca de choro aberta e reflexo nos óculos. A expressão `momFear` e esses detalhes do rosto entram por
+  um gancho no `faceExtra`, só na página da capa; o motor não muda.
+- **A criatura:** de frente (`drawCreatureFB`, a mesma anatomia), com o corpo na sombra e só o rosto claro. Tem borda de
+  luz fria (lua) e laranja, e a boca reta, fria. Na horizontal ela se inclina por cima do ombro da mãe, e os três rostos
+  formam um triângulo. Na vertical ela fica curvada logo acima da mãe, com os braços em volta.
+- **Fundo:** mais desfocado e escuro, para ter menos detalhe e mais profundidade.
+- **Texto:** em duas linhas, "MINHA MÃE" em branco e "ESCONDIA ALGO..." em amarelo. Na horizontal ele termina antes do
+  canto da duração do vídeo.
+
+A mãe e a criatura são posicionadas pelos olhos: um desenho de teste mede onde eles ficam.
+
+```
+NODE_PATH=$(npm root -g) node tools/thumb_mae.js   # out/zombie-ep3-pt_thumb_mae.png (1280x720) e out/zombie-ep3-pt_short_thumb_mae.png (1080x1920)
+```
+
 ## Trailer promocional vertical (1080x1920, 60 fps, 51 s)
 
 Não é um resumo: são cenas curtas do próprio episódio, sempre na velocidade normal, cortadas nos silêncios da narração
