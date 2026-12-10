@@ -68,10 +68,11 @@ S(BT(82), { p: 'hs_face~s', cam: push('hs_face~s', MG, 1.5, 1.14, 1.25), handhel
 S(BT(83), { p: 'hs_face~s', cam: push('hs_face~s', MG, 1.5, 1.27, 1.43), handheld: .2, over: mgLight('hs_face~s'), screen: mgFx(),
   actors: (lt, T) => [marg('hs_face~s', MG, lt, T, { ex: 'determined', glance: .2 })] });
 // Ethan se aproxima do aparelho
+const M84 = [4.95, -1.85];   // Marcos fora da linha da camera ate o Ethan
 S(BT(84), { p: 'hs_wide', cam: dolly(() => camOn('hs_wide', 5.3, -.45, 1.35, 1.45), () => camOn('hs_wide', 5.3, -.45, 1.4, 1.85)), handheld: .25,
-  over: darkOver('hs_wide', { dk: .7, torch: (lt, T) => torchBeam('hs_wide', M_S, 1, -8, 1500, 14, .8), lights: (lt, T) => [faceLight('hs_wide', [5.3, -.45], 1.45, .8, 520)] }),
+  over: darkOver('hs_wide', { dk: .7, torch: (lt, T) => torchBeam('hs_wide', M84, 1, -8, 1500, 14, .8), lights: (lt, T) => [faceLight('hs_wide', [5.3, -.45], 1.45, .8, 520)] }),
   actors: (lt, T) => [A('ethan', [5.3, -.45], pose(POSE.phone(), { ex: 'sad', turn: .35, hold: 'recorder', lean: 10 * eio(clamp(lt / 1.6)), headY: 6 * eio(clamp(lt / 1.6)), look: [.3, .5] }), { T, dir: 1, glow: REC_G }),
-    A('marcos', M_S, pose(POSE.torchLow(), { ex: 'sad', turn: .3, hold: 'flashlightOn' }), { T, dir: 1 }), A('daniel', [4.7, .55], pose(POSE.idle(), { ex: 'sorrow', turn: .3, look: [.5, .1] }), { T, dir: 1 })] });
+    A('marcos', M84, pose(POSE.torchLow(), { ex: 'sad', turn: .3, hold: 'flashlightOn' }), { T, dir: 1 }), A('daniel', [4.7, .55], pose(POSE.idle(), { ex: 'sorrow', turn: .3, look: [.5, .1] }), { T, dir: 1 })] });
 // "Encontre Emily e as criancas": a foto da familia
 S(BT(85), { p: 'hs_face~s', cam: push('hs_face~s', MG, 1.5, 1.18, 1.31), handheld: .2, over: mgLight('hs_face~s'), screen: (lt, T) => { mgFx()(lt, T); const k = clamp((lt - 1.1) / .35);
     if (k > 0) { fill('#000', .55 * k); X.save(); X.translate(W / 2, H / 2); X.rotate(-.04); const s = lerp(.94, 1.04, clamp((lt - 1.1) / 1.4)); X.scale(s, s); X.globalAlpha = k;
