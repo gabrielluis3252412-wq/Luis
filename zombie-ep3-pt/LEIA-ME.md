@@ -178,16 +178,23 @@ NODE_PATH=$(npm root -g) node tools/thumb.js          # miniatura do episódio: 
 NODE_PATH=$(npm root -g) node tools/thumb_short.js    # capa do Short: out/zombie-ep3-pt_short_thumb.png
 ```
 
-**Capas "ELES ESCONDEM ALGO!" (versão 2)**, no estilo da capa do Ep. 2 ("NÃO CONFIE NELES!"): o Ethan grande à esquerda,
-com medo; os quatro sobreviventes do Ep. 3 (Marcos, Clara, o adolescente de capuz e o senhor do abrigo, que esconde uma
-pasta nas costas) olhando de lado para ele; e a criatura de quatro patas bem maior, agachada no telhado logo atrás. O
-fundo é a rua estreita do episódio, com névoa, luz laranja atrás do grupo e luz azul da lua. O texto fica embaixo na capa
-horizontal e em cima na vertical, sempre longe dos rostos. As duas saem do mesmo script (`LAYOUTS` em `tools/thumb2.js`):
-a horizontal é para o episódio longo e a vertical para o Short e o trailer. As capas antigas ("MINHA MÃE SABIA!")
-continuam em `tools/thumb.js` e `tools/thumb_short.js`.
+**Capas "ELES ESCONDEM ALGO!"**, no estilo da capa do Ep. 2 ("NÃO CONFIE NELES!"), com o Ethan grande à esquerda, com
+medo. As duas versões saem do mesmo script (`LAYOUTS` em `tools/thumb2.js`); em cada uma, a horizontal é para o episódio
+longo e a vertical para o Short e o trailer:
+
+- **Versão 3 (a escolhida, `mae`):** a mãe do Ethan (Margaret) com o gravador, chorando e olhando para ele, e a criatura
+  enorme de frente (`drawCreatureFB`), curvada logo atrás dela com os braços em volta. Uma sombra escura em volta da mãe a
+  separa do peito claro da criatura.
+- **Versão 2 (`grupo`):** os quatro sobreviventes do Ep. 3 (Marcos, Clara, o adolescente de capuz e o senhor do abrigo, que
+  esconde uma pasta nas costas) e a criatura de lado, agachada no telhado.
+
+O fundo é a rua estreita do episódio, com névoa, luz laranja atrás dos personagens e luz azul da lua. O texto fica embaixo na
+horizontal e em cima na vertical, sempre longe dos rostos. As capas antigas ("MINHA MÃE SABIA!") continuam em
+`tools/thumb.js` e `tools/thumb_short.js`.
 
 ```
-NODE_PATH=$(npm root -g) node tools/thumb2.js   # out/zombie-ep3-pt_thumb2.png (1280x720) e out/zombie-ep3-pt_short_thumb2.png (1080x1920)
+NODE_PATH=$(npm root -g) node tools/thumb2.js         # versão 3: out/zombie-ep3-pt_thumb3.png (1280x720) e out/zombie-ep3-pt_short_thumb3.png (1080x1920)
+NODE_PATH=$(npm root -g) node tools/thumb2.js grupo   # versão 2: out/zombie-ep3-pt_thumb2.png e out/zombie-ep3-pt_short_thumb2.png
 ```
 
 ## Trailer promocional vertical (1080x1920, 60 fps, 51 s)
