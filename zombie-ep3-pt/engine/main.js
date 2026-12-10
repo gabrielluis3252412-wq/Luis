@@ -294,7 +294,7 @@ function drawShot(S, lt, T, d) {
 let TOTAL = 0;
 async function init() {
   SHOTS = buildShots(); TOTAL = DUR;
-  const ex = Object.values(GSH).flatMap(L => L.map(x => x[1].p)).filter(Boolean);
+  const ex = Object.values(GSH).flatMap(L => L.flatMap(x => [x[1].p, ...(x[1].extra || [])])).filter(Boolean);
   const need = [...new Set(SHOTS.map(s => s.p).concat(SHOTS.flatMap(s => s.extra || []), ex).filter(Boolean))];
   await loadPlates(need); await document.fonts.ready;
   for (const f of ['900 40px Montserrat', '400 40px Anton', '600 40px Caveat', '700 40px Inter']) await document.fonts.load(f);

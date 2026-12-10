@@ -1,6 +1,6 @@
 # Acordei em um Mundo Dominado por Zumbis: Episódio 3, "Eles Estão Nos Observando"
 
-Episódio 3, em **português do Brasil**: 16:9, 2560x1440, 60 fps, **6:07** (5:40 de voz e 27 s de pausas sem narração).
+Episódio 3, em **português do Brasil**: 16:9, 2560x1440, 60 fps, **6:31** (5:40 de voz, a abertura fria de 20 s e 31 s de pausas sem narração).
 O motor, as ferramentas e o fluxo são os do `zombie-ep2-pt/`. Este arquivo descreve só o que é novo.
 
 ## Voz: um arquivo por personagem
@@ -23,7 +23,36 @@ gerando também `audio/vozes.json`, ou seja, quem fala em cada trecho. A abertur
 gravação da Margaret. Depois o fluxo é o do Ep. 2: `transcrever.py` → `audio/tokens.json`, `blocos.py` → `blocos.json`
 (126 blocos de até 4 s), `gaps.json` → `prep.py` → `audio/gaps_adj.json` (13 pausas, 26,8 s).
 
-## Abertura: a voz da mãe sobre cortes rápidos (sem a abertura muda)
+## Abertura fria de 20 s (`engine/cold.js`, pausa `g_cold` em 0 no `gaps.json`)
+
+Pedido do usuário ("PROFESSIONAL VIDEO IMPROVEMENT PROMPT"): 20 s de cena de série de TV antes do início original, sem
+logo nem título. O sobrevivente é o **irmão da Clara** (personagem `irmao`: jaqueta marrom, mochila, barba por fazer),
+que sumiu investigando o hospital (bloco 37). Assim a abertura antecipa a história.
+
+| Tempo | Cena | Cenários |
+|---|---|---|
+| 0–5 s | a perseguição: ele corre pela calçada, pela viela com entulho e em close, sempre olhando para trás | `n1_exit`, `nr_wide` |
+| 5–10 s | a criatura (o mesmo `creature.js`): galope na beirada do telhado, salto, baque na rua, close da cabeça correndo; ele chega ao hospital | `nr_roof`, `nr_wide`, `hp_wide` |
+| 10–16 s | a porta de serviço (a mesma que o Ethan usa depois) abre e fecha; ele se esconde atrás da maca com a mão na boca; lá fora a criatura chega e fareja a porta | `hp_look`, `hc_corr` |
+| 16–20 s | a sala de segurança vazia: seis monitores (cenários mapeados nas telas, cinza de câmera de segurança); a câmera da porta em tela cheia: a criatura ergue a cabeça para a lente, salta, chiado e corte seco para o gravador | `hs_desk`, `hp_cctv` (novo), `hc_cctv` (novo) |
+
+Os dois ângulos de câmera de segurança (`hp_cctv` e `hc_cctv`) são câmeras novas em `set_hospital.py`:
+`/opt/zv/bin/python blender/set_hospital.py -- int hc_cctv` e `-- ext hp_cctv`. A narração da abertura vem de um arquivo
+próprio do ElevenLabs (voz do narrador): `audio/vozes/0_abertura.mp3`, com o texto "Achávamos que os infectados eram a
+única coisa a temer... Mas outra coisa estava nos caçando.". O `audio.py` corta no maior silêncio: a primeira frase entra
+aos 11,9 s (o esconderijo) e a segunda perto dos 17,2 s (a câmera de segurança). Os tempos vão para
+`audio/abertura.json`, que o `tools/srt.py` usa nas legendas. O primeiro plano do início original entra com um clarão,
+sem preto.
+
+## O final: a cidade, "FIM DO EPISÓDIO 3" e o botão DEIXE O LIKE
+
+O bloco 126 e a pausa `g_card` (6,5 s) usam o mesmo plano (`endShot` em `cold.js`): a rua do caminhão à noite com a
+criatura agachada no telhado, olhos brilhando, e o título por cima. Nada de tela preta. Aos 0 s do `g_card` entra o
+**botão DEIXE O LIKE** (`likeCTA`): uma pílula de vidro escuro no centro de baixo, que cresce com overshoot e tem um brilho
+que passa. Aos 1,25 s o joinha "aperta": o círculo fica vermelho, solta um anel e faíscas, com o som de um pop. Ele fica
+cerca de 6 s na tela. É só um elemento visual, não um botão de verdade.
+
+## Abertura original: a voz da mãe sobre cortes rápidos
 
 O usuário notou que a abertura muda de 11 s do Ep. 2 fazia as pessoas saírem do vídeo. Aqui a primeira coisa que se
 ouve é a **voz gravada da Margaret**: "Ethan... se você estiver ouvindo isso, alguma coisa deu muito errado". Ela toca
@@ -78,7 +107,7 @@ python3 blocos.py && python3 prep.py
 NODE_PATH=$(npm root -g) node build.js
 NODE_PATH=$(npm root -g) node pvt.js --blocks previa.jpg 1 42
 NODE_PATH=$(npm root -g) node pvt.js --gaps previa_gaps.jpg .25,.75
-/opt/zv/bin/python audio.py                   # audio/mix_final.wav (366,82 s)
+/opt/zv/bin/python audio.py                   # audio/mix_final.wav (391,32 s)
 rm -rf frames; NODE_PATH=$(npm root -g) node render.js 4 60 1440
 ffmpeg -framerate 60 -i frames/%05d.jpg -i audio/mix_final.wav -af loudnorm=I=-14:TP=-1.5 -ar 48000 -c:v libx264 -preset medium -crf 23 -maxrate 14M -bufsize 28M -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart out/zombie-ep3-pt.mp4
 python3 tools/srt.py                          # out/zombie-ep3-pt_pt-BR.srt e out/zombie-ep3-pt_en.srt

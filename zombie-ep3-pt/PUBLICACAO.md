@@ -14,27 +14,27 @@ Zumbi Ep. 3".
 **Descrição:**
 
 ```
-"Ethan... se você estiver ouvindo isso, alguma coisa deu muito errado."
+"Achávamos que os infectados eram a única coisa a temer... Mas outra coisa estava nos caçando."
 
 A criatura do telhado não ataca. Ela observa. Ethan e Daniel encontram um grupo de sobreviventes escondidos, recebem um mapa e seguem até um hospital abandonado. Numa sala de segurança, os arquivos do Projeto GWT mostram a mesma criatura que os vigia... e, dentro de uma gaveta, um gravador com a voz da mãe de Ethan.
 
 Episódio 3: Eles Estão Nos Observando
 
-0:00 A gravação
-0:06 Episódio 3
-0:14 A criatura no telhado
-0:54 Os sobreviventes escondidos
-1:33 O mapa da Clara
-1:56 A rua estreita
-2:24 Ela olhou para o Ethan
-2:39 O hospital abandonado
-3:01 Projeto GWT
-3:36 O gravador na gaveta
-3:48 A mensagem da Margaret
-4:35 O alarme
-5:02 As três criaturas
-5:23 O que o GWT esconde
-5:53 Ela já está nos seguindo
+0:00 Algo estava nos caçando
+0:20 A gravação
+0:34 A criatura no telhado
+1:14 Os sobreviventes escondidos
+1:53 O mapa da Clara
+2:16 A rua estreita
+2:44 Ela olhou para o Ethan
+2:59 O hospital abandonado
+3:21 Projeto GWT
+3:56 O gravador na gaveta
+4:08 A mensagem da Margaret
+4:55 O alarme
+5:22 As três criaturas
+5:43 O que o GWT esconde
+6:13 Ela já está nos seguindo
 
 Assista aos Episódios 1 e 2 antes, se ainda não viu. Inscreva-se e ative o sininho para não perder o Episódio 4.
 
@@ -55,6 +55,9 @@ o título sem repetir.
 playlist.
 
 **Público:** escolha "Não, não é conteúdo para crianças".
+
+Os capítulos já contam a abertura nova de 20 s (o sobrevivente perseguido pela criatura). Cada capítulo tem pelo menos
+10 s, como o YouTube exige: por isso "Episódio 3" não tem capítulo próprio.
 
 ## Idioma e legendas
 

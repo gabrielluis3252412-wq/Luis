@@ -218,4 +218,4 @@ S(BT(124), { p: 'n1_up', cam: dolly(() => camOn('n1_up', CRF.x0, 8.03, 11.8, 1.2
 S(BT(125), { p: 'n1_up', cam: (lt, u) => { const x = lerp(CRF.x0, CRF.x1, clamp((BT(125) + lt - CRF.t0) / 4.2)); return camOn('n1_up', x + 1.2, 8.03, 11.8, 1.5) }, handheld: .25, over: nightOver('n1_up'), screen: nightScr(1),
   actors: (lt, T) => [crFollow('n1_up', T)] });
 // fim
-S(BT(126), { p: null, nocap: 1, screen: (lt, T) => { fill('#000', 1); titleCard(lt, null, 'FIM DO EPISÓDIO 3', { size: 86 }) } });
+// (o plano final, sobre a cidade a noite, e o botao DEIXE O LIKE ficam em engine/cold.js)

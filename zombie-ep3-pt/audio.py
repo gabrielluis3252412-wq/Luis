@@ -20,7 +20,7 @@ def BT(i): return B[i - 1][0]
 def GT(gid): return [a for a, d, g in GAPS if g == gid][0]
 def wt(word, near):   # instante da palavra mais perto de 'near' (tokens da transcricao)
     c = [t for t in TK if t[0].lower().strip('.,!?…"') == word]; return min(c, key=lambda t: abs(t[1] - near))[1] if c else near
-def MS(t): return W(t) + sum(d for a, d, _ in GAPS if a < t)     # inicio de trecho -> tempo do episodio
+def MS(t): return W(t) + sum(d for a, d, _ in GAPS if a < t or a == 0)     # inicio de trecho -> tempo do episodio (a abertura fria, em 0, vem sempre antes)
 def ME(t): return W(t) + sum(d for a, d, _ in GAPS if a <= t)    # fim de trecho (inclui a pausa que comeca ali)
 MP = ME                                                       # evento pontual: depois de uma pausa no mesmo instante
 GS = {}; _o = 0
@@ -465,7 +465,71 @@ X('g_voice', 0, memory(), .5); M('g_voice', .1, note(62, 1.6, 'cello'), .12); pi
 M('g_after', 0, note(50, 2.5, 'cello'), .14); M('g_after', 0, note(57, 2.5, 'cello'), .1); pianoG('g_after', .3, [62, 0, 0, 57], .6, .12)
 X('g_three', 0, heart(2.2), .8); X('g_three', .9, chitter(.6), .35); M('g_three', 0, note(74, 2.2, 'cello') + note(75, 2.2, 'cello'), .07); M('g_three', 0, note(25, 2.2, 'bass'), .25)
 X('g_final', .5, hit(), .55); X('g_final', .5, chitter(.6), .45); X('g_final', 0, heart(1.8), .6); X('g_final', 1.88, drop(), .8); M('g_final', 0, note(74, 1.9, 'cello') + note(75, 1.9, 'cello'), .07)
-M('g_card', 0, note(38, 2.0, 'cello'), .14); M('g_card', 0, note(45, 2.0, 'cello'), .1)
+M('g_card', 0, note(38, 6.5, 'cello'), .13); M('g_card', 0, note(45, 6.5, 'cello'), .09); pianoG('g_card', .5, [62, 0, 65, 0, 69, 0, 67, 0, 65], .62, .09)
+X('g_card', 0, whoosh(.45), .3); X('g_card', 1.25, pop(), .6); X('g_card', 1.25, click(), .3)   # o botao DEIXE O LIKE: entra e 'aperta'
+Ag('g_card', 0, 6.5, wind, .9); Ag('g_card', 0, 6.5, crickets, .4)
+# ---- ABERTURA FRIA (g_cold, 20 s; engine/cold.js): a perseguicao, a criatura, o esconderijo, o monitor de seguranca ----
+def pant(d, rate=2.7, k=1.0):   # respiracao ofegante de quem corre (inspira curta e aguda, expira mais longa)
+    n = int(d * SR); x = np.zeros(n); t = 0
+    while t < d - .3:
+        for o, L, lo, hi, a in ((0, .17, 900, 4200, .55), (.19, .24, 350, 2400, 1.0)):
+            m = int(L * SR); i = int((t + o) * SR); sg = filt(noise(m), lo=lo, hi=hi) * bell(m) ** 1.4 * a; x[i:i + m] += sg[:len(x[i:i + m])]
+        t += 1 / rate * (1 + .06 * rng.standard_normal())
+    return norm(reverb(x, .4, .12), .6) * k
+def gallop(d, rate=2.8, k=1.0):   # galope da criatura no asfalto: quatro apoios por ciclo, baque + garras
+    n = int(d * SR); x = np.zeros(n); t = 0
+    while t < d - .1:
+        for o in (0, .055, .17, .225):
+            L = int(.09 * SR); i = int((t + o * 2.8 / rate) * SR)
+            sg = osc(95 * np.exp(-T(.09) * 30) + 45, .09) * dec(L, 18) * .8 + filt(noise(L), lo=1800, hi=7500) * dec(L, 45) * .55; x[i:i + L] += sg[:len(x[i:i + L])]
+        t += 1 / rate
+    return norm(reverb(x, .5, .2), .7) * k
+def crtwhine(d, k=1.0):   # monitores ligados: zumbido de 60 Hz + agudo baixinho
+    n = int(d * SR); return (filt(osc(60, d, 'saw'), hi=400) * .05 + osc(14800, d) * .012 + filt(noise(n), lo=4000, hi=9000) * .02) * k
+def doorhit():   # porta de metal fechando
+    d = 1.0; n = int(d * SR); return norm(reverb(osc(140 * np.exp(-T(d) * 6) + 70, d) * dec(n, 9) + filt(noise(n), lo=500, hi=3500) * dec(n, 25) * .6, .9, .3), .8)
+G0 = 'g_cold'; s0c = GS[G0][0]
+def XC(lt, s, v=1.0): X(G0, lt, s, v)
+def MC(lt, s, g=1.0): M(G0, lt, s, g)
+# 1. a perseguicao (0-5): passos correndo, a respiracao dele, sirenes e vento; cada corte ganha um sopro
+Ag(G0, 0, 10.0, wind, 1.1); Ag(G0, 0, 10.0, sirens, .6); Ag(G0, 0, 5.0, city, .5)
+XC(0, hit(), .55); XC(0, whoosh(.5), .5)
+XC(0, run(1.6, 3.4, 1.0), .75); XC(1.55, run(1.55, 3.6, .8), .6); XC(3.05, run(1.95, 3.5, 1.0), .7)
+XC(0, pant(5.0, 2.8), .55); XC(3.05, pant(1.95, 3.1), .35)
+XC(.75, gasp(), .25); XC(4.0, gasp(), .3); XC(2.45, clink(), .35); XC(1.5, whoosh(.35), .35); XC(3.0, whoosh(.35), .35); XC(3.05, heart(1.95), .4)
+# 2. a criatura (5-10): grito ao longe, galope no telhado, o salto, o baque na rua, o galope chegando, o close, o rosto dele
+XC(4.92, whoosh(.4), .45); XC(5.0, far(screech(), 1800), .45); XC(5.0, claws(1.0, 5.5), .9); XC(5.95, whoosh(.5), .5)
+XC(6.45, boom(2.0), .55); XC(6.45, scrape(.4), .3); XC(6.55, chitter(.5), .4)
+XC(6.6, gallop(1.15, 2.6), .75); XC(6.3, run(1.45, 3.6, .8), .5); XC(6.3, pant(1.4, 3.2), .3)
+XC(7.72, whoosh(.3), .4); XC(7.75, gallop(1.0, 3.0, 1.2), .9); XC(7.85, screech(), .55); XC(7.75, breath(1.0, 1.6, 1.0), .5)
+XC(8.72, whoosh(.35), .45); XC(8.75, gasp(), .45); XC(8.75, run(1.25, 3.6, .9), .6); XC(8.75, pant(1.25, 3.2), .4)
+# 3. o esconderijo (10-16): a porta de servico, o corredor em silencio, o coracao; la fora as garras e o farejar
+XC(10.0, run(1.0, 3.8, .9), .6); XC(11.02, latch(), .7); XC(11.05, creak(.6), .4); XC(11.6, doorhit(), .6)
+Ag(G0, 11.7, 14.6, room, 1.2); XC(11.7, fluo(2.9, 1.0), .6)
+XC(11.7, heart(4.3), .75); XC(11.7, filt(pant(2.9, 2.2), hi=1200), .3); XC(13.5, gasp(), .12)
+Ag(G0, 14.6, 16.0, wind, 1.0); XC(14.6, claws(1.0, 2.2), .7); XC(15.1, sniff(), .55); XC(15.5, sniff(), .5); XC(14.8, breath(1.2, .9, 1.0), .5); XC(14.55, whoosh(.3), .3)
+# 4. o misterio (16-20): a sala de seguranca, os monitores; a camera da porta; a cabeca vira; o salto; chiado; corte seco
+Ag(G0, 16.0, 17.45, room, 1.2); XC(16.0, crtwhine(1.4), .8); XC(16.0, static(1.4, .5), .35)
+XC(17.4, click(), .4); XC(17.4, crtwhine(2.2), 1.0); XC(17.4, static(2.2, .35), .3)
+XC(18.15, hit(), .55); XC(18.15, chitter(.6), .55); XC(18.6, static(.12, 3.0), .8)
+XC(19.25, screech(), .8); XC(19.25, whoosh(.4), .6); XC(19.6, static(.4, 4.0), .45)
+# trilha da abertura: tambores correndo e o baixo pulsando; o salto ganha impactos; no esconderijo tudo cai num drone
+# agudo com tique-taque; na sala de seguranca um riser sobe ate o chiado e corta seco no gravador
+MC(0, note(26, 5.0, 'bass'), .3); MC(0, taiko() * 1.6, 1)
+tc, kc = s0c, 0
+while tc < s0c + 10.0:
+    Ps(tc, taiko(), .55 * (1 if kc % 4 == 0 else .55) * (1.25 if tc > s0c + 5 else 1))
+    if kc % 2: Ps(tc + .16, tick(), .45)
+    tc += .32; kc += 1
+for lt in np.arange(0, 10.0, .64): MC(lt, note(26 if lt < 5 else 25, .7, 'bass'), .35)
+for lt, ms in [(0, (38, 45)), (5.0, (37, 38, 44))]:
+    for m in ms: MC(lt, note(m, 5.4, 'pad'), .1)
+MC(5.0, taiko() * 1.8, 1); MC(5.0, note(74, 4.0, 'cello') + note(75, 4.0, 'cello'), .07); MC(6.45, taiko() * 1.6, 1); MC(7.75, taiko() * 1.5, 1); MC(10.0, taiko() * 1.4, 1)
+MC(11.7, note(74, 4.4, 'cello') + note(75, 4.4, 'cello'), .06); MC(11.7, note(38, 4.4, 'pad'), .14); MC(11.7, note(26, 4.4, 'bass'), .2)
+for lt in np.arange(11.7, 16.0, .5): MC(lt, tick(), .25)
+MC(14.6, note(25, 1.5, 'bass'), .3)
+MC(16.0, riser(3.55), .6); MC(16.0, note(37, 3.6, 'pad'), .12); MC(16.0, note(44, 3.6, 'pad'), .1)
+MC(18.15, taiko() * 1.4, 1); MC(19.25, taiko() * 1.9, 1); MC(19.25, note(25, 1.0, 'bass'), .4)
 mus = reverb(mus, 2.2, .3)[:N]
 
 # ---------------- VOZES: separa os personagens ----------------
@@ -522,6 +586,34 @@ def polish(v):
 voice = polish(voice)
 voice[:NA] += PA_TAIL[:NA] * .8
 voice = warp(voice)
+# narracao da abertura fria (voz do narrador do ElevenLabs): audio/vozes/0_abertura.mp3. Duas frases: a primeira sobre o
+# esconderijo, a segunda sobre a camera de seguranca (corta no maior silencio do arquivo). Nivel igual ao da narracao.
+NAR0 = 'audio/vozes/0_abertura.mp3'
+if os.path.exists(NAR0):
+    import subprocess
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', NAR0, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    cl = np.frombuffer(raw, np.float32).astype(float)
+    kk = int(.02 * SR); en = np.sqrt(np.convolve(cl ** 2, np.ones(kk) / kk, mode='same')); on = en > np.max(en) * .04
+    idx = np.where(on)[0]; cl = cl[max(0, idx[0] - int(.05 * SR)):idx[-1] + int(.12 * SR)]; on = on[max(0, idx[0] - int(.05 * SR)):idx[-1] + int(.12 * SR)]
+    # maior silencio interno (fim da primeira frase)
+    best, cur, st0 = (0, 0), 0, 0
+    for i in range(0, len(on), 64):
+        if not on[i]:
+            if cur == 0: st0 = i
+            cur += 64
+            if cur > best[0]: best = (cur, st0)
+        else: cur = 0
+    cut = best[1] + best[0] // 2 if best[0] > .25 * SR else len(cl)
+    p1, p2 = cl[:cut], cl[cut:]
+    def act_rms(x): e = np.sqrt(np.convolve(x ** 2, np.ones(kk) / kk, mode='same')); return np.sqrt(np.mean(x[e > np.max(e) * .1] ** 2))
+    ref = act_rms(np.concatenate([voice[int(MS(a) * SR):int(ME(b) * SR)] for a, b, who in VZ if who == 'narr'][:6]))
+    p1 = polish(p1); g = ref / act_rms(np.concatenate([p1, p2])) if len(p2) else ref / act_rms(p1); p1 *= g
+    add(voice, s0c + 11.9, p1); AB = [[s0c + 11.9, s0c + 11.9 + len(p1) / SR]]
+    if len(p2) > SR * .3:
+        p2 = polish(p2) * g; t2 = min(s0c + 17.2, s0c + 19.6 - len(p2) / SR); add(voice, max(s0c + 16.1, t2), p2); AB.append([max(s0c + 16.1, t2), max(s0c + 16.1, t2) + len(p2) / SR])
+    print('abertura: narracao %.2f s + %.2f s' % (len(p1) / SR, len(p2) / SR))
+    json.dump([[round(x, 3) for x in ab] for ab in AB], open('audio/abertura.json', 'w'))
+else: print('AVISO: falta audio/vozes/0_abertura.mp3 (narracao da abertura fria)')
 
 # ---------------- MIXAGEM ----------------
 k = int(.12 * SR); ve = np.convolve(np.abs(voice), np.ones(k) / k, mode='same'); vl = np.clip(ve / .06, 0, 1)
@@ -537,7 +629,7 @@ def comp(x, thr=.06, ratio=4.0, att=.005, rel=.35):   # compressor da trilha: os
 fxm = np.tanh(fx * .9); Mu = norm(comp(norm(mus, 1)), 1)
 # nas pausas sem narracao a trilha cresce (dB de musica, ambiencia, efeitos); as pausas de 'prender a respiracao' ficam contidas
 GB = {'g_watch': (2, 2, 3), 'g_study': (2, 2, 3), 'g_glance': (4, 2, 2), 'g_follow': (4, 3, 4), 'g_eyes': (2, 2, 4), 'g_hosp': (5, 3, 3),
-      'g_photo': (3, 2, 3), 'g_dark': (0, 0, 3), 'g_voice': (6, 1, 3), 'g_after': (9, 2, 2), 'g_three': (2, 2, 3), 'g_final': (2, 2, 4), 'g_card': (6, 0, 2)}
+      'g_photo': (3, 2, 3), 'g_dark': (0, 0, 3), 'g_voice': (6, 1, 3), 'g_after': (9, 2, 2), 'g_three': (2, 2, 3), 'g_final': (2, 2, 4), 'g_card': (6, 2, 2), 'g_cold': (5, 3, 5)}
 em, ea, ef = np.ones(N), np.ones(N), np.ones(N)
 # trechos de emocao: a trilha sobe alguns dB (ainda abaixo da voz): o abrigo, a mensagem da mae, a decisao do Ethan,
 # o tema da mae no fim e a promessa do Ethan
@@ -551,14 +643,14 @@ for a0, d0, gid in GAPS:
 def dip(gid, l0, l1, g, envs, r=.08):    # mergulho de volume (silencio tenso) dentro de uma pausa
     s0 = GS[gid][0]; i0, i1 = int((s0 + l0) * SR), int((s0 + l1) * SR); k = int(r * SR); sh = np.full(i1 - i0, float(g)); sh[:k] = np.linspace(1, g, k); sh[-k:] = np.linspace(g, 1, k)
     for e in envs: e[i0:i1] *= sh
-dip('g_dark', 0, 1.0, .3, (em, ea)); dip('g_final', 1.85, 2.2, .2, (em, ea, ef))
+dip('g_dark', 0, 1.0, .3, (em, ea)); dip('g_final', 1.85, 2.2, .2, (em, ea, ef)); dip('g_cold', 19.62, 20.0, .12, (em, ea))
 fxm *= ef; amb *= ea; Mu = Mu * em
 dm, da, df = 1 - .6 * sm, 1 - .45 * sm, 1 - .35 * sm
 mix = voice * 1.0 + fxm * .38 * df + amb * .5 * da + Mu * .24 * dm
 if os.environ.get('STEMS'): np.savez(os.environ['STEMS'], v=voice, f=fxm * .38 * df, a=amb * .5 * da, m=Mu * .24 * dm, mus=mus, sm=sm, em=em)
 d = int(.012 * SR); SB = fxm * .38 * df + Mu * .24 * dm + amb * .3; side = np.concatenate([np.zeros(d), SB[:-d]]) - SB
 L = mix + .3 * side; R = mix - .3 * side
-fo = int(2.0 * SR); L[-fo:] *= np.linspace(1, 0, fo); R[-fo:] *= np.linspace(1, 0, fo)
+fo = int(1.2 * SR); L[-fo:] *= np.linspace(1, 0, fo); R[-fo:] *= np.linspace(1, 0, fo)
 pk = max(np.max(np.abs(L)), np.max(np.abs(R))); L /= max(1, pk / .97); R /= max(1, pk / .97)
 w = wave.open('audio/mix_final.wav', 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
 w.writeframes((np.stack([L, R], 1) * 32767).astype(np.int16).tobytes()); w.close()

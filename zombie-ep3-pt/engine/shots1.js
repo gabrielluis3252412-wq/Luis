@@ -72,7 +72,7 @@ Object.assign(POSE, {
 // Sem a abertura muda de 11 s: a primeira coisa que se ouve ja e a voz da mae, e cada corte e uma imagem forte que o
 // episodio vai explicar (o gravador no escuro, o rosto do Ethan, a criatura virando a cabeca, as tres silhuetas).
 const TZ = { rec: 205.0, face: 214.0, snap: 136.55, three: 289.6, photo: 183.2 };
-S(0, { ref: TZ.rec, rate: .7, zoom: 1.12, push: .12, fin: .35, nocap: 1 });
+S(0, { ref: TZ.rec, rate: .7, zoom: 1.12, push: .12, flash: .16, nocap: 1 });   // vem do chiado da abertura fria (engine/cold.js): clarao, sem preto
 S(BT(2), { ref: TZ.face, rate: .5, zoom: 1.1, push: .2, nocap: 1, flash: .06 });
 S(BT(3), { ref: TZ.snap, rate: .45, zoom: 1.15, push: .25, nocap: 1, flash: .08 });
 S(wtt('muito', 4.6), { ref: TZ.three, rate: .5, zoom: 1.05, push: .3, nocap: 1, flash: .08 });

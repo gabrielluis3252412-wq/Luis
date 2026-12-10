@@ -77,6 +77,7 @@ def ext():
     cam('hp_exit', (23.2, 12.0, 1.15), (23.6, -14, 8.2), 22)
     cam('hp_look', (23.6, 6.2, 1.5), (21.4, 13.0, 1.45), 30)
     cam('hp_roof', (23.0, 7.5, 1.7), (24.5, -8.5, 12.2), 50)
+    cam('hp_cctv', (25.4, 9.0, 4.6), (20.6, 14.2, .6), 17)   # abertura: camera de seguranca sobre a passagem de servico
 
 def int_():
     reset(); into('set'); blib.R.seed(507); MM = M()
@@ -156,6 +157,7 @@ def int_():
     cam('hs_desk', (4.5, .8, 1.7), (6.8, -.55, 1.1), 26)
     cam('hs_drawer', (3.15, -1.2, 1.6), (3.2, -1.97, .5), 30)
     cam('hs_face', (6.4, -.45, 1.45), (4.6, -.45, 1.55), 30)
+    cam('hc_cctv', (.8, 11.75, 2.62), (-.1, -3.0, -3.0), 14)   # abertura: camera de seguranca no teto do corredor
 
 SETS = {'ext': ext, 'int': int_}
 if __name__ == '__main__':

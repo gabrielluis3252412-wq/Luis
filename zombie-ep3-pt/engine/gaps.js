@@ -72,5 +72,4 @@ G('g_final',
   [0, { p: 'n1_up', cam: (lt, u) => camOn('n1_up', CRF.x1 + .2, 8.03, 12.0, lerp(2.0, 2.6, eio(clamp(lt / 1.6)))), handheld: .2, over: nightOver('n1_up'), screen: nightScr(1, lt => { heartbeat(CLK, .9); fill('#000', clamp((lt - 1.75) / .12)) }),
     actors: (lt, T) => [crFollow('n1_up', CRF.t0 + 5, { face: lerp(.4, 1, clamp((lt - .5) / .25)), look: [lerp(.6, 0, clamp((lt - .5) / .25)), .5], eyeGlow: 1, still: .95 })] }],
   [1.9, { p: null, nocap: 1, screen: lt => fill('#000', 1) }]);
-G('g_card',
-  [0, { p: null, nocap: 1, screen: (lt, T) => { fill('#000', 1); titleCard(lt + 3.1, null, 'FIM DO EPISÓDIO 3', { size: 86 }); fill('#000', clamp((lt - 1.2) / .7)) } }]);
+// g_card (FIM DO EPISODIO 3 + DEIXE O LIKE): engine/cold.js
