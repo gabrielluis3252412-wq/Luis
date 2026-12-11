@@ -28,6 +28,10 @@ cachorro Bob.
 - **Já recebidos** (voz Will, "Slow, Confident and Distant", Eleven v4):
   - `1_narrador.mp3`: 12 de 12 falas, 115 s de fala, 2,4 palavras/s.
   - `2_itham_parte1.mp3`: 57 falas (as 56 da parte 1 e mais uma), 147 s de fala, 3,0 palavras/s.
+  - `3_gustavo_parte1.mp3` (44 de 44 falas) e `3_gustavo_parte2.mp3` (16 de 16): voz Kaique, estabilidade 31%. A
+    primeira versão, com estabilidade 50%, saiu calma demais e foi trocada.
+  - "I-Itham?!" saiu "E-Ethan?!" (18,3 s da parte 2). O `montar.py` precisa aceitar "Ethan", "Itan" e "Ítan" como
+    "Itham", senão essa fala de uma palavra só não é encontrada.
   - O narrador e o Itham usam a mesma voz, como no Ep. 3 (escolha do usuário).
   - A voz fala "Itham" como "Ethan", e o Whisper transcreve "Ethan": é a pronúncia certa.
   - "Que diabos tá acontecendo" saiu como "Que diabo está acontecendo".
