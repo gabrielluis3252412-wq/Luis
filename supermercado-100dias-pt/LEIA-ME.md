@@ -32,6 +32,10 @@ cachorro Bob.
     primeira versão, com estabilidade 50%, saiu calma demais e foi trocada.
   - "I-Itham?!" saiu "E-Ethan?!" (18,3 s da parte 2). O `montar.py` precisa aceitar "Ethan", "Itan" e "Ítan" como
     "Itham", senão essa fala de uma palavra só não é encontrada.
+  - `4_seu_ze.mp3` (24 de 24, voz Sergio), `5_radio.mp3` (2 de 2, voz Leonardo Hamaral) e `6_agente.mp3` (2 de 2,
+    voz Leo Antonio). As falas do Seu Zé no corredor são as originais ("TIRA, TIRA! EU VOU CAGAAAAAR!"), a pedido do
+    usuário.
+  - Falta só `2_itham_parte2.mp3`.
   - O narrador e o Itham usam a mesma voz, como no Ep. 3 (escolha do usuário).
   - A voz fala "Itham" como "Ethan", e o Whisper transcreve "Ethan": é a pronúncia certa.
   - "Que diabos tá acontecendo" saiu como "Que diabo está acontecendo".
