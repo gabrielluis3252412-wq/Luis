@@ -21,7 +21,7 @@ parecido antes de começar.
 | `zombie-ep1/` | "What If You Woke Up and the World Was Infected by Zombies?", Ep. 1. Bonecos palito sobre cenários 3D do Blender. **É o modelo mais completo para vídeos novos.** | 16:9, 2560x1440, 60 fps, 8:00, mais um Short vertical de 1:30 |
 | `zombie-ep1-pt/` | Versão dublada em português do Brasil do zombie-ep1 (voz Will do ElevenLabs). Mesma animação; a voz nova entra por uma conversão de tempo bloco a bloco (`prep.py`, `audio/warp.json`), sem refazer os planos. **Modelo para dublar um episódio pronto.** | 16:9, 2560x1440, 60 fps, 8:59, mais um Short de 1:25 |
 | `zombie-ep2-pt/` | Episódio 2, "Os Sobreviventes Estão Escondendo Algo", narrado direto em português (sem conversão de tempo). Daniel, homens de uniforme, a criatura no telhado; oclusão com profundidade (`occDepth`), telas de chat e caderno. **Modelo para um episódio novo em português.** A criatura do GWT tem design definitivo em `engine/creature.js` (folha em `docs/criatura_gwt_referencia.png`): copie esse arquivo igual em todo episódio em que ela aparecer. | 16:9, 2560x1440, 60 fps, 8:03, mais um Short de 1:23 |
-| `zombie-ep3-pt/` | Episódio 3, "Eles Estão Nos Observando", com **uma voz do ElevenLabs por personagem** montadas pelo `montar.py`. Abre com a voz gravada da mãe sobre cortes rápidos (a abertura muda de 11 s do Ep. 2 fazia o público sair). Tem a trilha comprimida e mais emocional, o gravador com interferência, o alarme âmbar e as três criaturas. **Modelo para um episódio com vozes separadas.** | 16:9, 2560x1440, 60 fps, 6:07, mais um Short de 1:28 |
+| `zombie-ep3-pt/` | Episódio 3, "Eles Estão Nos Observando", com **uma voz do ElevenLabs por personagem** montadas pelo `montar.py`. Abre com 20 s de prévia (o policial arrastado para o escuro) e depois a voz gravada da mãe (a abertura muda de 11 s do Ep. 2 fazia o público sair). Tem a trilha comprimida e mais emocional, o gravador com interferência, o alarme âmbar e as três criaturas. Tem também um trailer vertical de 51 s (`engine/trailer.js`) e capas feitas com os bonecos do motor (`tools/thumb_mae.js`). **Modelo para um episódio com vozes separadas, trailer e capas.** | 16:9, 2560x1440, 60 fps, 6:31, mais um Short de 1:28 e um trailer de 0:51 |
 | `saiyajin/`, `seis-olhos-gojo/`, `cibito-loop-temporal/` | Shorts com o motor anterior (personagens 2D de contorno grosso sobre cenários 3D prontos) | 1080x1920, 24 fps, cerca de 90 s |
 | `ANIMACOES_parte*.zip` | Cópias de segurança antigas | |
 
@@ -71,7 +71,24 @@ dados, os cenários, os planos e os personagens.
 - `frames/`, `frames_short/` e `out/` não são versionados (`.gitignore`); os quadros ocupam cerca de 12 GB.
 - Para esperar um render longo, rode em segundo plano e acompanhe; não use `sleep` no primeiro plano.
 
+## Trailer e capas (zombie-ep3-pt, detalhes no LEIA-ME)
+
+- **Trailer vertical:** lista de cenas `TRL` em `engine/trailer.js`, render com `tools/trailer.js`, som com
+  `tools/trailer_audio.py`. Nunca acelere as cenas. Corte nos silêncios da voz, conferidos no áudio. Não revele o final.
+- **Capas:** são desenhadas com os mesmos bonecos do motor (`drawChar`, `drawCreature`, `drawCreatureFB`), nunca com
+  outro desenho. O Ethan não muda. Rostos grandes, no máximo três pontos de atenção, sem setas.
+  - Texto em Anton, com contorno escuro e a palavra-chave em amarelo. Ele nunca cobre rostos e, na capa 16:9, não
+    entra no canto de baixo à direita (onde fica a duração do vídeo).
+  - Sempre faça a versão 16:9 (1280x720) e a vertical (1080x1920).
+  - Antes de entregar, olhe a capa em tamanho real e reduzida a 360 px de largura (celular).
+- **Português correto** nos textos das capas: acentos (MÃE, NÃO, SÓS), sem erro de grafia.
+
 ## Publicação no YouTube (já explicado ao usuário)
+
+- **Episódios em português** (pastas `-pt`): título, descrição, tags e capítulos em português, para o público do
+  Brasil. Ficam no `PUBLICACAO.md` da pasta (o do Ep. 3 é o modelo). Confira os capítulos pela legenda `.srt`. As tags
+  têm até 500 caracteres.
+
 
 - **Idioma do vídeo:** inglês. Título, descrição e tags em inglês, para recomendação nos EUA.
 - **Legenda:** Studio → Legendas → linha "Inglês (Estados Unidos)" → Adicionar → Enviar arquivo → `.srt`. Nunca usar
