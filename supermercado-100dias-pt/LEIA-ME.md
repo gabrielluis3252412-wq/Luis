@@ -22,6 +22,17 @@ cachorro Bob.
   `4_seu_ze`, `5_radio` e `6_agente` (`.mp3`).
 - Uma fala refeita chega como `NOME_extraN.mp3` e substitui a versão anterior.
 - Efeitos opcionais do ElevenLabs: `bob_*.mp3` e `zumbis_*.mp3`.
+- **Conferir cada MP3 que chegar:** `/opt/zv/bin/python tools/conferir_vozes.py audio/vozes/ARQUIVO.mp3`. O script
+  descobre de quem é a voz, lista as falas que faltam e o texto a mais. A transcrição fica em cache no `.json` ao lado
+  do MP3.
+- **Já recebidos** (voz Will, "Slow, Confident and Distant", Eleven v4):
+  - `1_narrador.mp3`: 12 de 12 falas, 115 s de fala, 2,4 palavras/s.
+  - `2_itham_parte1.mp3`: 57 falas (as 56 da parte 1 e mais uma), 147 s de fala, 3,0 palavras/s.
+  - O narrador e o Itham usam a mesma voz, como no Ep. 3 (escolha do usuário).
+  - A voz fala "Itham" como "Ethan", e o Whisper transcreve "Ethan": é a pronúncia certa.
+  - "Que diabos tá acontecendo" saiu como "Que diabo está acontecendo".
+  - Na fala "Hahaha... Finalmente!", a risada (165,1 a 166,0 s) vem 0,5 s antes da primeira palavra reconhecida. O
+    `montar.py` precisa recuar além dos 0,35 s de sempre nas falas que começam com risada, senão corta a risada.
 - **Duração:** 167 falas e 1.654 palavras. A voz deve dar de 10,5 a 11,5 min. Com as cenas sem fala (montagens,
   perseguição, cartelas dos dias), o episódio deve ficar entre 13 e 14 min. Se passar disso, encurte as cenas sem
   fala, sem regravar.
