@@ -115,6 +115,7 @@ Sem esses arquivos, eu faço os efeitos na mixagem, como nos episódios anterior
 def main():
     falas = ler_roteiro()
     out = [CABECALHO]
+    os.makedirs('textos_elevenlabs', exist_ok=True)   # um .txt por arquivo de voz, para importar no ElevenLabs
     print(f'{len(falas)} falas no roteiro\n')
     tot_w = tot_c = 0
     for nome, (arq, _) in VOZES.items():
@@ -132,6 +133,7 @@ def main():
             if len(ps) > 1 and k == 0:
                 out.append(f'O texto desta voz é longo e foi dividido em {len(ps)} partes. Gere cada parte separadamente.\n')
             out.append('```\n' + '\n\n'.join(p) + '\n```\n')
+            open(f'textos_elevenlabs/{nome_arq}.txt', 'w', encoding='utf-8').write('\n\n'.join(p) + '\n')
     # estimativa: ~2,6 palavras/s faladas e ~0,35 s de respiro entre as falas
     voz = tot_w / 2.6 + len(falas) * .35
     print(f'\ntotal: {tot_w} palavras, {tot_c} caracteres; voz estimada {voz / 60:.1f} min')
