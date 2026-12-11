@@ -19,10 +19,8 @@ A história, a ordem dos acontecimentos e os personagens são os mesmos. O que m
 2. **A narração ficou só onde ela explica algo que não se vê:** o plano secreto do Gustavo, o que ele pensa e o
    final. O que a narração descrevia e já aparece na imagem virou cena sem fala, como as tábuas nas janelas, o Bob
    latindo e a perseguição. "Itham também levou Bob" virou fala do Itham: "Vem, Bob! Vamos passear!".
-3. **O corredor do Seu Zé (Dia 75):** "TIRA, TIRA! EU VOU CAGAR!" dá a entender um abuso sexual, e o YouTube costuma
-   limitar ou tirar a monetização de vídeos com piada de violência sexual. Agora o Gustavo tortura o Seu Zé com
-   **cócegas e um espanador de penas**: os gritos, o suspense, o "vou me cagar" e a volta tranquila do Gustavo
-   continuam iguais.
+3. **O corredor do Seu Zé (Dia 75):** as falas são as do texto original, sem mudança ("TIRA, TIRA! EU VOU
+   CAGAAAAAR!"), a pedido do usuário. Depois, o Seu Zé fica trancado no banheiro dos funcionários.
 4. **Dia 35, "O Desaparecimento de Seu Zé":** o texto original não tinha esse sumiço. Entrou uma cena curta em que o
    Seu Zé fica preso no banheiro dos funcionários, que só abre por fora. O Gustavo guarda essa informação, e é lá que
    ele tranca o Seu Zé no Dia 75.
@@ -465,23 +463,23 @@ A história, a ordem dos acontecimentos e os personagens são os mesmos. O que m
 
 > **Edição:** três segundos de silêncio. Itham e Bob se olham.
 
-**SEU ZÉ** _(gritando e rindo ao mesmo tempo, desesperado)_: AAAAAH! PARA, GUSTAVO! CÓCEGAS NÃO! EU NÃO VOU ATRAPALHAR MAIS!
+**SEU ZÉ** _(gritando, desesperado)_: AAAAAH! PARA, GUSTAVO! EU NÃO VOU ATRAPALHAR MAIS!
 
-**SEU ZÉ** _(gargalhando e berrando)_: TIRA ESSA PENA DO MEU PÉ! EU VOU ME CAGAAAAR DE TANTO RIR!
+**SEU ZÉ** _(berrando)_: TIRA, TIRA! EU VOU CAGAAAAAR!
 
 **ITHAM** _(para a câmera, horrorizado)_: MAS QUE DIABOS TÁ ACONTECENDO NESSE CORREDOR?!
 
-> **Tela:** minutos depois, Gustavo volta assobiando, ajeitando o cabelo, com um espanador de penas debaixo do braço.
+> **Tela:** minutos depois, Gustavo volta assobiando e ajeitando o cabelo, como se nada tivesse acontecido.
 
 **GUSTAVO** _(tranquilo)_: Pronto, meu amor! Agora somos só nós dois!
 
 **ITHAM**: O QUE VOCÊ FEZ COM O SEU ZÉ?!
 
-**GUSTAVO** _(soprando uma pena do espanador)_: Nada demais. Ele só precisava aprender a não se meter no meu relacionamento.
+**GUSTAVO** _(tranquilo, limpando as mãos)_: Nada demais. Ele só precisava aprender a não se meter no meu relacionamento.
 
 > **Tela:** a câmera desliza até a porta do banheiro dos funcionários, travada por fora com um cabo de vassoura.
 
-**SEU ZÉ** _(abafado, exausto, ainda rindo baixinho)_: Hi... hi... socorro...
+**SEU ZÉ** _(abafado, exausto)_: Socorro...
 
 ## DIA 85 — O PLANO COMEÇA A DESMORONAR
 
@@ -611,7 +609,7 @@ A história, a ordem dos acontecimentos e os personagens são os mesmos. O que m
 > **Tela:** Bob late na porta do banheiro dos funcionários. Um agente abre: Seu Zé está lá dentro, amarrado, com o
 > cabelo em pé.
 
-**SEU ZÉ** _(exausto, com risadinhas nervosas)_: Vinte e cinco dias de cócegas... Me tira daqui!
+**SEU ZÉ** _(exausto)_: Vinte e cinco dias nesse banheiro... Me tira daqui!
 
 > **Tela:** lá fora, Itham e Bob entram no caminhão de resgate, enrolados num cobertor. Seu Zé sai numa maca, aliviado.
 > Gustavo é levado algemado para uma viatura, mandando beijos pela janela.
