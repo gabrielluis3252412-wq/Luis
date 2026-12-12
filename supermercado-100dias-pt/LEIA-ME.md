@@ -3,8 +3,45 @@
 Episódio avulso em **português do Brasil**: comédia com apocalipse zumbi. Personagens: Itham, Gustavo, Seu Zé e o
 cachorro Bob.
 
-**Estado:** o roteiro adaptado e os textos das vozes estão prontos. Falta o usuário mandar as vozes do ElevenLabs.
-**A animação ainda não começou:** o usuário pediu para fazer primeiro as vozes.
+**Estado:**
+- As vozes estão prontas e montadas: `audio/narracao.wav`, 677,9 s, 167 falas.
+- O usuário mandou um print de um Short do Ricks Clips (escritório em 3D toon com contorno preto, teto branco com grade,
+  carpete azul saturado, bonecos de membros brancos com contorno e legenda branca grande) e pediu **um protótipo antes
+  da animação completa, com os cenários nesse estilo**.
+- O protótipo é o trecho do Dia 1 (τ 166,5 a 220,0 s, cerca de 53 s) no mercado do Seu Zé, para aprovação.
+
+## Estilo toon (o pedido do usuário: "eu quero os cenários assim")
+
+- **Cenários:** `blender/toon.py` faz a base, e cada cenário tem um script (`blender/set_mercado.py`).
+  - Cycles com a transformação de vista Standard, materiais lisos e luzes suaves.
+  - Contorno preto do Freestyle, mais fino longe da câmera.
+  - A coleção `noline` não ganha contorno; use-a para textos, a grade do teto e os vidros.
+  - A coleção `thin` (dentro da `noline`) ganha um contorno cinza fino: use-a para produtos pequenos com o decorador
+    `@thin`, senão as prateleiras ficam pretas de tanta linha.
+  - O céu visto pelas janelas vem de uma mistura "Is Camera Ray": o ambiente ilumina pouco e a câmera vê o céu azul.
+  - Comando: `SAMP=20 /opt/zv/bin/python blender/set_mercado.py -- mk_caixa mk_ots` (sem nomes, faz todas as
+    câmeras). Leva de 2 a 5 min por câmera em 2560x1440.
+  - A camada B (`_B.png`) sai com as coleções de fora **excluídas** (não "holdout"). Nos planos com vitrine, os zumbis
+    lá fora são desenhados entre A e B, e os atores de dentro precisam de `front: true` (o `IN()` do `dia1.js`).
+- **Bonecos:** os membros são brancos com contorno preto, como na referência (`HOLLOW` no fim do `engine/rig4.js`).
+  Para voltar ao palito preto, use `HOLLOW.on = false`.
+- **Legendas:** são queimadas no vídeo, com uma ou duas palavras por vez, em Montserrat 900 branca com contorno preto
+  (`captions` no `engine/fx.js`).
+- **Título do dia:** a etiquetadora de preço carimba "DIA N" (`dayStamp` no `engine/fx.js`).
+
+## Fluxo da animação
+
+1. `/opt/zv/bin/python prep.py` gera o `engine/data.js` a partir de `audio/linhas.json`, `audio/transcricao.json`,
+   `gaps.json` e `plates/*.json`. Rode de novo **depois** de renderizar câmeras novas, senão elas ficam fora do PLCAM
+   e os bonecos saem com a projeção errada.
+2. `gaps.json` tem uma linha por pausa: `[id, âncora, duração]`. A âncora `"L41"` é antes da fala 41 e `"E43"` é
+   depois da fala 43 (índices a partir de 0, os mesmos do `LT(n)`).
+3. Para montar o `story.html`, rode `node build.js`.
+   Para a prévia, rode `NODE_PATH=$(npm root -g) node pvt.js prev.jpg 167 n172 ...`, em que o `n` usa o tempo da narração.
+4. Planos: `engine/dia1.js` (Dia 1), com os auxiliares de câmera e de atores do `engine/ep.js` e os efeitos cômicos do
+   `engine/fx.js` (corações, pétalas, gotas de suor, linhas de velocidade e marcas de susto).
+5. Som: `/opt/zv/bin/python audio.py [τ0 τ1]`. Os efeitos e a trilha são sintetizados em `tools/sfx.py`.
+6. Render de um trecho: `T0=166.485 T1=220.03 OUT=frames_proto NODE_PATH=$(npm root -g) node render.js 4 60 1440`.
 
 ## Arquivos
 
