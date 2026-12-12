@@ -4,3 +4,4 @@ audio/*.wav
 __pycache__/
 frames_short/
 frames_proto/
+story.html
