@@ -65,8 +65,10 @@ cachorro Bob.
      com `-f concat` e `-c:v copy`.
    - Som: `-af "loudnorm=I=-14:TP=-1.5,volume=1.95dB,alimiter=limit=0.84:level=false" -c:a aac -b:a 192k -ar 48000 -ac 2`.
      O `loudnorm` sozinho deixava em −15,4 LUFS (a mistura é dinâmica); com o ganho fica em −14,2.
-   - Entrega pelo chat (limite de 500 MB): duas passadas de x264 `-preset medium -b:v 4500k -maxrate 14M -bufsize 28M`,
-     com o áudio copiado do mestre → `out/supermercado-100dias_youtube.mp4` (uns 470 MB).
+   - Entrega pelo chat (o limite de envio é **400 MB**): duas passadas de x264, a 1ª `-preset medium` e a 2ª
+     `-preset slow`, com `-b:v 3200k -maxrate 12M -bufsize 24M` e o áudio copiado do mestre →
+     `out/supermercado-100dias_youtube.mp4` (343 MB, a mesma qualidade visual do mestre). Para o usuário assistir no
+     celular: `-vf scale=1920:1080,fps=30 -preset fast -crf 24 -maxrate 3M` → `_assistir.mp4` (221 MB).
 7. Legendas: `python3 tools/srt.py` (português das palavras com tempo; inglês do `legendas_en.json`).
 8. Short: trechos em `SH_SEGS` no `engine/short.js`; `NODE_PATH=$(npm root -g) node tools/short.js 4 60`,
    `/opt/zv/bin/python tools/short_audio.py` e o ffmpeg com `frames_short/` e `audio/short.wav`

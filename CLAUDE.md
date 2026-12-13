@@ -12,7 +12,8 @@ parecido antes de começar.
 - Quando o pedido é para melhorar um vídeo, não refaça do zero: aplique as melhorias e mantenha a história, o
   protagonista, o título e a ideia da thumbnail.
 - Entregue os arquivos finais pelo chat (SendUserFile). Os MP4 grandes não cabem no GitHub (limite de 100 MB): ficam em
-  `out/`, que não é versionado.
+  `out/`, que não é versionado. O chat só envia arquivos de até **400 MB**: para episódios longos, faça uma cópia em
+  duas passadas que caiba nesse limite (ver o LEIA-ME do supermercado) e uma versão leve em 1080p para o usuário assistir.
 
 ## Projetos (uma pasta por vídeo)
 
