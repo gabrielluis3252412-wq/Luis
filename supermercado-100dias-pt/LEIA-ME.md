@@ -78,7 +78,7 @@ cachorro Bob.
    do corte.
 8. Short: trechos em `SH_SEGS` no `engine/short.js`; `NODE_PATH=$(npm root -g) node tools/short.js 4 60`,
    `/opt/zv/bin/python tools/short_audio.py` e o ffmpeg com `frames_short/` e `audio/short.wav`
-   (`-c:v libx264 -preset slow -crf 18 -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k -ar 48000` → 1:29, −14 LUFS, uns 60 MB).
+   (`-c:v libx264 -preset slow -crf 18 -refs 4 -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k -ar 48000` → 1:29, −14 LUFS, uns 60 MB).
    Trechos: o beijo, o ataque, a risada de vilão, os cem dias, as torradas, o Itham amarrado, o Seu Zé no corredor
    ("TIRA, TIRA! EU VOU CAGAAAAAR!") e a pergunta do título no fim. O Short usa o `audio/mix_final.wav`, no tempo
    do episódio inteiro (sem o corte do começo).
