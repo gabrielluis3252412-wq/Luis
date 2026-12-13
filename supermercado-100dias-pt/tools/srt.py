@@ -1,46 +1,68 @@
 # Legendas (.srt) para o YouTube no tempo do episodio (voz + pausas sem narracao).
-# Uso: python3 tools/srt.py  ->  out/zombie-ep3-pt_pt-BR.srt (portugues) e out/zombie-ep3-pt_en.srt (traducao em ingles)
-import json, os
+# Uso: python3 tools/srt.py -> out/supermercado-100dias_pt-BR.srt e out/supermercado-100dias_en.srt
+# O portugues sai das palavras com tempo (CAPW do engine/data.js); o ingles, de legendas_en.json (uma frase por fala),
+# com o tempo de cada pedaco igual ao do pedaco em portugues quando os dois tem o mesmo numero de pedacos.
+import json, os, re
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-BP = json.load(open(os.path.join(D, 'blocos.json')))              # [inicio, fim, texto pt] no tempo da voz
-BE = json.load(open(os.path.join(D, 'blocos_en.json')))           # o mesmo bloco traduzido para o ingles
-FIX = {'e nunca mais voltam. O que fazem com elas?': 'e nunca mais voltam. — O que fazem com elas?',
-       'Isso não é normal... O que está acontecendo?': 'Isso não é normal... — O que está acontecendo?',
-       'observando. Então eles já conheciam essa coisa...': 'observando. — Então eles já conheciam essa coisa...',
-       'a caçá-los? Eu vou encontrar minha família.': 'a caçá-los? — Eu vou encontrar minha família.'}
-G = [tuple(g) for g in json.load(open(os.path.join(D, 'audio', 'gaps_adj.json')))]
-def ep(T, incl): return T + sum(d for a, d, _ in G if a < T or (incl and a <= T))
+S = open(os.path.join(D, 'engine', 'data.js')).read()
+J = lambda k: json.loads(re.search(r'^const ' + k + r'=(.*);$', S, re.M).group(1))
+GAPS, LINES, CAPW = J('GAPS'), J('LINES'), J('CAPW')
+EN = json.load(open(os.path.join(D, 'legendas_en.json'))); assert len(EN) == len(LINES)
+def tau(T, after=False): return T + sum(d for a, d, _ in GAPS if a < T or (after and a == T))
+GS = {g: tau(a) for a, d, g in GAPS}
 def ts(t): ms = int(round(t * 1000)); return f'{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}'
-def split(txt, n=42):   # no maximo duas linhas
+def split2(txt, n=42):   # no maximo duas linhas
     if len(txt) <= n: return txt
-    if ' — ' in txt: return txt.replace(' — ', '\n— ', 1)
     w = txt.split(); best = min(range(1, len(w)), key=lambda i: abs(len(' '.join(w[:i])) - len(' '.join(w[i:]))))
     return ' '.join(w[:best]) + '\n' + ' '.join(w[best:])
-for lang in ('pt-BR', 'en'):
-    cues = []
-    for i, (s, e, txt) in enumerate(BP):
-        for a, d, _ in G:
-            if s < a < e:
-                if a - s < .5: s = a
-                elif e - a < .5: e = a
-        t0, t1 = ep(s, True), ep(e, False)
-        txt = txt.strip(); cues.append([t0, max(t1, t0 + .8), BE[i].strip() if lang == 'en' else FIX.get(txt, txt)])
-    # a abertura fria (antes do inicio original): os gritos do policial e, se houver, o narrador. Tempos medidos pelo
-    # audio.py em audio/abertura.json ([quem, inicio, fim]); sem o arquivo, os tempos previstos no engine/cold.js
-    AB = os.path.join(D, 'audio', 'abertura.json')
-    tt = json.load(open(AB)) if os.path.exists(AB) else []
-    if not any(x[0] == 'pol' for x in tt): tt = [['pol', .45, 1.25], ['pol', 5.75, 7.0], ['pol', 11.95, 12.75], ['pol', 12.85, 14.95]] + [x for x in tt if x[0] == 'narr']
-    COLD = {'pt-BR': {'pol': ['Socorro!', 'Socorro! Alguém me ajuda!', 'Socorro!', 'Socorrooo!'],
-                      'narr': ['Os infectados não eram a única coisa nos caçando.']},
-            'en': {'pol': ['Help!', 'Help! Somebody help me!', 'Help!', 'Heeelp!'],
-                   'narr': ["The infected weren't the only thing hunting us."]}}
-    cc, k = [], {'pol': 0, 'narr': 0}
-    for who, t0, t1 in tt:
-        L = COLD[lang][who]
-        if k[who] < len(L): cc.append([t0, max(t1, t0 + .8), L[k[who]]]); k[who] += 1
-    cues = cc + cues
-    for i in range(len(cues) - 1): cues[i][1] = min(cues[i][1], cues[i + 1][0] - .02)
-    os.makedirs(os.path.join(D, 'out'), exist_ok=True)
-    with open(os.path.join(D, 'out', f'zombie-ep3-pt_{lang}.srt'), 'w') as f:
-        for i, (a, b, t) in enumerate(cues, 1): f.write(f'{i}\n{ts(a)} --> {ts(b)}\n{split(t)}\n\n')
-    print('ok', lang, len(cues), 'legendas, ultima em', ts(cues[-1][1]))
+END = re.compile(r'[.!?…]["”]?$')
+def chunks_pt(ws, mx=80):   # palavras [w, t0, t1] -> pedacos [[t0, t1, texto]]
+    out, cur = [], []
+    for i, w in enumerate(ws):
+        cur.append(w); txt = ' '.join(x[0] for x in cur)
+        nxt = ' '.join(x[0] for x in cur + ws[i + 1:i + 2]); rest = len(' '.join(x[0] for x in ws[i + 1:]))
+        if i == len(ws) - 1 or (END.search(w[0]) and len(txt) >= 22 and rest >= 12) or len(nxt) > mx or (w[0].endswith(',') and len(txt) >= 50 and rest >= 22):
+            out.append([cur[0][1], cur[-1][2], txt]); cur = []
+    return out
+def chunks_en(txt, k, mx=84):   # frase em ingles -> k pedacos (se der) respeitando o fim das frases
+    sents = re.findall(r'[^.!?…]+(?:\.\.\.|[.!?…]+)["”]?|[^.!?…]+$', txt); sents = [s.strip() for s in sents if s.strip()]
+    parts = []
+    for s in sents:   # frase longa demais: corta na virgula ou no meio
+        while len(s) > mx:
+            cut = s.rfind(', ', 0, mx); cut = cut + 1 if cut > 20 else s.rfind(' ', 0, mx)
+            parts.append(s[:cut].strip()); s = s[cut:].strip()
+        parts.append(s)
+    while len(parts) > max(k, 1):   # junta os pedacos vizinhos mais curtos
+        j = min(range(len(parts) - 1), key=lambda i: len(parts[i]) + len(parts[i + 1]))
+        if len(parts[j]) + len(parts[j + 1]) + 1 > mx and len(parts) <= k + 2: break
+        parts[j:j + 2] = [parts[j] + ' ' + parts[j + 1]]
+    return parts
+cues = {'pt-BR': [], 'en': []}
+def put(n, off=None):
+    a, b = LINES[n][0], LINES[n][1]
+    ws = [w for w in CAPW if w[1] >= a - .05 and w[2] <= b + .05]
+    pt = chunks_pt(ws)
+    en = chunks_en(EN[n], len(pt))
+    T = (lambda t, after=False: GS['g_beijo'] + .2 + (t - .3)) if off else tau
+    for t0, t1, txt in pt: cues['pt-BR'].append([T(t0, True), T(t1), txt])
+    # tempo de cada pedaco em ingles: a mesma fracao do texto em portugues, medida nas palavras com tempo
+    cum, c = [], 0
+    for w in ws: cum.append((c, w[1])); c += len(w[0]) + 1; cum.append((c - 1, w[2]))
+    def at(fr):
+        x = fr * c
+        for (c0, t0), (c1, t1) in zip(cum, cum[1:]):
+            if c0 <= x <= c1: return t0 + (t1 - t0) * ((x - c0) / (c1 - c0) if c1 > c0 else 0)
+        return cum[-1][1]
+    tot = sum(len(x) + 1 for x in en); acc = 0; tt = []
+    for x in en: tt.append((at(acc / tot), at((acc + len(x) + 1) / tot))); acc += len(x) + 1
+    for (t0, t1), txt in zip(tt, en): cues['en'].append([T(t0, True), T(t1), txt])
+for n in range(len(LINES)): put(n)
+for n in (0, 1): put(n, off=1)   # o jantar (g_beijo) repete as duas primeiras falas
+os.makedirs(os.path.join(D, 'out'), exist_ok=True)
+for lang, cc in cues.items():
+    cc.sort()
+    for i in range(len(cc)): cc[i][1] = max(cc[i][1] + .25, cc[i][0] + 1.0)   # fica um pouco mais na tela
+    for i in range(len(cc) - 1): cc[i][1] = min(cc[i][1], cc[i + 1][0] - .02)
+    with open(os.path.join(D, 'out', f'supermercado-100dias_{lang}.srt'), 'w') as f:
+        for i, (a, b, t) in enumerate(cc, 1): f.write(f'{i}\n{ts(a)} --> {ts(b)}\n{split2(t)}\n\n')
+    print('ok', lang, len(cc), 'legendas, ultima em', ts(cc[-1][1]))
