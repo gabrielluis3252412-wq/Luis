@@ -48,9 +48,9 @@ GSH.g_deposito = [
         A('gustavo', [8.5, 24.9], pose({ b: TG(30, -60), f: TG(60, -90 + 8 * Math.sin(lt * 30)), hold: 'flashlightOn' }, { ex: 'scared', turn: .2, shake: .4 }), { T, dir: 1, noGest: 1 })] },
     over: (lt) => { dpNight('mkb_dpwide', flashCone('mkb_dpwide', [8.5, 24.9], lt < .9 ? -.6 + Math.sin(lt * 20) * .3 : 2.6))(lt); if (lt > .95) fill('#fffbe0', .9 * (1 - clamp((lt - .95) / .45))) },
     post: (lt) => { if (lt > .95) pop(lt - .95, W * .5, H * .3, 'AI! MEUS OLHOS!', { size: 60, col: '#fff' }) } }],
-  [3.4, { p: 'mkb_dpwin', cam: (lt) => camOn('mkb_dpwin', WIN[0] - .4, WIN[1], 1.7, 1.45), handheld: .6, shake: () => .35,
+  [3.4, { p: 'mkb_dpwin', cam: (lt) => camOn('mkb_dpwin', WIN[0] - .45, WIN[1] - .3, 1.6, 1.0 + lt * .04), handheld: .6, shake: () => .35,
     actors: (lt, T) => { const pull = clamp((lt - .45) / .3);
-      return [A('itham', [10.1, 26.6], pose(POSE.scared(), { ex: 'scared', turn: -.2 }), { T, dir: 1, noGest: 1 }), DOG_('mkb_dpwin', [10.35, 26.75], { ex: 'growl', jump: Math.sin(clamp(lt / .6) * Math.PI) * 1.4, bark: 1 }, { dir: -1, z: .2 })] },
+      return [A('itham', [9.55, 27.0], pose(POSE.scared(), { ex: 'scared', turn: .5, look: [1, -.5] }), { T, dir: 1, noGest: 1 }), DOG_('mkb_dpwin', [10.25, 26.7], { ex: 'growl', jump: Math.sin(clamp(lt / .6) * Math.PI) * 1.4, bark: 1 }, { dir: -1, z: .2 })] },
     over: (lt) => { const w = proj('mkb_dpwin', WIN[0], WIN[1] - .05, WIN[2]), pull = clamp((lt - .45) / .3); zHands(w[0], w[1] + 60 + 140 * (1 - pull), 1.8, CLK, Math.PI * .58, 1); dpNight('mkb_dpwin')(lt) },
     post: (lt) => { if (lt > .45) pop(lt - .45, W * .66, H * .3, 'GRRR!', { size: 64, col: '#fff' }) } }],
   [4.6, { p: 'mkb_dpwide', cam: dolly(() => camOn('mkb_dpwide', 10.2, 26.9, 1.6, 1.7), () => camOn('mkb_dpwide', 10.2, 26.9, 1.6, 1.8)), handheld: .2,
@@ -77,13 +77,13 @@ S(LT(64) - .15, { p: 'mkb_dpwide', cam: (lt) => camOn('mkb_dpwide', 9.3, 25.8, 1
   actors: (lt, T) => dpActs(T, { it: 'angry', itP: POSE.point(), itDir: -1, gu: 'grin', bob: { ex: 'neutral' } }), over: dpLight,
   post: (lt) => { const p = { x: W * .3, y: H * .3 }; sweatDrop(p.x, p.y, 1.4, lt) } });
 // ---------- pausa: Seu Ze conta as latas e risca a lousa; ao fundo, Gustavo esconde um pacote de bolachas no avental ----------
-GSH.g_bolacha = [[0, { p: 'mkb_lousa', cam: dolly(() => camOn('mkb_lousa', -11.8, 5.6, 2.0, 1.06), () => camOn('mkb_lousa', -11.8, 5.6, 2.0, 1.12)), lit: 'lanternT',
-  under: lousaUnder((lt) => ({ latas: lt < .9 ? 48 : 41, tally: lt < .9 ? 9 : 10 })),
-  actors: (lt, T) => [A('seuze', [-11.4, 6.5], pose({ b: [-12, -6], f: TG(70, -150 + 12 * Math.sin(lt * 20)) }, { ex: 'worried', turn: .9 }), { T, dir: -1, lockHead: 1, noGest: 1 }),
-    A('gustavo', [-10.9, 4.3], pose({ over: 'f', b: [-12, -6], f: TG(16, -40), hold: lt < 1.1 ? 'cookieP' : null }, { ex: 'grin', turn: -.6, look: [1, 0], apronG: 1 }), { T, dir: 1, lockHead: 1, noGest: 1, blur: 3 })],
+GSH.g_bolacha = [[0, { p: 'mkb_lousa2', cam: dolly(() => camOn('mkb_lousa2', -11.0, 4.9, 1.3, 1.15), () => camOn('mkb_lousa2', -11.0, 4.9, 1.3, 1.22)), lit: 'lanternT',
+  under: lousaUnder((lt) => ({ latas: lt < .9 ? 48 : 41, tally: lt < .9 ? 9 : 10 }), 'mkb_lousa2'),
+  actors: (lt, T) => [A('seuze', [-11.4, 5.7], pose({ b: [-12, -6], f: TG(70, -150 + 12 * Math.sin(lt * 20)) }, { ex: 'worried', turn: .9 }), { T, dir: -1, lockHead: 1, noGest: 1 }),
+    A('gustavo', [-10.55, 4.0], pose({ over: 'f', b: [-12, -6], f: TG(16, -40), hold: lt < 1.1 ? 'cookieP' : null }, { ex: 'grin', turn: -.6, look: [1, 0], apronG: 1 }), { T, dir: 1, lockHead: 1, noGest: 1, blur: 3 })],
   over: () => nightFX(.4, [{ x: W * .55, y: H * .4, r: 1100, k: .8, warm: .2 }], '12,14,40') }]];
-S(LT(65) - .15, { p: 'mkb_lousa', dof: 0, cam: dolly(() => camOn('mkb_lousa', -11.6, 6.2, 1.7, 1.25), () => camOn('mkb_lousa', -11.6, 6.3, 1.7, 1.35)), lit: 'lanternT',
-  under: lousaUnder({ latas: 41, tally: 10 }),
-  actors: (lt, T) => [A('seuze', [-11.4, 6.5], pose(POSE.idle(), { ex: 'worried', turn: .2 }), { T, dir: 1 })],
+S(LT(65) - .15, { p: 'mkb_lousa2', dof: 0, cam: dolly(() => camOn('mkb_lousa2', -11.3, 5.3, 1.4, 1.3), () => camOn('mkb_lousa2', -11.3, 5.4, 1.4, 1.4)), lit: 'lanternT',
+  under: lousaUnder({ latas: 41, tally: 10 }, 'mkb_lousa2'),
+  actors: (lt, T) => [A('seuze', [-11.3, 5.6], pose(POSE.idle(), { ex: 'worried', turn: .2 }), { T, dir: 1 })],
   over: () => nightFX(.4, [{ x: W * .55, y: H * .4, r: 1100, k: .8, warm: .2 }], '12,14,40') });
 GSH.g_dia20 = [[0, { p: 'mkb_wide', cam: dolly([1200, 650, 1.06], [1190, 660, 1.12]), handheld: .2, post: (lt) => dayStamp(lt, 2.4, 20, 'O ENCONTRO ROMÂNTICO') }]];

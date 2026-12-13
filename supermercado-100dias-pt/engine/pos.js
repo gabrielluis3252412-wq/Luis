@@ -3,6 +3,10 @@
 let OFFX = 0;
 const _setCam0 = setCam;
 setCam = function (cam, shake = [0, 0]) { _setCam0(cam, [shake[0] + OFFX, shake[1]]) };
+// o cantinho de dormir ganhou uma camera mais perto (de frente para os colchoes): os zooms dos planos dele valem 68%
+const ZK_PLATE = { mkb_corner: .68, mkv_corner: .68 };
+const camZK = (cam, S) => { const k = ZK_PLATE[S.p]; if (!k) return cam; const z = Math.max(1.04, cam.z * k), hw = 1200 / z, hh = 675 / z; return { ...cam, z, x: clamp(cam.x, hw + 12, 2400 - hw - 12), y: clamp(cam.y, hh + 8, 1350 - hh - 8) } };
+CAMMOD = camZK;
 const _drawShot0 = drawShot;
 drawShot = function (S, lt, T, d) {
   if (!S.split) return _drawShot0(S, lt, T, d);

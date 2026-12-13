@@ -16,7 +16,7 @@ function lousaDraw(n, st = {}) {
       for (let i = 0; i < st.tent; i++) { const x = 60 + i * 120, y = 400; g.lineWidth = 9; g.strokeStyle = '#ff6b6b'; g.beginPath(); g.moveTo(x - 26, y - 26); g.lineTo(x + 26, y + 26); g.moveTo(x + 26, y - 26); g.lineTo(x - 26, y + 26); g.stroke() } g.strokeStyle = '#f4f4ec' }
   });
 }
-const lousaUnder = (st) => (lt, T) => lousaDraw('mkb_lousa', typeof st == 'function' ? st(lt, T) : st);
+const lousaUnder = (st, n = 'mkb_lousa') => (lt, T) => lousaDraw(n, typeof st == 'function' ? st(lt, T) : st);
 
 // ---------- fala 45: Seu Ze organiza a defesa ----------
 const T45 = { bar: wtt('Barricada', 219.8) - .3, e: wtt('E', 222.1) - .15 };

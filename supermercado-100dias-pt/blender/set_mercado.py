@@ -258,8 +258,9 @@ CAMDEF = [
     ('front', (-.5, 12.5, 1.5), (-1.0, 1.0, 1.3), 24, FG, 'normal vazio'),                         # do fundo para a frente (vitrines)
     ('door', (2.6, 6.2, 1.6), (-.4, 0.0, 1.25), 24, FG, 'normal barricada vazio'),                 # portas da frente vistas de dentro
     ('low', (-4.3, 8.2, .42), (-4.9, 13.0, 1.75), 20, None, 'normal'),                             # vilao: corredor escuro, camera baixa
-    ('corner', (4.9, 4.55, 1.8), (10.0, 2.3, .4), 26, FG, 'barricada vazio'),                     # cantinho de dormir (frente direita)
+    ('corner', (10.9, 5.2, 2.2), (9.9, 2.5, .3), 24, None, 'barricada vazio'),                    # cantinho de dormir (frente direita), de frente para os colchoes
     ('lousa', (-9.3, 4.9, 1.7), (-11.9, 5.45, 1.95), 30, None, 'barricada vazio'),                 # lousa COMIDA POR DIA
+    ('lousa2', (-7.6, 3.3, 1.65), (-11.9, 5.75, 1.4), 22, None, 'barricada vazio'),              # lousa mais aberta: espaco na frente para duas pessoas
     ('back', (-5.4, 15.6, 1.55), (-8.6, 19.9, 1.15), 24, None, 'barricada vazio'),                # porta FUNCIONARIOS (banheiro)
     ('dinner', (0, 13.5, 1.45), (0, 17.4, .85), 26, None, 'jantar'),                               # jantar romantico do Dia 20
     ('dpwide', (9, 20.75, 1.6), (9.2, 26.5, 1.1), 20, None, 'normal barricada vazio'),            # deposito inteiro, da porta
