@@ -263,7 +263,8 @@ CAMDEF = [
     ('lousa2', (-7.6, 3.3, 1.65), (-11.9, 5.75, 1.4), 22, None, 'barricada vazio'),              # lousa mais aberta: espaco na frente para duas pessoas
     ('back', (-5.4, 15.6, 1.55), (-8.6, 19.9, 1.15), 24, None, 'barricada vazio'),                # porta FUNCIONARIOS (banheiro)
     ('dinner', (0, 13.5, 1.45), (0, 17.4, .85), 26, None, 'jantar'),                               # jantar romantico do Dia 20
-    ('dpwide', (9, 20.75, 1.6), (9.2, 26.5, 1.1), 20, None, 'normal barricada vazio'),            # deposito inteiro, da porta
+    ('dpwide', (9, 20.75, 1.6), (9.2, 26.5, 1.1), 20, None, 'normal barricada'),                  # deposito inteiro, da porta
+    ('dpwide', (9.3, 21.25, 1.7), (9.5, 26.5, 1.1), 20, None, 'vazio'),                          # no vazio a estante (rack2) fica na frente da porta: camera um pouco para dentro
     ('dpdoor', (9.4, 26.7, 1.6), (9.0, 20.2, 1.15), 22, None, 'vazio'),                            # deposito: a porta vista do fundo
     ('dpbench', (10.3, 24.0, 1.45), (12.6, 25.6, 1.0), 28, None, 'vazio'),                         # bancada com o radio velho
     ('dpwin', (9.6, 24.4, 1.0), (10.5, 27.4, 2.1), 24, None, 'barricada'),                         # janelinha gradeada (vista de baixo)

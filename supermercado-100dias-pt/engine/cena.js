@@ -8,6 +8,7 @@ drawProp2 = function (c, kind, t, side) {
   c.strokeStyle = INK; c.lineWidth = 3.5; c.lineJoin = 'round'; c.lineCap = 'round';
   const smoke = (x, y, k = 1) => { c.save(); for (let i = 0; i < 4; i++) { const u = ((t * .7 + i / 4) % 1); c.globalAlpha = (1 - u) * .55 * k; c.fillStyle = '#8a8a92';
     c.beginPath(); c.arc(x + Math.sin(t * 3 + i * 2) * 8 * u, y - u * 70, 7 + u * 14, 0, 7); c.fill() } c.restore() };
+  if (kind == 'toalha') { c.save(); c.fillStyle = '#fbfbf6'; c.beginPath(); for (let i = 0; i < 12; i++) { const an = i / 12 * 6.283, r = 16 + (i % 2) * 7; c.lineTo(Math.cos(an) * r, Math.sin(an) * r * .85) } c.closePath(); c.fill(); c.stroke(); c.strokeStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.moveTo(-8, -4); c.lineTo(6, 6); c.stroke(); c.restore(); return true }   // papel-toalha amassado
   if (kind == 'sackR' || kind == 'sackRinv') {   // saco de racao laranja (vazio, amassado); inv = de boca para baixo
     c.save(); if (kind == 'sackRinv') c.rotate(Math.PI);
     c.fillStyle = '#f08a24'; c.beginPath(); c.moveTo(-24, 4); c.lineTo(24, 4); c.lineTo(28, 66); c.quadraticCurveTo(0, 74, -28, 66); c.closePath(); c.fill(); c.stroke();
@@ -195,23 +196,26 @@ function scr(n, x, y, z = 0) { const p = proj(n, x, y, z), m = X.getTransform();
 // ---------------- moveis e objetos desenhados (contorno preto, cores chapadas) ----------------
 // cadeira de escritorio (vista de frente/3-4): at no chao; desenhada como ator (atras de quem senta)
 function CHAIR(n, at, o = {}) {
-  return { at: [at[0], at[1] + (o.back ?? .12)], z: 0, _prop: 1, draw: () => {
+  const off = o.off || [0, o.back ?? .12];   // posicao usada so para a ordem de desenho (fica atras de quem senta)
+  return { at: [at[0] + off[0], at[1] + off[1]], z: 0, _prop: 1, draw: () => {
     const p = proj(n, at[0], at[1], 0), s = pxm(n, at[0], at[1]) / 170; X.save(); X.translate(p[0], p[1]); X.scale(s * (o.dir || 1), s); outl(5);
-    X.fillStyle = '#2b2f3a'; X.beginPath(); X.roundRect(-58, -330, 116, 150, 26); X.fill(); X.stroke();   // encosto
-    X.fillStyle = '#3a4150'; X.beginPath(); X.roundRect(-46, -318, 92, 120, 20); X.fill();
-    X.fillStyle = '#9aa1ab'; X.fillRect(-6, -182, 12, 40); X.strokeRect(-6, -182, 12, 40);
-    X.fillStyle = '#2b2f3a'; X.beginPath(); X.roundRect(-64, -150, 128, 26, 10); X.fill(); X.stroke();   // assento
-    X.fillStyle = '#9aa1ab'; X.fillRect(-7, -124, 14, 84); X.strokeRect(-7, -124, 14, 84);   // coluna
-    X.lineWidth = 9; X.strokeStyle = INK; for (const a of [-1, -.35, .35, 1]) { X.beginPath(); X.moveTo(0, -40); X.lineTo(a * 70, -12); X.stroke() }
-    X.strokeStyle = '#6b7280'; X.lineWidth = 5; for (const a of [-1, -.35, .35, 1]) { X.beginPath(); X.moveTo(0, -40); X.lineTo(a * 70, -12); X.stroke() }
-    X.fillStyle = '#1b1c22'; outl(3); for (const a of [-1, -.35, .35, 1]) { X.beginPath(); X.arc(a * 70, -6, 8, 0, 7); X.fill(); X.stroke() }
+    X.fillStyle = '#9aa1ab'; X.fillRect(-5, -104, 10, 50); X.strokeRect(-5, -104, 10, 50);
+    X.fillStyle = '#2b2f3a'; X.beginPath(); X.roundRect(-50, -182, 100, 86, 22); X.fill(); X.stroke();   // encosto
+    X.fillStyle = '#3a4150'; X.beginPath(); X.roundRect(-40, -174, 80, 68, 16); X.fill();
+    X.fillStyle = '#2b2f3a'; X.beginPath(); X.roundRect(-54, -60, 108, 18, 8); X.fill(); X.stroke();   // assento
+    X.fillStyle = '#9aa1ab'; X.fillRect(-6, -42, 12, 20); X.strokeRect(-6, -42, 12, 20);   // coluna
+    X.lineWidth = 8; X.strokeStyle = INK; for (const a of [-1, -.35, .35, 1]) { X.beginPath(); X.moveTo(0, -24); X.lineTo(a * 56, -9); X.stroke() }
+    X.strokeStyle = '#6b7280'; X.lineWidth = 4; for (const a of [-1, -.35, .35, 1]) { X.beginPath(); X.moveTo(0, -24); X.lineTo(a * 56, -9); X.stroke() }
+    X.fillStyle = '#1b1c22'; outl(3); for (const a of [-1, -.35, .35, 1]) { X.beginPath(); X.arc(a * 56, -5, 6, 0, 7); X.fill(); X.stroke() }
     X.restore() } };
 }
-// cordas e fita prendendo quem esta sentado (desenhar no over, por cima do boneco): p = pes na tela, s = pixels/metro / 170
+// pose de quem senta na cadeira acima (z 0, coxas na horizontal, canelas para baixo)
+const CHAIR_SIT = { sit: 1, lb: [84, -80], lf: [88, -84] };
+// cordas e fita prendendo quem esta sentado na CHAIR (desenhar no over, por cima do boneco)
 function ropesAt(n, at, k = 1, loose = 0) {
   const p = proj(n, at[0], at[1], 0), s = pxm(n, at[0], at[1]) / 170; X.save(); X.translate(p[0], p[1]); X.scale(s, s);
-  for (const [y, w] of [[-232, 60], [-206, 62], [-180, 58]]) { const yy = y + loose * 10; X.lineWidth = 9; X.strokeStyle = INK; X.beginPath(); X.ellipse(0, yy, w + loose * 14, 9, 0, 0, Math.PI); X.stroke(); X.lineWidth = 5; X.strokeStyle = '#4fa3e0'; X.stroke() }
-  X.fillStyle = '#b9bcc4'; outl(3); for (const dx of [-26, 18]) { X.beginPath(); X.roundRect(dx - 12, -52, 26, 16, 3); X.fill(); X.stroke() }   // fita nos tornozelos
+  for (const [y, w] of [[-128, 50], [-106, 52], [-84, 50]]) { const yy = y + loose * 12; X.lineWidth = 8; X.strokeStyle = INK; X.beginPath(); X.ellipse(0, yy, w + loose * 14, 8, 0, 0, Math.PI); X.stroke(); X.lineWidth = 4.5; X.strokeStyle = '#4fa3e0'; X.stroke() }
+  X.fillStyle = '#b9bcc4'; outl(3); X.beginPath(); X.roundRect(36, -30 + loose * 6, 46, 14, 3); X.fill(); X.stroke();   // fita nos tornozelos
   X.restore();
 }
 // carrinho de compras (vista de lado, vermelho como os do cenario): at no chao (centro), dir 1 = alca a esquerda; load = itens
