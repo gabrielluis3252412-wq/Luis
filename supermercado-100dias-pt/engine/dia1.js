@@ -42,14 +42,14 @@ S(wtt('desenvolvendo', 174.5) - .2, { p: 'mk_ots', occ: OTS_OCC, dof: 1, cam: do
   actors: (lt, T) => { const v = T > wtt('vacina', 175) - .1; return [itAt(T, { dir: -1, turn: .1, ex: 'worried' }), guAt(T, { dir: 1, turn: .15, ex: v ? 'shock' : 'smile', q: v ? { mouth: .3 } : {} })] },
   over: (lt, T) => { const v = T - wtt('vacina', 175); if (v > 0 && v < .6) { const p = proj('mk_ots', GU1[0], GU1[1], 1.75); shockMarks(p[0], p[1], 1 - v / .6, .9) } } });
 // ---- fala 37: Gustavo indignado ("Ah, que droga!") ----
-S(LT(37) - .1, { p: 'mk_ots', occ: OTS_OCC, dof: 1, cam: (lt, u) => { const d = wtt('droga', 179.5) - LT(37) + .1; return lt < d ? CAMO(GU1, 1.75, -60, -40) : CAMO(GU1, 1.95, -40, -60) },
+S(LT(37) - .1, { p: 'mk_ots', occ: OTS_OCC, dof: 1, cam: (lt, u) => { const d = wtt('droga', 179.5) - LT(37) + .1; return lt < d ? CAMO(GU1, 1.75, -60, -70) : CAMO(GU1, 1.95, -40, -95) },
   actors: (lt, T) => { const d = T > wtt('droga', 179.5) - .25, s2 = T > wtt('acharem', 181) - .2;
     return [itAt(T, { dir: -1, turn: .05, ex: s2 ? 'suspicious' : 'confused' }), guAt(T, { dir: 1, turn: .2, ex: d ? (s2 ? 'cry' : 'angry') : 'shock', p: d ? (s2 ? POSE.handsFace() : POSE.handsHead()) : POSE.stop(), q: { tilt: d ? -6 : 0 } })] } });
 // ---- fala 38: "O quê?" (Itham vira devagar) ----
 S(LT(38) - .2, { p: 'mk_ots', occ: OTS_OCC, dof: 1, cam: dolly(() => CAMO(IT1, 1.7, 40, -50), () => CAMO(IT1, 2.15, 40, -60), e => eio(clamp(e * 1.3))),
   actors: (lt, T) => { const k = eio(clamp((lt - .05) / .7)); return [itAt(T, { dir: -1, turn: lerp(-.2, .55, k), ex: 'suspicious', q: { look: [lerp(-.6, .9, k), 0] } }), guAt(T, { dir: 1, ex: 'shock' })] } });
 // ---- fala 39: "Nada!..." (sorriso amarelo, suor) ----
-S(LT(39) - .15, { p: 'mk_ots', occ: OTS_OCC, dof: 1, cam: dolly(() => CAMO(GU1, 1.9, -30, -60), () => CAMO(GU1, 2.05, -30, -60)),
+S(LT(39) - .15, { p: 'mk_ots', occ: OTS_OCC, dof: 1, cam: dolly(() => CAMO(GU1, 1.9, -30, -95), () => CAMO(GU1, 2.05, -30, -95)),
   actors: (lt, T) => [itAt(T, { dir: -1, turn: .5, ex: 'suspicious' }), guAt(T, { dir: 1, turn: .1, ex: 'grin', p: { b: TG(-40, -110, 1), f: TG(48, -112, -1) }, q: { lean: Math.sin(lt * 9) * 2, headX: Math.sin(lt * 7) * 3 } })],
   over: (lt, T) => { const p = proj('mk_ots', GU1[0], GU1[1], 1.62); sweatDrop(p[0] + 118, p[1] - 22, 1.5, lt * .8) } });
 // ---- fala 40: Seu Ze, "daqui a uns cem dias" ----
@@ -73,7 +73,7 @@ S(LT(42) - .15, { p: 'mk_caixa', cam: push('mk_caixa', ZE1, 1.25, 1.7, 1.85, 30,
       IN(zeAt(T, { ex: T > wtt('único', 200.5) ? 'stern' : 'tired', turn: .2, p: T > wtt('Lá', 202) ? { b: [-12, -6], f: TG(-30, -150, 1) } : POSE.idle() })), IN(itAt(T, { ex: bang ? 'scared' : 'worried' })), IN(guAt(T, { ex: bang ? 'scared' : 'worried' })), IN(bobSleep('mk_caixa'))] } });
 // ---- fala 43: Gustavo rodopia de felicidade no corredor (coracoes, petalas, musica romantica) ----
 const GUS_A = [0.1, 6.4];
-S(LT(43) - .2, { p: 'mk_aisle', lit: 'love', cam: dolly(() => camOn('mk_aisle', GUS_A[0], GUS_A[1], 1.12, 1.2), () => camOn('mk_aisle', GUS_A[0], GUS_A[1], 1.15, 1.38)), handheld: .4,
+S(LT(43) - .2, { p: 'mk_aisle', lit: 'love', cam: dolly(() => camOn('mk_aisle', GUS_A[0], GUS_A[1], 1.2, 1.15), () => camOn('mk_aisle', GUS_A[0], GUS_A[1], 1.24, 1.32)), handheld: .4,
   actors: (lt, T) => { const sp = lt > .55 ? spinHold(lt - .55) : { turn: 0, dir: 1, back: 0 }, ar = lt > .55;
     return [A('gustavo', GUS_A, pose(ar ? POSE.armsOut() : POSE.handsFace(), { ex: lt < .55 ? 'love' : 'swoon', turn: sp.turn, back: sp.back, air: ar ? 6 + 6 * Math.abs(Math.sin(lt * 5.3)) : 0, tilt: ar ? Math.sin(lt * 2.6) * 8 : 0 }), { T, dir: sp.dir, lockHead: 1, noGest: 1 })] },
   under: (lt) => { const p = proj('mk_aisle', GUS_A[0], GUS_A[1], 0); X.save(); const g = X.createRadialGradient(p[0], p[1] - 200, 30, p[0], p[1] - 200, 900); g.addColorStop(0, 'rgba(255,140,190,.22)'); g.addColorStop(1, 'rgba(255,140,190,0)'); X.fillStyle = g; X.fillRect(0, 0, 2400, 1350); X.restore() },
