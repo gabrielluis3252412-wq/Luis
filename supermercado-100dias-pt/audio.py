@@ -25,8 +25,8 @@ EV = json.load(open('audio/eventos.json'))
 # ================= voz: silencio nas pausas + tratamentos (radio, abafado, de longe, mascara) =================
 voice = np.zeros(N); pos = 0; last = 0
 for a, d, g in sorted(GAPS):
-    i0, i1 = int(last * SR), int(a * SR); voice[pos:pos + i1 - i0] = v[i0:i1]; pos += i1 - i0 + int(d * SR); last = a
-voice[pos:pos + len(v) - int(last * SR)] = v[int(last * SR):]
+    i0, i1 = int(last * SR), int(a * SR); sg = v[i0:i1]; voice[pos:pos + len(sg)] = sg; pos += i1 - i0 + int(d * SR); last = a
+sg = v[int(last * SR):]; voice[pos:pos + len(sg)] = sg
 # o beijo do jantar (g_beijo) repete as falas 0 e 1 da abertura
 seg = v[int(.3 * SR):int(8.11 * SR)]; i = int((GS['g_beijo'] + .2) * SR); voice[i:i + len(seg)] += seg
 def treat(n, fn, pre=.05, post=.6):
@@ -60,7 +60,7 @@ add(fx, 0, riser(GE['g_cold'] + .1), .5)
 for e in EV:
     if e[1] == 'corte' and e[0] < GE['g_cold'] + .05: add(fx, e[0] - .12, whoosh(.3, up=True), .45); add(fx, e[0], hit(.8), .4)
 cue(romance, GE['g_cold'], L0(1) - .15, 1.0, fo=.15)
-add(fx, L0(1) - .25, scratch(), .9); sting(L0(1) + 1.4, boing(), .7)
+add(fx, L0(1) - .25, scratch(), .9); sting(L1(1) + .05, boing(), .7)
 add(fx, GS['g_black'] + .4, whoosh(.6), .3)
 cue(tension, L0(2) - .2, GS['g_title'], 1.0, fo=.1); add(fx, GS['g_title'] - 1.8, riser(1.8), .5)
 add(fx, GS['g_title'], hit(1.4), 1.0); add(fx, GS['g_title'], cymbal(1.6), .8)
@@ -104,11 +104,12 @@ add(fx, GS['g_scratch'], scratch(), .9)
 add(fx, GS['g_fim44'] + .1, crickets(1.6), .35)
 cue(comedy, L0(45) - .1, GS['g_montagem'], .7)
 cue(chase, GS['g_montagem'], GE['g_montagem'], .9, bpm=150)
+for dt_ in (.12, .3): add(fx, GS['g_montagem'] + dt_, hammer(), .5)
 cue(comedy, L0(46) - .1, L1(47) - 2.2, .8)
 cue(sad, L1(47) - 2.2, GS['g_susto'], 1.2, fo=.1)
 # --- Dia 3: o cafe da manha
 cue(romance, nxt(GS['g_susto'], 'dia') + 1.3, GS['g_grilo'], 1.0)
-add(fx, L0(51) + .1, boing(), .35)
+add(fx, L1(51) + .02, boing(), .35)
 add(fx, GS['g_grilo'], crickets(GD['g_grilo']), .5)
 cue(comedy, L0(53) - .1, GS['g_compara'], .6)
 cue(comedy, GS['g_compara'], nxt(GS['g_compara'], 'dia') - .1, .8, bpm=132)
@@ -191,12 +192,13 @@ cue(sad, L0(152) - .1, GS['g_bobcirc'], 1.3, fo=.1)
 cue(chase, GS['g_bobcirc'], GS['g_bobcirc'] + 1.6, .9, fo=.1)
 for t0 in (GS['g_bobcirc'] + .2, GS['g_bobcirc'] + .9): add(fx, t0, barks(2, .2), .5)
 # --- Dia 100: sirenes, a novela, o resgate
-add(amb, GS['g_bobcirc'] + 1.6, siren(GE['g_arromba'] - GS['g_bobcirc'] - 1.6 + .5), .35)
+add(amb, GS['g_bobcirc'] + 1.6, siren(GE['g_arromba'] - GS['g_bobcirc'] - 1.6 + .5), .09)
 cue(comedy, GS['g_bobcirc'] + 1.7, L0(154) - .1, .7, bpm=126)
 cue(novela, L0(154) - .1, L1(156) + .2, 1.4, fo=.2)
 sting(L1(157) + .05, dundun(), .7)
 cue(novela, L0(158) - .1, L1(158) + .3, 1.2, fo=.3)
 add(fx, L1(159) - .1, scratch(), .6)
+for dt_ in (0, .333, .667): add(fx, GS['g_arromba'] + dt_, doorbang(), .7)   # os BAM! do arrombamento (fora do eventos.json)
 cue(triumph, GS['g_arromba'] + .9, L1(163) + .5, 1.4)
 cue(comedy, GS['g_bobze'], L0(165) - .1, .7)
 cue(triumph, L0(165) - .1, W_('mas', 165) - .1, 1.1, fo=.3)
@@ -214,10 +216,10 @@ POP = {
     'TRIM TRIM!': (lambda: ring(1.6), .55), 'COF! COF!': (lambda: cough(2, 1.2), .6), 'IÓÓÓN IÓÓÓN': (lambda: wail(2.2), .5, -.3),
     'BIP!': (horn, .6), 'AAAH!': (stinger, .5), 'CRASH!': (crash, .8), 'PLAFT!': (doorbang, 1.0), 'CREEEC...': (lambda: creak(1.2), .6),
     'AU! AU! AU!': (lambda: barks(3), .7), 'AU! AU!': (lambda: barks(2), .7), 'AU!': (bark, .8),
-    'AI! MEUS OLHOS!': (boing, .5), 'GRRR!': (lambda: dogrowl(.9), .7), 'TOC! TOC!': (lambda: knock(2), .7),
+    'AI! MEUS OLHOS!': (boing, .5), 'GRRR!': (lambda: dogrowl(.9), .55), 'TOC! TOC!': (lambda: knock(2), .7),
     'TOC! TOC! TOC!': (lambda: knock(3), .7), 'TOC!': (hammer, .4), 'TUM!': (thump, .8), 'AI, AI, AI!': (boing, .6),
-    'AAAAAH!': (stinger, .55), 'TCHARAM!': (fanfare_hit, .6), '♪ love... ♪': (lambda: chime(84), .4), 'SNIF SNIF': (lambda: sniff(2), .6),
-    'RASGA!': (rip, .7), 'PUF!': (puff, .8), 'TCHAN!': (fanfare_hit, .5), '?': (pop, .3), 'CLANG!': (lambda: clang(400), .7),
+    'AAAAAH!': (stinger, .55), 'TCHARAM!': (fanfare_hit, .35), '♪ love... ♪': (lambda: chime(84), .4), 'SNIF SNIF': (lambda: sniff(2), .6),
+    'RASGA!': (rip, .7), 'PUF!': (puff, .8), 'TCHAN!': (fanfare_hit, .3), '?': (pop, .3), 'CLANG!': (lambda: clang(400), .7),
     'R$ 0,00': (cashbeep, .5), 'grrraaah...': (lambda: growl(1.6, .9), .3), 'zzz': (lambda: snore(2), .45),
     'CHHHH...': (lambda: static(1.6), .5), 'FOOON!': (noseblow, .6), '!': (pop, .3), 'PLOFT!': (ploft, .8), 'CREC!': (lambda: rope(.5), .6),
     'SOCORROOO!': (lambda: whoosh(.5), .4), 'CRAAASH!!': (lambda: mx(crash(2.2), cans(18, 2.0) * .8), 1.0), 'BAM!': (doorbang, .55),
@@ -247,13 +249,15 @@ bed(GS['g_carro'] + 4.0, GE['g_porta'], lambda d: wind(d, .8))
 bed(GE['g_porta'], L0(165) - .1, room)
 for k, t0 in enumerate(np.arange(GE['g_porta'] + 8, L0(165) - 3, 9.5)): add(amb, t0, growl(1.8, .8 + .1 * (k % 4)), .05)   # zumbis la fora, ao longe
 bed(L0(165) - .1, DUR, lambda d: wind(d) + birds(d))
-add(amb, L0(165), siren(GS['g_fim'] + 1.0 - L0(165)), .1)
+add(amb, L0(165), siren(GS['g_fim'] + 1.0 - L0(165)), .05)
 
 # ================= mistura: a musica abaixa embaixo da voz =================
 k = int(.12 * SR); ve = np.convolve(np.abs(voice), np.ones(k) / k, mode='same'); duck = 1 - .55 * np.clip(ve / .05, 0, 1)
 duck = np.convolve(duck, np.ones(int(.2 * SR)) / int(.2 * SR), mode='same')
-mix = voice * 1.0 + mus * .17 * duck + fx * .5 + amb * .6
+mix = voice * 1.0 + mus * .21 * duck + fx * .5 + amb * .6
 i0, i1 = int(A0 * SR), int(A1 * SR); out = mix[i0:i1]
-pk = np.max(np.abs(out)); out = out / pk * .89 if pk > .89 else out
+if os.environ.get('STEMS'):   # conferencia: cada parte da mistura separada (voz, trilha, efeitos, ambiente)
+    for nm, x in (('voz', voice), ('trilha', mus * .21 * duck), ('efeitos', fx * .5), ('ambiente', amb * .6)): sf.write(f'audio/stem_{nm}.wav', x[i0:i1].astype(np.float32), SR)
+pk = np.max(np.abs(out)); print('pico antes do limite %.2f' % pk); out = out / pk * .89 if pk > .89 else out
 name = 'audio/mix_final.wav' if len(sys.argv) <= 2 else 'audio/mix_trecho.wav'
 sf.write(name, out, SR, subtype='PCM_16'); print(name, '%.2f s' % ((i1 - i0) / SR))
