@@ -12,8 +12,8 @@ function lousaDraw(n, st = {}) {
     const nt = st.tally || 0; g.lineWidth = 6;
     for (let i = 0; i < nt; i++) { const grp = Math.floor(i / 5), k = i % 5, gx = 40 + (grp % 10) * 74, gy = 200 + Math.floor(grp / 10) * 80;
       g.beginPath(); if (k < 4) { g.moveTo(gx + k * 13, gy); g.lineTo(gx + k * 13 + 2, gy + 56) } else { g.moveTo(gx - 8, gy + 44); g.lineTo(gx + 54, gy + 10) } g.stroke() }
-    if (st.tent != null) { g.font = '700 46px Caveat'; g.fillText('TENTATIVAS DO GUSTAVO:', 40, 330);
-      for (let i = 0; i < st.tent; i++) { const x = 60 + i * 120, y = 400; g.lineWidth = 9; g.strokeStyle = '#ff6b6b'; g.beginPath(); g.moveTo(x - 26, y - 26); g.lineTo(x + 26, y + 26); g.moveTo(x + 26, y - 26); g.lineTo(x - 26, y + 26); g.stroke() } g.strokeStyle = '#f4f4ec' }
+    if (st.tent != null) { const ty = nt > 50 ? 378 : 330, my = nt > 50 ? 428 : 400; g.font = '700 46px Caveat'; g.fillText('TENTATIVAS DO GUSTAVO:', 40, ty);
+      for (let i = 0; i < st.tent; i++) { const x = (nt > 50 ? 560 : 60) + i * (nt > 50 ? 80 : 120), y = nt > 50 ? ty - 14 : my; g.lineWidth = 9; g.strokeStyle = '#ff6b6b'; g.beginPath(); g.moveTo(x - 26, y - 26); g.lineTo(x + 26, y + 26); g.moveTo(x + 26, y - 26); g.lineTo(x - 26, y + 26); g.stroke() } g.strokeStyle = '#f4f4ec' }
   });
 }
 const lousaUnder = (st, n = 'mkb_lousa') => (lt, T) => lousaDraw(n, typeof st == 'function' ? st(lt, T) : st);
