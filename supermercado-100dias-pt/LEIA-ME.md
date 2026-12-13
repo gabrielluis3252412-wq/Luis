@@ -8,8 +8,14 @@ cachorro Bob.
 - O usuário mandou um print de um Short do Ricks Clips (escritório em 3D toon com contorno preto, teto branco com grade,
   carpete azul saturado, bonecos de membros brancos com contorno e legenda branca grande) e pediu **um protótipo antes
   da animação completa, com os cenários nesse estilo**.
-- O protótipo é o trecho do Dia 1 (τ 166,5 a 220,0 s, cerca de 53 s) no mercado do Seu Zé. Foi entregue como
-  `out/prototipo_dia1.mp4` e está **esperando a aprovação do usuário** antes da animação completa.
+- O protótipo é o trecho do Dia 1 (τ 166,5 a 220,0 s, cerca de 53 s) no mercado do Seu Zé.
+  - A v1 (`out/prototipo_dia1.mp4`) foi aprovada ("ficou bom"), com um pedido: ficar o mais parecida possível com as
+    referências novas (`docs/referencias/estilo_sino.jpg`, `estilo_japao.jpg` e `estilo_caixa.jpg`) e ter cores mais
+    vivas.
+  - A v2 (`out/prototipo_dia1_v2.mp4`) tem paleta saturada (parede verde com rodapé laranja, teto creme com grade
+    escura, piso xadrez azul forte, gôndolas vermelhas e caixas amarelos), o look "Medium High Contrast", uma textura
+    leve nas superfícies (`TEXVAR` no `toon.py`), contorno de 5,6 px e fundo desfocado nos closes.
+  - A v2 está **esperando a aprovação do usuário** antes da animação completa.
 - Câmeras prontas: `mk_wide`, `mk_caixa` (com camada B), `mk_ots`, `mk_aisle` e `mk_front` (com camada B; ainda não usada).
 
 ## Estilo toon (o pedido do usuário: "eu quero os cenários assim")
@@ -27,6 +33,10 @@ cachorro Bob.
     lá fora são desenhados entre A e B, e os atores de dentro precisam de `front: true` (o `IN()` do `dia1.js`).
 - **Bonecos:** os membros são brancos com contorno preto, como na referência (`HOLLOW` no fim do `engine/rig4.js`).
   Para voltar ao palito preto, use `HOLLOW.on = false`.
+- **Fundo desfocado (closes):** o plano com `dof: 1` usa uma versão borrada do cenário (`DOF_PX` no `engine/ep.js`,
+  feita uma vez no carregamento).
+- **Bonecos grandes:** a rasterização fica limitada a 2,05 (`core.js`). Acima disso, a cabeça e os braços saíam
+  cortados retos, e esse defeito existia na v1.
 - **Legendas:** são queimadas no vídeo, com uma ou duas palavras por vez, em Montserrat 900 branca com contorno preto
   (`captions` no `engine/fx.js`).
 - **Título do dia:** a etiquetadora de preço carimba "DIA N" (`dayStamp` no `engine/fx.js`).
