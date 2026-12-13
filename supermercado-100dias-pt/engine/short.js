@@ -2,9 +2,11 @@
 // Carregado so por tools/short.js, depois do episodio. O quadro do episodio e desenhado em 1920 de altura (story.html?h=1920)
 // e recortado na vertical acompanhando os personagens de cada plano. Legendas grandes e cartela final sao desenhadas aqui.
 // Trechos (tempo da voz): o beijo do jantar (gancho); o ataque no estacionamento; a risada de vilao do Gustavo;
-// os cem dias ate a vacina; as torradas de coracao; a lata de sardinha; o Itham amarrado; termina na pergunta do titulo
+// os cem dias ate a vacina; as torradas de coracao; o Itham amarrado; o Seu Ze no corredor; termina na pergunta do titulo
 // ('Voce sobreviveria cem dias...'). Os cortes caem nos silencios da voz; as pausas dentro dos trechos sao puladas.
-const SH_SEGS = [[0.15, 8.30], [78.1, 85.2], [145.3, 156.39], [189.75, 215.13], [240.13, 246.47], [264.84, 272.52], [471.0, 480.16], [8.43, 14.97]];
+// 2a versao (pedido do usuario): entra o Seu Ze no corredor ("TIRA, TIRA! EU VOU CAGAAAAAR!", falas 114, 117, 119-121).
+// Para caber em 1:30 sairam a piada da sardinha (falas 58-60) e a fala 42 ("E o unico jeito, garoto...").
+const SH_SEGS = [[0.15, 8.30], [78.1, 85.2], [145.3, 156.39], [189.75, 199.67], [204.35, 215.13], [240.13, 246.47], [471.0, 480.16], [483.3, 488.31], [493.6, 496.44], [500.58, 510.36], [8.43, 14.97]];   // numa linha so: o short_audio.py le com regex
 const SH_END = 1.9;                            // cartela final (s)
 const SH_NAR = SH_SEGS.reduce((a, [x, y]) => a + y - x, 0), SH_DUR = SH_NAR + SH_END;
 const VW = 1080, VH = 1920, CW = H * 9 / 16;   // CW: largura do recorte no quadro logico 1920x1080

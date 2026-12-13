@@ -72,10 +72,10 @@ O vídeo já tem as falas escritas na tela; as legendas do YouTube só aparecem 
 ## Horário e Short
 
 - Publique de **quinta a domingo, entre 18h e 21h** (horário de Brasília).
-- Publique o **vídeo primeiro**. Depois publique o **Short** (`supermercado-100dias_short.mp4`, 1:23) e escolha o vídeo
+- Publique o **vídeo primeiro**. Depois publique o **Short** (`supermercado-100dias_short.mp4`, 1:29) e escolha o vídeo
   completo no campo **"Vídeo relacionado"**. Título recomendado: "Preso 100 dias no mercado com meu amigo apaixonado 😳
-  #shorts". Outras opções: "Ele levou meu amigo pro mercado de propósito… 🧟 #shorts" e "Eu preferia enfrentar mil
-  zumbis 😂 #shorts".
+  #shorts". Outras opções: "Ele levou meu amigo pro mercado de propósito… 🧟 #shorts", "Eu preferia enfrentar mil
+  zumbis 😂 #shorts" e "Mas que diabos tá acontecendo nesse corredor?! 😂 #shorts" (a cena do Seu Zé no corredor).
 - **Descrição do Short:**
 
 ```

@@ -9,7 +9,7 @@ cachorro Bob.
   no passo 6). O protótipo v2 do Dia 1 foi aprovado ("ficou muito bom") e virou o estilo do episódio inteiro.
 - Entregas em `out/` (não versionado): `supermercado-100dias_2k.mp4` (2560x1440, 60 fps, −14 LUFS) e
   `supermercado-100dias_1080p.mp4` (1920x1080, 60 fps),
-  `supermercado-100dias_short.mp4` (1080x1920, 1:23), as legendas `supermercado-100dias_pt-BR.srt` e `_en.srt` e as
+  `supermercado-100dias_short.mp4` (1080x1920, 1:29; na 2ª versão entrou o Seu Zé no corredor, a pedido do usuário), as legendas `supermercado-100dias_pt-BR.srt` e `_en.srt` e as
   capas `supermercado-100dias_capa.png` (1280x720) e `_capa_vertical.png` (1080x1920; cópias em `docs/`).
 - Publicação: `PUBLICACAO.md` (título, descrição com capítulos, tags, Short).
 - Cenários: três variantes do mesmo mercado (`MK=normal`, `barricada`, `vazio`, mais `resgate` lá fora). Os nomes
@@ -78,7 +78,10 @@ cachorro Bob.
    do corte.
 8. Short: trechos em `SH_SEGS` no `engine/short.js`; `NODE_PATH=$(npm root -g) node tools/short.js 4 60`,
    `/opt/zv/bin/python tools/short_audio.py` e o ffmpeg com `frames_short/` e `audio/short.wav`
-   (`-c:v libx264 -preset slow -crf 18 -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k -ar 48000` → 1:23, −14,3 LUFS, 55 MB).
+   (`-c:v libx264 -preset slow -crf 18 -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k -ar 48000` → 1:29, −14 LUFS, uns 60 MB).
+   Trechos: o beijo, o ataque, a risada de vilão, os cem dias, as torradas, o Itham amarrado, o Seu Zé no corredor
+   ("TIRA, TIRA! EU VOU CAGAAAAAR!") e a pergunta do título no fim. O Short usa o `audio/mix_final.wav`, no tempo
+   do episódio inteiro (sem o corte do começo).
 9. Capas: `NODE_PATH=$(npm root -g) node tools/capa.js` (a cena do jantar do próprio motor + "100 DIAS / COM ELE?!").
 
 ## Arquivos
