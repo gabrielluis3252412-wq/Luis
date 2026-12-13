@@ -8,7 +8,9 @@ cachorro Bob.
 - O usuário mandou um print de um Short do Ricks Clips (escritório em 3D toon com contorno preto, teto branco com grade,
   carpete azul saturado, bonecos de membros brancos com contorno e legenda branca grande) e pediu **um protótipo antes
   da animação completa, com os cenários nesse estilo**.
-- O protótipo é o trecho do Dia 1 (τ 166,5 a 220,0 s, cerca de 53 s) no mercado do Seu Zé, para aprovação.
+- O protótipo é o trecho do Dia 1 (τ 166,5 a 220,0 s, cerca de 53 s) no mercado do Seu Zé. Foi entregue como
+  `out/prototipo_dia1.mp4` e está **esperando a aprovação do usuário** antes da animação completa.
+- Câmeras prontas: `mk_wide`, `mk_caixa` (com camada B), `mk_ots`, `mk_aisle` e `mk_front` (com camada B; ainda não usada).
 
 ## Estilo toon (o pedido do usuário: "eu quero os cenários assim")
 
