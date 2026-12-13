@@ -20,6 +20,7 @@ Object.assign(LIT, {
   toonOut: { tint: '#fffaf0', amb: 1.02, rim: ['#fff0c8', -1, .22] },
   love: { tint: '#ffe0ee', amb: 1.02, rim: ['#ff8fc0', 1, .45] },
 });
+const SHADOW_DEF = { shA: 0, contact: .8 };   // luz de teto difusa: so a sombra suave sob os pes
 function litFor(n) { return /^ex_/.test(n) ? 'toonOut' : 'toon' }
 // ---- camera ----
 const dolly = (a, b, e = eio) => (lt, u) => { const A_ = typeof a == 'function' ? a() : a, B_ = typeof b == 'function' ? b() : b; return A_.map((v, i) => lerp(v, B_[i] ?? v, e(u))) };
@@ -47,6 +48,8 @@ function DOG_(n, at, p, o = {}) {
   return { ch: null, at, z: o.z || 0, front: o.front, _bob: 1, draw: () => { X.save(); X.translate(pr[0], pr[1]); X.scale(s * (o.dir || 1), s); drawDog(X, dogPose(p), CLK, { seed: 3, noShadow: o.noShadow }); X.restore() } };
 }
 // ---- giro (Gustavo rodopiando): fase u 0..1 de uma volta -> {turn, dir, back}
+// giro com pausa: de frente (bracos abertos) a maior parte do tempo e uma volta rapida a cada `per` segundos
+function spinHold(t, per = 1.7, dur = .55) { const u = ((t % per) + per) % per; return u < dur ? spinPose(u / dur) : { turn: 0, dir: 1, back: 0 } }
 function spinPose(u) {
   u = ((u % 1) + 1) % 1;
   if (u < .25) return { turn: u / .25, dir: 1, back: 0 };

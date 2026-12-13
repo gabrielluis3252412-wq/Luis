@@ -8,7 +8,7 @@ function heartsFX(t, cx, cy, k = 1, o = {}) {
   const n = o.n || 14, R0 = o.r || 260;
   for (let i = 0; i < n; i++) {
     const life = 1.8 + hsh(i * 3.3) * 1.2, ph = ((t + hsh(i * 7.1) * life) % life) / life;
-    const ang = hsh(i * 1.7) * Math.PI * 2, rr = R0 * (.45 + hsh(i * 5.3) * .7);
+    const ang = o.side ? (i % 2 ? 0 : Math.PI) + (hsh(i * 1.7) - .5) * 1.1 : hsh(i * 1.7) * Math.PI * 2, rr = R0 * (o.side ? .75 + hsh(i * 5.3) * .5 : .45 + hsh(i * 5.3) * .7);   // side: so dos lados (nao cobre o rosto)
     const x = cx + Math.cos(ang) * rr + Math.sin(t * 2 + i) * 18, y = cy + Math.sin(ang) * rr * .55 - ph * 220;
     const s = (18 + hsh(i * 9.1) * 22) * (ph < .15 ? backOut(ph / .15) : 1) * (o.s || 1), a = k * (ph > .75 ? (1 - ph) / .25 : 1);
     if (a <= .01) continue;

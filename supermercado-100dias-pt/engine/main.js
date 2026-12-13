@@ -22,6 +22,7 @@ const sw = (t, t0, a, b, d = .22) => a + (b - a) * backOut((t - t0) / d);
 // quem esta falando agora (audio/vozes.json): a boca do personagem mexe sozinha com a voz dele
 function spkAt(T) { for (const s of VOZ) if (T >= s[0] && T < s[1]) return s[2]; return null }
 function A(ch, at, p, o = {}) {
+  if (typeof SHADOW_DEF != 'undefined') o = { ...SHADOW_DEF, ...o };   // sombra padrao do episodio (toon: curta e clara)
   const T = o.T, sd = o.seed ?? ch.length * 7;
   if (!o.talk && o.autoTalk !== 0 && !INGAP && T != null && spkAt(T) == ch) o = { ...o, talk: [T - .5, T + .5] };
   const q = { ...p, _ch: ch };
@@ -33,7 +34,7 @@ function A(ch, at, p, o = {}) {
   life(q, CLK, sd, { ...o, T });
   startle(q, ch, o);
   react(q, ch, o);
-  return { ch, at, pose: q, front: o.front, lit: o.lit ? LIT[o.lit] : undefined, dir: o.dir ?? 1, k: o.k, z: o.z, seed: sd, blur: o.blur, alpha: o.alpha, glow: o.glow, fog: o.fog, sc: o.sc, s: o.s, cast: o.cast, gz: o.gz, rimK: o.rimK, rot: o.rot, rotY: o.rotY, clip: o.clip, tk: o.talk && T >= o.talk[0] && T <= o.talk[1] ? 1 : 0 };
+  return { ch, at, pose: q, front: o.front, lit: o.lit ? LIT[o.lit] : undefined, dir: o.dir ?? 1, k: o.k, z: o.z, seed: sd, blur: o.blur, alpha: o.alpha, glow: o.glow, fog: o.fog, sc: o.sc, s: o.s, cast: o.cast, gz: o.gz, rimK: o.rimK, rot: o.rot, rotY: o.rotY, clip: o.clip, shA: o.shA, shLen: o.shLen, contact: o.contact, tk: o.talk && T >= o.talk[0] && T <= o.talk[1] ? 1 : 0 };
 }
 // ---- vida automatica: respiracao, peso, cabeca, olhar, gestos de fala, nervosismo ----
 const NERV = { scared: 1, shock: .8, worried: .55, panic: 1, pain: .7, sad: .3 };
@@ -395,8 +396,9 @@ function drawShot(S, lt, T, d) {
     for (const a of acts) if (!a.front) { drawA(a); if (OB && a.at && !a.sc) { const B = OB.filter(b => boxFront(S.p, a, b)); if (B.length) occBoxes(S.p, B) } }
     if (S.occ && !OB) S.occ(lt, T, u);
     if (PL[S.p].B) plateImg(S.p, 'B');
-    for (const a of acts) if (a.front) drawA(a);
-    if (S.occIn) occBoxes(S.p, typeof S.occIn == 'function' ? S.occIn(lt) : S.occIn);   // oclusao dos atores de dentro (desenhados depois do vidro)
+    // atores de dentro (desenhados depois do vidro): cada um e coberto so pelas caixas que estao na frente dele
+    const OI = S.occIn && (typeof S.occIn == 'function' ? S.occIn(lt) : S.occIn);
+    for (const a of acts) if (a.front) { drawA(a); if (OI && a.at && !a.sc) { const B = OI.filter(b => boxFront(S.p, a, b)); if (B.length) occBoxes(S.p, B) } }
     if (S.beam !== 0) windowBeam(S.p, CLK);   // luz volumetrica da janela (interiores)
     if (S.over) S.over(lt, T, u);
     X.setTransform(1, 0, 0, 1, 0, 0);

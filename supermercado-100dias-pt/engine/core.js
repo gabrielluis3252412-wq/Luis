@@ -219,6 +219,7 @@ function groundShadows(n, a, px, py, s, sc, side, E, cx, cy, sz) {
   const rr = (CHARS[a.ch].kid ? .2 : .3) * (1 + sit * .7), g = X.createRadialGradient(0, 0, 0, 0, 0, rr);
   g.addColorStop(0, `rgba(0,0,0,${.5 * al * kc})`); g.addColorStop(.55, `rgba(0,0,0,${.22 * al * kc})`); g.addColorStop(1, 'rgba(0,0,0,0)');
   X.fillStyle = g; X.beginPath(); X.arc(0, 0, rr, 0, 7); X.fill(); X.restore();
+  if (a.shA === 0) return;   // so a sombra de contato (luz de teto, estilo toon)
   // sombra projetada: direcao no chao que, na tela, aponta para longe da luz (e um pouco para a camera)
   const v = [-side, .3], det = ax[0] * ay[1] - ax[1] * ay[0]; if (Math.abs(det) < 1e-6) return;
   let gx = (v[0] * ay[1] - v[1] * ay[0]) / det, gy = (ax[0] * v[1] - ax[1] * v[0]) / det; const gl = Math.hypot(gx, gy) || 1; gx /= gl; gy /= gl;
