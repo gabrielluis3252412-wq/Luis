@@ -4,19 +4,14 @@ Episódio avulso em **português do Brasil**: comédia com apocalipse zumbi. Per
 cachorro Bob.
 
 **Estado:**
-- As vozes estão prontas e montadas: `audio/narracao.wav`, 677,9 s, 167 falas.
-- O usuário mandou um print de um Short do Ricks Clips (escritório em 3D toon com contorno preto, teto branco com grade,
-  carpete azul saturado, bonecos de membros brancos com contorno e legenda branca grande) e pediu **um protótipo antes
-  da animação completa, com os cenários nesse estilo**.
-- O protótipo é o trecho do Dia 1 (τ 166,5 a 220,0 s, cerca de 53 s) no mercado do Seu Zé.
-  - A v1 (`out/prototipo_dia1.mp4`) foi aprovada ("ficou bom"), com um pedido: ficar o mais parecida possível com as
-    referências novas (`docs/referencias/estilo_sino.jpg`, `estilo_japao.jpg` e `estilo_caixa.jpg`) e ter cores mais
-    vivas.
-  - A v2 (`out/prototipo_dia1_v2.mp4`) tem paleta saturada (parede verde com rodapé laranja, teto creme com grade
-    escura, piso xadrez azul forte, gôndolas vermelhas e caixas amarelos), o look "Medium High Contrast", uma textura
-    leve nas superfícies (`TEXVAR` no `toon.py`), contorno de 5,6 px e fundo desfocado nos closes.
-  - A v2 está **esperando a aprovação do usuário** antes da animação completa.
-- Câmeras prontas: `mk_wide`, `mk_caixa` (com camada B), `mk_ots`, `mk_aisle` e `mk_front` (com camada B; ainda não usada).
+- O episódio completo está pronto: 14:03 (843,1 s; 677,9 s de vozes, 167 falas, mais as pausas das cenas mudas de
+  comédia). O protótipo v2 do Dia 1 foi aprovado ("ficou muito bom") e virou o estilo do episódio inteiro.
+- Entregas em `out/` (não versionado): `supermercado-100dias.mp4` (2560x1440, 60 fps, −14 LUFS),
+  `supermercado-100dias_short.mp4` (1080x1920, 1:23), as legendas `supermercado-100dias_pt-BR.srt` e `_en.srt` e as
+  capas `supermercado-100dias_capa.png` (1280x720) e `_capa_vertical.png` (1080x1920; cópias em `docs/`).
+- Publicação: `PUBLICACAO.md` (título, descrição com capítulos, tags, Short).
+- Cenários: três variantes do mesmo mercado (`MK=normal`, `barricada`, `vazio`, mais `resgate` lá fora). Os nomes
+  das câmeras dizem a variante: `mk_` (normal), `mkb_` (barricada), `mkv_` (vazio), `mkr_` (resgate) e `mkj_` (jantar).
 
 ## Estilo toon (o pedido do usuário: "eu quero os cenários assim")
 
@@ -49,11 +44,25 @@ cachorro Bob.
 2. `gaps.json` tem uma linha por pausa: `[id, âncora, duração]`. A âncora `"L41"` é antes da fala 41 e `"E43"` é
    depois da fala 43 (índices a partir de 0, os mesmos do `LT(n)`).
 3. Para montar o `story.html`, rode `node build.js`.
-   Para a prévia, rode `NODE_PATH=$(npm root -g) node pvt.js prev.jpg 167 n172 ...`, em que o `n` usa o tempo da narração.
-4. Planos: `engine/dia1.js` (Dia 1), com os auxiliares de câmera e de atores do `engine/ep.js` e os efeitos cômicos do
-   `engine/fx.js` (corações, pétalas, gotas de suor, linhas de velocidade e marcas de susto).
-5. Som: `/opt/zv/bin/python audio.py [τ0 τ1]`. Os efeitos e a trilha são sintetizados em `tools/sfx.py`.
-6. Render de um trecho: `T0=166.485 T1=220.03 OUT=frames_proto NODE_PATH=$(npm root -g) node render.js 4 60 1440`.
+   Para a prévia, rode `NODE_PATH=$(npm root -g) node pvt.js prev.jpg 167 n172 g:g_carro:2.5 ...` (`n` = tempo da
+   narração, `g:` = instante dentro de uma pausa).
+4. Planos, um arquivo por trecho: `abertura.js` (abertura fria, casa, carro), `apocalipse.js`, `dia1.js`, `dia3.js`,
+   `dia10.js`, `dia20.js`, `dia35.js`, `dia50.js` (inclui o Dia 65), `dia75.js`, `dia85.js`, `dia95.js` e `dia100.js`
+   (o resgate, o caminhão, a viatura e a cartela FIM). Auxiliares de câmera e atores no `engine/ep.js`, objetos de
+   cena no `engine/cena.js` e efeitos cômicos no `engine/fx.js`. Todos dividem o mesmo escopo global: não repita nomes.
+5. Som:
+   - `NODE_PATH=$(npm root -g) node tools/eventos.js` mede o instante de cada onomatopeia na tela, de cada carimbo
+     de dia e de cada corte → `audio/eventos.json` (uns 20 min). Refaça sempre que mudar os planos.
+   - `/opt/zv/bin/python audio.py [τ0 τ1]` → `audio/mix_final.wav`. A trilha muda por cena (comédia, romance, vilão,
+     tensão, perseguição, triste, novela, fanfarra do resgate, caixinha de música) e os efeitos das onomatopeias
+     saem da tabela `POP`. Tudo é sintetizado em `tools/sfx.py`. O rádio, a voz abafada do banheiro, o Seu Zé "de
+     longe" e a máscara dos agentes são tratados na própria voz (`treat()`).
+6. Render: `NODE_PATH=$(npm root -g) node render.js 4 60 1440` → `frames/`, depois
+   `ffmpeg -framerate 60 -i frames/%05d.jpg -i audio/mix_final.wav -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -af loudnorm=I=-14:TP=-1.5 -shortest out/supermercado-100dias.mp4`.
+7. Legendas: `python3 tools/srt.py` (português das palavras com tempo; inglês do `legendas_en.json`).
+8. Short: trechos em `SH_SEGS` no `engine/short.js`; `NODE_PATH=$(npm root -g) node tools/short.js 4 60`,
+   `/opt/zv/bin/python tools/short_audio.py` e o ffmpeg com `frames_short/` e `audio/short.wav`.
+9. Capas: `NODE_PATH=$(npm root -g) node tools/capa.js` (a cena do jantar do próprio motor + "100 DIAS / COM ELE?!").
 
 ## Arquivos
 
