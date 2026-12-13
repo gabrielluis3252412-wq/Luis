@@ -22,26 +22,25 @@ Itham só queria comprar ração para o Bob. Mas o Gustavo, que já sabia das no
 Você sobreviveria aos zumbis... ou ao Gustavo?
 
 0:00 O beijo
-0:14 Você sobreviveria 100 dias?
-0:25 A ração do Bob acabou
-1:00 O grande dia do Gustavo
-1:16 A carona
-1:40 O ataque
-1:59 Seu Zé e o vírus
-2:41 O plano do Gustavo
-3:23 Dia 1: cem dias
-4:42 Dia 3: o café da manhã
-5:11 Dia 10: uma nova ameaça
-5:54 Dia 20: o jantar romântico
-6:45 Dia 35: o sumiço do Seu Zé
-7:54 Dia 50: metade do desafio
-8:35 Dia 65: o rádio
-9:12 Dia 75: a prisão
-10:44 Dia 85: o plano desmorona
-11:41 A perseguição
-12:01 Dia 95: os últimos dias
-12:44 Dia 100: o resgate
-13:31 O fim
+0:13 A ração do Bob acabou
+0:50 O grande dia do Gustavo
+1:06 A carona
+1:30 O ataque
+1:49 Seu Zé e o vírus
+2:31 O plano do Gustavo
+3:13 Dia 1: cem dias
+4:32 Dia 3: o café da manhã
+5:01 Dia 10: uma nova ameaça
+5:44 Dia 20: o jantar romântico
+6:36 Dia 35: o sumiço do Seu Zé
+7:44 Dia 50: metade do desafio
+8:25 Dia 65: o rádio
+9:02 Dia 75: a prisão
+10:34 Dia 85: o plano desmorona
+11:31 A perseguição
+11:51 Dia 95: os últimos dias
+12:34 Dia 100: o resgate
+13:21 O fim
 
 🔔 Inscreva-se e ative o sininho para ver os próximos desafios.
 💬 Você sobreviveria aos 100 dias? Conta nos comentários!

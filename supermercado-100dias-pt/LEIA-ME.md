@@ -4,9 +4,11 @@ Episódio avulso em **português do Brasil**: comédia com apocalipse zumbi. Per
 cachorro Bob.
 
 **Estado:**
-- O episódio completo está pronto: 14:03 (843,1 s; 677,9 s de vozes, 167 falas, mais as pausas das cenas mudas de
-  comédia). O protótipo v2 do Dia 1 foi aprovado ("ficou muito bom") e virou o estilo do episódio inteiro.
-- Entregas em `out/` (não versionado): `supermercado-100dias.mp4` (2560x1440, 60 fps, −14 LUFS),
+- O episódio completo está pronto: 13:53 (833,4 s; 677,9 s de vozes, 167 falas, mais as pausas das cenas mudas de
+  comédia). Na primeira entrega tinha 14:03; o usuário pediu para tirar o narrador e o título do começo (ver "O corte"
+  no passo 6). O protótipo v2 do Dia 1 foi aprovado ("ficou muito bom") e virou o estilo do episódio inteiro.
+- Entregas em `out/` (não versionado): `supermercado-100dias_2k.mp4` (2560x1440, 60 fps, −14 LUFS) e
+  `supermercado-100dias_1080p.mp4` (1920x1080, 60 fps),
   `supermercado-100dias_short.mp4` (1080x1920, 1:23), as legendas `supermercado-100dias_pt-BR.srt` e `_en.srt` e as
   capas `supermercado-100dias_capa.png` (1280x720) e `_capa_vertical.png` (1080x1920; cópias em `docs/`).
 - Publicação: `PUBLICACAO.md` (título, descrição com capítulos, tags, Short).
@@ -59,17 +61,21 @@ cachorro Bob.
      longe" e a máscara dos agentes são tratados na própria voz (`treat()`).
 6. Render: `NODE_PATH=$(npm root -g) node render.js 4 60 1440` → `frames/` (50.587 quadros). Foi feito em três
    partes (`T1=479.6`, depois `ABS=1 T0=479.6 T1=811.5` e `ABS=1 T0=811.5`), com a numeração do episódio inteiro.
-   Codificação:
-   - Mestre (860 MB, CRF 18): as duas metades em paralelo (`-start_number 0 -frames:v 28776` e
-     `-start_number 28776 -frames:v 21811`, `-c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -g 120`), juntadas
-     com `-f concat` e `-c:v copy`.
-   - Som: `-af "loudnorm=I=-14:TP=-1.5,volume=1.95dB,alimiter=limit=0.84:level=false" -c:a aac -b:a 192k -ar 48000 -ac 2`.
-     O `loudnorm` sozinho deixava em −15,4 LUFS (a mistura é dinâmica); com o ganho fica em −14,2.
-   - Entrega pelo chat (o limite de envio é **400 MB**): duas passadas de x264, a 1ª `-preset medium` e a 2ª
-     `-preset slow`, com `-b:v 3200k -maxrate 12M -bufsize 24M` e o áudio copiado do mestre →
-     `out/supermercado-100dias_youtube.mp4` (343 MB, a mesma qualidade visual do mestre). Para o usuário assistir no
-     celular: `-vf scale=1920:1080,fps=30 -preset fast -crf 24 -maxrate 3M` → `_assistir.mp4` (221 MB).
-7. Legendas: `python3 tools/srt.py` (português das palavras com tempo; inglês do `legendas_en.json`).
+   **Codificação da versão publicada:** `bash tools/codificar.sh` → `out/supermercado-100dias_2k.mp4` (2560x1440,
+   60 fps, para o YouTube) e `out/supermercado-100dias_1080p.mp4` (1920x1080, 60 fps, abre no celular do usuário).
+   Os dois cabem no limite de **400 MB** do chat: duas passadas de x264 (a 1ª `medium`, a 2ª `slow`), 3200k no 2K e
+   2500k no 1080p. O script tira o trecho do `corte.json` dos quadros e usa o `audio/mix_corte.wav`.
+   - **O corte (`corte.json`):** a pedido do usuário ("deixa meio chato o início"), a versão publicada não tem a
+     tela preta, o narrador ("Você sobreviveria cem dias...?") e o título: depois do "Sai daqui!" do Itham, 0,4 s
+     de preto e a cozinha. São os quadros [801, 1383) do `frames/` (τ 13,35–23,05 s, 9,7 s). Os quadros continuam
+     renderizados com o trecho; o `audio.py`, o `tools/srt.py` e o `tools/codificar.sh` tiram ele. Com o corte, a
+     música de comédia começa na cozinha. Os capítulos do `PUBLICACAO.md` já estão no tempo cortado.
+   - Som: `-af "loudnorm=I=-14:TP=-1.5,volume=1.95dB,alimiter=limit=0.84:level=false"`. O `loudnorm` sozinho deixava
+     em −15,4 LUFS (a mistura é dinâmica); com o ganho fica em −14,2.
+   - O celular do usuário não abre o 1440p60 (abre o 1080p). A versão em 1080p é a que ele assiste e pode subir pelo
+     celular; a 2K é a melhor para subir pelo computador.
+7. Legendas: `python3 tools/srt.py` (português das palavras com tempo; inglês do `legendas_en.json`), já sem o trecho
+   do corte.
 8. Short: trechos em `SH_SEGS` no `engine/short.js`; `NODE_PATH=$(npm root -g) node tools/short.js 4 60`,
    `/opt/zv/bin/python tools/short_audio.py` e o ffmpeg com `frames_short/` e `audio/short.wav`
    (`-c:v libx264 -preset slow -crf 18 -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k -ar 48000` → 1:23, −14,3 LUFS, 55 MB).

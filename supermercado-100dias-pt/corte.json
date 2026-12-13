@@ -1,0 +1,2 @@
+{"quadros": [801, 1383], "fps": 60,
+ "nota": "Trecho tirado da versao publicada (quadros [801, 1383) de frames/, tempo do episodio 13.35-23.05 s): a tela preta depois do 'Sai daqui!', o narrador ('Voce sobreviveria cem dias...?') e o titulo. Pedido do usuario: depois da abertura, ir direto para o comeco da historia (a cozinha do Itham). Usado por audio.py, tools/srt.py e tools/codificar.sh."}

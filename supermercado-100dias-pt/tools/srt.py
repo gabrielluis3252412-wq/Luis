@@ -59,10 +59,15 @@ def put(n, off=None):
 for n in range(len(LINES)): put(n)
 for n in (0, 1): put(n, off=1)   # o jantar (g_beijo) repete as duas primeiras falas
 os.makedirs(os.path.join(D, 'out'), exist_ok=True)
+CP = os.path.join(D, 'corte.json')   # trecho tirado da versao publicada (ver o corte.json)
+CORTE = json.load(open(CP)) if os.path.exists(CP) else None
 for lang, cc in cues.items():
     cc.sort()
     for i in range(len(cc)): cc[i][1] = max(cc[i][1] + .25, cc[i][0] + 1.0)   # fica um pouco mais na tela
     for i in range(len(cc) - 1): cc[i][1] = min(cc[i][1], cc[i + 1][0] - .02)
+    if CORTE:
+        ca, cb = CORTE['quadros'][0] / CORTE['fps'], CORTE['quadros'][1] / CORTE['fps']
+        cc[:] = [[a, min(b, ca), t] if a < ca else [a - (cb - ca), b - (cb - ca), t] for a, b, t in cc if not ca <= a < cb]
     with open(os.path.join(D, 'out', f'supermercado-100dias_{lang}.srt'), 'w') as f:
         for i, (a, b, t) in enumerate(cc, 1): f.write(f'{i}\n{ts(a)} --> {ts(b)}\n{split2(t)}\n\n')
     print('ok', lang, len(cc), 'legendas, ultima em', ts(cc[-1][1]))

@@ -1,6 +1,8 @@
 # Som do episodio: voz (com as pausas), trilha original sintetizada, efeitos de comedia e ambiente.
 # Uso: /opt/zv/bin/python audio.py [inicio fim]   (tempo do episodio, em s; sem argumentos = episodio inteiro)
 #      -> audio/mix_final.wav (ou audio/mix_trecho.wav com intervalo). O volume final (-14 LUFS) e feito no ffmpeg.
+#      Com o corte.json, tambem audio/mix_corte.wav: o som da versao publicada, sem o trecho cortado. O mix_final.wav
+#      continua no tempo do episodio inteiro, porque o Short (tools/short_audio.py) usa esse tempo.
 # Os efeitos das onomatopeias saem de audio/eventos.json (node tools/eventos.js: instante de cada texto na tela,
 # de cada carimbo de dia e de cada corte). Refaca o eventos.json sempre que mudar os planos.
 import json, sys, os, re, numpy as np, soundfile as sf
@@ -21,6 +23,8 @@ v, sr = sf.read('audio/narracao.wav'); assert sr == SR
 DUR = len(v) / SR + sum(d for a, d, _ in GAPS); N = int(DUR * SR) + SR
 A0, A1 = (float(sys.argv[1]), float(sys.argv[2])) if len(sys.argv) > 2 else (0, DUR)
 EV = json.load(open('audio/eventos.json'))
+CORTE = json.load(open('corte.json')) if os.path.exists('corte.json') else None   # trecho tirado da versao publicada
+CA, CB = (CORTE['quadros'][0] / CORTE['fps'], CORTE['quadros'][1] / CORTE['fps']) if CORTE else (None, None)
 
 # ================= voz: silencio nas pausas + tratamentos (radio, abafado, de longe, mascara) =================
 voice = np.zeros(N, np.float32); pos = 0; last = 0
@@ -66,7 +70,7 @@ add(fx, GS['g_black'] + .4, whoosh(.6), .3)
 cue(tension, L0(2) - .2, GS['g_title'], 1.0, fo=.1); add(fx, GS['g_title'] - 1.8, riser(1.8), .5)
 add(fx, GS['g_title'], hit(1.4), 1.0); add(fx, GS['g_title'], cymbal(1.6), .8)
 # --- Itham em casa, o telefonema, o quarto do Gustavo
-cue(comedy, GS['g_title'] + .15, L0(5) - .1, .9)
+cue(comedy, CB if CORTE else GS['g_title'] + .15, L0(5) - .1, .9, fi=.1 if CORTE else .25)   # com o corte, a musica comeca na cozinha
 cue(romance, L0(5) - .1, L1(9) + .3, 1.0)
 sting(L1(9) + .1, boing(), .5)
 cue(villain, GS['g_enquanto'], GS['g_trovao'], 1.0)
@@ -251,7 +255,7 @@ def bed(a, b, s, g=1.0):   # ambiente continuo, gerado em pedacos de 20 s com cr
         add(amb, t, x * e, g); t += d
 bed(GE['g_cold'], GS['g_black'], room)
 bed(L0(2) - .2, GS['g_title'], lambda d: wind(d))
-bed(GE['g_title'], GS['g_trovao'], lambda d: room(d, .6))
+bed(CB if CORTE else GE['g_title'], GS['g_trovao'], lambda d: room(d, .6))
 bed(GS['g_trovao'] + 1.4, GS['g_carro'] + 4.0, lambda d: wind(d) + birds(d))
 bed(GS['g_carro'] + 4.0, GE['g_porta'], lambda d: wind(d, .8))
 bed(GE['g_porta'], L0(165) - .1, room)
@@ -269,3 +273,7 @@ if os.environ.get('STEMS'):   # conferencia: cada parte da mistura separada (voz
 pk = np.max(np.abs(out)); print('pico antes do limite %.2f' % pk); out = out / pk * .89 if pk > .89 else out
 name = 'audio/mix_final.wav' if len(sys.argv) <= 2 else 'audio/mix_trecho.wav'
 sf.write(name, out, SR, subtype='PCM_16'); print(name, '%.2f s' % ((i1 - i0) / SR))
+if CORTE and len(sys.argv) <= 2:   # versao publicada: tira o trecho do corte, com um cruzamento de 15 ms
+    a, b, f = int(CA * SR), int(CB * SR), int(.015 * SR); r = np.linspace(1, 0, f)
+    cut = np.concatenate([out[:a - f], out[a - f:a] * r + out[b:b + f] * (1 - r), out[b + f:]])
+    sf.write('audio/mix_corte.wav', cut, SR, subtype='PCM_16'); print('audio/mix_corte.wav', '%.2f s' % (len(cut) / SR))
