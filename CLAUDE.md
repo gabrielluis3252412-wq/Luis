@@ -22,7 +22,7 @@ parecido antes de começar.
 | `zombie-ep1-pt/` | Versão dublada em português do Brasil do zombie-ep1 (voz Will do ElevenLabs). Mesma animação; a voz nova entra por uma conversão de tempo bloco a bloco (`prep.py`, `audio/warp.json`), sem refazer os planos. **Modelo para dublar um episódio pronto.** | 16:9, 2560x1440, 60 fps, 8:59, mais um Short de 1:25 |
 | `zombie-ep2-pt/` | Episódio 2, "Os Sobreviventes Estão Escondendo Algo", narrado direto em português (sem conversão de tempo). Daniel, homens de uniforme, a criatura no telhado; oclusão com profundidade (`occDepth`), telas de chat e caderno. **Modelo para um episódio novo em português.** A criatura do GWT tem design definitivo em `engine/creature.js` (folha em `docs/criatura_gwt_referencia.png`): copie esse arquivo igual em todo episódio em que ela aparecer. | 16:9, 2560x1440, 60 fps, 8:03, mais um Short de 1:23 |
 | `zombie-ep3-pt/` | Episódio 3, "Eles Estão Nos Observando", com **uma voz do ElevenLabs por personagem** montadas pelo `montar.py`. Abre com 20 s de prévia (o policial arrastado para o escuro) e depois a voz gravada da mãe (a abertura muda de 11 s do Ep. 2 fazia o público sair). Tem a trilha comprimida e mais emocional, o gravador com interferência, o alarme âmbar e as três criaturas. Tem também um trailer vertical de 51 s (`engine/trailer.js`) e capas feitas com os bonecos do motor (`tools/thumb_mae.js`). **Modelo para um episódio com vozes separadas, trailer e capas.** | 16:9, 2560x1440, 60 fps, 6:31, mais um Short de 1:28 e um trailer de 0:51 |
-| `supermercado-100dias-pt/` | "Você Sobreviveria 100 Dias em um Supermercado com Seu Amigo Apaixonado por Você?": comédia com apocalipse zumbi, em português (Itham, Gustavo, Seu Zé e o cachorro Bob). Tem o roteiro (`roteiro_pt-BR.md`, base de tudo), todas as vozes montadas e um protótipo do Dia 1 (`out/prototipo_dia1.mp4`, 53 s) esperando aprovação. **Estilo novo, pedido pelo usuário:** cenários 3D toon com contorno preto do Freestyle (`blender/toon.py`) e bonecos de membros brancos com contorno, como nos Shorts do Ricks Clips. O pedido e as referências estão no LEIA-ME e em `docs/referencias/`. | 16:9, meta de 11 a 13 min |
+| `supermercado-100dias-pt/` | "Você Sobreviveria 100 Dias em um Supermercado com Seu Amigo Apaixonado por Você?": comédia com apocalipse zumbi, em português (Itham, Gustavo, Seu Zé e o cachorro Bob). **Episódio completo pronto** (14:03, mais Short de 1:23, legendas pt/en, capas e `PUBLICACAO.md`). Estilo toon pedido pelo usuário: cenários 3D com contorno preto do Freestyle (`blender/toon.py`, `set_mercado.py` com as variantes normal/barricada/vazio/resgate) e bonecos de membros brancos com contorno. O som sincroniza os efeitos com as onomatopeias da tela (`tools/eventos.js` → `audio/eventos.json`). **Modelo para comédia em estilo toon.** Roteiro em `roteiro_pt-BR.md`; fluxo completo no LEIA-ME. | 16:9, 2560x1440, 60 fps, 14:03, mais um Short de 1:23 |
 | `saiyajin/`, `seis-olhos-gojo/`, `cibito-loop-temporal/` | Shorts com o motor anterior (personagens 2D de contorno grosso sobre cenários 3D prontos) | 1080x1920, 24 fps, cerca de 90 s |
 | `ANIMACOES_parte*.zip` | Cópias de segurança antigas | |
 
@@ -71,6 +71,11 @@ dados, os cenários, os planos e os personagens.
 - **Dois relógios:** T é o tempo da narração e τ o tempo do episódio, com as pausas. Converta com `tinv(T)` e `tmap(τ)`.
 - `frames/`, `frames_short/` e `out/` não são versionados (`.gitignore`); os quadros ocupam cerca de 12 GB.
 - Para esperar um render longo, rode em segundo plano e acompanhe; não use `sleep` no primeiro plano.
+- **Memória (16 GB):** o Blender, os 4 processos do render e o `audio.py` juntos estouram a memória (o sistema mata o
+  Python). Gere áudios longos em pedaços, com buffers float32 e filtro em fluxo, como no `audio.py` do supermercado.
+- **Render em partes:** `T1=...` para a primeira parte e `ABS=1 T0=...` para as seguintes gravam no mesmo `frames/`
+  com a numeração do episódio inteiro (`render.js` do supermercado). Assim dá para começar antes de todos os cenários
+  ficarem prontos.
 
 ## Trailer e capas (zombie-ep3-pt, detalhes no LEIA-ME)
 
