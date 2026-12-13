@@ -142,8 +142,8 @@ def render_toon(only=None, fg_samples=16):
     import time
     for C in blib.CAMS:
         if only and C['name'] not in only: continue
-        o = C['obj']; s.camera = o; t = time.time(); s.render.film_transparent = False
-        for cl in bpy.context.view_layer.layer_collection.children: cl.exclude = False
+        o = C['obj']; s.camera = o; t = time.time(); s.render.film_transparent = False; s.view_settings.exposure = C.get('expo', blib.EXPO['v'])
+        for cl in bpy.context.view_layer.layer_collection.children: cl.exclude = cl.name in C.get('hide', ())   # hide: colecoes fora da A (carro que entra, etc.)
         s.render.image_settings.file_format = 'JPEG'; s.render.image_settings.quality = 93; s.render.image_settings.color_mode = 'RGB'
         s.render.filepath = os.path.join(blib.OUT, C['name'] + '_A.jpg'); bpy.ops.render.render(write_still=True)
         export_cam(o, os.path.join(blib.OUT, C['name'] + '.json')); print('PLATE', C['name'], round(time.time() - t, 1), flush=True)
@@ -155,3 +155,13 @@ def render_toon(only=None, fg_samples=16):
             for cl in bpy.context.view_layer.layer_collection.children: cl.exclude = False
             s.render.film_transparent = False; s.cycles.samples = smp
             print('PLATE-FG', C['name'], round(time.time() - t, 1), flush=True)
+        # sprites: objetos que se mexem no canvas (carro, ambulancia), renderizados sozinhos, com fundo transparente, pela
+        # mesma camera do cenario -> plates/NOME_sprite.png (o motor desloca a imagem na tela)
+        for sp, cls in C.get('sprites', {}).items():
+            smp = s.cycles.samples; s.cycles.samples = fg_samples; s.render.film_transparent = True
+            for cl in bpy.context.view_layer.layer_collection.children: cl.exclude = cl.name not in cls
+            s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA'
+            s.render.filepath = os.path.join(blib.OUT, C['name'] + '_' + sp + '.png'); bpy.ops.render.render(write_still=True)
+            for cl in bpy.context.view_layer.layer_collection.children: cl.exclude = False
+            s.render.film_transparent = False; s.cycles.samples = smp
+            print('PLATE-SP', C['name'], sp, round(time.time() - t, 1), flush=True)

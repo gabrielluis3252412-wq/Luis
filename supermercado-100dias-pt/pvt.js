@@ -7,7 +7,7 @@ const { chromium } = require('playwright'), fs = require('fs');
   await pg.goto('file://' + __dirname + '/story.html'); await pg.waitForFunction(() => window.READY, null, { timeout: 120000 });
   if (out == '--blocks') { out = a[1]; const [i0, i1, fr] = [+(a[2] || 1), +(a[3] || 999), +(a[4] || .55)]; const B = await pg.evaluate(() => BLOCKS); ts = await pg.evaluate(([B, i0, i1, fr]) => B.map((x, i) => [i + 1, tinv(x[0] + (x[1] - x[0]) * fr)]).filter(x => x[0] >= i0 && x[0] <= i1), [B, i0, i1, fr]) }
   else if (out == '--gaps') { out = a[1]; const fr = (a[2] || '.2,.55,.9').split(',').map(Number); ts = await pg.evaluate(fr => GS.flatMap(g => fr.map(f => [g.id + ' ' + f, g.s + g.d * f])), fr) }
-  else ts = await pg.evaluate(a => a.map(t => [t, t[0] == 'n' ? tinv(+t.slice(1)) : +t]), a.slice(1));   // 'n123.4' = instante da narracao
+  else ts = await pg.evaluate(a => a.map(t => [t, t[0] == 'n' ? tinv(+t.slice(1)) : t[0] == 'g' ? (g => g.s + +t.split(':')[2])(GS.find(g => g.id == t.split(':')[1])) : +t]), a.slice(1));   // 'n123.4' = instante da narracao; 'g:g_carro:2.5' = 2,5 s dentro da pausa
   const ims = [];
   for (const [lab, t] of ts) { const d = await pg.evaluate(t => { F(t); return CV.toDataURL('image/jpeg', .8) }, t); ims.push([lab, t, d]) }
   // folha de contato

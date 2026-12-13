@@ -32,6 +32,7 @@ wall = tmat('wall', C['wall'], .9); band = tmat('band', C['band'], .7); band2 = 
 ceil = tmat('ceil', C['ceil'], .95); shelfm = tmat('shelf', C['shelf'], .5, .4); shelfB = tmat('shelfB', C['shelfB'], .6)
 tagm = tmat('tag', C['tag'], .6); dark = tmat('dark', (.16, .17, .2), .6); white = tmat('white', (.97, .97, .97), .6)
 glassm = tmat('glass', (.72, .88, .95), .05, .5); lintelm = tmat('lintel', C['lintel'], .9)
+glassm.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = .28   # vidro das portas transparente (ve-se quem esta la fora)
 
 # ---------------- casca da loja ----------------
 box((0, 10, -.05), (26, 22, .1), floor, 0, name='floor')
@@ -69,12 +70,12 @@ box((0, 0, 3.4), (3.2, .25, 1.6), wall, 0, name='lintel'); box((0, -.05, 3.1), (
 for sx in (-1.6, 1.6): box((sx, 0, 1.5), (.16, .3, 3.0), FR, 0, name='doorpost')
 # portas automaticas (abertas um pouco: vidro + caixilho)
 for sx, off in ((-1, -.55), (1, .55)):
-    x = sx * .8 + off * (VAR == 'normal')
+    x = sx * .8 + off * (VAR in ('normal', 'resgate'))
     box((x, .06, 1.3), (1.5, .03, 2.5), glassm, 0, name='door')
     for dx in (-.73, .73): box((x + dx, .06, 1.3), (.06, .07, 2.5), FR, 0, name='dfr')
     box((x, .06, 2.53), (1.5, .07, .06), FR, 0, name='dfr'); box((x, .06, .07), (1.5, .07, .1), FR, 0, name='dfr')
 # letreiro sobre a porta (dentro): ENTRADA / SAIDA
-text3d('BEM-VINDO!', (0, .2, 3.45), .36, (math.pi / 2, 0, 0), band2, .02, name='welcome')
+text3d('BEM-VINDO!', (0, .2, 3.45), .36, (math.pi / 2, 0, math.pi), band2, .02, name='welcome')
 # estacionamento
 into('out')
 box((0, -30, -.06), (120, 60, .1), tmat('asph', (.42, .45, .5), .9), 0, name='lot')
@@ -88,12 +89,12 @@ def toon_car(x, y, col, rot=0):
     box(P(0, -.2, 1.17), (1.64, 2.0, .38), gl, 0, (0, 0, rot), 'cwin')
     for dx in (-.85, .85):
         for dy in (-1.3, 1.3): cyl(P(dx, dy, .35), .35, .25, tire, 16, (0, math.pi / 2, rot), name='tire')
-for x, y, col in CARS: toon_car(x, y, col, R.uniform(-.05, .05))
+for x, y, col in (CARS if VAR != 'resgate' else []): toon_car(x, y, col, R.uniform(-.05, .05))
 def tree(x, y, h=4.0):
     cyl((x, y, h * .35), .18, h * .7, tmat('trunk', (.5, .33, .2), .9), 10, name='trunk')
     for dz, r in ((h * .75, 1.5), (h * .95, 1.1)): sph((x, y, dz), r, tmat('leaf', (.32, .72, .3), .9), 2, name='leaf')
 for x in (-22, -12, 14, 24): tree(x, -20, 4.5)
-for x in (-18, 0, 18): cyl((x, -5, 2.5), .08, 5, tmat('pole', (.5, .52, .55), .6), 8, name='pole'); box((x, -5, 5), (.6, .25, .12), tmat('pole', (.5, .52, .55), .6), 0)
+for x in (-18, 18): cyl((x, -5, 2.5), .08, 5, tmat('pole', (.5, .52, .55), .6), 8, name='pole'); box((x, -5, 5), (.6, .25, .12), tmat('pole', (.5, .52, .55), .6), 0)
 # predios baixos ao fundo
 for k in range(9):
     x = -40 + k * 10; h = R.uniform(5, 11); col = R.choice([(.98, .85, .6), (.7, .85, .95), (.95, .7, .6), (.8, .9, .75), (.9, .88, .95)])
@@ -166,7 +167,8 @@ def gondola(x, y0, y1, h=1.7, theme=0, fill=1.0, seed=0):
                     yy += {0: .22, 1: .115, 2: .13, 3: .23}[kind]
                 yy += .03
 GX = (-9.6, -6.4, -3.2, 3.2, 6.4, 9.6)
-for i, x in enumerate(GX): gondola(x, 6.0, 15.0, theme=i, fill=1.0 if VAR == 'normal' else .6, seed=i)
+FILL = {'normal': 1.0, 'barricada': .82, 'jantar': .8, 'vazio': .22, 'resgate': .22}.get(VAR, 1.0)
+for i, x in enumerate(GX): gondola(x, 6.0, 15.0, theme=i, fill=FILL, seed=i)
 # placas penduradas sobre os corredores
 SIGNS = [('PET', (.95, .5, .15)), ('CAMPING', (.25, .65, .35)), ('MERCEARIA', (.9, .25, .25)), ('LIMPEZA', (.2, .55, .9)), ('BEBIDAS', (.62, .32, .78)), ('HORTIFRUTI', (.3, .72, .3))]
 AX = (-11.0, -8.0, -4.8, 4.8, 8.0, 11.0)   # centro de cada corredor (entre as gondolas)
@@ -231,20 +233,50 @@ for i, (t, col) in enumerate((('SUPER OFERTA', (.9, .25, .25)), ('FRESQUINHO!', 
     rbox((11.95, 4.5 + i * 9, 2.6), (.05, 1.8, 1.0), tmat('pst%d' % i, col, .7), .03, name='poster')
     text3d(t, (11.9, 4.5 + i * 9, 2.6), .22, (math.pi / 2, 0, -math.pi / 2), white, .01, name='pstT')
 # pilha de sacos de racao do Bob perto do caixa
-for j in range(2): rbox((-5.0 + j * .04, 4.3, .16 + j * .3), (.7, .55, .28), sack, .1, name='bobsack')
+if VAR in ('normal', 'barricada', 'jantar'):
+    for j in range(2): rbox((-5.0 + j * .04, 4.3, .16 + j * .3), (.7, .55, .28), sack, .1, name='bobsack')
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mercado_extra.py')).read())
 
 # ---------------- luz ----------------
-world_flat((.95, .97, 1.0), float(os.environ.get('WS', .3)), sky_top=(.42, .68, .98))
-sun((math.radians(50), 0, math.radians(200)), float(os.environ.get('SUN', 1.6)), (1, .95, .85), .08)   # sol entrando pelas vitrines
+LUZ = globals().get('LUZ', {})   # a variante 'resgate' (amanhecer) troca o ceu e o sol (mercado_extra.py)
+world_flat(LUZ.get('amb', (.95, .97, 1.0)), float(os.environ.get('WS', LUZ.get('ws', .3))), sky_top=LUZ.get('sky', (.42, .68, .98)))
+sun(LUZ.get('rot', (math.radians(50), 0, math.radians(200))), float(os.environ.get('SUN', LUZ.get('sun', 1.6))), LUZ.get('col', (1, .95, .85)), .08)   # sol entrando pelas vitrines
 area((0, -3, 2.5), (math.radians(90), 0, 0), float(os.environ.get('FF', 300)), (.95, .97, 1.0), 24, 3, 'frontfill')
 blib.EXPO['v'] = float(os.environ.get('EXPO', 0))
 
 # ---------------- cameras ----------------
+# nome = prefixo da variante + base (mk_wide no normal, mkb_wide na barricada, mkv_wide no vazio...)
+PFX = {'normal': 'mk', 'barricada': 'mkb', 'jantar': 'mkj', 'vazio': 'mkv', 'resgate': 'mkr'}[VAR]
 FG = ['set', 'noline']   # camada B: tudo menos o estacionamento (quem esta la fora fica entre a A e a B)
-cam('mk_wide', (-10.5, 1.0, 3.6), (1.0, 13.0, .6), 20)                       # abertura: a loja inteira vista do canto da frente
-cam('mk_caixa', (1.2, 6.8, 1.45), (-3.2, 2.6, 1.15), 26, fg=FG)              # caixa do Seu Ze, vitrines e estacionamento atras
-cam('mk_ots', (-3.9, 1.05, 1.55), (-2.3, 6.5, 1.2), 28)                       # contraplano: de tras do Seu Ze, os dois de frente
-cam('mk_aisle', (0.0, 3.6, 1.35), (0.0, 14.0, 1.25), 24)                     # corredor central olhando para o fundo
-cam('mk_aisle2', (-4.8, 4.2, 1.4), (-4.8, 14.0, 1.2), 26)                    # corredor da mercearia (entre gondolas)
-cam('mk_front', (-.5, 12.5, 1.5), (-1.0, 1.0, 1.3), 24, fg=FG)              # do fundo para a frente (vitrines)
+FGX = ['veh']   # de fora: a camada B so tem os veiculos (quem esta dentro deles ou atras deles)
+CAMDEF = [
+    ('wide', (-10.5, 1.0, 3.6), (1.0, 13.0, .6), 20, None, 'normal barricada vazio'),            # a loja inteira vista do canto da frente
+    ('caixa', (1.2, 6.8, 1.45), (-3.2, 2.6, 1.15), 26, FG, 'normal barricada vazio'),              # caixa do Seu Ze, vitrines atras
+    ('ots', (-3.9, 1.05, 1.55), (-2.3, 6.5, 1.2), 28, None, 'normal'),                             # contraplano de tras do balcao
+    ('aisle', (0.0, 3.6, 1.35), (0.0, 14.0, 1.25), 24, None, 'normal barricada vazio'),            # corredor central olhando para o fundo
+    ('aisle2', (-4.8, 4.2, 1.4), (-4.8, 14.0, 1.2), 26, None, 'normal vazio'),                     # corredor da mercearia
+    ('front', (-.5, 12.5, 1.5), (-1.0, 1.0, 1.3), 24, FG, 'normal vazio'),                         # do fundo para a frente (vitrines)
+    ('door', (2.6, 6.2, 1.6), (-.4, 0.0, 1.25), 24, FG, 'normal barricada vazio'),                 # portas da frente vistas de dentro
+    ('low', (-4.3, 8.2, .42), (-4.9, 13.0, 1.75), 20, None, 'normal'),                             # vilao: corredor escuro, camera baixa
+    ('corner', (4.9, 4.55, 1.8), (10.0, 2.3, .4), 26, FG, 'barricada vazio'),                     # cantinho de dormir (frente direita)
+    ('lousa', (-9.3, 4.9, 1.7), (-11.9, 5.45, 1.95), 30, None, 'barricada vazio'),                 # lousa COMIDA POR DIA
+    ('back', (-5.4, 15.6, 1.55), (-8.6, 19.9, 1.15), 24, None, 'barricada vazio'),                # porta FUNCIONARIOS (banheiro)
+    ('dinner', (0, 13.5, 1.45), (0, 17.4, .85), 26, None, 'jantar'),                               # jantar romantico do Dia 20
+    ('dpwide', (9, 20.75, 1.6), (9.2, 26.5, 1.1), 20, None, 'normal barricada vazio'),            # deposito inteiro, da porta
+    ('dpdoor', (9.4, 26.7, 1.6), (9.0, 20.2, 1.15), 22, None, 'vazio'),                            # deposito: a porta vista do fundo
+    ('dpbench', (10.3, 24.0, 1.45), (12.6, 25.6, 1.0), 28, None, 'vazio'),                         # bancada com o radio velho
+    ('dpwin', (9.6, 24.4, 1.0), (10.5, 27.4, 2.1), 24, None, 'barricada'),                         # janelinha gradeada (vista de baixo)
+    ('exlot', (3.4, -.5, 1.7), (-4.0, -13.0, 1.1), 24, None, 'normal'),                            # de fora, na porta: o estacionamento
+    ('exfront', (3.0, -11.5, 1.7), (-1.0, 0.0, 2.0), 24, FGX, 'normal vazio resgate'),            # do estacionamento: a fachada
+    ('extruck', (-5.6, -9.6, 1.95), (-8.0, -7.0, 1.9), 30, FGX, 'resgate'),                        # janela do caminhao de resgate
+    ('exviat', (6.4, -8.4, 1.25), (7.7, -6.0, 1.15), 30, FGX, 'resgate'),                         # janela de tras da viatura
+]
+for base, eye, tgt, lens, fg, vv in CAMDEF:
+    if VAR in vv.split():
+        cam(PFX + '_' + base, eye, tgt, lens, fg=fg)
+        CAMS[-1]['hide'] = ('rack', 'rack2', 'crash')   # objetos que se mexem: so como sprite, na camera deles
+        if base.startswith('ex'): CAMS[-1]['expo'] = float(os.environ.get('EXPOX', -.5))   # de fora: sol forte, exposicao menor
+        if base == 'dpwide' and VAR == 'barricada': CAMS[-1]['sprites'] = {'rack': ('rack',)}
+        if base == 'dpdoor': CAMS[-1]['sprites'] = {'rack2': ('rack2',)}
+        if base == 'exlot': CAMS[-1]['sprites'] = {'crash': ('crash',)}
 render_toon(ARGV or None)
