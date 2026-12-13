@@ -73,9 +73,11 @@ faceExtra = function (c, ch, C, p, hx, ey, eyeD, t) {
   _faceExtra4(c, ch, C, p, hx, ey, eyeD, t);
   c.save(); c.strokeStyle = INK; c.lineCap = 'round'; c.lineJoin = 'round';
   if (p.bags) { c.strokeStyle = `rgba(110,70,120,${.55 * p.bags})`; c.lineWidth = 3; for (const s of [-1, 1]) { c.beginPath(); c.arc(hx + s * eyeD, ey + 6, 11, .3, Math.PI - .3); c.stroke() } c.strokeStyle = INK }
-  if (p.beard) { c.globalAlpha = Math.min(1, p.beard); c.fillStyle = '#6b4a2e';
-    c.beginPath(); c.moveTo(hx - 46, -232); c.quadraticCurveTo(hx - 44, -196, hx, -186); c.quadraticCurveTo(hx + 44, -196, hx + 46, -232); c.quadraticCurveTo(hx + 30, -206, hx + 16, -206); c.quadraticCurveTo(hx, -214, hx - 16, -206); c.quadraticCurveTo(hx - 30, -206, hx - 46, -232); c.closePath(); c.fill();
-    c.globalAlpha = Math.min(1, p.beard) * .8; c.lineWidth = 2.5; c.stroke(); c.globalAlpha = 1 }
+  if (p.beard) {   // barba por fazer: sombra leve e pontinhos dentro do contorno do queixo
+    c.save(); c.beginPath(); c.moveTo(hx - 46, -232); c.quadraticCurveTo(hx - 44, -196, hx, -186); c.quadraticCurveTo(hx + 44, -196, hx + 46, -232); c.quadraticCurveTo(hx + 30, -206, hx + 16, -206); c.quadraticCurveTo(hx, -214, hx - 16, -206); c.quadraticCurveTo(hx - 30, -206, hx - 46, -232); c.closePath();
+    c.clip(); c.fillStyle = '#6b4a2e'; c.globalAlpha = .3 * Math.min(1, p.beard); c.fill(); c.globalAlpha = Math.min(1, p.beard) * .7;
+    for (let i = 0; i < 170; i++) { c.beginPath(); c.arc(hx - 46 + hsh(i * 1.7) * 92, -232 + hsh(i * 3.3 + 1) * 48, 1.3, 0, 7); c.fill() }
+    c.restore(); c.globalAlpha = 1 }
   if (p.shades) {   // oculos escuros de estrela de cinema
     c.lineWidth = 3.5; c.fillStyle = '#1b1c22';
     for (const s of [-1, 1]) { c.beginPath(); c.roundRect(hx + s * eyeD - 17, ey - 13, 34, 24, 9); c.fill(); c.stroke();
@@ -246,7 +248,7 @@ function canPile(n, at, k = 0, T = 0, rows = 6) {
     const cols = ['#e8452e', '#ffd166', '#3a86ff', '#2fbf71'];
     let i = 0; for (let r = 0; r < rows; r++) for (let c = 0; c < rows - r; c++) { i++;
       const x0 = (c - (rows - r - 1) / 2) * 13, y0 = -r * 14 - 7, hs = hsh(i * 3.1), fx = (hs - .5) * 160 * k + (x0 > 0 ? 1 : -1) * 40 * k, fy = Math.min(0, y0 + k * 200 * (1 + hs)) - y0;
-      const x = x0 + fx, y = Math.min(-5, y0 + fy * k * 1.0); X.save(); X.translate(x, y); X.rotate(k * (hs - .5) * 8); X.fillStyle = cols[(r + c) % 4]; X.beginPath(); X.roundRect(-6, -7, 12, 14, 2); X.fill(); X.stroke(); X.fillStyle = '#eee'; X.fillRect(-6, -2, 12, 4); X.restore() }
+      const x = x0 + fx, y = Math.min(-5, y0 + fy * k * 1.0) + k * (hsh(i * 7.7) - .3) * 40; X.save(); X.translate(x, y); X.rotate(k * (hs - .5) * 8); X.fillStyle = cols[(r + c) % 4]; X.beginPath(); X.roundRect(-6, -7, 12, 14, 2); X.fill(); X.stroke(); X.fillStyle = '#eee'; X.fillRect(-6, -2, 12, 4); X.restore() }
     X.restore() } };
 }
 // maos de infectados passando por uma fresta (posicao de tela do cenario, angulo)
