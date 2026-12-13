@@ -38,18 +38,18 @@ S(LT(36) - .15, { p: 'mk_caixa', cam: push('mk_caixa', ZE1, 1.35, 1.55, 1.72, 60
     IN(itAt(T, { ex: 'worried' })), IN(guAt(T, { ex: T > wtt('vacina', 175) ? 'shock' : 'smile' })), IN(bobSleep('mk_caixa'))] } });
 // contraplano: os dois ouvindo; Gustavo arregala os olhos em "vacina"
 const CAMO = (at, z, dx = 0, dy = 0) => camOn('mk_ots', at[0], at[1], 1.3, z, dx, dy);
-S(wtt('desenvolvendo', 174.5) - .2, { p: 'mk_ots', occ: OTS_OCC, cam: dolly(() => CAMO([-2.8, 4.2], 1.3), () => CAMO([-2.8, 4.2], 1.4)),
+S(wtt('desenvolvendo', 174.5) - .2, { p: 'mk_ots', occ: OTS_OCC, dof: 1, cam: dolly(() => CAMO([-2.8, 4.2], 1.3), () => CAMO([-2.8, 4.2], 1.4)),
   actors: (lt, T) => { const v = T > wtt('vacina', 175) - .1; return [itAt(T, { dir: -1, turn: .1, ex: 'worried' }), guAt(T, { dir: 1, turn: .15, ex: v ? 'shock' : 'smile', q: v ? { mouth: .3 } : {} })] },
   over: (lt, T) => { const v = T - wtt('vacina', 175); if (v > 0 && v < .6) { const p = proj('mk_ots', GU1[0], GU1[1], 1.75); shockMarks(p[0], p[1], 1 - v / .6, .9) } } });
 // ---- fala 37: Gustavo indignado ("Ah, que droga!") ----
-S(LT(37) - .1, { p: 'mk_ots', occ: OTS_OCC, cam: (lt, u) => { const d = wtt('droga', 179.5) - LT(37) + .1; return lt < d ? CAMO(GU1, 1.75, -60, -40) : CAMO(GU1, 1.95, -40, -60) },
+S(LT(37) - .1, { p: 'mk_ots', occ: OTS_OCC, dof: 1, cam: (lt, u) => { const d = wtt('droga', 179.5) - LT(37) + .1; return lt < d ? CAMO(GU1, 1.75, -60, -40) : CAMO(GU1, 1.95, -40, -60) },
   actors: (lt, T) => { const d = T > wtt('droga', 179.5) - .25, s2 = T > wtt('acharem', 181) - .2;
     return [itAt(T, { dir: -1, turn: .05, ex: s2 ? 'suspicious' : 'confused' }), guAt(T, { dir: 1, turn: .2, ex: d ? (s2 ? 'cry' : 'angry') : 'shock', p: d ? (s2 ? POSE.handsFace() : POSE.handsHead()) : POSE.stop(), q: { tilt: d ? -6 : 0 } })] } });
 // ---- fala 38: "O quê?" (Itham vira devagar) ----
-S(LT(38) - .2, { p: 'mk_ots', occ: OTS_OCC, cam: dolly(() => CAMO(IT1, 1.7, 40, -50), () => CAMO(IT1, 2.15, 40, -60), e => eio(clamp(e * 1.3))),
+S(LT(38) - .2, { p: 'mk_ots', occ: OTS_OCC, dof: 1, cam: dolly(() => CAMO(IT1, 1.7, 40, -50), () => CAMO(IT1, 2.15, 40, -60), e => eio(clamp(e * 1.3))),
   actors: (lt, T) => { const k = eio(clamp((lt - .05) / .7)); return [itAt(T, { dir: -1, turn: lerp(-.2, .55, k), ex: 'suspicious', q: { look: [lerp(-.6, .9, k), 0] } }), guAt(T, { dir: 1, ex: 'shock' })] } });
 // ---- fala 39: "Nada!..." (sorriso amarelo, suor) ----
-S(LT(39) - .15, { p: 'mk_ots', occ: OTS_OCC, cam: dolly(() => CAMO(GU1, 1.9, -30, -60), () => CAMO(GU1, 2.05, -30, -60)),
+S(LT(39) - .15, { p: 'mk_ots', occ: OTS_OCC, dof: 1, cam: dolly(() => CAMO(GU1, 1.9, -30, -60), () => CAMO(GU1, 2.05, -30, -60)),
   actors: (lt, T) => [itAt(T, { dir: -1, turn: .5, ex: 'suspicious' }), guAt(T, { dir: 1, turn: .1, ex: 'grin', p: { b: TG(-40, -110, 1), f: TG(48, -112, -1) }, q: { lean: Math.sin(lt * 9) * 2, headX: Math.sin(lt * 7) * 3 } })],
   over: (lt, T) => { const p = proj('mk_ots', GU1[0], GU1[1], 1.62); sweatDrop(p[0] + 118, p[1] - 22, 1.5, lt * .8) } });
 // ---- fala 40: Seu Ze, "daqui a uns cem dias" ----
@@ -57,7 +57,7 @@ S(LT(40) - .15, { p: 'mk_caixa', cam: push('mk_caixa', [-2.2, 3.2], 1.1, 1.22, 1
   actors: (lt, T) => [...lotZ('mk_caixa', T, ZLOT), IN(zeAt(T, { ex: 'stern', turn: .25 })), IN(itAt(T, { ex: 'worried' })), IN(guAt(T, { ex: 'smile' })), IN(bobSleep('mk_caixa'))] });
 // ---- fala 41: "CEM DIAS?!" zoom rapido no rosto do Itham ----
 const CEM = wtt('CEM', 194.1);
-S(LT(41) - .12, { p: 'mk_ots', occ: OTS_OCC, cam: (lt, u) => { const t1 = CEM - (LT(41) - .12); const base = CAMO([-2.8, 4.2], 1.25); if (lt < t1 + 1.1) return crash('mk_ots', IT1, 1.4, 2.4, t1 - .05, .14, base)(lt, u);
+S(LT(41) - .12, { p: 'mk_ots', occ: OTS_OCC, dof: 1, cam: (lt, u) => { const t1 = CEM - (LT(41) - .12); const base = CAMO([-2.8, 4.2], 1.25); if (lt < t1 + 1.1) return crash('mk_ots', IT1, 1.4, 2.4, t1 - .05, .14, base)(lt, u);
     return dolly(() => CAMO(IT1, 2.4, 0, -60), () => CAMO([IT1[0] - .5, IT1[1] + .2], 1.7, 0, -40))(lt - t1 - 1.1, clamp((lt - t1 - 1.1) / .35)) },
   shake: (lt) => { const t = lt - (CEM - LT(41) + .12); return t > 0 && t < .5 ? (1 - t / .5) * .6 : 0 },
   actors: (lt, T) => { const sh = T > CEM - .05 && T < CEM + 1.15, ang = T > CEM + 1.1;
@@ -87,7 +87,7 @@ GSH.g_scratch = [[0, { p: 'mk_aisle', lit: 'love', freeze: 0, cam: (lt) => camOn
   post: (lt) => { X.save(); X.globalCompositeOperation = 'saturation'; X.fillStyle = `rgba(128,128,128,${.75 * clamp(lt / .1)})`; X.fillRect(0, 0, W, H); X.restore(); petalsFX(0, .9); heartsFX(0, W / 2, H * .5, .9, { n: 18, r: 430, side: 1 }) } }]];
 // ---- fala 44: Itham olha para a camera: "Eu preferia enfrentar mil zumbis." ----
 const IT44 = [.62, 5.15], GUS44 = [-.3, 7.8];   // Gustavo mais ao fundo, girando
-const sh44 = { p: 'mk_aisle', cam: dolly(() => camOn('mk_aisle', IT44[0], IT44[1], 1.4, 1.5, -170, 0), () => camOn('mk_aisle', IT44[0], IT44[1], 1.42, 1.6, -150, 0)), handheld: .25, gaze: 0,
+const sh44 = { p: 'mk_aisle', dof: 1, cam: dolly(() => camOn('mk_aisle', IT44[0], IT44[1], 1.4, 1.5, -170, 0), () => camOn('mk_aisle', IT44[0], IT44[1], 1.42, 1.6, -150, 0)), handheld: .25, gaze: 0,
   actors: (lt, T) => { const sp = spinHold(lt + .9);
     return [A('gustavo', GUS44, pose(POSE.armsOut(), { ex: 'swoon', turn: sp.turn, back: sp.back, air: 6 + 6 * Math.abs(Math.sin(lt * 5.3)) }), { T, dir: sp.dir, lockHead: 1, noGest: 1, blur: 4 }),
       A('itham', IT44, pose(POSE.idle(), { ex: 'deadpan', turn: 0, look: [0, 0] }), { T, dir: -1, lockHead: 1, noGest: 1 })] } };

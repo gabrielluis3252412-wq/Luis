@@ -29,7 +29,8 @@ async function loadPlates(names) {
     if (A) { const th = im => { const c = document.createElement('canvas'); c.width = 160; c.height = 90; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 160, 90); return g.getImageData(0, 0, 160, 90).data };
       let f = typeof PLATE_GRADE == 'function' ? PLATE_GRADE(bn, th(A)) : gradeOf(th(A)); if (sep) f = (f == 'none' ? '' : f + ' ') + 'sepia(.72) saturate(.85) contrast(1.06) brightness(1.02)'; PL[n].grade = f;   // grade de cor assada no cenario (A e B) e luz dos personagens lida do cenario ja graduado
       if (f != 'none') { PL[n].A = await bake(A, f, 'image/jpeg'); if (B) PL[n].B = await bake(B, f, 'image/png') }
-      PL[n].th = th(PL[n].A); PL[n].win = brightRect(PL[n].th) }
+      PL[n].th = th(PL[n].A); PL[n].win = brightRect(PL[n].th);
+      if (typeof DOF_PX != 'undefined' && DOF_PX) { PL[n].Ad = await bakeBlur(PL[n].A, DOF_PX, 'image/jpeg'); if (PL[n].B) PL[n].Bd = await bakeBlur(PL[n].B, DOF_PX, 'image/png') } }
   }));
 }
 // ------------- projecao do mundo 3D (Blender) para pixels do cenario -------------
@@ -118,6 +119,11 @@ function windowBeam(n, T) {
   X.save(); X.globalCompositeOperation = 'screen'; X.globalAlpha = .85 + .15 * noise1(T * .4, 7); X.drawImage(P.beamC, 0, 0, 2400, 1350);
   X.globalCompositeOperation = 'source-over'; X.globalAlpha = 1; particles('dust', T, { n: 18, seed: 5, area: P.beamA, col: B[0], a: .6 }); X.restore();
 }
+// fundo desfocado (profundidade de campo dos closes, plano com dof: 1): a imagem nitida por baixo segura as bordas
+async function bakeBlur(im, px, type) { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d');
+  if (type == 'image/jpeg') g.drawImage(im, 0, 0); g.filter = `blur(${px}px)`; g.drawImage(im, 0, 0);
+  const bl = await new Promise(r => c.toBlob(r, type, .95)); return (await IMG(URL.createObjectURL(bl))) || im }
+let DOFK = 0;   // ligado pelo drawShot quando o plano tem dof
 // volta a ser <img> (o Chromium desenha imagens decodificadas bem mais rapido que canvas/bitmap reamostrados)
 async function bake(im, f, type) { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.filter = f; g.drawImage(im, 0, 0);
   const bl = await new Promise(r => c.toBlob(r, type, .96)); return (await IMG(URL.createObjectURL(bl))) || im }
@@ -329,7 +335,7 @@ function setCam(cam, shake = [0, 0]) {
   const s = (W / 2400) * cam.z; X.setTransform(1, 0, 0, 1, 0, 0);
   X.translate(W / 2 + shake[0], H / 2 + shake[1]); if (cam.r) X.rotate(cam.r * D2R); X.scale(s, s); X.translate(-cam.x, -cam.y);
 }
-function plateImg(n, layer = 'A', a = 1, f) { const p = PL[n]; const im = layer == 'A' ? p.A : p.B; if (!im) { if (layer == 'A') { X.save(); X.fillStyle = '#4a4f58'; X.fillRect(0, 0, 2400, 1350); X.fillStyle = '#ccc'; X.font = '700 90px sans-serif'; X.fillText('[' + n + ']', 200, 300); X.restore() } return } X.save(); if (f) X.filter = f; X.globalAlpha = a; X.drawImage(im, 0, 0, 2400, 1350); X.restore() }
+function plateImg(n, layer = 'A', a = 1, f) { const p = PL[n]; const im = layer == 'A' ? (DOFK && p.Ad || p.A) : (DOFK && p.Bd || p.B); if (!im) { if (layer == 'A') { X.save(); X.fillStyle = '#4a4f58'; X.fillRect(0, 0, 2400, 1350); X.fillStyle = '#ccc'; X.font = '700 90px sans-serif'; X.fillText('[' + n + ']', 200, 300); X.restore() } return } X.save(); if (f) X.filter = f; X.globalAlpha = a; X.drawImage(im, 0, 0, 2400, 1350); X.restore() }
 // oclusao com profundidade: a caixa so cobre quem esta ATRAS dela (o segmento camera -> pes/quadril/cabeca do
 // personagem atravessa a caixa). occDepth(n, caixas) vai no campo occ do plano; drawShot aplica personagem a personagem.
 function segBox(C, P, b) { let t0 = 0, t1 = 1; for (let k = 0; k < 3; k++) { const d = P[k] - C[k], lo = b[2 * k], hi = b[2 * k + 1];

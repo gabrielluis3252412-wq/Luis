@@ -382,7 +382,7 @@ function drawShot(S, lt, T, d) {
     if (CAMMOD) cam = CAMMOD(cam, S);
     const amp = S.shake ? S.shake(lt, T) : 0, hand = S.handheld ?? .6;
     const sh = [noise1(CLK * 1.7, 3) * 7 * hand + noise1(CLK * 25, 5) * amp * 18, noise1(CLK * 1.3, 4) * 5 * hand + noise1(CLK * 25, 6) * amp * 14];
-    setCam(cam, sh);
+    setCam(cam, sh); DOFK = S.dof ? 1 : 0;
     plateImg(S.p, 'A', 1, S.pf ? S.pf(lt) : undefined);
     if (S.under) S.under(lt, T, u);
     const L = LIT[S.lit || litFor(S.p)];
@@ -401,7 +401,7 @@ function drawShot(S, lt, T, d) {
     for (const a of acts) if (a.front) { drawA(a); if (OI && a.at && !a.sc) { const B = OI.filter(b => boxFront(S.p, a, b)); if (B.length) occBoxes(S.p, B) } }
     if (S.beam !== 0) windowBeam(S.p, CLK);   // luz volumetrica da janela (interiores)
     if (S.over) S.over(lt, T, u);
-    X.setTransform(1, 0, 0, 1, 0, 0);
+    X.setTransform(1, 0, 0, 1, 0, 0); DOFK = 0;
   }
   if (S.screen) S.screen(lt, T, u);
   // acabamento: vinheta, granulacao, transicoes

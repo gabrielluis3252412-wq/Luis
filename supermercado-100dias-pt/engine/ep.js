@@ -20,6 +20,7 @@ Object.assign(LIT, {
   toonOut: { tint: '#fffaf0', amb: 1.02, rim: ['#fff0c8', -1, .22] },
   love: { tint: '#ffe0ee', amb: 1.02, rim: ['#ff8fc0', 1, .45] },
 });
+const DOF_PX = 6;   // desfoque do fundo nos closes (plano com dof: 1), como nas referencias
 const SHADOW_DEF = { shA: 0, contact: .8 };   // luz de teto difusa: so a sombra suave sob os pes
 function litFor(n) { return /^ex_/.test(n) ? 'toonOut' : 'toon' }
 // ---- camera ----

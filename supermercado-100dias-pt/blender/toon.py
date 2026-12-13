@@ -6,14 +6,14 @@ import bpy, math, os
 from blib import *
 import blib
 
-def reset_toon(res=(2112, 1188), samples=24, line=4.2):
+def reset_toon(res=(2112, 1188), samples=24, line=5.6, look=None):
     s = reset()
     s.cycles.samples = samples; s.cycles.adaptive_threshold = .06
     s.cycles.max_bounces = 4; s.cycles.diffuse_bounces = 3; s.cycles.glossy_bounces = 1
     s.render.resolution_x, s.render.resolution_y = res
     s.view_settings.view_transform = 'Standard'
-    try: s.view_settings.look = 'None'
-    except Exception: pass
+    try: s.view_settings.look = look or 'None'   # 'Medium High Contrast' deixa as cores mais vivas (como as referencias)
+    except Exception as e: print('look', e); s.view_settings.look = 'None'
     s.view_settings.exposure = 0; s.view_settings.gamma = 1
     # contorno preto: silhueta, bordas, dobras e troca de material; mais grosso perto da camera
     s.render.use_freestyle = True; s.render.line_thickness_mode = 'ABSOLUTE'; s.render.line_thickness = 1.0
@@ -28,7 +28,7 @@ def reset_toon(res=(2112, 1188), samples=24, line=4.2):
     st = ls.linestyle; st.color = (.035, .035, .045); st.thickness = line; st.thickness_position = 'CENTER'
     st.caps = 'ROUND'; st.chaining = 'PLAIN'
     try:
-        m = st.thickness_modifiers.new('dist', 'DISTANCE_FROM_CAMERA'); m.range_min = 1.5; m.range_max = 26; m.value_min = 1.0; m.value_max = .38
+        m = st.thickness_modifiers.new('dist', 'DISTANCE_FROM_CAMERA'); m.range_min = 1.5; m.range_max = 26; m.value_min = 1.0; m.value_max = .45
         m.mapping = 'LINEAR'; m.blend = 'MULTIPLY'
     except Exception as e: print('fs mod', e)
     # nao desenha linha nos objetos marcados com 'noline' (luzes de teto, chao xadrez...)
@@ -53,6 +53,17 @@ def thin(fn):
     return w
 
 TM = {}
+TEXVAR = {'v': 0.}   # variacao leve de cor (textura pintada a mao, como nas referencias): 0 = cor chapada
+def _texvar(n, l, sock, v, sc=1.4):
+    """multiplica a cor por um ruido largo e suave (1-v .. 1+v)"""
+    tc = n.new('ShaderNodeTexCoord'); nz = n.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = sc; nz.inputs['Detail'].default_value = 1.5
+    l.new(tc.outputs['Object'], nz.inputs['Vector'])
+    mr = n.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = .3; mr.inputs['From Max'].default_value = .7
+    mr.inputs['To Min'].default_value = 1 - v; mr.inputs['To Max'].default_value = 1 + v; l.new(nz.outputs['Fac'], mr.inputs['Value'])
+    mx = n.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1
+    if isinstance(sock, tuple): mx.inputs[6].default_value = sock
+    else: l.new(sock, mx.inputs[6])
+    l.new(mr.outputs['Result'], mx.inputs[7]); return mx.outputs[2]
 def tmat(name, col, rough=.85, spec=.25, emit=0., col2=None, pattern=None, scale=1.0, metal=0., gloss=0.):
     """material chapado. pattern: 'checker' (piso), 'stripes' (listras verticais), 'hstripes' (horizontais)"""
     if name in TM: return TM[name]
@@ -69,13 +80,15 @@ def tmat(name, col, rough=.85, spec=.25, emit=0., col2=None, pattern=None, scale
             l.new(tc.outputs['Object'], mp.inputs[0])
             ck = n.new('ShaderNodeTexChecker'); ck.inputs['Scale'].default_value = 1.0; mp.inputs['Scale'].default_value = (scale, scale, scale)
             l.new(mp.outputs[0], ck.inputs['Vector']); ck.inputs['Color1'].default_value = c1; ck.inputs['Color2'].default_value = (*(col2 or col), 1)
-            l.new(ck.outputs['Color'], b.inputs['Base Color'])
+            l.new(_texvar(n, l, ck.outputs['Color'], TEXVAR['v']) if TEXVAR['v'] else ck.outputs['Color'], b.inputs['Base Color'])
         else:
             wv = n.new('ShaderNodeTexWave'); wv.wave_type = 'BANDS'; wv.bands_direction = 'X' if pattern == 'stripes' else 'Z'; wv.wave_profile = 'SIN'
             wv.inputs['Scale'].default_value = scale; wv.inputs['Distortion'].default_value = 0; l.new(tc.outputs['Object'], wv.inputs['Vector'])
             st = n.new('ShaderNodeMath'); st.operation = 'GREATER_THAN'; st.inputs[1].default_value = .5; l.new(wv.outputs['Fac'], st.inputs[0])
             mx = n.new('ShaderNodeMix'); mx.data_type = 'RGBA'; l.new(st.outputs[0], mx.inputs[0]); mx.inputs[6].default_value = c1; mx.inputs[7].default_value = (*(col2 or col), 1)
-            l.new(mx.outputs[2], b.inputs['Base Color'])
+            l.new(_texvar(n, l, mx.outputs[2], TEXVAR['v']) if TEXVAR['v'] else mx.outputs[2], b.inputs['Base Color'])
+    elif TEXVAR['v'] and not emit:
+        l.new(_texvar(n, l, c1, TEXVAR['v']), b.inputs['Base Color'])
     else:
         b.inputs['Base Color'].default_value = c1
     if emit:

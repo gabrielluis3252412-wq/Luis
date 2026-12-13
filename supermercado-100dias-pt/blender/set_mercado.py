@@ -15,11 +15,14 @@ VAR = os.environ.get('MK', 'normal')
 RES = tuple(int(v) for v in os.environ.get('RES', '2112x1188').split('x'))
 blib.R.seed(7); R = blib.R
 
-s = reset_toon(RES, samples=int(os.environ.get('SAMP', 24)))
+s = reset_toon(RES, samples=int(os.environ.get('SAMP', 24)), look=os.environ.get('LOOK', 'Medium High Contrast'))
+TEXVAR['v'] = float(os.environ.get('TEXV', .07))
 into('set')
 # ---------------- paleta ----------------
-C = dict(floorA=(.95, .92, .84), floorB=(.6, .8, .84), wall=(.95, .94, .90), band=(.16, .58, .36), band2=(1, .78, .16), ceil=(.96, .96, .95),
-         shelf=(.92, .93, .94), shelfB=(.30, .55, .78), tag=(1, .86, .2), counter=(.16, .58, .36), belt=(.12, .12, .14), frame=(.86, .88, .9))
+# cores vivas, como nas referencias (caixa: parede verde em cima e laranja embaixo, teto creme; escritorio: piso azul forte)
+C = dict(floorA=(.97, .93, .80), floorB=(.16, .44, .9), wall=(.42, .76, .36), band=(.97, .56, .14), band2=(1, .84, .2), ceil=(.97, .9, .72),
+         shelf=(.97, .96, .93), shelfB=(.88, .2, .2), tag=(1, .86, .2), counter=(1, .74, .12), belt=(.12, .12, .14), frame=(.96, .96, .94),
+         logo=(.86, .16, .16), lintel=(.97, .94, .86))
 PROD = [(.92, .22, .2), (1, .74, .12), (.18, .52, .9), (.25, .72, .35), (1, .5, .14), (.62, .32, .78), (.98, .96, .9), (.16, .72, .74),
         (.95, .42, .62), (.55, .33, .2), (.98, .88, .55), (.3, .3, .78)]
 PM = [tmat('p%d' % i, c, .55, .35) for i, c in enumerate(PROD)]
@@ -28,7 +31,7 @@ floor = tmat('floor', C['floorA'], .42, .35, col2=C['floorB'], pattern='checker'
 wall = tmat('wall', C['wall'], .9); band = tmat('band', C['band'], .7); band2 = tmat('band2', C['band2'], .7)
 ceil = tmat('ceil', C['ceil'], .95); shelfm = tmat('shelf', C['shelf'], .5, .4); shelfB = tmat('shelfB', C['shelfB'], .6)
 tagm = tmat('tag', C['tag'], .6); dark = tmat('dark', (.16, .17, .2), .6); white = tmat('white', (.97, .97, .97), .6)
-glassm = tmat('glass', (.72, .88, .95), .05, .5)
+glassm = tmat('glass', (.72, .88, .95), .05, .5); lintelm = tmat('lintel', C['lintel'], .9)
 
 # ---------------- casca da loja ----------------
 box((0, 10, -.05), (26, 22, .1), floor, 0, name='floor')
@@ -40,7 +43,7 @@ for (cx, cy, sx, sy) in ((0, 20.05, 24.2, .1), (-12.05, 10, .1, 20.2), (12.05, 1
     box((cx, cy, 1.14), (sx + (.0 if sy < 1 else .05), sy + (.05 if sy < 1 else 0), .08), band2, 0, name='band2')
 # forro: grade de placas (faixas finas) e luminarias
 into('noline')
-gm = tmat('grid', (.78, .8, .82), .8)
+gm = tmat('grid', (.55, .47, .35), .8)
 for x in range(-12, 13, 2): box((x, 10, 4.19), (.05, 20, .02), gm, 0, name='cg')
 for y in range(0, 21, 2): box((0, y, 4.19), (24, .05, .02), gm, 0, name='cg')
 lp = temit('lamp', (1, .99, .95), 3.0)
@@ -50,19 +53,19 @@ for x in (-8, -4, 0, 4, 8):
 into('set')
 for x in (-8, -4, 0, 4, 8):
     for y in (3, 7, 11, 15, 18.5):
-        area((x, y, 4.0), (0, 0, 0), float(os.environ.get('AL', 38)), (1, .98, .94), 1.6, .9, 'al')
+        area((x, y, 4.0), (0, 0, 0), float(os.environ.get('AL', 38)), (1, .95, .86), 1.6, .9, 'al')
 
 # ---------------- frente: vidro, portas, estacionamento ----------------
 FR = tmat('frame', C['frame'], .4, .5)
 def front_panel(x0, x1):
     box(((x0 + x1) / 2, 0, .2), (x1 - x0, .25, .4), band, 0, name='sill')
-    box(((x0 + x1) / 2, 0, 3.4), (x1 - x0, .25, 1.6), wall, 0, name='lintel')
+    box(((x0 + x1) / 2, 0, 3.4), (x1 - x0, .25, 1.6), lintelm, 0, name='lintel')
     n = max(1, round((x1 - x0) / 2.2))
     for k in range(n + 1):
         x = x0 + (x1 - x0) * k / n; box((x, 0, 1.5), (.12, .2, 2.6), FR, 0, name='mullion')
     box(((x0 + x1) / 2, 0, 2.6), (x1 - x0, .16, .1), FR, 0, name='transom')
 front_panel(-12, -1.6); front_panel(1.6, 12)
-box((0, 0, 3.4), (3.2, .25, 1.6), wall, 0, name='lintel'); box((0, -.05, 3.1), (3.4, .3, .14), band, 0, name='doorbar')
+box((0, 0, 3.4), (3.2, .25, 1.6), lintelm, 0, name='lintel'); box((0, -.05, 3.1), (3.4, .3, .14), band, 0, name='doorbar')
 for sx in (-1.6, 1.6): box((sx, 0, 1.5), (.16, .3, 3.0), FR, 0, name='doorpost')
 # portas automaticas (abertas um pouco: vidro + caixilho)
 for sx, off in ((-1, -.55), (1, .55)):
@@ -196,7 +199,7 @@ for k in range(8):
         for j in range(6): thin(cyl)((x - .52 + j * .21, 19.1, z), .045, .26, PM[(k + j + int(z * 3)) % len(PM)], 10, name='fbt')
     box((x + .6, 19.11, 1.1), (.04, .05, .5), FR, 0, name='frh')
 # letreiro do mercado na parede do fundo
-rbox((0, 19.95, 3.35), (8.2, .1, .95), band, .05, name='logoBg')
+rbox((0, 19.95, 3.35), (8.2, .1, .95), tmat('logoBg', C['logo'], .7), .05, name='logoBg')
 text3d('MERCADO DO SEU ZÉ', (0, 19.88, 3.35), .62, (math.pi / 2, 0, 0), band2, .03, name='logo', bold=.015)
 # portas: DEPOSITO (direita) e FUNCIONARIOS (esquerda), com plaquinhas
 def door(x, txt, col):
