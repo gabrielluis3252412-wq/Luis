@@ -57,11 +57,20 @@ cachorro Bob.
      tensão, perseguição, triste, novela, fanfarra do resgate, caixinha de música) e os efeitos das onomatopeias
      saem da tabela `POP`. Tudo é sintetizado em `tools/sfx.py`. O rádio, a voz abafada do banheiro, o Seu Zé "de
      longe" e a máscara dos agentes são tratados na própria voz (`treat()`).
-6. Render: `NODE_PATH=$(npm root -g) node render.js 4 60 1440` → `frames/`, depois
-   `ffmpeg -framerate 60 -i frames/%05d.jpg -i audio/mix_final.wav -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -af loudnorm=I=-14:TP=-1.5 -shortest out/supermercado-100dias.mp4`.
+6. Render: `NODE_PATH=$(npm root -g) node render.js 4 60 1440` → `frames/` (50.587 quadros). Foi feito em três
+   partes (`T1=479.6`, depois `ABS=1 T0=479.6 T1=811.5` e `ABS=1 T0=811.5`), com a numeração do episódio inteiro.
+   Codificação:
+   - Mestre (860 MB, CRF 18): as duas metades em paralelo (`-start_number 0 -frames:v 28776` e
+     `-start_number 28776 -frames:v 21811`, `-c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -g 120`), juntadas
+     com `-f concat` e `-c:v copy`.
+   - Som: `-af "loudnorm=I=-14:TP=-1.5,volume=1.95dB,alimiter=limit=0.84:level=false" -c:a aac -b:a 192k -ar 48000 -ac 2`.
+     O `loudnorm` sozinho deixava em −15,4 LUFS (a mistura é dinâmica); com o ganho fica em −14,2.
+   - Entrega pelo chat (limite de 500 MB): duas passadas de x264 `-preset medium -b:v 4500k -maxrate 14M -bufsize 28M`,
+     com o áudio copiado do mestre → `out/supermercado-100dias_youtube.mp4` (uns 470 MB).
 7. Legendas: `python3 tools/srt.py` (português das palavras com tempo; inglês do `legendas_en.json`).
 8. Short: trechos em `SH_SEGS` no `engine/short.js`; `NODE_PATH=$(npm root -g) node tools/short.js 4 60`,
-   `/opt/zv/bin/python tools/short_audio.py` e o ffmpeg com `frames_short/` e `audio/short.wav`.
+   `/opt/zv/bin/python tools/short_audio.py` e o ffmpeg com `frames_short/` e `audio/short.wav`
+   (`-c:v libx264 -preset slow -crf 18 -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k -ar 48000` → 1:23, −14,3 LUFS, 55 MB).
 9. Capas: `NODE_PATH=$(npm root -g) node tools/capa.js` (a cena do jantar do próprio motor + "100 DIAS / COM ELE?!").
 
 ## Arquivos
