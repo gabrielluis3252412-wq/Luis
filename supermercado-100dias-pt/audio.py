@@ -23,7 +23,7 @@ A0, A1 = (float(sys.argv[1]), float(sys.argv[2])) if len(sys.argv) > 2 else (0, 
 EV = json.load(open('audio/eventos.json'))
 
 # ================= voz: silencio nas pausas + tratamentos (radio, abafado, de longe, mascara) =================
-voice = np.zeros(N); pos = 0; last = 0
+voice = np.zeros(N, np.float32); pos = 0; last = 0
 for a, d, g in sorted(GAPS):
     i0, i1 = int(last * SR), int(a * SR); sg = v[i0:i1]; voice[pos:pos + len(sg)] = sg; pos += i1 - i0 + int(d * SR); last = a
 sg = v[int(last * SR):]; voice[pos:pos + len(sg)] = sg
@@ -41,8 +41,9 @@ for n in (86, 125): treat(n, muffle)
 treat(118, far)
 for n in (119, 120): treat(n, corridor)
 for n in (160, 163): treat(n, mask)
-voice = filt(voice, lo=70) if A1 - A0 > DUR - 1 else voice
-mus = np.zeros(N); fx = np.zeros(N); amb = np.zeros(N)
+from scipy.signal import butter, sosfilt
+voice = sosfilt(butter(2, 70, 'highpass', fs=SR, output='sos'), voice).astype(np.float32)   # corta o grave (em fluxo: pouca memoria)
+mus = np.zeros(N, np.float32); fx = np.zeros(N, np.float32); amb = np.zeros(N, np.float32)
 
 # ================= trilha: um tema por trecho, com entrada e saida suaves =================
 def cue(fn, a, b, g=1.0, fi=.25, fo=.8, **kw):
@@ -240,7 +241,14 @@ print('sem som:', sorted(miss))
 CR = nxt(GS['g_perseguicao'], 'pop', 'CRAAASH!!'); add(fx, CR + 1.0, cans(3, .8, 1.0), .25)
 
 # ================= ambiente =================
-def bed(a, b, s, g=1.0): add(amb, a, s(b - a) * np.minimum(1, np.arange(int((b - a) * SR)) / SR / .4), g)
+def bed(a, b, s, g=1.0):   # ambiente continuo, gerado em pedacos de 20 s com cruzamento (pouca memoria)
+    t, X = a, .25
+    while t < b:
+        d = min(20, b - t); x = s(d + X); n = len(x); e = np.ones(n)
+        if t > a: e[:int(X * SR)] = np.linspace(0, 1, int(X * SR))
+        else: e[:int(.4 * SR)] = np.linspace(0, 1, int(.4 * SR))
+        if t + d < b: e[-int(X * SR):] = np.linspace(1, 0, int(X * SR))
+        add(amb, t, x * e, g); t += d
 bed(GE['g_cold'], GS['g_black'], room)
 bed(L0(2) - .2, GS['g_title'], lambda d: wind(d))
 bed(GE['g_title'], GS['g_trovao'], lambda d: room(d, .6))
