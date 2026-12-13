@@ -25,7 +25,7 @@ const bobSleep = n => DOG_(n, [BOB1[0], BOB1[1]], { ex: 'sleep', lie: 1, wag: 0 
 GSH.g_dia1 = [[0, { p: 'mk_wide', cam: dolly([1200, 640, 1.06], [1180, 660, 1.14]), handheld: .3,
   actors: (lt) => [A('seuze', ZE1, pose(POSE.idle(), { ex: 'stern' }), { T: 0, dir: 1, autoTalk: 0 }), A('itham', IT1, pose(POSE.idle(), { ex: 'tired' }), { T: 0, dir: -1, autoTalk: 0 }),
     A('gustavo', GU1, pose(POSE.idle(), { ex: 'love' }), { T: 0, dir: -1, autoTalk: 0 }), bobSleep('mk_wide')],
-  post: (lt) => { fill('#000', .18 * clamp(lt / .3) * (1 - clamp((lt - 2.25) / .3))); dayStamp(lt, 2.6, 1, 'O PLANO DOS 100 DIAS') } }]];
+  post: (lt) => { fill('#000', .18 * clamp(lt / .3) * (1 - clamp((lt - 2.1) / .3))); dayStamp(lt, 2.4, 1, 'O PLANO DOS 100 DIAS') } }]];
 
 // ---- fala 35: "E agora, Seu Ze? O que a gente faz?" (plano do caixa, vitrine com zumbis atras) ----
 const CAMK = (z, dx = 0, dy = 0) => camOn('mk_caixa', -2.2, 3.3, 1.0, z, dx, dy);
