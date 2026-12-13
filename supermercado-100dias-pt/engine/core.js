@@ -137,7 +137,7 @@ function drawActor(n, a, T, lit) {
   else { const p = proj(n, a.at[0], a.at[1], a.z || 0); px = p[0]; py = p[1]; s = ((a.z || 0) > 2 ? pxmUp(n, a.at[0], a.at[1], a.z) : pxm(n, a.at[0], a.at[1])) * 1.75 / 285 }
   s *= (a.k || 1);
   const L = lit || LIT.day, sz = OSZ, cx = 550 * RS, cy = 900 * RS;   // render offscreen em escala limitada
-  const r = Math.min(s, 3.2) * RS;   // escala de rasterizacao (densidade da saida)
+  const r = Math.min(s, 2.05) * RS;   // escala de rasterizacao (densidade da saida); acima de 2.05 o boneco nao cabe no OFF (cabeca e bracos cortados) e e ampliado no desenho
   OX.setTransform(1, 0, 0, 1, 0, 0); OX.clearRect(0, 0, sz, sz);
   OX.setTransform(r * (a.dir || 1), 0, 0, r, cx, cy);
   drawChar(OX, a.ch, a.pose, T, { seed: a.seed || 0, noShadow: !a.sc && a.cast !== 0 });

@@ -20,7 +20,7 @@ TEXVAR['v'] = float(os.environ.get('TEXV', .07))
 into('set')
 # ---------------- paleta ----------------
 # cores vivas, como nas referencias (caixa: parede verde em cima e laranja embaixo, teto creme; escritorio: piso azul forte)
-C = dict(floorA=(.97, .93, .80), floorB=(.16, .44, .9), wall=(.42, .76, .36), band=(.97, .56, .14), band2=(1, .84, .2), ceil=(.97, .9, .72),
+C = dict(floorA=(.97, .93, .80), floorB=(.16, .44, .9), wall=(.36, .7, .32), band=(.97, .56, .14), band2=(1, .84, .2), ceil=(.97, .9, .72),
          shelf=(.97, .96, .93), shelfB=(.88, .2, .2), tag=(1, .86, .2), counter=(1, .74, .12), belt=(.12, .12, .14), frame=(.96, .96, .94),
          logo=(.86, .16, .16), lintel=(.97, .94, .86))
 PROD = [(.92, .22, .2), (1, .74, .12), (.18, .52, .9), (.25, .72, .35), (1, .5, .14), (.62, .32, .78), (.98, .96, .9), (.16, .72, .74),
@@ -59,13 +59,13 @@ for x in (-8, -4, 0, 4, 8):
 FR = tmat('frame', C['frame'], .4, .5)
 def front_panel(x0, x1):
     box(((x0 + x1) / 2, 0, .2), (x1 - x0, .25, .4), band, 0, name='sill')
-    box(((x0 + x1) / 2, 0, 3.4), (x1 - x0, .25, 1.6), lintelm, 0, name='lintel')
+    box(((x0 + x1) / 2, 0, 3.4), (x1 - x0, .25, 1.6), wall, 0, name='lintel')
     n = max(1, round((x1 - x0) / 2.2))
     for k in range(n + 1):
         x = x0 + (x1 - x0) * k / n; box((x, 0, 1.5), (.12, .2, 2.6), FR, 0, name='mullion')
     box(((x0 + x1) / 2, 0, 2.6), (x1 - x0, .16, .1), FR, 0, name='transom')
 front_panel(-12, -1.6); front_panel(1.6, 12)
-box((0, 0, 3.4), (3.2, .25, 1.6), lintelm, 0, name='lintel'); box((0, -.05, 3.1), (3.4, .3, .14), band, 0, name='doorbar')
+box((0, 0, 3.4), (3.2, .25, 1.6), wall, 0, name='lintel'); box((0, -.05, 3.1), (3.4, .3, .14), band, 0, name='doorbar')
 for sx in (-1.6, 1.6): box((sx, 0, 1.5), (.16, .3, 3.0), FR, 0, name='doorpost')
 # portas automaticas (abertas um pouco: vidro + caixilho)
 for sx, off in ((-1, -.55), (1, .55)):
