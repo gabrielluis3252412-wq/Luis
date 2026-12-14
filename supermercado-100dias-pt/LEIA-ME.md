@@ -92,6 +92,17 @@ cachorro Bob.
        zooms e dos gestos (31 trechos, 4.612 quadros) e grava por cima no `frames/`. Os quadros antigos ficam em
        `frames_v1/`. Com `LISTA=1`, só mostra os trechos. A duração e os tempos não mudam: legendas, capítulos e Short
        continuam valendo.
+     - **Codificação só do que mudou:** `python3 tools/emendar.py 1080p` (e depois `2k`), uns 10 min cada.
+       - Precisa do MP4 anterior renomeado para `out/supermercado-100dias_<v>_v1.mp4` e do `out/som_publicado.m4a`,
+         que é o primeiro passo do `codificar.sh`.
+       - O script copia sem recodificar os GOPs que não mudaram, recodifica só os que têm quadros refeitos (23
+         trechos, uns 8.150 quadros) e junta tudo com o som novo.
+       - O `codificar.sh` inteiro levaria umas 3 h.
+       - A emenda exige SPS e PPS idênticos. O x264 em duas passadas grava no PPS um QP inicial que vem da média do
+         filme (27 no 1080p, 26 no 2K). Por isso os trechos novos usam CRF 27/26 com uma zona `b=` que iguala a taxa
+         do arquivo antigo.
+       - O script confere os cabeçalhos e a contagem de quadros e para se algo não bater.
+       - Conferido: decodificação inteira sem erro e 65 quadros (emendas e zooms) iguais aos do `frames/`.
      - Duração: o usuário pediu 8 a 10 min "se possível sem prejudicar a história". Não deu: só as vozes somam 11:17,
        as pausas internas das falas são todas curtas (abaixo de 0,6 s) e quase todas as pausas sem fala são piadas
        visuais. Por isso o episódio continua com 13:53.
