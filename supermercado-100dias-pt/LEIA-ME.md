@@ -83,6 +83,12 @@ cachorro Bob.
    ("TIRA, TIRA! EU VOU CAGAAAAAR!") e a pergunta do título no fim. O Short usa o `audio/mix_final.wav`, no tempo
    do episódio inteiro (sem o corte do começo).
 9. Capas: `NODE_PATH=$(npm root -g) node tools/capa.js` (a cena do jantar do próprio motor + "100 DIAS / COM ELE?!").
+   Segunda capa, pedida pelo usuário: `NODE_PATH=$(npm root -g) node tools/capa_corrida.js` → "VENHA CÁ, ITHAM!", o
+   Gustavo (olhos de coração, sobrancelha decidida, braços esticados, tracinhos de grito) correndo atrás do Itham
+   (olhando para trás com medo, suando). Os bonecos são os do motor (`drawChar`, `walkPose`), sem mudar o desenho; o
+   cenário é uma rua 2D desenhada só para a capa (o usuário pediu para não usar cenários do vídeo): céu com raios,
+   nuvens, prédios coloridos com toldos, árvores, calçada e rua, com borrão de movimento, linhas de velocidade e
+   poeira. Saída `out/supermercado-100dias_capa_corrida.png` e `_vertical.png`; cópias em `docs/capa_corrida*.jpg`.
 
 ## Arquivos
 
