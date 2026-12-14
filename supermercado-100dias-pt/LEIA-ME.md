@@ -89,6 +89,14 @@ cachorro Bob.
    cenário é uma rua 2D desenhada só para a capa (o usuário pediu para não usar cenários do vídeo): céu com raios,
    nuvens, prédios coloridos com toldos, árvores, calçada e rua, com borrão de movimento, linhas de velocidade e
    poeira. Saída `out/supermercado-100dias_capa_corrida.png` e `_vertical.png`; cópias em `docs/capa_corrida*.jpg`.
+   Terceira capa, no mesmo script: **"DIA 1 / DIA 100"**, tela dividida por uma faixa branca inclinada. À esquerda
+   (Dia 1), a perseguição na rua 2D; à direita (Dia 100), o Gustavo louco (olheiras, sorriso de dentes, olhos de
+   tamanhos diferentes com pupila pequena e veias, um olho `crazy` que só existe na capa) puxando a corda azul do Itham,
+   que está amarrado na cadeira de escritório do Dia 75 (mesmo desenho da `cena.js`), com barba, olheiras e lágrimas,
+   num quarto lilás com a parede de fotos do Itham (`ithamPhoto`), lâmpada pendurada e tapete de coração. Saída
+   `out/supermercado-100dias_capa_dias.png` (16:9) e `_capa_dias_vertical.png` (as duas cenas uma em cima da outra);
+   cópias em `docs/capa_dias*.jpg`. Cada capa é um item de `LAYOUTS` (painéis, posições e escalas dos bonecos, rótulos);
+   um segundo argumento filtra pelo nome: `node tools/capa_corrida.js out capa_dias`.
 
 ## Arquivos
 
