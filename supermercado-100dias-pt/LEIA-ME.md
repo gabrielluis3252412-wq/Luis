@@ -74,6 +74,27 @@ cachorro Bob.
      em −15,4 LUFS (a mistura é dinâmica); com o ganho fica em −14,2.
    - O celular do usuário não abre o 1440p60 (abre o 1080p). A versão em 1080p é a que ele assiste e pode subir pelo
      celular; a 2K é a melhor para subir pelo computador.
+   - **Versão 2 (polimento pedido pelo usuário: mais humor, movimento e ritmo, sem tirar nenhuma piada nem a cena do
+     Seu Zé no corredor):** a camada `engine/polish.js`, carregada depois do `pos.js`, vale só no episódio (no Short
+     e na abertura fria nada muda).
+     - `PUNCH`: zoom rápido (ou empurrão lento, `push`) na cabeça de quem fala, nas palavras de piada, com tremor
+       (`sh`), clarão (`fl`) e linhas de velocidade (`ln`). Encadeia no `CAMMOD` depois do `camZK` e fica dentro do
+       plano da fala (o mesmo objeto de `SHOTS`), sem atravessar cortes nem pausas.
+     - Se o plano acaba logo depois da fala, o zoom segura até o corte, em vez de abrir e cortar em seguida.
+     - Os planos que já tinham zoom ou empurrão próprio ficaram de fora (o "Quer dizer... que tragédia", "VOCÊ FEZ
+       TUDO ISSO", o "Finalmente!" do Itham, o "Não pode ser", o pedido dos cem dias, "PRINCIPALMENTE" e a última
+       fala), porque um zoom em cima do outro cortava as cabeças.
+     - `EP_GEST`: os gestos do Gustavo do Short também valem no episódio. A mão na testa do Itham foi testada e saiu:
+       o braço de palito cruzava o rosto.
+     - O `audio.py` lê o `PUNCH` e põe um "whoosh" curto em cada zoom rápido e um baque nos grandes. Perto de uma
+       onomatopeia, fica só o whoosh, mais baixo.
+     - **Render só do que mudou:** `NODE_PATH=$(npm root -g) node tools/refazer.js 4 60 1440` calcula os trechos dos
+       zooms e dos gestos (31 trechos, 4.612 quadros) e grava por cima no `frames/`. Os quadros antigos ficam em
+       `frames_v1/`. Com `LISTA=1`, só mostra os trechos. A duração e os tempos não mudam: legendas, capítulos e Short
+       continuam valendo.
+     - Duração: o usuário pediu 8 a 10 min "se possível sem prejudicar a história". Não deu: só as vozes somam 11:17,
+       as pausas internas das falas são todas curtas (abaixo de 0,6 s) e quase todas as pausas sem fala são piadas
+       visuais. Por isso o episódio continua com 13:53.
 7. Legendas: `python3 tools/srt.py` (português das palavras com tempo; inglês do `legendas_en.json`), já sem o trecho
    do corte.
 8. Short (3ª versão, 1:12, pedido do usuário: gancho forte, mais movimento, humor e ritmo):

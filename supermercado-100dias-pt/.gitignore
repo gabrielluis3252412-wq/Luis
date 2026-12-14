@@ -1,4 +1,5 @@
 frames/
+frames_v1/
 out/
 audio/*.wav
 __pycache__/
