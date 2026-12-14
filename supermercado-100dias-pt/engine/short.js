@@ -69,13 +69,17 @@ function shotFor(tau) {   // o plano que o F() desenharia em tau (inclusive os p
 // - o beijo (os pes ficam longe da cabeca inclinada), o Seu Ze no balcao, a torrada, o Itham no "pao queimado",
 //   o "MINUTOS DEPOIS..." (a placa e o Itham amarrado, com o Gustavo entrando pela esquerda)
 const SH_FOCUS = [[4.75, 9.62, tau => lerp(760, 990, clamp((tau - 4.75) / 4.8)), 650], [9.62, 12.9, 1450, 560], [229.3, 233.4, 1010, 480],
-  [294.58, 295.88, 960, 540], [295.88, 298.5, tau => lerp(840, 740, clamp((tau - 295.9) / 2.5)), 520], [630.58, 632.40, tau => lerp(960, 840, clamp((tau - 630.6) / 1.8)), 420]];
+  [294.58, 295.88, 960, 540], [295.88, 298.5, tau => lerp(840, 740, clamp((tau - 295.9) / 2.5)), 520], [630.58, 632.40, tau => lerp(960, 840, clamp((tau - 630.6) / 1.8)), 420],
+  [642.5, 644.92, { w: [-9.0, 19.9, 1.05] }]];   // { w: ponto 3D }: segue a porta do banheiro enquanto a camera do episodio desliza
 // reacao: neste trecho do audio, mostra outro instante do episodio (o Itham preocupado no "agora somos so nos dois!")
 const SH_VIS = [[635.0, 635.86, 618.25]];
 const visTau = tau => { for (const [a, b, s] of SH_VIS) if (tau >= a && tau < b) return s + tau - a; return tau };
 function focusAt(tau) {
   CLK = tau; const sf = shotFor(tau), S = sf.S, u = sf.lt / sf.d; INGAP = sf.g;
-  for (const [a, b, x, y] of SH_FOCUS) if (tau >= a && tau < b) { INGAP = null; return x == 'fit' ? { id: sf.id, fit: 1 } : { id: sf.id + 'm', x: typeof x == 'function' ? x(tau) : x, y: y ?? H * .45 } }
+  for (const [a, b, x, y] of SH_FOCUS) if (tau >= a && tau < b) {
+    INGAP = null; if (x == 'fit') return { id: sf.id, fit: 1 };
+    if (x.w) { const cam = camOf(S, sf.lt, u), k = (W / 2400) * cam.z, [px, py] = proj(S.p, ...x.w); return { id: sf.id + 'm', x: (px - cam.x) * k + W / 2, y: y ?? (py - cam.y) * k + H / 2 } }
+    return { id: sf.id + 'm', x: typeof x == 'function' ? x(tau) : x, y: y ?? H * .45 } }
   if (S.ref != null || !S.p) { INGAP = null; return { id: sf.id, fit: 1 } }
   const cam = camOf(S, sf.lt, u), k = (W / 2400) * cam.z, it = [];
   for (const a of S.actors ? S.actors(sf.lt, sf.T, u).filter(Boolean) : []) {

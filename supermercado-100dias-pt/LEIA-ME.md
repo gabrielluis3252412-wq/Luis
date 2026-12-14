@@ -86,7 +86,8 @@ cachorro Bob.
      somos só nós dois!" (com a reação do Itham) → a porta do banheiro ("Socorro...") → "SERÁ QUE O ITHAM SOBREVIVE?".
    - **Câmera:** zooms rápidos nas palavras fortes (`SH_CRASH`, com tremor, clarão e linhas de velocidade),
      empurrões lentos por trecho (`SH_PUSH`), enquadramento manual onde o automático erra (`SH_FOCUS`: o beijo, o Seu Zé
-     no balcão, a torrada) e reação com outra imagem por cima do áudio (`SH_VIS`).
+     no balcão, a torrada; `{ w: [x, y, z] }` segue um ponto 3D do cenário, como a porta do banheiro enquanto a
+     câmera do episódio desliza) e reação com outra imagem por cima do áudio (`SH_VIS`).
    - **Gestos só do Short** (`SH_GEST`, aplicados no Gustavo depois do `gazeActs`): risada com a mão na boca e a outra
      na cintura, "Calma" com as mãos, mãos no rosto no "xuxuzinho", esfregar as mãos antes do corredor e bater a poeira
      das mãos no "Pronto". Os gestos de fala e o olhar entre personagens (`talkGest`, `gazeActs`) agora também rodam
