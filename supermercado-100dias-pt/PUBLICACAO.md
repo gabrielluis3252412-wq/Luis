@@ -72,20 +72,21 @@ O vídeo já tem as falas escritas na tela; as legendas do YouTube só aparecem 
 ## Horário e Short
 
 - Publique de **quinta a domingo, entre 18h e 21h** (horário de Brasília).
-- Publique o **vídeo primeiro**. Depois publique o **Short** (`supermercado-100dias_short.mp4`, 1:29) e escolha o vídeo
-  completo no campo **"Vídeo relacionado"**. Título recomendado: "Preso 100 dias no mercado com meu amigo apaixonado 😳
-  #shorts". Outras opções: "Ele levou meu amigo pro mercado de propósito… 🧟 #shorts", "Eu preferia enfrentar mil
-  zumbis 😂 #shorts" e "Mas que diabos tá acontecendo nesse corredor?! 😂 #shorts" (a cena do Seu Zé no corredor).
+- Publique o **vídeo primeiro**. Depois publique o **Short** (`supermercado-100dias_short.mp4`, 1:12) e escolha o vídeo
+  completo no campo **"Vídeo relacionado"**. O Short abre com o Itham amarrado na cadeira, então o título deve combinar
+  com essa cena. Título recomendado: "Meu amigo me amarrou numa cadeira por amor 😳 #shorts". Outras opções: "Como eu
+  vim parar amarrado num supermercado? 🧟 #shorts", "Preso 100 dias no mercado com meu amigo apaixonado 😳 #shorts" e
+  "Mas que diabos tá acontecendo nesse corredor?! 😂 #shorts".
 - **Descrição do Short:**
 
 ```
-"Ain, Itham! Você não sabe o quanto eu esperei por esse momento!" 😳
+"GUSTAVO! VOCÊ ENLOUQUECEU?!" 😳
 
 O mundo foi tomado por zumbis, a vacina só fica pronta em 100 dias... e o Itham ficou preso num supermercado com o amigo que é apaixonado por ele.
 
 ▶️ O vídeo completo: toque no link do vídeo logo acima do título.
 
-💬 Você sobreviveria 100 dias? Comenta aí 👇
+💬 Será que o Itham sobrevive? Comenta aí 👇
 
 #shorts #apocalipsezumbi #comédia #animação #zumbis
 ```

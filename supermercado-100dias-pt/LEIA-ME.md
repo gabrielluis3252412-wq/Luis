@@ -9,7 +9,7 @@ cachorro Bob.
   no passo 6). O protótipo v2 do Dia 1 foi aprovado ("ficou muito bom") e virou o estilo do episódio inteiro.
 - Entregas em `out/` (não versionado): `supermercado-100dias_2k.mp4` (2560x1440, 60 fps, −14 LUFS) e
   `supermercado-100dias_1080p.mp4` (1920x1080, 60 fps),
-  `supermercado-100dias_short.mp4` (1080x1920, 1:29; na 2ª versão entrou o Seu Zé no corredor, a pedido do usuário), as legendas `supermercado-100dias_pt-BR.srt` e `_en.srt` e as
+  `supermercado-100dias_short.mp4` (1080x1920, 1:12; 3ª versão com gancho, zooms, gestos e som novos, ver o passo 8), as legendas `supermercado-100dias_pt-BR.srt` e `_en.srt` e as
   capas `supermercado-100dias_capa.png` (1280x720) e `_capa_vertical.png` (1080x1920; cópias em `docs/`).
 - Publicação: `PUBLICACAO.md` (título, descrição com capítulos, tags, Short).
 - Cenários: três variantes do mesmo mercado (`MK=normal`, `barricada`, `vazio`, mais `resgate` lá fora). Os nomes
@@ -76,12 +76,31 @@ cachorro Bob.
      celular; a 2K é a melhor para subir pelo computador.
 7. Legendas: `python3 tools/srt.py` (português das palavras com tempo; inglês do `legendas_en.json`), já sem o trecho
    do corte.
-8. Short: trechos em `SH_SEGS` no `engine/short.js`; `NODE_PATH=$(npm root -g) node tools/short.js 4 60`,
-   `/opt/zv/bin/python tools/short_audio.py` e o ffmpeg com `frames_short/` e `audio/short.wav`
-   (`-c:v libx264 -preset slow -crf 18 -refs 4 -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k -ar 48000` → 1:29, −14 LUFS, uns 60 MB).
-   Trechos: o beijo, o ataque, a risada de vilão, os cem dias, as torradas, o Itham amarrado, o Seu Zé no corredor
-   ("TIRA, TIRA! EU VOU CAGAAAAAR!") e a pergunta do título no fim. O Short usa o `audio/mix_final.wav`, no tempo
-   do episódio inteiro (sem o corte do começo).
+8. Short (3ª versão, 1:12, pedido do usuário: gancho forte, mais movimento, humor e ritmo):
+   - **Edição:** a lista `SH_EDL` no `engine/short.js` (tempo do episódio τ, numa linha só, porque o
+     `tools/short_audio.py` lê com regex): `["c", a, b]` trecho, `["frz", τ, dur]` congelado, `["rew", de, até, dur]`
+     rebobinar, `["card", dur]` cartela. Ordem: o Itham amarrado gritando "GUSTAVO! VOCÊ ENLOUQUECEU?!" (gancho) →
+     congelado com disco arranhado e "COMO ELE VEIO PARAR AQUI?" → rebobinar (pedaços do episódio de trás para frente,
+     efeito de fita) → o beijo → o ataque ("MEU XUXU É O CARALHO!") → a risada de vilão → os cem dias → a torrada
+     queimada → de volta ao Itham amarrado → o Seu Zé → o corredor ("TIRA, TIRA!") → "MINUTOS DEPOIS..." → "Agora
+     somos só nós dois!" (com a reação do Itham) → a porta do banheiro ("Socorro...") → "SERÁ QUE O ITHAM SOBREVIVE?".
+   - **Câmera:** zooms rápidos nas palavras fortes (`SH_CRASH`, com tremor, clarão e linhas de velocidade),
+     empurrões lentos por trecho (`SH_PUSH`), enquadramento manual onde o automático erra (`SH_FOCUS`: o beijo, o Seu Zé
+     no balcão, a torrada) e reação com outra imagem por cima do áudio (`SH_VIS`).
+   - **Gestos só do Short** (`SH_GEST`, aplicados no Gustavo depois do `gazeActs`): risada com a mão na boca e a outra
+     na cintura, "Calma" com as mãos, mãos no rosto no "xuxuzinho", esfregar as mãos antes do corredor e bater a poeira
+     das mãos no "Pronto". Os gestos de fala e o olhar entre personagens (`talkGest`, `gazeActs`) agora também rodam
+     no Short: antes ficavam desligados e os bonecos pareciam parados.
+   - **Render:** `NODE_PATH=$(npm root -g) node tools/short.js 4 60` (`SH_H=2400` por padrão: o quadro do episódio é
+     desenhado maior que 1920 para os zooms não perderem nitidez; ~0,8 s por quadro). Prévia:
+     `node tools/short_prev.js prev.jpg 0.5 3 10 ...` (instantes do Short, em s).
+   - **Som:** `STEMS=1 /opt/zv/bin/python audio.py` (gera `audio/stem_*.wav`: voz, trilha, efeitos e ambiente, no tempo
+     do episódio) e `/opt/zv/bin/python tools/short_audio.py` → `audio/short.wav`. Cada parte é cortada pela mesma
+     lista de edição, com cruzamentos curtos (a trilha com 60 ms), e por cima entram os efeitos da edição: impacto no
+     primeiro quadro, "whoosh" e baque nos zooms, disco arranhado no congelamento, fita rebobinando, harpa no
+     "xuxuzinho", dedos estalando, palmas, o engolir seco da reação e DUN DUN DUNNN na cartela.
+   - **ffmpeg:** `-framerate 60 -i frames_short/%05d.jpg -i audio/short.wav -c:v libx264 -preset slow -crf 18 -refs 4
+     -pix_fmt yuv420p -af "loudnorm=I=-14:TP=-1.5" -c:a aac -b:a 192k -ar 48000` → `out/supermercado-100dias_short.mp4`.
 9. Capas: `NODE_PATH=$(npm root -g) node tools/capa.js` (a cena do jantar do próprio motor + "100 DIAS / COM ELE?!").
    Segunda capa, pedida pelo usuário: `NODE_PATH=$(npm root -g) node tools/capa_corrida.js` → "VENHA CÁ, ITHAM!", o
    Gustavo (olhos de coração, sobrancelha decidida, braços esticados, tracinhos de grito) correndo atrás do Itham

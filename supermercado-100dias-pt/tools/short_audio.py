@@ -1,63 +1,89 @@
-# Audio do Short vertical (tools/short.js): recorta audio/mix_final.wav (linha do tempo do episodio) nos mesmos trechos
-# de narracao do engine/short.js (SH_SEGS), pulando as pausas sem narracao, e fecha com o impacto da cartela final.
-# Saida: audio/short.wav (estereo, 44.1 kHz). Rodar na pasta do projeto: /opt/zv/bin/python tools/short_audio.py
-import json, re, wave
-import numpy as np
+# Audio do Short vertical, 3a versao (tools/short.js + engine/short.js): monta o som pela mesma lista de edicao
+# (SH_EDL, no tempo do episodio) a partir das partes separadas do audio.py (voz, trilha, efeitos e ambiente) e poe por
+# cima os efeitos da edicao do Short: impacto no comeco, "whoosh" e baque nos zooms rapidos, disco arranhado no
+# congelamento, fita rebobinando, harpa no "xuxuzinho", dedos estalando, palmas, o susto da reacao e o DUN DUN DUNNN
+# da cartela final.
+# Antes: STEMS=1 /opt/zv/bin/python audio.py   (gera audio/stem_voz.wav, stem_trilha.wav, stem_efeitos.wav, stem_ambiente.wav)
+# Uso:   /opt/zv/bin/python tools/short_audio.py   -> audio/short.wav (estereo, 44,1 kHz)
+import json, re, os, sys
+import numpy as np, soundfile as sf
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); sys.path.insert(0, 'tools')
+from sfx import *
 
-SR = 44100
 src = open('engine/short.js').read()
-SEGS = json.loads(re.search(r'SH_SEGS = (\[\[.*?\]\])', src).group(1))      # trechos no tempo da voz
-SH_END = float(re.search(r'SH_END = ([\d.]+)', src).group(1))               # cartela final (s)
-GAPS = [tuple(g) for g in json.loads(re.search(r'^const GAPS=(.*);$', open('engine/data.js').read(), re.M).group(1))]   # (instante na voz, duracao, id)
+EDL = json.loads(re.search(r'^const SH_EDL = (.*);\s*$', src, re.M).group(1))
+CRASH = json.loads(re.sub(r'(?<![\d])\.(\d)', r'0.\1', re.search(r'^const SH_CRASH = (\[.*?\]\]);', src, re.M | re.S).group(1).replace('\n', '')))
+REW_AT = json.loads(re.search(r'^const REW_AT = (\[.*?\]);', src, re.M).group(1))
+D = open('engine/data.js').read()
+GAPS = json.loads(re.search(r'^const GAPS=(.*);$', D, re.M).group(1))
+def tau(T): return T + sum(d for a, d, _ in GAPS if a <= T)   # tempo da voz -> episodio (o mesmo tinv() do engine)
 
-w = wave.open('audio/mix_final.wav'); assert w.getframerate() == SR
-mix = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, w.getnchannels()).astype(np.float32) / 32768; w.close()
-if mix.shape[1] == 1: mix = np.repeat(mix, 2, axis=1)
+ST = {k: sf.read(f'audio/stem_{k}.wav', dtype='float32')[0] for k in ('voz', 'trilha', 'efeitos', 'ambiente')}
+# linha do tempo do Short (a mesma conta do engine/short.js)
+items, t = [], 0.0
+for i, e in enumerate(EDL):
+    d = e[2] - e[1] if e[0] == 'c' else e[2] if e[0] == 'frz' else e[3] if e[0] == 'rew' else e[1]
+    items.append(dict(k=e[0], e=e, i=i, t0=t, d=d)); t += d
+DUR = t; N = int(round(DUR * SR)) + SR
+def at_short(tt):   # instante tau do episodio -> instante do Short (no primeiro trecho que o contem)
+    for it in items:
+        if it['k'] == 'c' and it['e'][1] - 1e-3 <= tt <= it['e'][2]: return it['t0'] + tt - it['e'][1]
+    return None
 
-# pedacos continuos na linha do episodio: cada trecho e partido nas pausas que caem dentro dele
-pieces = []
-for a, b in SEGS:
-    cuts = [a] + [g[0] for g in GAPS if a < g[0] < b] + [b]
-    for x, y in zip(cuts, cuts[1:]):
-        off = sum(d for at, d, _ in GAPS if at <= x)       # mesma conta do tinv() do engine
-        pieces.append((x + off, y - x))
+# ================= as partes do episodio, trecho a trecho, com cruzamentos curtos =================
+L = {k: np.zeros(N + SR, np.float32) for k in ST}
+XF = {'voz': .012, 'efeitos': .012, 'trilha': .06, 'ambiente': .06}
+for it in items:
+    if it['k'] != 'c': continue
+    a, b = it['e'][1], it['e'][2]; o = int(round(it['t0'] * SR))
+    for k, x in ST.items():
+        f = int(XF[k] * SR); s0 = int(round(a * SR)); n = int(round(b * SR)) - s0
+        seg = x[max(0, s0 - f):s0 + n + f].copy()
+        if s0 - f < 0: seg = np.pad(seg, (f - s0, 0))
+        r = np.linspace(0, 1, 2 * f, dtype=np.float32); seg[:2 * f] *= r; seg[-2 * f:] *= r[::-1]   # entra e sai cruzando com o vizinho
+        L[k][max(0, o - f):o - f + len(seg)] += seg[max(0, f - o):]
+voz, trilha, efe, amb = L['voz'], L['trilha'], L['efeitos'], L['ambiente']
+fx = np.zeros(N + SR, np.float32); mus = np.zeros(N + SR, np.float32)
 
-XF = int(.04 * SR)                                          # 40 ms de transicao entre pedacos
-nar = sum(d for _, d in pieces); total = int(round((nar + SH_END) * SR))
-out = np.zeros((total + XF, 2), np.float32); o = 0
-for k, (t0, d) in enumerate(pieces):
-    s0 = int(round(t0 * SR)); n = int(round((o / SR + d) * SR)) - o
-    seg = mix[s0:s0 + n + XF].copy()                        # inclui a cauda para o cruzamento (sem encurtar o tempo)
-    if k: seg[:XF] *= np.linspace(0, 1, XF)[:, None]
-    if k < len(pieces) - 1: seg[n:] *= np.linspace(1, 0, len(seg) - n)[:, None]
-    else: f = int(.12 * SR); seg = seg[:n]; seg[-f:] *= np.linspace(1, 0, f)[:, None]
-    out[o:o + len(seg)] += seg; o += n
-print('pedacos', len(pieces), 'narracao %.2f s' % (o / SR))
+# ================= efeitos da edicao do Short =================
+def put(buf, ts, s, g=1.0):
+    if ts is not None: add(buf, ts, s, g)
+it = {x['i']: x for x in items}
+# comeco: impacto seco no primeiro quadro (o Itham ja gritando)
+put(fx, 0.0, hit(1.0), .55); put(fx, 0.0, cymbal(1.0), .25)
+# zooms rapidos: ar subindo antes e um baque grave na palavra
+for T, z, s, f in CRASH:
+    ts = at_short(tau(T))
+    if ts is None: continue
+    put(fx, ts - .16, whoosh(.2, up=True), .35 + .2 * s)
+    if z >= 1.15: put(fx, ts - .02, hit(.7), .25 + .25 * (z - 1) / .35)
+# congelamento: disco arranhado + grave; a pergunta entra com um estalo
+F0 = it[1]['t0']; put(fx, F0 - .03, scratch(), 1.0); put(fx, F0, hit(1.2), .5); put(fx, F0 + .08, pop(), .5)
+# rebobinar: pedacos do episodio de tras para frente e acelerados (o chiado agudo da fita) + motor da fita subindo
+R0, RD = it[2]['t0'], it[2]['d']; nk = len(REW_AT); cd = RD / nk
+mixep = ST['voz'] + ST['trilha'] * 1.2 + ST['efeitos']
+for k, ta in enumerate(REW_AT):
+    s1 = int(ta * SR); s0 = max(0, s1 - int(1.4 * SR)); x = mixep[s0:s1][::-1]
+    m = int(cd * SR); y = np.interp(np.linspace(0, len(x) - 1, m), np.arange(len(x)), x).astype(np.float32)   # 18x mais rapido
+    e = np.minimum(1, np.minimum(np.arange(m), m - np.arange(m)) / (.006 * SR)); add(fx, R0 + k * cd, y * e, .55)
+n = int(RD * SR); tt = np.arange(n) / SR; fr = 700 + 900 * tt / RD + 120 * np.sin(2 * np.pi * 13 * tt)
+whir = filt(np.sin(2 * np.pi * np.cumsum(fr) / SR) * .5 + noise(n) * .4, lo=500, hi=5000) * np.minimum(1, tt / .05) * np.minimum(1, (RD - tt) / .1)
+add(fx, R0, norm(whir, .5), .35); put(fx, R0 + RD - .05, click(1800), .6); put(fx, R0 + RD - .02, whoosh(.3), .35)
+# identificacao dos personagens: "whoosh" curto quando a etiqueta entra
+for T in (0.15, 5.1, 189.85): put(fx, at_short(tau(T)), whoosh(.25), .22)
+# gestos do Gustavo: harpa no "xuxuzinho", dedos estalando, palmas do "pronto"
+put(fx, at_short(tau(474.5)), harp(84, 1.2), .35)
+for T in (495.05, 495.35, 495.62): put(fx, at_short(tau(T)), click(2600), .5)
+for T in (510.62, 510.86, 511.1): put(fx, at_short(tau(T)), snap(), .5)
+# reacao do Itham no "agora somos so nos dois!": engole seco
+put(fx, at_short(tau(513.06)) , gulp(), .55)
+# final: a porta do banheiro em silencio, depois DUN DUN DUNNN na cartela
+CARD = items[-1]['t0']; put(mus, CARD - .05, dundun(), 1.0); put(fx, CARD - .35, riser(.35), .3)
 
-# cartela final: puxada de ar curta + impacto grave com cauda
-rng = np.random.default_rng(7)
-def filt(x, lo=None, hi=None, order=2):
-    X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR); g = np.ones_like(f)
-    if hi: g *= 1 / np.sqrt(1 + (f / hi) ** (2 * order))
-    if lo: g *= 1 / np.sqrt(1 + (lo / np.maximum(f, 1e-3)) ** (2 * order))
-    return np.fft.irfft(X * g, len(x))
-def dec(n, r): return np.exp(-np.linspace(0, 1, n) * r)
-def norm(x, p=1.0): m = np.max(np.abs(x)); return x / m * p if m > 0 else x
-def reverb(x, d=1.6, mixr=.35):
-    n = int(d * SR); ir = rng.standard_normal(n) * dec(n, 6); ir = filt(ir, hi=3500)
-    y = np.fft.irfft(np.fft.rfft(x, len(x) + n) * np.fft.rfft(ir, len(x) + n))[:len(x)]
-    return x + norm(y, np.max(np.abs(x))) * mixr
-def osc(fr, d):
-    return np.sin(2 * np.pi * np.cumsum(fr) / SR)
-n = int(SH_END * SR); t = np.arange(n) / SR
-sub = osc(55 * np.exp(-t * 1.6) + 24, SH_END) * dec(n, 3.2)
-body = filt(rng.standard_normal(n), hi=700) * dec(n, 9) * .8 + filt(rng.standard_normal(n), lo=2500, hi=8000) * dec(n, 45) * .3
-hitv = norm(reverb(sub * 1.4 + body, 1.6, .4), .85) * np.minimum(1, (n - np.arange(n)) / (.5 * SR))   # some no fim
-m = int(.32 * SR); u = np.linspace(0, 1, m)
-sw = norm(filt(rng.standard_normal(m), lo=600, hi=5000) * u ** 2.5, .35)            # ar subindo ate o corte
-e = int(round(nar * SR)); out[e:e + n] += hitv[:, None]; out[e - m:e] += sw[:, None]
-
-out = out[:total]; out = out / max(1, np.max(np.abs(out)) / .97)
-w = wave.open('audio/short.wav', 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
-w.writeframes((out * 32767).astype(np.int16).tobytes()); w.close()
-print('audio/short.wav %.2f s' % (len(out) / SR))
+# ================= mistura =================
+out = voz * 1.0 + trilha * 1.3 + efe * 1.0 + amb * .9 + fx * .5 + mus * .21
+out = out[:int(round(DUR * SR))]
+f = int(.15 * SR); out[-f:] *= np.linspace(1, 0, f)
+pk = np.max(np.abs(out)); print('pico %.2f' % pk); out = out / max(1, pk / .97)
+st = np.stack([out, out], 1)
+sf.write('audio/short.wav', st, SR, subtype='PCM_16'); print('audio/short.wav %.2f s (%d trechos)' % (len(out) / SR, sum(1 for x in items if x['k'] == 'c')))

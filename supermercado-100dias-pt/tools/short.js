@@ -1,4 +1,5 @@
 // Renderiza o Short vertical (1080x1920) em frames_short/NNNNN.jpg. Uso: node tools/short.js [workers] [fps]
+// SH_H=2400 (padrao): altura do quadro do episodio desenhado por baixo; acima de 1920 sobra resolucao para os zooms da edicao.
 // Depois: python3 tools/short_audio.py e o ffmpeg do LEIA-ME.
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), NW = +(process.argv[2] || 4), FPS = +(process.argv[3] || 60), DIR = ROOT + '/frames_short';
@@ -6,7 +7,7 @@ fs.mkdirSync(DIR, { recursive: true });
 async function open() {
   const b = await chromium.launch({ args: ['--allow-file-access-from-files', '--disable-web-security'] }); const pg = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   pg.on('pageerror', e => console.log('ERR', e.message));
-  await pg.goto('file://' + ROOT + '/story.html?h=1920'); await pg.waitForFunction(() => window.READY, null, { timeout: 180000 });
+  await pg.goto('file://' + ROOT + '/story.html?h=' + (process.env.SH_H || 2400)); await pg.waitForFunction(() => window.READY, null, { timeout: 180000 });
   await pg.addScriptTag({ path: ROOT + '/engine/short.js' });
   const N = await pg.evaluate(fps => { SHORT = true; return shPrepare(fps) }, FPS);
   return [b, pg, N];

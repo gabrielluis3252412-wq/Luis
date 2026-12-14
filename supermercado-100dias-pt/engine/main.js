@@ -63,7 +63,7 @@ function life(q, T, sd, o) {
   if (nv > .5 && !Z) q.shake = Math.max(q.shake || 0, .08 * nv);
   // gestos de fala: aceno de cabeca e enfase com o corpo acompanhando a voz
   if (q.mouth > .05 && !crouched) { const e = clamp(q.mouth); q.tilt += Math.sin(T * 5.3 + sd) * 3.5 * e; q.headY = (q.headY || 0) + Math.sin(T * 7.1) * 1.6 * e; q.lean += e * 2.2 * Math.sin(T * 2.3) }
-  if (!Z && !C.gas && !crouched && o.T != null && !INGAP && !SHORT) talkGest(q, o.T, sd, o, k);
+  if (!Z && !C.gas && !crouched && o.T != null && !INGAP) talkGest(q, o.T, sd, o, k);   // tambem no Short (3a versao): sem isso os bonecos ficavam parados
   if (!Z && !C.gas && !crouched && !o.noGest) gesture(q, T, sd, o, k);
 }
 // ---- gestos espontaneos: quem esta parado de bracos soltos de vez em quando faz um gesto do seu estado de espirito
@@ -215,7 +215,7 @@ function spkW(ch, T) {   // 0..1 suave: quanto 'ch' esta falando na janela [T-1.
 }
 const CALM = ['neutral', 'worried', 'sad', 'sorrow', 'tired', 'stern', 'suspicious', 'determined', 'confused', 'smile', 'relief'];
 function gazeActs(S, acts, T) {
-  if (INGAP || S.gaze === 0 || T == null || SHORT) return;
+  if (INGAP || S.gaze === 0 || T == null) return;   // tambem no Short (3a versao)
   const H = acts.filter(a => a.ch && a.pose && a.at && CHARS[a.ch] && !CHARS[a.ch].zombie && !CHARS[a.ch].creature && !CHARS[a.ch].gas && !a.rot && (a.alpha ?? 1) > .3);
   if (H.length < 2) return;
   const P = H.map(a => a.sc || proj(S.p, a.at[0], a.at[1], a.z || 0)), W = H.map(a => spkW(a.ch, T)), g = S.gaze ?? 1;
