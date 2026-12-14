@@ -248,7 +248,7 @@ CR = nxt(GS['g_perseguicao'], 'pop', 'CRAAASH!!'); add(fx, CR + 1.0, cans(3, .8,
 PU = [(float(a), o) for a, o in re.findall(r"^\s*\[([\d.]+), (?:'\w+'|null), [\d.]+, \{([^}]*)\}\],", open('engine/polish.js').read(), re.M)]
 for T0, o in PU:
     if 'push' in o: continue
-    t = tau(T0, True); near = any(abs(e[0] - t) < .35 for e in EV if e[1] == 'pop')
+    t = tau(T0, True); near = any(abs(e[0] - t) < .35 for e in EV if e[1] == 'pop' and e[2] in POP and POP[e[2]][1] > 0)   # so onomatopeia com som
     sh = float(re.search(r'sh: ([\d.]+)', o).group(1)) if 'sh:' in o else 0
     add(fx, t - .2, whoosh(.24, up=True), .22 if near else .34)
     if sh >= .8 and not near: add(fx, t - .01, thump(), .45)

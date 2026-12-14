@@ -26,7 +26,7 @@ async function page() {
   console.log(R.length, 'trechos,', idx.length, 'quadros:', R.map(([a, z]) => `${a}-${z}`).join(' '));
   if (process.env.LISTA) return;
   fs.mkdirSync(BAK, { recursive: true });
-  for (const i of idx) { const n = String(i).padStart(5, '0') + '.jpg'; if (fs.existsSync(`${DIR}/${n}`) && !fs.existsSync(`${BAK}/${n}`)) fs.copyFileSync(`${DIR}/${n}`, `${BAK}/${n}`) }
+  for (const i of idx) { const n = String(i).padStart(5, '0') + '.jpg'; if (fs.existsSync(`${DIR}/${n}`) && !fs.existsSync(`${BAK}/${n}`)) fs.renameSync(`${DIR}/${n}`, `${BAK}/${n}`) }
   const t = Date.now();
   await Promise.all([...Array(NW).keys()].map(async w => {
     const [b, pg] = await page(), part = idx.slice(Math.floor(idx.length * w / NW), Math.floor(idx.length * (w + 1) / NW));
