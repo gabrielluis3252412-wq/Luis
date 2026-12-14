@@ -1,7 +1,9 @@
 // Capas da perseguição, com cenários 2D desenhados só para elas (não são cenários do episódio):
 //  - "VENHA CÁ, ITHAM!": o Gustavo correndo atrás do Itham numa rua 2D;
 //  - "DIA 1 / DIA 100": à esquerda, a perseguição; à direita, o Gustavo louco prendendo o Itham (barba e olheiras do
-//    Dia 100) na cadeira de escritório, num quarto cheio de fotos do Itham.
+//    Dia 100) na cadeira de escritório. As duas cenas ficam no supermercado do episódio (pedido do usuário: nada de rua
+//    nem de quarto): o corredor cheio no Dia 1 (plates/mk_aisle2) e o mesmo corredor vazio no Dia 100 (plates/mkv_aisle2).
+//    Um painel com `plate` usa o cenário 3D do episódio como fundo (plateBg) no lugar da rua ou do quarto 2D.
 // Os bonecos são os do próprio motor (drawChar, walkPose, a cadeira e as cordas do Dia 75), sem mudar o desenho: só a
 // pose e a expressão. Texto em Anton com contorno escuro; nunca sobre os rostos nem no canto de baixo à direita.
 // NODE_PATH=$(npm root -g) node tools/capa_corrida.js [pasta] [filtro]   (padrão: out/; o filtro escolhe capas pelo nome)
@@ -19,13 +21,13 @@ const LAYOUTS = {
     panels: [{ kind: 'rua', rect: [0, 0, 1080, 1920], ground: 1150, vanish: [640, 760], clouds: [[165, 280, 1.4], [900, 380, 1.2]], trees: [120, 625, 975], bh: [380, 510],
       it: [650, 1880, 3.25], gu: [325, 1255, 2.5] }] },
   supermercado_100dias_capa_dias: { out: [1280, 720], split: 'v',
-    panels: [{ kind: 'rua', rect: [0, 0, 652, 720], ground: 545, vanish: [520, 300], clouds: [[100, 210, .9], [560, 150, .8]], trees: [120, 470], bh: [200, 330],
+    panels: [{ kind: 'rua', plate: 'mk_aisle2', cx: 1056, blur: 1.2, sat: 1.2, motion: 1, rect: [0, 0, 652, 720],
         it: [468, 722, 1.72], gu: [168, 716, 1.62], itArms: [[95, -165], [70, -205]], label: ['DIA 1', 30, 62, 96, '#ffffff'] },
-      { kind: 'quarto', rect: [652, 0, 628, 720], floor: 560, it: [372, 668, 1.78], gu: [118, 712, 1.66], label: ['DIA 100', 600, 62, 96, '#ffd83a', 'right'] }] },
+      { kind: 'quarto', plate: 'mkv_aisle2', cx: 1056, blur: 1.3, mood: 1, rect: [652, 0, 628, 720], it: [372, 668, 1.78], gu: [118, 712, 1.66], label: ['DIA 100', 600, 62, 96, '#ffd83a', 'right'] }] },
   supermercado_100dias_capa_dias_vertical: { out: [1080, 1920], split: 'h',
-    panels: [{ kind: 'rua', rect: [0, 0, 1080, 962], ground: 760, vanish: [800, 420], clouds: [[170, 330, 1.2], [930, 250, 1.0]], trees: [160, 560, 960], bh: [260, 380],
+    panels: [{ kind: 'rua', plate: 'mk_aisle2', cx: 1056, blur: 1.4, sat: 1.2, motion: 1, rect: [0, 0, 1080, 962],
         it: [795, 968, 2.3], gu: [335, 962, 2.15], label: ['DIA 1', 40, 92, 130, '#ffffff'] },
-      { kind: 'quarto', rect: [0, 962, 1080, 958], floor: 760, it: [650, 900, 2.35], gu: [300, 950, 2.2], label: ['DIA 100', 40, 92, 130, '#ffd83a'] }] },
+      { kind: 'quarto', plate: 'mkv_aisle2', cx: 1056, blur: 1.5, mood: 1, rect: [0, 962, 1080, 958], it: [650, 900, 2.35], gu: [300, 950, 2.2], label: ['DIA 100', 40, 92, 130, '#ffd83a'] }] },
 };
 (async () => {
   const b = await chromium.launch({ args: ['--allow-file-access-from-files', '--disable-web-security'] }); const pg = await b.newPage({ viewport: { width: 1280, height: 720 } });
@@ -35,6 +37,7 @@ const LAYOUTS = {
   for (const [name, L] of Object.entries(LAYOUTS)) { if (process.argv[3] && !name.includes(process.argv[3])) continue;   // [filtro] opcional
     const url = await pg.evaluate(async (L) => {
       await document.fonts.load('200px Anton'); window.TNOW = .3;
+      const IMG = {}; for (const P of L.panels) if (P.plate && !IMG[P.plate]) IMG[P.plate] = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = 'plates/' + P.plate + '_A.jpg' });
       const U = 2, [ow, oh] = L.out, ink = '#1c1a24', LW = 7;
       const canvas = (w, h) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return [cv, cv.getContext('2d')] };
       const R = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
@@ -57,8 +60,26 @@ const LAYOUTS = {
           c.save(); c.clip(); c.strokeStyle = 'rgba(225,60,85,.7)'; c.lineWidth = 1.3; for (const a of [.3, 2.6, 3.6, 5.6]) { c.beginPath(); c.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); c.lineTo(x + Math.cos(a + .25) * r * .45, y + Math.sin(a + .25) * r * .45); c.stroke() } c.restore();
           c.beginPath(); c.ellipse(x, y, r, r * 1.1, 0, 0, 7); c.stroke(); c.fillStyle = INK; c.beginPath(); c.arc(x + o.px * 3, y + o.py * 3, o.side < 0 ? 2.6 : 2.2, 0, 7); c.fill() } }
 
-      // ================= DIA 1: a rua =================
+      // ================= fundo: o supermercado do episódio (cenário 3D com contorno) =================
+      // recorte da altura inteira do cenário, centrado em cx (px do cenário); desfoque leve para os bonecos saltarem.
+      // motion: borrão horizontal e riscos de velocidade (perseguição); mood: Dia 100, tom lilás, luz em cima da cadeira e vinheta
+      function plateBg(c, w, h, P) {
+        const im = IMG[P.plate], s = h / im.height, sw = w / s, sx = Math.max(0, Math.min(im.width - sw, (P.cx ?? im.width / 2) - sw / 2));
+        const [bg, q] = canvas(w, h); q.filter = `blur(${(P.blur || 0) * U}px) saturate(${P.sat || 1})`; q.drawImage(im, sx, 0, sw, im.height, -10, -10, w + 20, h + 20); q.filter = 'none';
+        c.drawImage(bg, 0, 0);
+        if (P.motion) { for (let j = 1; j <= 12; j++) { c.globalAlpha = .1; c.drawImage(bg, -j * 5, 0) } c.globalAlpha = 1;
+          for (let j = 0; j < 18 * w / 2560; j++) { const x0 = -200 + R() * w * .8, y0 = h * .3 + R() * h * .65, len = 400 + 600 * R(), th = 4 + 5 * R(), a = .45 + .3 * R();
+            const gg = c.createLinearGradient(x0, 0, x0 + len, 0); gg.addColorStop(0, 'rgba(255,255,255,0)'); gg.addColorStop(.6, `rgba(255,255,255,${a})`); gg.addColorStop(1, 'rgba(255,255,255,0)');
+            c.fillStyle = gg; c.beginPath(); c.ellipse(x0 + len / 2, y0, len / 2, th, 0, 0, 7); c.fill() } }
+        if (P.mood) { c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = '#eadcf7'; c.fillRect(0, 0, w, h); c.restore();
+          const lx = P.it[0] * U; let g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,240,170,.5)'); g.addColorStop(1, 'rgba(255,240,170,.08)'); c.fillStyle = g;
+          c.beginPath(); c.moveTo(lx - 60, 0); c.lineTo(lx + 60, 0); c.lineTo(lx + w * .42, h); c.lineTo(lx - w * .42, h); c.closePath(); c.fill();
+          g = c.createRadialGradient(w / 2, h * .55, h * .25, w / 2, h * .55, h * .95); g.addColorStop(0, 'rgba(60,10,90,0)'); g.addColorStop(1, 'rgba(60,10,90,.4)'); c.fillStyle = g; c.fillRect(0, 0, w, h) }
+      }
+
+      // ================= DIA 1: a rua (ou o corredor do mercado, com plate) =================
       function rua(c, w, h, P) {
+        if (P.plate) plateBg(c, w, h, P); else {
         const gy = P.ground * U;
         let g = c.createLinearGradient(0, 0, 0, gy); g.addColorStop(0, '#39b4ff'); g.addColorStop(.7, '#8fd9ff'); g.addColorStop(1, '#d4f4ff'); c.fillStyle = g; c.fillRect(0, 0, w, gy + 10);
         { const [vx, vy] = P.vanish.map(v => v * U); c.save(); c.translate(vx, vy); for (let i = 0; i < 28; i++) { c.rotate(Math.PI * 2 / 28); if (i % 2) { c.fillStyle = 'rgba(255,255,255,.16)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(4000, -440); c.lineTo(4000, 440); c.closePath(); c.fill() } } c.restore() }
@@ -93,6 +114,7 @@ const LAYOUTS = {
         const streak = (x0, y0, len, th, a) => { const gg = c.createLinearGradient(x0, 0, x0 + len, 0); gg.addColorStop(0, 'rgba(255,255,255,0)'); gg.addColorStop(.6, `rgba(255,255,255,${a})`); gg.addColorStop(1, 'rgba(255,255,255,0)');
           c.fillStyle = gg; c.beginPath(); c.ellipse(x0 + len / 2, y0, len / 2, th, 0, 0, 7); c.fill() };
         for (let j = 0; j < 26 * w / 2560; j++) streak(-200 + R() * w * .8, gy * .35 + R() * (h - gy * .35), 400 + 600 * R(), 5 + 6 * R(), .55 + .35 * R());
+        }
         // personagens: o Gustavo (olhos de coração, braços esticados, gritando) atrás do Itham (olhando para trás, suando)
         const run = ph => walkPose(ph, 1, 1);
         const GU = pose({ ...run(.35), b: TG(150, -20), f: TG(128, -110), lean: 22, tilt: -4 }, { ex: 'chaseLove', mouth: 1, turn: .45, look: [1, 0], blink: 0, headY: -2 });
@@ -107,8 +129,9 @@ const LAYOUTS = {
         shoutLines(c, gx + 150 * fg, gy2 - 372 * fg, fg);
       }
 
-      // ================= DIA 100: o quarto do Gustavo (2D) =================
+      // ================= DIA 100: o quarto do Gustavo (2D) ou o corredor vazio do mercado (plate) =================
       function quarto(c, w, h, P) {
+        if (P.plate) plateBg(c, w, h, P); else {
         const fy = P.floor * U;
         let g = c.createLinearGradient(0, 0, 0, fy); g.addColorStop(0, '#c58df0'); g.addColorStop(1, '#f1b8e8'); c.fillStyle = g; c.fillRect(0, 0, w, fy);
         c.save(); c.globalAlpha = .22; for (let y = 60, r = 0; y < fy; y += 150, r++) for (let x = (r % 2) * 110 + 40; x < w; x += 220) heart(c, x, y, 2.2, 0, '#ffffff'); c.restore();
@@ -131,6 +154,7 @@ const LAYOUTS = {
         c.fillStyle = '#fff6b0'; c.beginPath(); c.arc(lx, ly + 44, 18, 0, 7); c.fill(); c.stroke();
         // vinheta roxa leve nas bordas (o lado "louco" da capa)
         g = c.createRadialGradient(w / 2, h * .55, h * .25, w / 2, h * .55, h * .95); g.addColorStop(0, 'rgba(60,10,90,0)'); g.addColorStop(1, 'rgba(60,10,90,.45)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+        }
         // a cadeira de escritório e as cordas do Dia 75 (mesmo desenho do motor), o Itham do Dia 100 e o Gustavo louco
         const [ix, iy, is] = [P.it[0] * U, P.it[1] * U, P.it[2] * U], [gx, gyy, gs] = [P.gu[0] * U, P.gu[1] * U, P.gu[2] * U], cs = is * .958;
         shadow(c, ix, iy + 4, 70 * is); shadow(c, gx, gyy + 6, 58 * gs);
