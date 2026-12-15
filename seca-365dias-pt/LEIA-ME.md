@@ -64,8 +64,12 @@ Vozes (todas em `audio/vozes/`, conferidas com o Whisper pelo `tools/conferir_vo
     `-framerate 60 -i frames_short/%05d.jpg -i audio/short.wav -c:v libx264 -preset slow -crf 18 -refs 4
     -pix_fmt yuv420p -af "loudnorm=I=-14:TP=-1.5" -c:a aac -b:a 192k -ar 48000` → `out/seca-365dias_short.mp4`
     (58 MB, −14,1 LUFS; o render dos quadros leva uns 13 min).
-11. **Capas:** `NODE_PATH=$(npm root -g) node tools/capa.js` (o açude seco com o barco encalhado, o Gabriel suando e o
-    Seu Zé em choque, tudo mais quente; "365 DIAS / SEM CHUVA") → `out/` e `docs/capa*.jpg`.
+11. **Capas** "DIA 1 x 1 ANO DEPOIS": `NODE_PATH=$(npm root -g) node tools/capa.js` → `out/` e `docs/capa*.jpg`. Mostra a
+    mesma vista da rua de Santa Esperança (a câmera do `c1_rua` e a do `c3_rua` é a mesma) dos dois lados do corte
+    diagonal: no Dia 1, árvores verdes, carro e céu azul; um ano depois, árvores secas, janelas tapadas, lixo e tudo
+    laranja de sol. O Gabriel aparece sorrindo de um lado e, do outro, derretendo de calor (`hot`), com gotas de suor
+    grandes, barba por fazer e poeira só na capa. O laranja e o sol vão no `under` (antes do boneco), para o rosto não
+    ficar lavado. A versão vertical põe um lado em cima do outro.
 12. **Versão do Kwai** (4:56, vertical, a história inteira em menos de 5 minutos): é o mesmo motor do Short com outra lista
     de edição, `engine/kwai.js`. Tem 23 trechos com cortes nos silêncios entre as falas. Abre com o grito da fila do
     Dia 45 (o gancho da prévia) e vai do Dia 1 até a chuva do Dia 365. O selo do dia só pula quando o dia muda e o fim
