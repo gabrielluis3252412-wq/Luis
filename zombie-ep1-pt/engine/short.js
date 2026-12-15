@@ -1,0 +1,97 @@
+// ===================== SHORT VERTICAL (9:16, 1080x1920) =====================
+// Carregado so por tools/short.js, depois do episodio. O quadro do episodio e desenhado em 1920 de altura (story.html?h=1920)
+// e recortado na vertical acompanhando os personagens de cada plano. Legendas grandes e cartela final sao desenhadas aqui.
+// Trechos: a narracao desde a primeira frase (sem a abertura sem fala e sem a cartela de titulo), sem as pausas sem
+// narracao, ate "Eles estao seguros?" -- termina numa pergunta para dar curiosidade.
+// versao pt (tempo da voz pt): pergunta do gancho; 'Imagine...' ate 'chegou ao fim'; ruas em silencio; 'Eu nao fazia ideia...'
+// ate 'Eles estao seguros?' (pula o banho e a falta de energia para caber em 1:30)
+const SH_SEGS = [[0, 4.45], [7.89, 21.06], [28.93, 36.55], [42.2, 100.4]];
+const SH_END = 1.9;                            // cartela final (s)
+const SH_NAR = SH_SEGS.reduce((a, [x, y]) => a + y - x, 0), SH_DUR = SH_NAR + SH_END;
+const VW = 1080, VH = 1920, CW = H * 9 / 16;   // CW: largura do recorte no quadro logico 1920x1080
+const SVC = document.createElement('canvas'); SVC.width = VW; SVC.height = VH; const SVX = SVC.getContext('2d');
+function shT(t) { let o = 0; for (const [a, b] of SH_SEGS) { if (t < o + b - a) return WI(a + t - o); o += b - a } return null }   // tempo do Short (SH_SEGS no tempo da voz pt) -> tempo ingles da animacao (null: cartela)
+const blockOf = S => { const i = BLOCKS.findIndex(b => Math.abs(b[0] - S.t0) < 1e-6); return i < 0 ? 0 : i + 1 };
+
+// enquadramento especial por bloco: x fixo (logico) ou funcao (lt, T) -> x; 'fit' mostra o quadro inteiro
+const VHINT = {
+  27: 'fit', 34: 'fit',                                              // mapas do surto
+  28: (lt, T) => lerp(W * .32, W * .68, eio(clamp((T - wtt('animals', 66) + .5) / .6))),   // humanos -> animais
+  32: (lt, T, S, u) => { const c = camOf(S, lt, u), px = lt < 1.45 ? 700 : lt < 2.55 ? 1500 : 1100; return (px - c.x) * (W / 2400) * c.z + W / 2 },   // segue cada explosao
+};
+function camOf(S, lt, u) {   // mesma camera de drawShot (sem tremor)
+  let c = typeof S.cam == 'function' ? S.cam(lt, u) : S.cam ? (Array.isArray(S.cam[0]) ? key(lt, S.cam) : S.cam) : [1200, 675, 1];
+  const cam = { x: c[0], y: c[1], z: Math.max(1.04, c[2]) }, hw = 1200 / cam.z; cam.x = clamp(cam.x, hw + 12, 2400 - hw - 12); return cam;
+}
+// para onde olhar: personagens no quadro, pesados pelo tamanho na tela, quem fala e o protagonista
+function focusAt(tau) {
+  CLK = tau; const m = tmap(tau); INGAP = null; const S = shotAt(m.T), lt = m.T - S.t0, d = S.t1 - S.t0, u = lt / d, b = blockOf(S), h = VHINT[b];
+  if (h == 'fit' || (!S.p && !h)) return { id: S.t0, fit: 1 };
+  if (typeof h == 'function') return { id: S.t0, x: h(lt, m.T, S, u) };
+  if (typeof h == 'number') return { id: S.t0, x: h };
+  const cam = camOf(S, lt, u), k = (W / 2400) * cam.z, it = [];
+  for (const a of S.actors ? S.actors(lt, m.T, u).filter(Boolean) : []) {
+    if ((a.alpha ?? 1) < .3 || !(a.at || a.sc)) continue;
+    let px, s; if (a.sc) { px = a.sc[0]; s = a.s || 1 } else { px = proj(S.p, a.at[0], a.at[1], a.z || 0)[0]; s = pxm(S.p, a.at[0], a.at[1]) * 1.75 / 285 }
+    if (a.rot) px += .65 * (255 * s - (a.rotY || 0)) * Math.sin(a.rot * D2R);   // deitado/girando: puxa para a cabeca (centro ~255 u acima dos pes)
+    const x = (px - cam.x) * k + W / 2; if (x < -150 || x > W + 150) continue;
+    const C = CHARS[a.ch] || {}, w = clamp(s * (a.k || 1) * cam.z, .3, 3) * (a.ch == 'ethan' ? 1.6 : 1) * (C.zombie ? .9 : 1) * (1 + 3 * (a.tk || 0));
+    it.push([x, w]);
+  }
+  if (!it.length) return { id: S.t0, x: W / 2 };
+  const mw = Math.max(...it.map(v => v[1])), main = it.filter(v => v[1] >= mw * .35), x0 = Math.min(...main.map(v => v[0])), x1 = Math.max(...main.map(v => v[0]));
+  return { id: S.t0, x: x1 - x0 < CW * .75 ? (x0 + x1) / 2 : it.find(v => v[1] == mw)[0] };   // cabem juntos: os dois; senao, o principal
+}
+let SH_FX = null, SH_FPS = 60;
+function shPrepare(fps) {   // trilha do recorte para todos os quadros, suavizada dentro de cada plano (corte seco entre planos)
+  SH_FPS = fps; const N = Math.round(SH_DUR * fps), raw = [];
+  for (let k = 0; k < N; k++) { const T = shT(k / fps); raw.push(T == null ? null : focusAt(tinv(T))) }
+  const out = raw.map(r => r && { ...r }), R = Math.round(.35 * fps);
+  for (let k = 0; k < N; k++) {
+    const r = raw[k]; if (!r || r.fit) continue; let s = 0, n = 0;
+    for (let j = k - R; j <= k + R; j++) if (raw[j] && raw[j].id === r.id && !raw[j].fit) { s += raw[j].x; n++ }
+    out[k].x = clamp(s / n, CW / 2, W - CW / 2);
+  }
+  SH_FX = out; return N;
+}
+// legendas grandes no meio-baixo (fora da area dos botoes do Shorts), palavra atual em amarelo
+function vcaps(T) {
+  if (!CAPS) buildCaps(); const c = CAPS.find(c => T >= c.t0 && T < c.t1); if (!c) return;
+  SVX.save(); SVX.font = '900 84px Montserrat'; SVX.textBaseline = 'middle'; SVX.textAlign = 'center';
+  const words = c.ws.map(w => w[0].toUpperCase()), sp = 46, wid = words.map(w => SVX.measureText(w).width), lines = []; let cur = [], cw = 0;
+  words.forEach((w, i) => { if (cur.length && cw + sp + wid[i] > 860) { lines.push(cur); cur = []; cw = 0 } cw += (cur.length ? sp : 0) + wid[i]; cur.push(i) }); lines.push(cur);
+  const pop = clamp((T - c.t0) / .12), y0 = 1210 - (lines.length - 1) * 50;
+  lines.forEach((L, li) => { const tot = L.reduce((a, i) => a + wid[i], 0) + sp * (L.length - 1); let x = VW / 2 - tot / 2;
+    for (const i of L) { const on = T >= c.ws[i][1] - .03 && T < (c.ws[i + 1] ? c.ws[i + 1][1] : c.t1);
+      SVX.save(); SVX.translate(x + wid[i] / 2, y0 + li * 100); const k = (on ? 1.06 : 1) * (.85 + .15 * back(pop)); SVX.scale(k, k);
+      SVX.shadowColor = 'rgba(0,0,0,.6)'; SVX.shadowBlur = 18; SVX.lineWidth = 17; SVX.strokeStyle = '#000'; SVX.lineJoin = 'round'; SVX.strokeText(words[i], 0, 0);
+      SVX.shadowBlur = 0; SVX.fillStyle = on ? '#ffd83a' : '#ffffff'; SVX.fillText(words[i], 0, 0); SVX.restore(); x += wid[i] + sp } });
+  SVX.restore();
+}
+function vtext(s, x, y, o = {}) { SVX.save(); SVX.font = `${o.w || 900} ${o.size || 60}px ${o.font || 'Montserrat'}`; SVX.textAlign = o.align || 'center'; SVX.textBaseline = 'middle'; SVX.globalAlpha = o.a ?? 1;
+  if ('letterSpacing' in SVX) SVX.letterSpacing = (o.ls || 0) + 'px'; if (o.stroke) { SVX.lineWidth = o.stroke; SVX.strokeStyle = '#000'; SVX.lineJoin = 'round'; SVX.strokeText(s, x, y) } SVX.fillStyle = o.col || '#fff'; SVX.fillText(s, x, y); SVX.restore() }
+function nameTag(T) {   // identificacao do protagonista (bloco 7), no terco de cima
+  const lt = T - BT(7); if (lt < 0 || T >= BE(7)) return; const a = clamp(lt / .3) * clamp((BE(7) - T) / .3), w = 640 * eout(lt / .5);
+  SVX.save(); SVX.globalAlpha = a; SVX.fillStyle = 'rgba(0,0,0,.6)'; SVX.fillRect(80, 300, w, 150); SVX.fillStyle = '#e8452e'; SVX.fillRect(80, 300, 12, 150); SVX.restore();
+  vtext('ETHAN CARTER', 122, 352, { size: 74, font: 'Anton', w: 400, align: 'left', ls: 3, a }); vtext('EPISÓDIO 1 · DIA UM', 124, 414, { size: 30, font: 'Inter', w: 700, align: 'left', ls: 6, col: '#ffb4a6', a });
+}
+function vframe(T, k) {   // quadro do episodio no instante T da narracao, recortado (ou inteiro, com fundo desfocado)
+  F(tinv(T)); const f = SH_FX[k] || { x: W / 2 };
+  if (f.fit) {
+    const sw = CV.height * VW / VH; SVX.filter = 'blur(30px) brightness(.4)'; SVX.drawImage(CV, (CV.width - sw) / 2, 0, sw, CV.height, -60, -60, VW + 120, VH + 120); SVX.filter = 'none';
+    const h = VW * 9 / 16; SVX.drawImage(CV, 0, 0, CV.width, CV.height, 0, (VH - h) / 2 - 140, VW, h);
+  } else SVX.drawImage(CV, (f.x - CW / 2) * RS, 0, CW * RS, CV.height, 0, 0, VW, VH);
+}
+function endCard(lt) {   // cartela final: o ultimo quadro escurecido + convite para o episodio completo
+  const Tl = WI(SH_SEGS[SH_SEGS.length - 1][1] - .02); vframe(Tl, Math.max(0, Math.round(SH_NAR * SH_FPS) - 1));
+  const a = clamp(lt / .25); SVX.save(); SVX.globalAlpha = .72 * a; SVX.fillStyle = '#000'; SVX.fillRect(0, 0, VW, VH); SVX.restore();
+  const p = back(clamp(lt / .35)), q = back(clamp((lt - .35) / .35));
+  SVX.save(); SVX.translate(VW / 2, 820); SVX.scale(.7 + .3 * p, .7 + .3 * p); vtext('O QUE VAI', 0, -70, { size: 120, font: 'Anton', w: 400, ls: 4, a, stroke: 14 }); vtext('ACONTECER?', 0, 70, { size: 140, font: 'Anton', w: 400, ls: 6, col: '#ffd83a', a, stroke: 16 }); SVX.restore();
+  vtext('ASSISTA AO EPISÓDIO COMPLETO', VW / 2, 1080, { size: 42, a: clamp((lt - .35) / .25) * q, stroke: 10 });
+  vtext('NO CANAL', VW / 2, 1150, { size: 40, col: '#e8dccb', a: clamp((lt - .45) / .25), stroke: 8 });
+}
+function drawShort(k, fps) {
+  const t = k / fps, T = shT(t); SVX.setTransform(1, 0, 0, 1, 0, 0); SVX.filter = 'none'; SVX.globalAlpha = 1; SVX.fillStyle = '#000'; SVX.fillRect(0, 0, VW, VH);
+  if (T == null) endCard(t - SH_NAR); else { vframe(T, k); nameTag(T); vcaps(T) }
+  return SVC.toDataURL('image/jpeg', .93);
+}
