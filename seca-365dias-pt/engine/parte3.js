@@ -42,26 +42,26 @@ GSH.g_chegada = [[0, { p: 'l1_chegada', cam: CAM('l1_chegada', [-8, -6, 1.5, 1.1
   actors: (lt, T) => [['gabriel', 0, 0], ['lucia', .9, -.6], ['ze', 2.4, .4]].map(([ch, b, dx]) => WK('l1_chegada', ch, [[-15 + dx, -15.5 - b], [-9 + dx, -10 - b]], lt, 0, 2.6, T, { ex: ch == 'ze' ? 'tired' : 'hope', wp: carga[ch], sp: carga[ch] })),
   post: (lt) => heatFX(CLK, .35) }]];
 // no poco: Antonio organiza os moradores (fala 76) e recebe os tres (falas 77 a 83)
-const ANP = [1.75, -.55], GP = [-1.2, -2.0], LP = [-2.05, -2.25], ZP = [-.35, -2.55];
-const POVO1 = [['mor1', 2.9, .3, -1, 'neutral', 'baldeCheio'], ['mor4', -1.8, 2.8, 1, 'neutral', 'balde'], ['mor7', 3.6, -1.4, -1, 'tired', 'galao'], ['kid2', 2.6, -2.0, -1, 'happy', 'copo'], ['mor6', -3.0, 1.9, 1, 'neutral', 'bacia']];
+const ANP = [.5, -.6], GP = [-1.2, -2.0], LP = [-2.05, -2.25], ZP = [-.35, -2.55];
+const POVO1 = [['mor1', 2.9, .3, -1, 'neutral', 'baldeCheio'], ['mor4', -1.8, 2.8, 1, 'neutral', 'balde'], ['mor7', 3.6, -1.4, -1, 'tired', 'galao'], ['kid2', 4.2, -2.6, -1, 'happy', 'copo'], ['mor6', -3.0, 1.9, 1, 'neutral', 'bacia']];
 const frontY = (L, y = 1.0) => L.map(a => a && a.at && a.at[1] < y ? { ...a, front: true } : a);
 const anto = (T, o = {}) => AT(ANP, T, { dir: -1, turn: .45, ex: 'stern', ...o });
 const tres = (T, o = {}) => [GB(GP, T, { dir: 1, turn: .4, ex: 'worried', ...carga.gabriel, ...(o.g || {}) }), LC(LP, T, { dir: 1, turn: .4, ex: 'worried', ...carga.lucia, ...(o.l || {}) }), ZE(ZP, T, { dir: 1, turn: .3, ex: 'tired', ...carga.ze, ...(o.z || {}) })];
-S(LT(76) - .15, { p: 'l1_poco', cam: CAM('l1_poco', [0, 0, 1.2, 1.12, 0, 0], [.6, -.3, 1.2, 1.3, 0, 0]),
+S(LT(76) - .15, { p: 'l1_poco', cam: CAM('l1_poco', [0, 0, 1.2, 1.12, 0, 0], [.2, -.5, 1.3, 1.38, 0, 0]),
   actors: (lt, T) => frontY([...EXTRAS('l1_poco', T, POVO1), anto(T, { ex: 'neutral', p: lt < 3 ? POSE.point() : POSE.idle(), A: { autoTalk: 0 } }),
-    ...[['gabriel', GP], ['lucia', LP], ['ze', ZP]].map(([ch, at]) => WK('l1_poco', ch, [[at[0] - 3.2, at[1] - 2.4], at], lt, 1.2, 4.2, T, { ex: 'worried', wp: carga[ch], sp: carga[ch], sdir: 1 }))]),
+    ...[['gabriel', GP], ['lucia', LP], ['ze', ZP]].map(([ch, at]) => WK('l1_poco', ch, [[at[0] - 2.6, at[1] + 2.2], at], lt, 1.2, 4.2, T, { ex: 'worried', wp: carga[ch], sp: carga[ch], sdir: 1 }))]),
   post: (lt) => { heatFX(CLK, .3); if (lt > 2.2) lowerThird(lt - 2.2, 'ANTÔNIO', 'AGRICULTOR DE LAGOA NOVA') } });
-const PC = (at, z, dx = 0, dy = 0) => camOn('l1_pococlose', at[0], at[1], 1.5, z, dx, dy);
-S(LT(77) - .15, { p: 'l1_pococlose', dof: 1, cam: dolly(() => PC(ANP, 1.6, 0), () => PC(ANP, 1.75, 0)), actors: (lt, T) => frontY([anto(T, { ex: 'suspicious' }), ...EXTRAS('l1_pococlose', T, POVO1.slice(0, 1))]) });
+const PC = (at, z, dx = 0, dy = 0) => camOn('l1_pococlose', at[0], at[1], 1.45, z, dx, dy);
+S(LT(77) - .15, { p: 'l1_pococlose', dof: 1, cam: dolly(() => PC(ANP, 1.1, 0), () => PC(ANP, 1.22, 0)), actors: (lt, T) => frontY([anto(T, { ex: 'suspicious' }), ...EXTRAS('l1_pococlose', T, POVO1.slice(0, 1))]) });
 S(LT(78) - .15, { p: 'l1_poco', dof: 1, cam: CAM('l1_poco', [GP[0], GP[1], 1.5, 1.8, 0, 0], [GP[0], GP[1], 1.5, 1.95, 0, 0]), actors: (lt, T) => frontY([...tres(T, { g: { ex: 'sad' } })]) });
 S(LT(79) - .15, { p: 'l1_poco', cam: CAM('l1_poco', [.3, -1.4, 1.3, 1.35, 0, 0], [.3, -1.4, 1.3, 1.48, 0, 0]),
   actors: (lt, T) => frontY([...EXTRAS('l1_poco', T, POVO1.slice(1, 3)), anto(T, { p: POSE.explain(CLK) }), ...tres(T)]) });
-S(wtt('Não', 330.9) - .2, { p: 'l1_pococlose', dof: 1, cam: dolly(() => PC(ANP, 1.8, -20), () => PC(ANP, 2.0, -20)), actors: (lt, T) => frontY([anto(T, { ex: 'stern', p: POSE.stop() })]) });
+S(wtt('Não', 330.9) - .2, { p: 'l1_pococlose', dof: 1, cam: dolly(() => PC(ANP, 1.25, -20), () => PC(ANP, 1.4, -20)), actors: (lt, T) => frontY([anto(T, { ex: 'stern', p: POSE.stop() })]) });
 S(LT(80) - .15, { p: 'l1_poco', dof: 1, cam: CAM('l1_poco', [LP[0], LP[1], 1.4, 1.95, 0, 0], [LP[0], LP[1], 1.4, 2.1, 0, 0]), actors: (lt, T) => frontY([...tres(T, { l: { ex: 'determined', p: POSE.chest() } })]) });
 S(LT(81) - .15, { p: 'l1_pococlose', cam: dolly(() => PC([.6, -1.2], 1.3), () => PC([.6, -1.2], 1.45)),
   actors: (lt, T) => frontY([anto(T, { ex: T > wtt('Amanhã', 339.6) ? 'smile' : 'neutral', p: T > wtt('Amanhã', 339.6) ? { b: [-12, -6], f: TG(90, -40) } : POSE.chin() }), ...tres(T, { g: { ex: T > wtt('Amanhã', 339.6) ? 'relief' : 'worried' } })]) });
 S(LT(82) - .1, { p: 'l1_poco', dof: 1, cam: CAM('l1_poco', [ZP[0], ZP[1], 1.4, 2.1, 0, 0], [ZP[0], ZP[1], 1.4, 2.2, 0, 0]), actors: (lt, T) => frontY([...tres(T, { z: { ex: 'hope', p: { b: [-12, -6], f: TG(30, -90) } } })]) });
-GSH.g_cafe = [[0, { p: 'l1_pococlose', dof: 1, cam: dolly(() => PC(ANP, 2.1), () => PC(ANP, 2.25)),
+GSH.g_cafe = [[0, { p: 'l1_pococlose', dof: 1, cam: dolly(() => PC(ANP, 1.45), () => PC(ANP, 1.58)),
   actors: (lt, T) => frontY([anto(T, { ex: 'confused', q: { tilt: 12, look: [-.6, 0] }, A: { autoTalk: 0 } })]), over: (lt) => { if (lt > .2) pop(lt - .2, W * .62, H * .26, '?', { size: 140, col: '#ffffff' }) } }]];
 S(LT(83) - .15, { p: 'l1_poco', cam: CAM('l1_poco', [-.6, -1.6, 1.3, 1.45, 0, 0], [-.6, -1.6, 1.3, 1.55, 0, 0]),
   actors: (lt, T) => frontY([anto(T, { ex: 'smile' }), ...tres(T, { g: { ex: 'smile', p: { b: [-12, -6], f: TG(50, -70) } }, z: { ex: 'hope' } })]) });
@@ -69,7 +69,7 @@ GSH.g_fim120 = [[0, { p: 'l1_poco', cam: CAM('l1_poco', [0, -.5, 1.3, 1.4, 0, 0]
   actors: (lt, T) => frontY([...EXTRAS('l1_poco', T, POVO1), anto(T, { ex: 'smile', q: riso(lt, .4), A: { autoTalk: 0 } }), ...tres(T, { g: { ex: 'smile', A: { autoTalk: 0 } }, z: { ex: 'smile', A: { autoTalk: 0 } } })]), fout: .3 }]];
 
 // ---------- DIA 150: a roca, a cerca do Seu Ze e o jantar ----------
-const GRC = [296.4, 2.3], ATR = [299.8, 4.2], ZCE = [300.2, -.75], ATC = [298.2, -1.6];
+const GRC = [296.4, 2.3], ATR = [299.8, 4.2], ZCE = [300.2, -.75], ATC = [302.1, -.4];
 dayShot(150, { p: 'l1_roca', cam: CAM('l1_roca', [300, 4, 1.0, 1.1, 0, 0], [300, 4, 1.0, 1.18, 0, 0]),
   actors: (lt, T) => [AT(ATR, T, { dir: -1, turn: .3, ex: 'neutral', hold: 'enxada', p: Math.sin(CLK * 3) > 0 ? POSE.swing0() : POSE.swing1(), A: { autoTalk: 0 } })], post: CALOR(.3) });
 S(LT(84) - .15, { p: 'l1_roca', cam: CAM('l1_roca', [296, 2, 1.0, 1.25, 0, 0], [298, 2.6, 1.0, 1.42, 0, 0]),
@@ -80,14 +80,14 @@ const luFogao = (T, o = {}) => LC(LFL, T, { dir: -1, turn: .4, ex: 'neutral', ho
 const fumaca = (n) => (lt) => { const p = scrP(proj(n, 498.6, 2.75, 1.25)); X.save(); X.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < 6; i++) { const u = ((CLK * .35 + i / 6) % 1); X.globalAlpha = .35 * (1 - u); X.fillStyle = '#f2efe8'; X.beginPath(); X.arc(p[0] + Math.sin(CLK + i) * 20 * u, p[1] - u * 240, 18 + u * 40, 0, 7); X.fill() } X.restore() };
 S(wtt('comida', 351.6) - .3, { p: 'l1_int', cam: CAM('l1_int', [499, 2.4, 1.2, 1.5, 0, 0], [499, 2.4, 1.2, 1.62, 0, 0]), actors: (lt, T) => [luFogao(T, { A: { autoTalk: 0 } })], over: fumaca('l1_int') });
 // a cerca pela metade
-const zeCerca = (T, o = {}) => ZE(ZCE, T, { dir: -1, turn: .4, ex: 'neutral', p: POSE.chin(), ...o });
-S(LT(85) - .15, { p: 'l1_cerca', cam: CAM('l1_cerca', [299.5, -1.0, 1.1, 1.3, 0, 0], [299.5, -1.0, 1.1, 1.42, 0, 0]),
-  actors: (lt, T) => [zeCerca(T, { ex: 'neutral' }), WK('l1_cerca', 'antonio', [[296.4, -2.6], ATC], lt, 0, 1.2, T, { ex: 'stern', wp: { hold: 'martelo' }, sp: { hold: 'martelo' }, sdir: 1 })], post: CALOR(.25) });
+const zeCerca = (T, o = {}) => ZE(ZCE, T, { dir: 1, turn: .4, ex: 'neutral', p: POSE.chin(), ...o });
+S(LT(85) - .15, { p: 'l1_cerca', cam: CAM('l1_cerca', [301.0, -.6, 1.1, 1.3, 0, 0], [301.0, -.6, 1.1, 1.42, 0, 0]),
+  actors: (lt, T) => [zeCerca(T, { ex: 'neutral' }), WK('l1_cerca', 'antonio', [[304.8, -1.5], ATC], lt, 0, 1.6, T, { ex: 'stern', wp: { hold: 'martelo' }, sp: { hold: 'martelo' }, sdir: -1 })], post: CALOR(.25) });
 S(LT(86) - .15, { p: 'l1_cerca', dof: 1, cam: CAM('l1_cerca', [ZCE[0], ZCE[1], 1.5, 2.0, 0, 0], [ZCE[0], ZCE[1], 1.5, 2.2, 0, 0]), actors: (lt, T) => [zeCerca(T, { ex: 'smug' in EX ? 'smug' : 'smile', q: { look: [.4, -.5] } })], post: CALOR(.2) });
-S(LT(87) - .1, { p: 'l1_cerca', dof: 1, cam: CAM('l1_cerca', [ATC[0], ATC[1], 1.55, 1.95, 0, 0], [ATC[0], ATC[1], 1.55, 2.05, 0, 0]), actors: (lt, T) => [AT(ATC, T, { dir: 1, turn: .55, ex: 'confused', hold: 'martelo' })], post: CALOR(.2) });
+S(LT(87) - .1, { p: 'l1_cerca', dof: 1, cam: CAM('l1_cerca', [ATC[0], ATC[1], 1.55, 1.95, 0, 0], [ATC[0], ATC[1], 1.55, 2.05, 0, 0]), actors: (lt, T) => [AT(ATC, T, { dir: -1, turn: .55, ex: 'confused', hold: 'martelo' })], post: CALOR(.2) });
 const MENOS = wtt('menos', 364.9);
-S(LT(88) - .15, { p: 'l1_cerca', cam: CAM('l1_cerca', [299.3, -1.1, 1.2, 1.5, 0, 0], [299.3, -1.1, 1.2, 1.62, 0, 0]),
-  actors: (lt, T) => [zeCerca(T, { ex: T > MENOS - .3 ? 'grin' in EX ? 'grin' : 'happy' : 'determined', p: { over: 'f', b: [-12, -6], f: TG(30, -196) } }), AT(ATC, T, { dir: 1, turn: .4, ex: T > MENOS ? 'annoyed' : 'confused', hold: 'martelo' })], post: CALOR(.2) });
+S(LT(88) - .15, { p: 'l1_cerca', cam: CAM('l1_cerca', [301.1, -.6, 1.2, 1.5, 0, 0], [301.1, -.6, 1.2, 1.62, 0, 0]),
+  actors: (lt, T) => [zeCerca(T, { ex: T > MENOS - .3 ? 'grin' in EX ? 'grin' : 'happy' : 'determined', p: { over: 'f', b: [-12, -6], f: TG(30, -196) } }), AT(ATC, T, { dir: -1, turn: .4, ex: T > MENOS ? 'annoyed' : 'confused', hold: 'martelo' })], post: CALOR(.2) });
 GSH.g_ri150 = [[0, { p: 'l1_rega', dof: 1, cam: CAM('l1_rega', [297.6, 3.4, 1.4, 1.8, 0, 0], [297.6, 3.4, 1.4, 1.95, 0, 0]),
   actors: (lt, T) => [GB([297.6, 3.4], T, { dir: -1, turn: .55, q: riso(lt), hold: 'balde', A: { autoTalk: 0 } })], post: CALOR(.2) }]];
 // noite em casa: o fogao a lenha, a mesa
@@ -116,7 +116,7 @@ function cordaPoco(n, lt, d, prof) {
 GSH.g_corda = [[0, { p: 'l2_pocodent', handheld: .2, cam: CAM('l2_pocodent', [0, 1.0, -3, 1.05, 0, 0], [0, 1.0, -3, 1.25, 0, 0]), over: (lt) => cordaPoco('l2_pocodent', lt, 2.0, 6.0) }]];
 S(LT(92) - .15, { p: 'l2_poco', cam: CAM('l2_poco', [.8, -.6, 1.3, 1.3, 0, 0], [.8, -.6, 1.3, 1.42, 0, 0]),
   actors: (lt, T) => frontY([...EXTRAS('l2_poco', T, POVO2), anto(T, { ex: 'stern', p: POSE.explain(CLK) }), GB(GP, T, { dir: 1, turn: .4, ex: 'worried' })]), post: POEIRA(.25) });
-S(wtt('Se', 384.1) - .2, { p: 'l2_pococlose', dof: 1, cam: dolly(() => camOn('l2_pococlose', ANP[0], ANP[1], 1.5, 1.7), () => camOn('l2_pococlose', ANP[0], ANP[1], 1.5, 1.9)),
+S(wtt('Se', 384.1) - .2, { p: 'l2_pococlose', dof: 1, cam: dolly(() => camOn('l2_pococlose', ANP[0], ANP[1], 1.45, 1.15), () => camOn('l2_pococlose', ANP[0], ANP[1], 1.45, 1.3)),
   actors: (lt, T) => frontY([anto(T, { ex: 'worried', p: POSE.stop() })]) });
 S(LT(93) - .15, { p: 'l2_poco', dof: 1, cam: CAM('l2_poco', [GP[0], GP[1], 1.5, 1.9, 0, 0], [GP[0], GP[1], 1.5, 2.1, 0, 0]), actors: (lt, T) => frontY([GB(GP, T, { dir: 1, turn: .5, ex: 'worried', p: POSE.shrug() })]), post: POEIRA(.2) });
 S(LT(94) - .15, { p: 'l2_pococlose', cam: dolly(() => camOn('l2_pococlose', .6, -1.2, 1.4, 1.3), () => camOn('l2_pococlose', .6, -1.2, 1.4, 1.42)),

@@ -94,18 +94,18 @@ GSH.g_gotas = [[0, { p: 'l4_ext', cam: CAM('l4_ext', [14.0, 12.0, .2, 1.9, 0, 0]
   [1.6, { p: 'l4_porta', dof: 1, cam: CAM('l4_porta', [LRV[0], LRV[1], 1.5, 2.0, 0, 0], [LRV[0], LRV[1], 1.5, 2.1, 0, 0]),
     actors: (lt, T) => [LC(LRV, T, { dir: 1, turn: .55, ex: 'moved', p: { over: 'both', b: TG(-10, -150, -1), f: TG(12, -154, 1) }, q: { tears: .5 }, A: { autoTalk: 0 } })], post: (lt) => rainFX(CLK, .08) }]];
 S(LT(154) - .15, { p: 'l4_porta', dof: 1, cam: CAM('l4_porta', [LRV[0], LRV[1], 1.5, 2.1, 0, 0], [LRV[0], LRV[1], 1.5, 2.25, 0, 0]),
-  actors: (lt, T) => [LC(LRV, T, { dir: 1, turn: .55, ex: 'cry' in EX ? 'cry' : 'moved', p: T > wtt('É', 602.0) ? POSE.hug() : { over: 'both', b: TG(-10, -150, -1), f: TG(12, -154, 1) }, q: { tears: .8 } })], post: (lt) => rainFX(CLK, .12) });
+  actors: (lt, T) => [LC(LRV, T, { dir: 1, turn: .55, ex: 'cry' in EX ? 'cry' : 'moved', p: T > wtt('É', 602.0) ? POSE.hug() : { over: 'both', b: TG(-10, -150, -1), f: TG(12, -154, 1) }, q: { tears: .8 } })], post: (lt) => rainFX(CLK, .18) });
 // a mao estendida (g_mao365)
 GSH.g_mao365 = [[0, { p: 'l4_ext', dof: 1, cam: CAM('l4_ext', [GRV[0], GRV[1], 1.25, 2.2, 0, 0], [GRV[0], GRV[1], 1.25, 2.4, 0, 0]),
   actors: (lt, T) => [GB(GRV, T, { dir: -1, turn: .5, ex: 'moved', p: { b: [-12, -6], f: TG(90, -110) }, q: { look: [.6, .2] }, A: { autoTalk: 0 } })],
   over: (lt) => { const p = proj('l4_ext', GRV[0] - .5, GRV[1] - .2, 1.15); X.save(); for (let i = 0; i < 4; i++) { const u = (lt * 1.6 + i * .27) % 1; X.globalAlpha = 1 - u; X.strokeStyle = '#dff1ff'; X.lineWidth = 3; X.beginPath(); X.ellipse(p[0] + (i - 1.5) * 14, p[1], 4 + u * 18, (4 + u * 18) * .4, 0, 0, 7); X.stroke() } X.restore() },
-  post: (lt) => rainFX(CLK, .15) }]];
+  post: (lt) => rainFX(CLK, .25) }]];
 S(LT(155) - .15, { p: 'l4_ext', dof: 1, cam: CAM('l4_ext', [GRV[0], GRV[1], 1.55, 2.0, 0, 0], [GRV[0], GRV[1], 1.55, 2.2, 0, 0]),
-  actors: (lt, T) => [GB(GRV, T, { dir: -1, turn: .55, ex: 'moved', q: { tears: .5, ...(T > wtt('finalmente', 605.9) ? UP(.5) : {}) } })], post: (lt) => rainFX(CLK, .2) });
+  actors: (lt, T) => [GB(GRV, T, { dir: -1, turn: .55, ex: 'moved', q: { tears: .5, ...(T > wtt('finalmente', 605.9) ? UP(.5) : {}) } })], post: (lt) => rainFX(CLK, .32) });
 // Seu Ze chega correndo de bracos abertos (fala 156)
 S(LT(156) - .2, { p: 'l4_ext', handheld: .4, cam: CAM('l4_ext', [14.6, 12.2, 1.4, 1.35, 0, 0], [14.6, 12.2, 1.4, 1.5, 0, 0]),
   actors: (lt, T) => [WK('l4_ext', 'ze', [[18.6, 10.6], ZRV], lt, 0, 1.4, T, { run: 1, ex: 'happy', sdir: -1, wp: POSE.armsOut(), stop: () => ({ ...POSE.armsOut(), ...UP(.7) }) }),
-    GB(GRV, T, { dir: 1, turn: .4, ex: 'happy' , A: { autoTalk: 0 } }), LC([13.0, 13.2], T, { dir: 1, turn: .4, ex: 'happy', A: { autoTalk: 0 } })], post: (lt) => rainFX(CLK, .3) });
+    GB(GRV, T, { dir: 1, turn: .4, ex: 'happy' , A: { autoTalk: 0 } }), LC([13.0, 13.2], T, { dir: 1, turn: .4, ex: 'happy', A: { autoTalk: 0 } })], post: (lt) => rainFX(CLK, .42) });
 // a chuva (g_chuva, 10 s): os tres rindo, o povo saindo de casa; a chuva engrossa e depois vai parando
 const chuvaK = (lt) => lt < 3.5 ? lerp(.3, .75, eio(clamp(lt / 3.5))) : lt < 6.5 ? .75 : lerp(.75, 0, eio(clamp((lt - 6.5) / 3.3)));
 const POVO_RUA = [['mor1', 2.0, -1.0, 1, 'happy', null, () => POSE.armsOut()], ['mor4', -1.6, 2.6, 1, 'happy', null, () => POSE.pointUp()], ['kid1', -.2, -1.6, 1, 'happy', null, (t) => Math.sin(t * 8) > 0 ? POSE.armsOut() : POSE.pointUp()],

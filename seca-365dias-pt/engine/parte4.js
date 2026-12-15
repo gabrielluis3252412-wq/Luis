@@ -44,11 +44,11 @@ const PEGA = 2.0;   // instante (na pausa g_foto) em que ele tira a foto da pare
 GSH.g_foto = [[0, { p: 'c3_sala', cam: CAM('c3_sala', [498.0, 3.0, 1.2, 1.12, 0, 0], [499.0, 3.4, 1.4, 1.35, 0, 0]),
   under: (lt) => tiraQuadro('c3_sala', clamp((lt - PEGA) / .2)),
   actors: (lt, T) => [lt < 1.5 ? WK('c3_sala', 'gabriel', [[494.9, 1.1], [497.2, 2.6], QF], lt, 0, 1.5, T, { ex: 'sad', sdir: 1 }) :
-    GB(QF, T, { dir: 1, ex: 'moved', p: lt < PEGA ? { over: 'both', b: TG(10, -250, -1), f: TG(26, -250, 1), back: 1 } : { over: 'both', b: TG(-4, -140, -1), f: TG(30, -150, 1), hold: 'foto', back: lt < PEGA + .5 ? 1 : 0 }, turn: lt < PEGA + .5 ? 0 : .5, A: { autoTalk: 0 } })] }],
+    GB(QF, T, { dir: 1, ex: 'moved', p: lt < PEGA ? { over: 'both', b: TG(10, -250, -1), f: TG(26, -250, 1), back: 1 } : { over: 'both', b: TG(-2, -104, -1), f: TG(28, -110, 1), hold: 'foto', back: lt < PEGA + .5 ? 1 : 0 }, turn: lt < PEGA + .5 ? 0 : .5, A: { autoTalk: 0 } })] }],
   [2.7, { p: 'c3_sala', dof: 1, cam: CAM('c3_sala', [QF[0], QF[1], 1.5, 2.1, 0, 0], [QF[0], QF[1], 1.5, 2.3, 0, 0]), under: (lt) => tiraQuadro('c3_sala', 1),
-    actors: (lt, T) => [GB(QF, T, { dir: -1, turn: .55, ex: 'moved', hold: 'foto', p: { over: 'both', b: TG(-4, -140, -1), f: TG(30, -150, 1) }, q: { look: [.3, .6], tears: .3 }, A: { autoTalk: 0 } })] }]];
-const fotoNaMao = (T, o = {}) => GB(QF, T, { dir: -1, turn: .55, ex: 'moved', hold: 'foto', p: { over: 'both', b: TG(-4, -140, -1), f: TG(30, -150, 1) }, q: { look: [.3, .6] }, ...o });
-S(LT(106) - .15, { p: 'c3_sala', cam: CAM('c3_sala', [496.8, 2.6, 1.3, 1.2, 0, 0], [496.8, 2.6, 1.3, 1.28, 0, 0]), under: (lt) => tiraQuadro('c3_sala', 1),
+    actors: (lt, T) => [GB(QF, T, { dir: -1, turn: .55, ex: 'moved', hold: 'foto', p: { over: 'both', b: TG(-2, -104, -1), f: TG(28, -110, 1) }, q: { look: [.3, .6], tears: .3 }, A: { autoTalk: 0 } })] }]];
+const fotoNaMao = (T, o = {}) => GB(QF, T, { dir: -1, turn: .55, ex: 'moved', hold: 'foto', p: { over: 'both', b: TG(-2, -104, -1), f: TG(28, -110, 1) }, q: { look: [.3, .6] }, ...o });
+S(LT(106) - .15, { p: 'c3_sala', cam: CAM('c3_sala', [496.6, 2.4, 1.3, 1.08, 0, 0], [496.6, 2.4, 1.3, 1.16, 0, 0]), under: (lt) => tiraQuadro('c3_sala', 1),
   actors: (lt, T) => [ZE(ZPT, T, { dir: 1, turn: .4, ex: 'worried', p: { b: [-12, -6], f: TG(40, -150) } }), fotoNaMao(T, { ex: 'sad' })], post: VENTO(.25) });
 S(LT(107) - .15, { p: 'c3_sala', dof: 1, cam: CAM('c3_sala', [QF[0], QF[1], 1.5, 2.25, 0, 0], [QF[0], QF[1], 1.5, 2.4, 0, 0]), under: (lt) => tiraQuadro('c3_sala', 1),
   actors: (lt, T) => [fotoNaMao(T, { ex: 'moved', q: { look: [-.6, 0], tears: .5 } })],
@@ -76,7 +76,7 @@ dayShot(240, { p: 'l2_poco', cam: CAM('l2_poco', [0, .5, 1.0, 1.12, 0, 0], [0, .
 S(LT(109) - .15, { p: 'l2_pocodent', handheld: .15, cam: CAM('l2_pocodent', [0, 1.0, -3, 1.05, 0, 0], [0, 1.0, -3, 1.3, 0, 0]), over: (lt) => cordaPoco('l2_pocodent', lt, 3.4, 8.5) });
 S(CAR_T0, { p: 'l2_praca', cam: CAM('l2_praca', [2.6, -4.0, 1.4, 1.25, 0, 0], [1.4, -5.0, 1.4, 1.3, 0, 0]),
   actors: (lt, T) => { const d = lt * CARV; return [carroca('l2_praca', d), ...familia('l2_praca', T, d)] }, post: POEIRA(.4, -.8) });
-const ANT = [6.4, -6.3], GBT = [7.3, -6.9];   // Antonio e Gabriel olhando a familia partir (perto da camera)
+const ANT = [6.4, -6.8], GBT = [7.8, -6.7];   // Antonio e Gabriel olhando a familia partir (perto da camera)
 GSH.g_carroca = [[0, { p: 'l2_praca', cam: CAM('l2_praca', [4.6, -5.2, 1.4, 1.2, 0, 0], [4.6, -5.2, 1.4, 1.3, 0, 0]),
   actors: (lt, T) => { const d = (LE(109) - CAR_T0) * CARV + lt * CARV; return [carroca('l2_praca', d), ...familia('l2_praca', T, d),
     AT(ANT, T, { dir: -1, turn: -.2, ex: 'sorrow', A: { autoTalk: 0 } }), WK('l2_praca', 'gabriel', [[8.4, -7.6], GBT], lt, .2, 1.6, T, { ex: 'sad', sdir: -1 })] }, post: POEIRA(.35, -.8) }]];
@@ -85,8 +85,8 @@ const praca2 = (T, o = {}) => { const d = carDepois(T); return [carroca('l2_prac
 S(LT(110) - .2, { p: 'l2_praca', dof: 1, cam: CAM('l2_praca', [ANT[0], ANT[1], 1.5, 1.7, 0, 0], [ANT[0], ANT[1], 1.5, 1.85, 0, 0]), actors: (lt, T) => praca2(T), post: POEIRA(.25, -.8) });
 S(LT(111) - .15, { p: 'l2_praca', dof: 1, cam: CAM('l2_praca', [GBT[0], GBT[1], 1.5, 1.75, 0, 0], [GBT[0], GBT[1], 1.5, 1.9, 0, 0]),
   actors: (lt, T) => praca2(T, { g: { dir: -1, turn: .5, ex: 'determined', p: POSE.fist() } }), post: POEIRA(.25, -.8) });
-S(LT(112) - .15, { p: 'l2_praca', cam: CAM('l2_praca', [6.8, -6.6, 1.4, 1.45, 0, 0], [6.8, -6.6, 1.4, 1.55, 0, 0]),
-  actors: (lt, T) => praca2(T, { a: { turn: .4, ex: T > wtt('Mas', 458.6) ? 'sorrow' : 'neutral', p: T > wtt('Mas', 458.6) ? POSE.explain(CLK) : POSE.idle() }, g: { turn: .4, ex: 'worried' } }), post: POEIRA(.25, -.8) });
+S(LT(112) - .15, { p: 'l2_praca', cam: CAM('l2_praca', [7.1, -6.75, 1.4, 1.45, 0, 0], [7.1, -6.75, 1.4, 1.55, 0, 0]),
+  actors: (lt, T) => praca2(T, { a: { dir: 1, turn: .4, ex: T > wtt('Mas', 458.6) ? 'sorrow' : 'neutral', p: T > wtt('Mas', 458.6) ? POSE.explain(CLK) : POSE.idle() }, g: { turn: .4, ex: 'worried' } }), post: POEIRA(.25, -.8) });
 
 // casa (l2_int): Gabriel na mesa; Seu Ze entra correndo pela porta da direita (504, 1.6): "Acabou o cafe."
 const GMZ = [501.0, -.45], ZIN = [502.9, .95], ZBC = [502.0, -.5];
@@ -111,7 +111,7 @@ GSH.g_senta240 = [[0, { p: 'l2_int', cam: CAM('l2_int', [501.6, .1, 1.1, 1.5, 0,
   actors: (lt, T) => [GB([GMZ[0], GMZ[1] + .2], T, { dir: 1, turn: .4, hold: 'caneca', q: riso(lt, clamp(1.2 - lt)), ex: lt > 1.2 ? 'smile' : 'laugh', A: { autoTalk: 0 } }),
     lt < 1.0 ? WK('l2_int', 'ze', [ZIN, ZBC], lt, 0, 1.0, T, { ex: 'tired', sdir: -1 }) : ZE(ZBC, T, { dir: -1, turn: .4, ex: 'sorrow', p: SIT({ over: 'both', b: TG(10, -60, -1), f: TG(20, -64, 1) }), A: { autoTalk: 0 } })] }]];
 const zeSerio = (T, o = {}) => ZE(ZBC, T, { dir: -1, turn: .4, ex: 'sorrow', ...o, p: o.p || SIT({ over: 'both', b: TG(10, -60, -1), f: TG(20, -64, 1) }) });
-S(LT(118) - .15, { p: 'l2_int', dof: 1, cam: CAM('l2_int', [ZBC[0], ZBC[1], 1.05, 1.9, 0, 0], [ZBC[0], ZBC[1], 1.05, 2.15, 0, 0]), actors: (lt, T) => [zeSerio(T)] });
+S(LT(118) - .15, { p: 'l2_int', dof: 1, cam: CAM('l2_int', [ZBC[0], ZBC[1], 1.12, 1.6, 0, 0], [ZBC[0], ZBC[1], 1.12, 1.8, 0, 0]), actors: (lt, T) => [zeSerio(T)] });
 S(LT(119) - .15, { p: 'l2_int2', dof: 1, cam: CAM('l2_int2', [GMZ[0], GMZ[1], 1.1, 1.8, 0, 0], [GMZ[0], GMZ[1], 1.1, 1.9, 0, 0]),
   actors: (lt, T) => [gbBanco(T, { at: GMZ, ex: 'sorrow', dir: 1, turn: .45, p: SIT() }), zeSerio(T, { A: { autoTalk: 0 } })] });
 GSH.g_fim240 = [[0, { p: 'l2_int', cam: CAM('l2_int', [501.4, .4, 1.1, 1.5, 0, 0], [501.4, .4, 1.1, 1.25, 0, 0]), under: folL('l2_int', 240),
@@ -134,8 +134,8 @@ S(LT(122) - .15, { p: 'l2_cerca', dof: 1, cam: CAM('l2_cerca', [GCR[0], GCR[1], 
   actors: (lt, T) => [gbCerca(T, { ex: 'smile', q: { tilt: 6 } })], post: CALOR(.2) });
 S(LT(123) - .15, { p: 'l2_cerca', cam: CAM('l2_cerca', [299.8, .2, 1.3, 1.4, 0, 0], [299.8, .2, 1.3, 1.52, 0, 0]),
   actors: (lt, T) => [zeCerca2(T, { ex: 'neutral', p: T > wtt('gente', 492.6) ? POSE.explain(CLK) : POSE.chin() }), gbCerca(T, { ex: 'neutral', A: { autoTalk: 0 } })], post: CALOR(.2) });
-S(LT(124) - .15, { p: 'l2_rega', dof: 1, cam: CAM('l2_rega', [GCR[0] - .2, GCR[1] + .4, 1.4, 1.3, 0, 0], [GCR[0] - .2, GCR[1] + .4, 1.4, 1.42, 0, 0]),
-  actors: (lt, T) => [GB([GCR[0] - .2, GCR[1] + .4], T, { dir: 1, turn: .2, ex: 'neutral', hold: 'enxada' })], post: CALOR(.2) });
+S(LT(124) - .15, { p: 'l2_cerca', dof: 1, cam: CAM('l2_cerca', [GCR[0] + .3, GCR[1], 1.45, 1.55, 60, 0], [GCR[0] + .3, GCR[1], 1.45, 1.68, 40, 0]),
+  actors: (lt, T) => [gbCerca(T, { ex: 'neutral', p: { b: [-12, -6], f: TG(20, -60) } }), zeCerca2(T, { ex: 'sorrow', A: { autoTalk: 0 } })], post: CALOR(.2) });
 const CINCO = wtt('principalmente', 503.9);
 S(LT(125) - .15, { p: 'l2_cerca', dof: 1, cam: CAM('l2_cerca', [ZCR[0], ZCR[1], 1.5, 1.95, 0, 0], [ZCR[0], ZCR[1], 1.5, 2.25, 0, 0]),
   actors: (lt, T) => [zeCerca2(T, { ex: T > CINCO - .2 ? 'annoyed' : 'sorrow', p: T > CINCO - .2 ? POSE.explain(CLK) : { over: 'both', b: TG(-20, -70, -1), f: TG(30, -80, 1) }, q: T < CINCO ? { look: [.3, -.5] } : {} })], post: CALOR(.2) });
@@ -149,7 +149,7 @@ const POVO3 = [['mor1', 2.9, .4, -1, 'worried', null], ['mor4', -2.4, 2.6, 1, 'w
 dayShot(300, { p: 'l2_poco', cam: CAM('l2_poco', [.8, -.4, 1.0, 1.12, 0, 0], [.8, -.4, 1.0, 1.2, 0, 0]), actors: (lt, T) => frontY([...EXTRAS('l2_poco', T, POVO3), anMoch(T, { A: { autoTalk: 0 } })]), post: POEIRA(.3) });
 S(LT(126) - .15, { p: 'l2_poco', cam: CAM('l2_poco', [.6, -.6, 1.2, 1.2, 0, 0], [.6, -.6, 1.2, 1.32, 0, 0]),
   actors: (lt, T) => frontY([...EXTRAS('l2_poco', T, POVO3), anMoch(T, { A: { autoTalk: 0 } }), GB(GP, T, { dir: 1, turn: .4, ex: 'worried', A: { autoTalk: 0 } })]), post: POEIRA(.3) });
-S(LT(127) - .15, { p: 'l2_pococlose', dof: 1, cam: dolly(() => camOn('l2_pococlose', ANP[0], ANP[1], 1.5, 1.6), () => camOn('l2_pococlose', ANP[0], ANP[1], 1.5, 1.85)),
+S(LT(127) - .15, { p: 'l2_pococlose', dof: 1, cam: dolly(() => camOn('l2_pococlose', ANP[0], ANP[1], 1.45, 1.12), () => camOn('l2_pococlose', ANP[0], ANP[1], 1.45, 1.28)),
   actors: (lt, T) => frontY([anMoch(T, { p: T > wtt('Vou', 516.1) ? { b: [-12, -6], f: TG(60, -130) } : POSE.explain(CLK) })]) });
 S(LT(128) - .1, { p: 'l2_poco', dof: 1, cam: CAM('l2_poco', [GP[0], GP[1], 1.5, 2.0, 0, 0], [GP[0], GP[1], 1.5, 2.15, 0, 0]), actors: (lt, T) => frontY([GB(GP, T, { dir: 1, turn: .5, ex: 'worried', q: { tilt: -6 } })]), post: POEIRA(.2) });
 S(LT(129) - .15, { p: 'l2_pococlose', cam: dolly(() => camOn('l2_pococlose', .6, -1.2, 1.4, 1.3), () => camOn('l2_pococlose', .6, -1.2, 1.4, 1.42)),
@@ -170,7 +170,7 @@ const GAB = [500.75, 1.15], LAB = [500.25, 1.3];
 GSH.g_abraco = [[0, { p: 'l2_int2', dof: 1, cam: CAM('l2_int2', [500.5, 1.2, 1.35, 1.75, 0, 0], [500.5, 1.2, 1.35, 1.95, 0, 0]),
   actors: (lt, T) => [LC(LAB, T, { dir: 1, turn: .2, ex: 'cry' in EX ? 'cry' : 'moved', p: POSE.hug(), q: { tears: .7 }, A: { autoTalk: 0 } }), GB(GAB, T, { dir: -1, turn: .2, ex: 'moved', p: POSE.hug(), q: { tears: .4 }, A: { autoTalk: 0 } })] }]];
 S(LT(133) - .15, { p: 'l2_int', dof: 1, cam: CAM('l2_int', [GSP[0], GSP[1], 1.45, 2.0, 0, 0], [GSP[0], GSP[1], 1.45, 2.12, 0, 0]),
-  actors: (lt, T) => [GB(GSP, T, { dir: -1, turn: .55, ex: 'moved', hold: 'foto', p: { over: 'both', b: TG(-4, -140, -1), f: TG(30, -150, 1) }, q: { look: [.3, .6] } })],
+  actors: (lt, T) => [GB(GSP, T, { dir: -1, turn: .55, ex: 'moved', hold: 'foto', p: { over: 'both', b: TG(-2, -104, -1), f: TG(28, -110, 1) }, q: { look: [.3, .6] } })],
   post: (lt) => photoInsert(lt + .3, 2.1, { sepia: 1 }) });
 S(LT(134) - .15, { p: 'l2_int2', dof: 1, cam: CAM('l2_int2', [LSP[0], LSP[1], 1.45, 1.85, 0, 0], [LSP[0], LSP[1], 1.45, 2.0, 0, 0]),
   actors: (lt, T) => [LC(LSP, T, { dir: 1, turn: .5, ex: 'hope', q: { ...UP(.4), tears: .3 } })] });

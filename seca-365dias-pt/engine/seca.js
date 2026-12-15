@@ -132,11 +132,11 @@ function dustFX(T, a = 1, wind = 1, n = 70) {
 // chuva: k = intensidade 0..1; gotas riscando, respingos no chao e ar molhado
 function rainFX(T, k, o = {}) {
   if (k <= 0) return; X.save(); X.setTransform(1, 0, 0, 1, 0, 0);
-  X.fillStyle = `rgba(90,110,140,${.10 * k})`; X.fillRect(0, 0, W, H);
+  X.fillStyle = `rgba(80,100,135,${.14 * k})`; X.fillRect(0, 0, W, H);
   const n = Math.round(40 + 340 * k), sl = o.slant ?? .18; X.strokeStyle = `rgba(225,235,255,${.55})`; X.lineCap = 'round';
   for (let i = 0; i < n; i++) { const sp = 1500 + hsh(i * 3.3) * 700, L = 34 + hsh(i * 5.1) * 40, x0 = hsh(i * 1.7) * (W + 300) - 150, ph = hsh(i * 7.3) * (H + 200);
     const y = ((ph + T * sp) % (H + 200)) - 100, x = x0 + y * sl; X.lineWidth = 2 + hsh(i * 2.2) * 2; X.globalAlpha = .35 + hsh(i * 4.4) * .45;
-    X.beginPath(); X.moveTo(x, y); X.lineTo(x + L * sl, y + L); X.stroke() }
+    X.beginPath(); X.moveTo(x, y); X.lineTo(x + L * sl, y + L); X.strokeStyle = 'rgba(55,75,105,.32)'; X.lineWidth += 2.5; X.stroke(); X.strokeStyle = 'rgba(225,235,255,.55)'; X.lineWidth -= 2.5; X.stroke() }
   // respingos (aneis que abrem no chao)
   const ns = Math.round(10 + 50 * k), yg = o.ground ?? H * .62;
   X.strokeStyle = 'rgba(235,242,255,.8)'; X.lineWidth = 2.5;

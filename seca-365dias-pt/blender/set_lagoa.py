@@ -92,7 +92,8 @@ def poco(x, y, nivel):
     m = outer.modifiers.new('cut', 'BOOLEAN'); m.operation = 'DIFFERENCE'; m.object = inner; m.solver = 'EXACT'
     tube = cyl((x, y, -6.0), .82, 12.0, M('pocoIn', (.45, .38, .3), .95), 32, name='pocoTubo', cap=False)
     for p in tube.data.polygons: p.flip()
-    cyl((x, y, .91), 1.08, .06, concrete, 32, name='bordaPoco')
+    bd = cyl((x, y, .91), 1.08, .06, concrete, 32, name='bordaPoco')   # borda de concreto: anel (o buraco e o mesmo da boca)
+    m = bd.modifiers.new('cut', 'BOOLEAN'); m.operation = 'DIFFERENCE'; m.object = inner; m.solver = 'EXACT'
     cyl((x, y, -nivel), .8, .02, M('aguaPoco', (.15, .35, .5), .08, .9), 32, name='aguaPoco')
     for dx in (-1.25, 1.25): cyl((x + dx, y, 1.3), .1, 2.6, woodD, 8, name='esteioP')
     cyl((x, y, 2.5), .07, 2.7, woodD, 8, (0, P2, 0), name='travessa'); cyl((x, y, 2.38), .18, .1, metal, 18, (0, P2, 0), name='roldana')
@@ -101,6 +102,7 @@ def poco(x, y, nivel):
     balde(x + .0, y - .17, 1.05, (.55, .55, .58), s=.9)
     blib.CUR['c'] = prev
     rbox((x + 2.4, y + .6, .3), (1.6, .6, .6), concrete, .04, name='cocho'); box((x + 2.4, y + .6, .55), (1.4, .45, .02), M('aguaCocho', (.3, .55, .75), .1, .8) if LG == 1 or MOLHADO else M('cochoSeco', (.6, .56, .5), .9), 0)
+    return inner
 
 def carroca(x, y, rot=0.):
     """carroca de mao carregada (familia indo embora): duas rodas, grades, colchao, trouxas, cadeiras, galoes"""
@@ -124,7 +126,8 @@ def build_povo():
         for k in range(16):
             cyl((R.uniform(-14, 22), R.uniform(-12, 18), .01), R.uniform(.4, 1.3), .01, M('poca', (.5, .6, .7), .05, .9), 24, name='poca').scale = (1, R.uniform(.5, .9), 1)
     nivel = {1: 3.0, 2: 6.5, 3: 8.5, 4: 8.0}[LG]
-    into('poco_fg'); poco(0, 1.0, nivel); into('set')
+    into('poco_fg'); cut = poco(0, 1.0, nivel); into('set')
+    m = bpy.data.objects['terreiro'].modifiers.new('poco', 'BOOLEAN'); m.operation = 'DIFFERENCE'; m.object = cut; m.solver = 'EXACT'   # o chao tem o buraco do poco (plano de dentro)
     # casas em volta do terreiro
     spots = [(-10, 7.5, D(12)), (-3.2, 10, 0), (4.2, 10.5, D(-6)), (-13, -1.5, D(70)), (17.5, 2, D(-80)), (-8, 18, 0), (6, 20, D(-10))]
     for k, (x, y, r) in enumerate(spots):
@@ -274,16 +277,16 @@ if 'est' in LUGARES: build_est()
 LUZ = {1: dict(amb=(1, .97, .92), ws=.3, horiz=(.99, .9, .74), top=(.36, .62, .95), sun=2.2, scol=(1, .9, .74), rot=(D(28), D(8), D(35))),
        2: dict(amb=(1, .95, .86), ws=.32, horiz=(1, .9, .72), top=(.46, .66, .93), sun=2.4, scol=(1, .88, .68), rot=(D(26), D(8), D(35))),
        3: dict(amb=(1, .82, .66), ws=.3, horiz=(1, .62, .3), top=(.5, .45, .72), mid=.4, sun=2.0, scol=(1, .62, .32), rot=(D(76), 0, D(-120))),
-       4: dict(amb=(.86, .9, .95), ws=.75, horiz=(.82, .84, .86), top=(.55, .58, .64), sun=.25, scol=(.9, .92, 1), rot=(D(30), 0, D(40)),
+       4: dict(amb=(.86, .9, .95), ws=.5, horiz=(.82, .84, .86), top=(.55, .58, .64), sun=.25, scol=(.9, .92, 1), rot=(D(30), 0, D(40)),
                clouds=((.42, .45, .52), (.58, .61, .67), (.74, .76, .8)))}[LG]
 world_ne(LUZ['amb'], float(os.environ.get('WS', LUZ['ws'])), LUZ['horiz'], LUZ['top'], LUZ.get('mid', .32), LUZ.get('clouds'))
 sun(LUZ['rot'], float(os.environ.get('SUN', LUZ['sun'])), LUZ['scol'], .06 if LG < 4 else .5)
 for cx in (0, 300, 1000): area((cx, -18, 7), (D(70), 0, 0), 150 if LG < 4 else 260, (1, .98, .95), 40, 8, 'fill')
-blib.EXPO['v'] = float(os.environ.get('EXPO', {1: -.55, 2: -.6, 3: -.35, 4: -.1}[LG]))
+blib.EXPO['v'] = float(os.environ.get('EXPO', {1: -.55, 2: -.6, 3: -.35, 4: -.65}[LG]))
 for nm in want:
     lug, eye, tgt, lens, ex = CAMS_DEF[nm]
     cam('l%d_%s' % (LG, nm), eye, tgt, lens, fg=ex.get('fg'))
-    CAMS[-1]['hide'] = ('carroca', 'baldepoco') if nm == 'pocodent' else ('carroca',)
+    CAMS[-1]['hide'] = ('carroca', 'baldepoco', 'noline') if nm == 'pocodent' else ('carroca',)
     if ex.get('sp'): CAMS[-1]['sprites'] = ex['sp']
     if lug == 'int': CAMS[-1]['expo'] = float(os.environ.get('EXPOI', {1: -.2, 2: -.25, 3: -.1, 4: .1}[LG]))
 export_ground([C['name'] for C in CAMS])

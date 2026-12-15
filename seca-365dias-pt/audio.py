@@ -1,289 +1,307 @@
-# Som do episodio: voz (com as pausas), trilha original sintetizada, efeitos de comedia e ambiente.
+# Som do episodio "365 Dias Sem Chuva": voz (com as pausas), trilha nordestina sintetizada (baiao, xote, viola e pife),
+# efeitos e ambiente do sertao (vento, cigarras, grilos, chuva, trovao).
 # Uso: /opt/zv/bin/python audio.py [inicio fim]   (tempo do episodio, em s; sem argumentos = episodio inteiro)
 #      -> audio/mix_final.wav (ou audio/mix_trecho.wav com intervalo). O volume final (-14 LUFS) e feito no ffmpeg.
-#      Com o corte.json, tambem audio/mix_corte.wav: o som da versao publicada, sem o trecho cortado. O mix_final.wav
-#      continua no tempo do episodio inteiro, porque o Short (tools/short_audio.py) usa esse tempo.
-# Os efeitos das onomatopeias saem de audio/eventos.json (node tools/eventos.js: instante de cada texto na tela,
-# de cada carimbo de dia e de cada corte). Refaca o eventos.json sempre que mudar os planos.
+#      STEMS=1 grava tambem as partes separadas (audio/stem_*.wav), usadas pelo Short.
+# Os efeitos das onomatopeias, das folhinhas de dia e os ambientes saem de audio/eventos.json (node tools/eventos.js:
+# instante de cada texto na tela, de cada folhinha e de cada corte, com o cenario). Refaca o eventos.json sempre que
+# mudar os planos.
 import json, sys, os, re, numpy as np, soundfile as sf
 os.chdir(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, 'tools')
 from sfx import *
+from sfx_ne import *
 D = open('engine/data.js').read()
 J = lambda k: json.loads(re.search(r'^const ' + k + r'=(.*);$', D, re.M).group(1))
 GAPS, LINES, CAPW = J('GAPS'), J('LINES'), J('CAPW')
 LT = lambda n: LINES[n][0]; LE = lambda n: LINES[n][1]
 def tau(T, after=False): return T + sum(d for a, d, _ in GAPS if a < T or (after and a == T))   # tempo da voz -> episodio
-GS = {g: tau(a) for a, d, g in GAPS}; GD = {g: d for a, d, g in GAPS}; GE = {g: GS[g] + GD[g] for g in GS}
+GS, GD = {}, {}
+off = 0
+for a, d, g in GAPS: GS[g] = a + off; GD[g] = d; off += d   # mesma ordem do motor (main.js): pausas no mesmo instante ficam em fila
+GE = {g: GS[g] + GD[g] for g in GS}
 L0 = lambda n: tau(LT(n), True); L1 = lambda n: tau(LE(n))   # inicio e fim de cada fala no tempo do episodio
 def wtt(w, near):
-    n = lambda s: re.sub(r'[^a-z0-9]', '', s.lower().replace('é', 'e').replace('ê', 'e').replace('á', 'a').replace('ú', 'u').replace('ç', 'c').replace('ã', 'a').replace('í', 'i').replace('ó', 'o'))
+    n = lambda s: re.sub(r'[^a-z0-9]', '', s.lower().replace('é', 'e').replace('ê', 'e').replace('á', 'a').replace('ú', 'u').replace('ç', 'c').replace('ã', 'a').replace('í', 'i').replace('ó', 'o').replace('â', 'a').replace('õ', 'o'))
     c = [x for x in CAPW if n(x[0]) == n(w)]; return min(c, key=lambda x: abs(x[1] - near))[1] if c else near
 W_ = lambda w, n: tau(wtt(w, (LT(n) + LE(n)) / 2), True)   # palavra da fala n, no tempo do episodio
-v, sr = sf.read('audio/narracao.wav'); assert sr == SR
+v, sr = sf.read('audio/narracao.wav', dtype='float32'); assert sr == SR
+if v.ndim > 1: v = v.mean(1)
 DUR = len(v) / SR + sum(d for a, d, _ in GAPS); N = int(DUR * SR) + SR
 A0, A1 = (float(sys.argv[1]), float(sys.argv[2])) if len(sys.argv) > 2 else (0, DUR)
 EV = json.load(open('audio/eventos.json'))
-CORTE = json.load(open('corte.json')) if os.path.exists('corte.json') else None   # trecho tirado da versao publicada
-CA, CB = (CORTE['quadros'][0] / CORTE['fps'], CORTE['quadros'][1] / CORTE['fps']) if CORTE else (None, None)
 
-# ================= voz: silencio nas pausas + tratamentos (radio, abafado, de longe, mascara) =================
+# ================= voz: silencio nas pausas + tratamentos (TV, radio) + as vozes da previa =================
 voice = np.zeros(N, np.float32); pos = 0; last = 0
-for a, d, g in sorted(GAPS):
+for a, d, g in sorted(GAPS, key=lambda x: x[0]):
     i0, i1 = int(last * SR), int(a * SR); sg = v[i0:i1]; voice[pos:pos + len(sg)] = sg; pos += i1 - i0 + int(d * SR); last = a
 sg = v[int(last * SR):]; voice[pos:pos + len(sg)] = sg
-# o beijo do jantar (g_beijo) repete as falas 0 e 1 da abertura
-seg = v[int(.3 * SR):int(8.11 * SR)]; i = int((GS['g_beijo'] + .2) * SR); voice[i:i + len(seg)] += seg
 def treat(n, fn, pre=.05, post=.6):
-    a, b = int((L0(n) - pre) * SR), int((L1(n) + post) * SR); x = voice[a:b].copy(); y = fn(x); voice[a:b] = y[:b - a]
+    a, b = int((L0(n) - pre) * SR), int((L1(n) + post) * SR); x = voice[a:b].astype(float); y = fn(x); voice[a:b] = y[:b - a]
+def tv(x): y = filt(x, lo=260, hi=4200, order=3) * 1.15; return reverb(y, .45, .18)[:len(x)]
 def radio(x): y = filt(x, lo=420, hi=3000, order=3); y = np.tanh(y * 3.5) / 2.2; return y + static(len(x) / SR, .5)[:len(x)] * .05
-def muffle(x): return reverb(filt(x, hi=900, order=3) * 1.25, .5, .3)[:len(x)]
-def far(x): return reverb(filt(x, hi=2400) * .7, 1.2, .4)[:len(x)]
-def corridor(x): return reverb(x, .9, .22)[:len(x)]
-def mask(x): return filt(x, lo=180, hi=3600) * 1.08
-for n in (98, 150): treat(n, radio)
-for n in (86, 125): treat(n, muffle)
-treat(118, far)
-for n in (119, 120): treat(n, corridor)
-for n in (160, 163): treat(n, mask)
+treat(2, tv)          # a reporter do telejornal (Dia 1)
+treat(136, radio)     # a noticia pelo radio (Dia 330)
+# previa: cada corte com 'voz' leva a fala original daquele trecho (engine/abertura.js)
+AB = open('engine/abertura.js').read()
+TITLE_AT = float(re.search(r'const TITLE_AT = ([\d.]+)', AB).group(1))
+COLD = [(float(a), r, l) for a, r, l in re.findall(r"^\s*\[([\d.]+),\s*\{ ref: ([^,]+),(.*)$", AB, re.M)]
+for i, (a, r, l) in enumerate(COLD):
+    m = re.search(r'LT\((\d+)\) - ([\d.]+)', r)
+    if not m or 'voz: 1' not in l: continue
+    b = COLD[i + 1][0] if i + 1 < len(COLD) else TITLE_AT; src = LT(int(m.group(1))) - float(m.group(2))
+    seg = v[int(src * SR):int((src + b - a - .05) * SR)].copy(); f = int(.04 * SR); seg[:f] *= np.linspace(0, 1, f); seg[-f * 2:] *= np.linspace(1, 0, f * 2)
+    add(voice, GS['g_cold'] + a, seg); print('previa: voz da fala', m.group(1), 'em', a)
 from scipy.signal import butter, sosfilt
-voice = sosfilt(butter(2, 70, 'highpass', fs=SR, output='sos'), voice).astype(np.float32)   # corta o grave (em fluxo: pouca memoria)
+voice = sosfilt(butter(2, 70, 'highpass', fs=SR, output='sos'), voice).astype(np.float32)
 mus = np.zeros(N, np.float32); fx = np.zeros(N, np.float32); amb = np.zeros(N, np.float32)
 
 # ================= trilha: um tema por trecho, com entrada e saida suaves =================
-def cue(fn, a, b, g=1.0, fi=.25, fo=.8, **kw):
+def cue(fn, a, b, g=1.0, fi=.6, fo=1.2, **kw):
     if b <= a: return
-    L = b - a + fo; buf = np.zeros(int((L + 3) * SR)); fn(buf, 0, L, g, **kw)
+    L = b - a + fo; buf = np.zeros(int((L + 3) * SR), np.float32); fn(buf, 0, L, g, **kw)
     n = len(buf); t = np.arange(n) / SR; e = np.minimum(1, t / max(fi, .01)) * np.clip((L - t) / fo, 0, 1)
     add(mus, a, buf * e)
 def sting(t, s, g=1.0): add(mus, t, s, g)
-DIA = [e[0] for e in EV if e[1] == 'dia']
+def dcard(n): return GS['g_d%d' % n]   # inicio da folhinha do dia n
+# (inicio, fim, tema, ganho, opcoes): no tempo do episodio
+PLANO = [
+    # previa e titulo
+    (0, TITLE_AT - .2, tensao_seca, 1.0, {}),
+    (TITLE_AT - .3, L0(0) + 1.0, tema, 1.0, {}),
+    # DIA 1
+    (L0(0) - .6, L0(2) - .2, sertao, .9, dict(maior=True)),
+    (L0(2) - .3, L1(2) + .4, tensao_seca, .65, {}),
+    (L1(2) + .2, L1(7) + .6, sertao, .6, dict(lead=False)),
+    (L0(8) - .2, dcard(7), baiao, .8, dict(bpm=116)),
+    # DIA 7
+    (dcard(7) + .3, L1(13) + .3, tensao_seca, .55, {}),
+    (L1(13) + .1, L1(19) + .4, baiao, .75, dict(bpm=124)),
+    (L0(20) - .3, dcard(15), sertao, .7, {}),
+    # DIA 15
+    (dcard(15) + .3, L1(22) + .3, tensao_seca, .55, {}),
+    (L1(22) + .1, L1(25) + .5, sertao, .55, dict(lead=False)),
+    (L0(26) - .2, dcard(30), baiao, .75, dict(bpm=112)),
+    # DIA 30
+    (dcard(30) + .3, L0(31) - .2, tensao_seca, .6, {}),
+    (L0(31) - .3, L1(35) + .6, sad, .9, {}),
+    (L0(36) - .2, L1(38) + .4, baiao, .6, dict(bpm=108)),
+    (L0(39) - .2, dcard(45), sertao, .8, {}),
+    # DIA 45
+    (dcard(45) + .3, L0(42) - .1, tensao_seca, .7, {}),
+    (L0(42) - .2, L1(44) + .3, baiao, .6, dict(bpm=116)),
+    (L0(45) - .1, dcard(60), tensao_seca, .9, {}),
+    # DIA 60
+    (dcard(60) + .3, L1(48) + .6, sertao, .9, {}),
+    (L0(49) - .2, L1(51) + .4, baiao, .6, dict(bpm=104)),
+    (L0(52) - .2, dcard(90), sertao, .9, {}),
+    # DIA 90
+    (dcard(90) + .3, L1(58) + .4, tensao_seca, .6, {}),
+    (L0(59) - .3, L1(63) + .4, sertao, .8, {}),
+    (L0(64) - .2, L1(68) + .5, baiao, .75, dict(bpm=120)),
+    (L0(69) - .3, dcard(120), xote, .8, {}),
+    # DIA 120
+    (dcard(120) + .3, L0(71) - .1, xote, .9, {}),
+    (L0(71) - .2, L1(75) + .4, baiao, .75, dict(bpm=122)),
+    (L0(76) - .3, L1(81) + .5, xote, .7, dict(mel=False)),
+    (L0(82) - .2, dcard(150), baiao, .7, dict(bpm=118)),
+    # DIA 150
+    (dcard(150) + .3, L0(85) - .1, xote, .9, {}),
+    (L0(85) - .2, L1(88) + .4, baiao, .75, dict(bpm=128)),
+    (L0(89) - .3, dcard(180), sertao, .8, dict(maior=True)),
+    # DIA 180
+    (dcard(180) + .3, L1(94) + .5, tensao_seca, .75, {}),
+    (L0(95) - .3, dcard(210), sertao, .9, {}),
+    # DIA 210
+    (dcard(210) + .3, L1(99) + .4, sertao, .8, dict(lead=False)),
+    (L0(100) - .2, L1(104) + .4, baiao, .6, dict(bpm=110)),
+    (L0(105) - .3, GS['g_foto'], tensao_seca, .7, {}),
+    (GS['g_foto'], dcard(240), sertao, .9, {}),
+    # DIA 240
+    (dcard(240) + .3, L1(112) + .6, tensao_seca, .85, {}),
+    (L0(113) - .2, L1(117) + .5, baiao, .8, dict(bpm=132)),
+    (L0(118) - .3, dcard(270), sertao, .8, {}),
+    # DIA 270
+    (dcard(270) + .3, dcard(300), xote, .75, {}),
+    # DIA 300
+    (dcard(300) + .3, L1(129) + .5, tensao_seca, .7, {}),
+    (L0(130) - .3, dcard(330), sad, 1.0, {}),
+    # DIA 330
+    (dcard(330) + .3, L1(136) + .2, tensao_seca, .55, {}),
+    (L0(137) - .15, L1(141) + .4, baiao, .8, dict(bpm=136)),
+    (L0(142) - .2, dcard(364), baiao, .55, dict(bpm=120)),
+    # DIA 364
+    (dcard(364) + .3, dcard(365), noite, .9, {}),
+    # DIA 365: suspense, os primeiros pingos, a chuva, o fim
+    (dcard(365) + .3, GS['g_gotas'] + 1.0, tensao_seca, .7, {}),
+    (L0(152) - .2, L1(155) + .4, tema, .9, {}),
+    (L0(156) - .15, GE['g_chuva'] - 1.5, forro, 1.0, {}),
+    (L0(157) - .1, L1(159) + .4, baiao, .5, dict(bpm=108)),
+    (L0(160) - .5, DUR, tema, 1.15, {}),
+]
+for a, b, fn, g, kw in PLANO: cue(fn, a, b, g, **kw)
+# piadas: um toque no fim da frase
+sting(L1(17) + .05, sadtromb(), .4)                 # "Ele desistiu de viver!"
+sting(L1(28) + .05, boing(), .35)                   # "...ja considero desperdicio!"
+sting(L1(51) + .05, boing(), .35)                   # a picareta
+sting(L1(68) + .05, fanfare_hit(), .3)              # "...viver sem cafe ja e pedir demais!"
+sting(L1(75) + .05, boing(), .35)                   # "...ja estava sentado na janela!"
+sting(L1(88) + .05, boing(), .35)                   # "...trabalhando menos!"
+sting(L1(104) + .05, sadtromb(), .35)               # "E minha dignidade..."
+sting(L1(115) + .05, stinger(), .45)                # "Acabou o cafe."
+sting(L1(117) + .05, boing(), .35)                  # "Uma reuniao oficial?"
+sting(L1(142) + .1, sadtromb(), .35)                # "aquilo parece algodao"
+sting(L1(157) + .05, sadtromb(), .3)                # "Oxente... Ja acabou?"
+sting(L1(161) + .1, tada(), .8)                     # a ultima piada do Seu Ze
+
+# ================= efeitos =================
 def nxt(t, kind, txt=None):   # primeiro evento depois de t
     c = [e[0] for e in EV if e[0] >= t - .01 and e[1] == kind and (txt is None or e[2] == txt)]; return c[0] if c else t
-
-# --- abertura (flash-forward), jantar, titulo
-add(fx, 0, riser(GE['g_cold'] + .1), .5)
+# previa: whoosh e impacto em cada corte; o titulo
+add(fx, 0, riser(1.5), .4)
 for e in EV:
-    if e[1] == 'corte' and e[0] < GE['g_cold'] + .05: add(fx, e[0] - .12, whoosh(.3, up=True), .45); add(fx, e[0], hit(.8), .4)
-cue(romance, GE['g_cold'], L0(1) - .15, 1.0, fo=.15)
-add(fx, L0(1) - .25, scratch(), .9); sting(L1(1) + .05, boing(), .7)
-add(fx, GS['g_black'] + .4, whoosh(.6), .3)
-cue(tension, L0(2) - .2, GS['g_title'], 1.0, fo=.1); add(fx, GS['g_title'] - 1.8, riser(1.8), .5)
-add(fx, GS['g_title'], hit(1.4), 1.0); add(fx, GS['g_title'], cymbal(1.6), .8)
-# --- Itham em casa, o telefonema, o quarto do Gustavo
-cue(comedy, CB if CORTE else GS['g_title'] + .15, L0(5) - .1, .9, fi=.1 if CORTE else .25)   # com o corte, a musica comeca na cozinha
-cue(romance, L0(5) - .1, L1(9) + .3, 1.0)
-sting(L1(9) + .1, boing(), .5)
-cue(villain, GS['g_enquanto'], GS['g_trovao'], 1.0)
-add(fx, GS['g_trovao'], thunder(2.0), .5); add(fx, GS['g_trovao'], spray(1.1), .6)
-add(fx, GS['g_trovao'] + 1.4, whoosh(.5), .35); add(fx, GS['g_trovao'] + 2.2, squeak(.3, False), .35)
-add(fx, GS['g_trovao'] + 3.0, engine(1.4, rev=.5), .5); add(fx, GS['g_trovao'] + 3.8, squeak(.4, False), .45)
-# --- o carro na porta, a avenida, o mercado
-cue(comedy, GS['g_trovao'] + 1.4, W_('terrível', 18) - .1, .8, bpm=120)
-add(amb, GS['g_trovao'] + 3.2, engine(GS['g_carro'] - GS['g_trovao'] - 3.2 + 1.0), .18)
-add(fx, GS['g_carro'] + .15, bark(), .6); add(fx, GS['g_carro'] + .85, thump(), .5)
-add(fx, GS['g_carro'] + .95, engine(1.6, rev=1.0), .7); add(fx, GS['g_carro'] + 1.8 + .9, whoosh(.7), .45)
-add(fx, GS['g_carro'] + 1.8, steps(10, .14), .3)
-add(amb, GS['g_carro'] + 4.0, engine(L0(18) + 5.2 - GS['g_carro'] - 4.0), .25)
-sting(W_('terrível', 18), stinger(), .8)
-# --- o ataque e a porta
-cue(tension, W_('terrível', 18) + .4, GS['g_porta'] + 1.1, 1.1, bpm=126)
-for k, t0 in enumerate(np.arange(GS['g_ataque'] + .3, GS['g_porta'], 1.7)): add(amb, t0, growl(1.4, .85 + .1 * (k % 3)), .3)
-for t0 in np.arange(L0(19) + .5, GS['g_porta'], 1.9): add(fx, t0, glassbang(), .35)
-# --- dentro do mercado: Seu Ze e as noticias
-cue(tension, GE['g_porta'] + .3, GS['g_zoom26'], .55, bpm=88)
-add(fx, GS['g_zoom26'] - .1, whoosh(.3, up=True), .6); add(fx, GS['g_zoom26'] + .2, hit(), .6)
-add(fx, GS['g_assobio'] + .05, whistle(), .8)
-cue(comedy, GS['g_assobio'] + .1, L1(30) + .4, .7)
-cue(villain, L0(31) - .1, GS['g_bob32'], 1.0)
-add(fx, GS['g_bob32'] + .2, dogrowl(.8), .45)
-cue(comedy, L0(34) - .1, GS['g_dia1'], .7)
-# --- Dia 1
-cue(comedy, GS['g_dia1'] + .42, L0(43) - .3, 1.0)
-for k, T0 in enumerate(np.arange(LT(35) + 1.5, LE(42), 6.5)): add(amb, tau(T0), growl(1.8, .8 + .1 * (k % 3)), .07)   # zumbis la fora
-add(fx, W_('vacina', 37) + .02, pop(), .45); add(fx, L0(39) + .15, gulp(), .5)
-CEM = W_('CEM', 41); add(fx, CEM - .26, whoosh(.28, up=True), .7); add(fx, CEM - .02, hit(), .85)
-INF = W_('infectados', 42); add(fx, INF + .2, glassbang(), 1.0); add(fx, INF + .25, growl(1.4, 1.1), .25)
-cue(romance, L0(43) - .2, GS['g_scratch'], 1.0, fo=.05)
-for t0 in np.arange(L0(43) + .4, GS['g_scratch'], 1.35): add(fx, t0, chime(84 + int(t0 * 7) % 5), .12)
-add(fx, GS['g_scratch'], scratch(), .9)
-add(fx, GS['g_fim44'] + .1, crickets(1.6), .35)
-cue(comedy, L0(45) - .1, GS['g_montagem'], .7)
-cue(chase, GS['g_montagem'], GE['g_montagem'], .9, bpm=150)
-for dt_ in (.12, .3): add(fx, GS['g_montagem'] + dt_, hammer(), .5)
-cue(comedy, L0(46) - .1, L1(47) - 2.2, .8)
-cue(sad, L1(47) - 2.2, GS['g_susto'], 1.2, fo=.1)
-# --- Dia 3: o cafe da manha
-cue(romance, nxt(GS['g_susto'], 'dia') + 1.3, GS['g_grilo'], 1.0)
-add(fx, L1(51) + .02, boing(), .35)
-add(fx, GS['g_grilo'], crickets(GD['g_grilo']), .5)
-cue(comedy, L0(53) - .1, GS['g_compara'], .6)
-cue(comedy, GS['g_compara'], nxt(GS['g_compara'], 'dia') - .1, .8, bpm=132)
-# --- Dia 10: a nova ameaca (noite)
-cue(tension, nxt(GS['g_compara'], 'dia') + 1.2, L0(59), .6, bpm=84)
-add(fx, L0(59) + .3, harp(84, 1.4), .3)
-cue(romance, L0(59), L1(59) + .3, .9, fo=.3)
-cue(chase, L0(60), GE['g_deposito'], .9, bpm=160)
-cue(comedy, L0(61) - .1, GS['g_bolacha'], .7)
-add(fx, GS['g_bolacha'] + .5, crunch(3), .4)
-cue(sad, GS['g_bolacha'] + .2, GS['g_dia20'], 1.2, fo=.2)
-# --- Dia 20: o jantar romantico
-cue(romance, nxt(GS['g_dia20'], 'dia') + 1.6, GS['g_olhar'], 1.1)
-add(fx, GS['g_olhar'] + .1, crickets(1.0), .35)
-cue(romance, GE['g_olhar'], GS['g_bob20'], .8)
-cue(chase, GS['g_bob20'] + .3, L1(76) + .2, .7, bpm=150)
-cue(romance, GS['g_beijo'] + .1, GS['g_beijo'] + LT(1) - .3, 1.1, fo=.1)
-add(fx, GS['g_beijo'] + LT(1) - .35, scratch(), .85)
-cue(serenade, GS['g_beijo'] + 11.8, GS['g_beijo'] + 13.8, 1.1, fo=.1)
-cue(comedy, GS['g_beijo'] + 13.8, GE['g_beijo'] + .2, .8, bpm=124)
-# --- Dia 35: Seu Ze desaparece
-cue(comedy, L0(77) - .1, L0(82) - .2, .45)
-cue(villain, L0(82) - .2, L1(83) + .5, .9)
-add(fx, GS['g_relogio'] + .1, tick(5, .45), .6)
-cue(villain, L0(85) - .2, GS['g_busca'], .8)
-cue(tension, GS['g_busca'], GS['g_abre'] + .2, .75, bpm=96)
-add(fx, GS['g_abre'] + .05, creak(1.1, 150), .6)
-sting(L0(88) + .2, mx(strings(40, 2.5), clar(71, .5), np.pad(clar(70, .5), (int(.5 * SR), 0))), .5)
-cue(villain, L1(88) - .3, nxt(GS['g_bob35'], 'dia') - .1, .9, fo=.2)
-# --- Dia 50
-cue(sad, nxt(GS['g_bob35'], 'dia') + 1.8, L0(90) - .1, 1.3)
-cue(comedy, L0(90) - .1, GS['g_noite50'], .6)
-cue(lullaby, GS['g_noite50'], L0(95), 1.2, fo=.5)
-cue(villain, L0(95) - .1, GS['g_dia65'], 1.0, bpm=80)
-# --- Dia 65: o radio
-cue(comedy, nxt(GS['g_dia65'], 'dia') + 2.0, L0(98) - .2, .7, fo=.3)
-add(amb, L0(98) - .3, static(L1(98) - L0(98) + .6), .25)
-add(fx, L1(98) + .1, fanfare_hit(), .4)
-cue(comedy, L0(99) - .1, L0(100) - .1, .7, fo=.2)
-sting(L0(100) + .3, sadtromb(), .45)
-cue(comedy, L0(102), L1(102) + .3, .6)
-cue(villain, L0(103) - .2, GS['g_corda'] + 1.6, 1.0)
-add(fx, GS['g_corda'] + .3, tape(.8), .35); add(fx, GS['g_corda'] + .5, rope(.6), .4)
-# --- Dia 75: a prisao
-cue(sad, L0(104) - .1, GS['g_silencio'], .9)
-add(fx, GS['g_silencio'] + .2, heartbeat(2, 60), .35)
-cue(sad, L0(109) - .1, W_('absurda', 109), 1.2, fo=.1)
-sting(W_('absurda', 109) + .35, stinger(), .55)
-cue(villain, L0(110) - .1, GS['g_leva'] + .3, 1.0, bpm=100)
-cue(tension, GS['g_leva'], GS['g_3s'], .6, bpm=80)
-cue(chase, L0(119) - .1, L1(121) + .3, .7, bpm=170)
-cue(villain, GS['g_volta'] + .2, L1(124) + .5, .9)
-add(fx, GS['g_vassoura'] + 1.3, thump(), .6)
-# --- Dia 85
-cue(romance, nxt(GS['g_dia85'], 'dia') + 1.8, GS['g_afrouxa'], .9)
-add(fx, GS['g_afrouxa'] + .3, rope(.6), .45)
-cue(romance, L0(130) - .1, GS['g_saltita'], .9)
-cue(comedy, GS['g_saltita'], L0(134) - .2, 1.0, bpm=138)
-cue(villain, GS['g_solta'] + 1.3, GS['g_espiao'], 1.0, bpm=100)
-add(fx, GS['g_solta'] + .2, rope(.5), .45)
-cue(villain, GS['g_espiao'], L0(137) - .1, 1.0, bpm=126)
-add(fx, GS['g_espiao'] + .1, steps(8, .4, .7), .2)
-cue(chase, L0(140) - .1, nxt(GS['g_perseguicao'], 'pop', 'CRAAASH!!') - .05, 1.0, fo=.05)
-for t0 in np.arange(GS['g_perseguicao'], nxt(GS['g_perseguicao'], 'pop', 'CRAAASH!!'), .7): add(fx, t0, steps(4, .14), .35)
-Z85 = [e[0] for e in EV if e[1] == 'pop' and e[2] == '!' and GS['g_perseguicao'] < e[0] < L0(141)]
-if Z85: sting(Z85[0], stinger(), .8)
-cue(tension, L0(141) - .2, GE['g_barricada85'] - 1.2, 1.0, bpm=132)
-for k, t0 in enumerate(np.arange(L0(141), GE['g_barricada85'] - 1.5, 2.1)): add(amb, t0, growl(1.6, .8 + .1 * (k % 3)), .3)
-def scrape(d):   # prateleira arrastada no piso
-    n = int(d * SR); t = T(d); return norm(filt(noise(n), lo=200, hi=1800) * (.6 + .4 * np.sin(2 * np.pi * 11 * t)) * bell(n) ** .3 + osc(95 + 10 * np.sin(2 * np.pi * 3 * t), d, 'saw') * .1, .6)
-add(fx, GS['g_barricada85'] + 1.0, scrape(3.5), .55)
-# --- Dia 95
-cue(comedy, nxt(L0(144) - 1, 'dia') + 1.6, L0(145) - .2, .6, bpm=108)
-add(fx, L0(144) + 3.0, scrape(.8), .3)
-cue(comedy, L0(145) - .2, GS['g_barata'], .45, bpm=108)
-add(fx, GS['g_barata'] + .2, skitter(1.0), .6)
-add(amb, L0(150) - .2, static(L1(150) - L0(150) + .5), .25)
-add(fx, L0(151) - .05, fanfare_hit(), .55)
-cue(sad, L0(152) - .1, GS['g_bobcirc'], 1.3, fo=.1)
-cue(chase, GS['g_bobcirc'], GS['g_bobcirc'] + 1.6, .9, fo=.1)
-for t0 in (GS['g_bobcirc'] + .2, GS['g_bobcirc'] + .9): add(fx, t0, barks(2, .2), .5)
-# --- Dia 100: sirenes, a novela, o resgate
-add(amb, GS['g_bobcirc'] + 1.6, siren(GE['g_arromba'] - GS['g_bobcirc'] - 1.6 + .5), .09)
-cue(comedy, GS['g_bobcirc'] + 1.7, L0(154) - .1, .7, bpm=126)
-cue(novela, L0(154) - .1, L1(156) + .2, 1.4, fo=.2)
-sting(L1(157) + .05, dundun(), .7)
-cue(novela, L0(158) - .1, L1(158) + .3, 1.2, fo=.3)
-add(fx, L1(159) - .1, scratch(), .6)
-for dt_ in (0, .333, .667): add(fx, GS['g_arromba'] + dt_, doorbang(), .7)   # os BAM! do arrombamento (fora do eventos.json)
-cue(triumph, GS['g_arromba'] + .9, L1(163) + .5, 1.4)
-cue(comedy, GS['g_bobze'], L0(165) - .1, .7)
-cue(triumph, L0(165) - .1, W_('mas', 165) - .1, 1.1, fo=.3)
-cue(villain, W_('mas', 165) - .1, GS['g_cortina'] + 1.0, .9)
-add(fx, GS['g_cortina'] + 1.15, kiss(), .6); cue(romance, GS['g_cortina'] + 1.0, GS['g_cortina'] + 1.9, .9, fo=.2)
-add(fx, GS['g_cortina'] + 1.95, whoosh(.5), .55)
-cue(comedy, L0(166) + .3, GS['g_fim'] + 1.1, .8, fo=.1)
-add(fx, GS['g_fim'] + .1, whoosh(.3, up=True), .4)
-sting(GS['g_fim'] + 1.1, tada(), .9)
-cue(comedy, GS['g_fim'] + 1.6, DUR, .7, fo=1.2)
+    if e[1] == 'corte' and .05 < e[0] < GS['g_cold'] + TITLE_AT - .05: add(fx, e[0] - .12, whoosh(.3, up=True), .45); add(fx, e[0], hit(.8), .4)
+add(fx, GS['g_cold'] + TITLE_AT, hit(1.4), .9); add(fx, GS['g_cold'] + TITLE_AT, cymbal(1.8), .6)
+# Dia 1: o ventilador do quarto, o galo, a TV
+add(fx, GS['g_acorda'] + .1, galo(), .5)
+add(fx, GS['g_volume'] + .1, tv_liga(), .5)
+for t0 in np.arange(L0(2) - .2, L1(2), 2.2): add(fx, t0, static(2.2, .4), .04)   # chiado da TV velha
+# Dia 7: o ventilador do Seu Ze chacoalhando e parando
+add(fx, GS['g_vent'], ventilador(GD['g_vent'] + 1.0), .9)
+add(fx, L1(15) + .1, clang(700, .5), .4)
+# Dia 7: a escada e a caixa d'agua
+add(fx, GS['g_caixa'] + .1, creak(.7, 230), .4); add(fx, GS['g_caixa'] + .9, drip(), .5)
+# Dia 15: o carro de som (motor e a vinheta no alto-falante)
+CS = dcard(15); CS1 = L0(22) + 4.1
+ce = engine(CS1 - CS); ce *= np.linspace(.3, 1, len(ce)) * np.clip((CS1 - CS - np.arange(len(ce)) / SR) / 1.5, 0, 1); add(amb, CS, ce, .22)
+jingle = np.zeros(int((CS1 - CS) * SR) + SR, np.float32)
+for k, m in enumerate([72, 76, 79, 76, 72, None, 74, 77, 81, 77, 74, None] * 4):
+    if m and k * .32 < CS1 - CS - .5: add(jingle, k * .32, sanfona(m, .3), .5)
+add(amb, CS, radio(jingle), .35)
+add(fx, GS['g_zeporta'] + .05, creak(.8, 190), .35)
+add(fx, GS['g_copo'] + .2, agua(1.3), .5); add(fx, GS['g_copo'] + 1.5, xicara(), .3)
+# Dia 30: Gabriel chega em casa
+add(fx, GS['g_chega30'] + .2, creak(.9, 160), .35); add(fx, GS['g_chega30'] + .5, passos_terra(4, .55, .9), .35)
+# Dia 45: o caminhao-pipa (motor ligado durante a fila) e o povo na fila
+P0, P1 = dcard(45), dcard(60)
+add(amb, P0, engine(L1(46) - P0 + 1.0), .12)
+for t0 in np.arange(P0 + .5, L1(46), 10): add(amb, t0, murmurio(min(10.5, L1(46) - t0 + .5)), .9)
+add(amb, GS['g_agita'], murmurio(GD['g_agita'] + 1.0, 10), 1.8)
+# Dia 60: o acude (vento forte, o silencio)
+add(fx, GS['g_vento60'], wind(GD['g_vento60'] + 1.0, 4.0), 1.0)
+# Dia 90: o radio do Seu Ze tocando baiao baixinho, em casa
+R0, R1 = L0(64) - .5, dcard(120) - .3
+rb = np.zeros(int((R1 - R0 + 2) * SR), np.float32); baiao(rb, 0, R1 - R0, 1.0, bpm=112)
+add(amb, R0, radio(rb[:int((R1 - R0) * SR)]) * np.minimum(1, np.arange(int((R1 - R0) * SR)) / SR / .5), .16)
+# Dia 120: a estrada e a chegada
+for g_, k_ in (('g_estrada', 4), ('g_chegada', 5)): add(fx, GS[g_] + .1, passos_terra(k_ * 2, .26, 1.0), .35)
+for t0 in np.arange(L0(70) + .5, L1(75), 3.0): add(fx, t0, passos_terra(6, .5, 1.0), .22)
+add(amb, GS['g_chegada'], murmurio(L1(83) - GS['g_chegada'], 5), .45)
+# Dia 150 e 270: a rega (pingos)
+for g_ in ('g_ri150',):
+    for t0 in np.arange(GS[g_] + .2, GE[g_], .4): add(fx, t0, drip(), .25)
+# Dia 180 e 240: o balde descendo no poco
+add(fx, GS['g_corda'] + .1, rope(GD['g_corda']), .4); add(fx, GS['g_corda'] + 1.9, splash_poco(), .5)
+add(fx, L0(109) - .1, rope(3.0), .35); add(fx, L0(109) - .15 + 2.1, splash_poco(), .45)
+# Dia 210: a cidade vazia (vento forte; uma folha de zinco batendo ao longe) e a foto tirada da parede
+for t0 in (GS['g_cidade'] + .6, L0(105) + 2.5): add(fx, t0, clang(180, 1.0), .08)
+for t0 in np.arange(L0(99) + .5, L1(104), 3.0): add(fx, t0, passos_terra(6, .5, 1.0), .2)
+add(fx, GS['g_foto'] + .2, passos_terra(3, .45, .9), .3); add(fx, GS['g_foto'] + 2.0, creak(.35, 320), .3)
+# Dia 240: a carroca indo embora; o Seu Ze entra correndo; o cafe
+add(fx, GS['g_carroca'], rodas(GD['g_carroca'] + 2.5), .7)
+add(fx, L0(109) + 3.6, rodas(L1(112) - L0(109) - 3.6), .3)
+add(fx, L0(113) - .7, steps(6, .14), .45); add(fx, L0(114), xicara(), .35)
+add(fx, GS['g_senta240'] + .3, creak(.5, 140), .3)
+# Dia 300: Antonio parte com a mochila
+add(fx, GS['g_casa300'] + .1, passos_terra(5, .5, 1.05), .35)
+# Dia 330: o radio (sintonia, chiado durante a noticia); Gabriel corre; os dois saem
+add(fx, L0(135) + 2.0, radio_sintonia(1.3), .4); add(amb, L0(136) - .3, static(L1(136) - L0(136) + .8, .6), .2)
+add(fx, GS['g_corre'], steps(5, .15), .5); add(fx, L0(137) - .3, creak(.4, 200), .3)
+add(fx, GS['g_saem'] + .1, passos_terra(6, .3, 1.0), .4)
+add(fx, W_('Como', 138) + .3, thump(), .5)   # o pulo do Seu Ze
+# Dia 365: a porta, os raios e trovoes, os primeiros pingos, a mao na chuva
+add(fx, dcard(365) + 2.4 + .2, creak(.8, 210), .35)
+RAIO = [GS['g_trovao'] + .45, GS['g_trovao'] + 1.55]
+add(fx, RAIO[0] + .35, trovao(5.5, 0), .9); add(fx, RAIO[1] + .25, trovao(4.5, 1), .75)
+add(fx, dcard(365) + 1.0, trovao(4.0, 2) * .4, .5)   # trovao longe, antes de tudo
+for i, t0 in enumerate(np.sort(rng.uniform(GS['g_gotas'] + .2, GE['g_gotas'] - .2, 9))): add(fx, t0, pingo_seco(i), .5)
+for t0 in np.arange(GS['g_mao365'] + .2, GE['g_mao365'], .3): add(fx, t0, pingo_seco(3), .35)
+add(fx, GS['g_chuva'] + 2.0, trovao(5.0, 3), .5)
+add(fx, L0(156) - .6, steps(6, .14), .4)   # o Seu Ze chega correndo
 
-# ================= efeitos das onomatopeias e dos carimbos de dia (audio/eventos.json) =================
-POP = {
-    'TOSSE...': (lambda: cough(2), .5), 'SHHHHLIP!': (lambda: squeak(.4), .6), 'plic.': (drip, .5),
-    'TRIM TRIM!': (lambda: ring(1.6), .55), 'COF! COF!': (lambda: cough(2, 1.2), .6), 'IÓÓÓN IÓÓÓN': (lambda: wail(2.2), .5, -.3),
-    'BIP!': (horn, .6), 'AAAH!': (stinger, .5), 'CRASH!': (crash, .8), 'PLAFT!': (doorbang, 1.0), 'CREEEC...': (lambda: creak(1.2), .6),
-    'AU! AU! AU!': (lambda: barks(3), .7), 'AU! AU!': (lambda: barks(2), .7), 'AU!': (bark, .8),
-    'AI! MEUS OLHOS!': (boing, .5), 'GRRR!': (lambda: dogrowl(.9), .55), 'TOC! TOC!': (lambda: knock(2), .7),
-    'TOC! TOC! TOC!': (lambda: knock(3), .7), 'TOC!': (hammer, .4), 'TUM!': (thump, .8), 'AI, AI, AI!': (boing, .6),
-    'AAAAAH!': (stinger, .55), 'TCHARAM!': (fanfare_hit, .35), '♪ love... ♪': (lambda: chime(84), .4), 'SNIF SNIF': (lambda: sniff(2), .6),
-    'RASGA!': (rip, .7), 'PUF!': (puff, .8), 'TCHAN!': (fanfare_hit, .3), '?': (pop, .3), 'CLANG!': (lambda: clang(400), .7),
-    'R$ 0,00': (cashbeep, .5), 'grrraaah...': (lambda: growl(1.6, .9), .3), 'zzz': (lambda: snore(2), .45),
-    'CHHHH...': (lambda: static(1.6), .5), 'FOOON!': (noseblow, .6), '!': (pop, .3), 'PLOFT!': (ploft, .8), 'CREC!': (lambda: rope(.5), .6),
-    'SOCORROOO!': (lambda: whoosh(.5), .4), 'CRAAASH!!': (lambda: mx(crash(2.2), cans(18, 2.0) * .8), 1.0), 'BAM!': (doorbang, .55),
-    'nhac!': (lambda: crunch(2), .6), 'ECA!': (boing, .4), 'CRAAACK!': (crack, 1.0), 'ATCHIM!': (sneeze, .7, -.42), 'MUAH!': (kiss, .7),
-    'cri... cri...': (lambda: crickets(1.0), .0),
-}
-DT = 1 / 24   # os eventos foram medidos a 12 quadros/s: o meio do intervalo
+# ================= onomatopeias e folhinhas de dia (audio/eventos.json) =================
+POP = {'FSSSS!': (lambda: chiado_quente(1.0), .6), 'BI-BIII!': (lambda: mx(horn(.25), np.pad(horn(.5), (int(.3 * SR), 0))), .5),
+       'TOC! TOC!': (lambda: mx(picareta(), np.pad(picareta(), (int(.42 * SR), 0))), .7), '?': (pop, .35)}
+DT = 1 / 24
 miss = set()
 for t, k, txt in EV:
     if k == 'pop':
         if txt not in POP: miss.add(txt); continue
-        f, g, *o = POP[txt]
-        if g > 0: add(fx, t - DT + (o[0] if o else 0), f(), g)
-    elif k == 'dia':
-        s = t - DT; add(fx, s + .02, whoosh(.45), .55); add(fx, s + .4, stamp(), 1.0); add(fx, s + .72, pop(), .6); add(fx, s + 1.25, whoosh(.5), .35)
+        f, g = POP[txt]; add(fx, t - DT, f(), g)
+    elif k == 'dia':   # a folhinha: sobe, arranca a folha de ontem, o numero estala, a caneta faz o circulo, e sai
+        s = t - DT; n_ = int(txt); d_ = GD.get('g_d%d' % n_, 2.4)
+        add(fx, s + .02, whoosh(.4), .5); add(fx, s + .08, rip(.4), .45); add(fx, s + .33, pop(), .55)
+        add(fx, s + .55, caneta(.42), .9); add(fx, s + max(.9, (d_ if n_ != 365 else 2.4) - .4), whoosh(.45), .3)
 print('sem som:', sorted(miss))
-# depois do CRAAASH da perseguicao: a lata rolando no silencio
-CR = nxt(GS['g_perseguicao'], 'pop', 'CRAAASH!!'); add(fx, CR + 1.0, cans(3, .8, 1.0), .25)
-# zooms rapidos das piadas (engine/polish.js): um whoosh curto que chega junto com o zoom; nos grandes (tremor forte),
-# um baque grave. Se ja ha um efeito de onomatopeia a menos de .35 s, fica so o whoosh, mais baixo.
-PU = [(float(a), o) for a, o in re.findall(r"^\s*\[([\d.]+), (?:'\w+'|null), [\d.]+, \{([^}]*)\}\],", open('engine/polish.js').read(), re.M)]
-for T0, o in PU:
-    if 'push' in o: continue
-    t = tau(T0, True); near = any(abs(e[0] - t) < .35 for e in EV if e[1] == 'pop' and e[2] in POP and POP[e[2]][1] > 0)   # so onomatopeia com som
-    sh = float(re.search(r'sh: ([\d.]+)', o).group(1)) if 'sh:' in o else 0
-    add(fx, t - .2, whoosh(.24, up=True), .22 if near else .34)
-    if sh >= .8 and not near: add(fx, t - .01, thump(), .45)
-print('zooms com som:', sum('push' not in o for _, o in PU), 'de', len(PU))
+# zooms rapidos das piadas (PUNCH_SECA em engine/parte5.js): um whoosh curto que chega junto com o zoom
+PU = re.findall(r"^\s*\[wtt\('([^']+)', ([\d.]+)\)(?: - ([\d.]+))?, [^\n]*?\{([^}]*)\}\],", open('engine/parte5.js').read(), re.M)
+for w, near, dt_, o in PU:
+    T0 = wtt(w, float(near)) - float(dt_ or 0); t = tau(T0, True)
+    add(fx, t - .2, whoosh(.24, up=True), .3 if 'push' not in o else .15)
+    if 'sh:' in o: add(fx, t - .01, thump(), .35)
+print('zooms com som:', len(PU))
 
-# ================= ambiente =================
-def bed(a, b, s, g=1.0):   # ambiente continuo, gerado em pedacos de 20 s com cruzamento (pouca memoria)
-    t, X = a, .25
-    while t < b:
-        d = min(20, b - t); x = s(d + X); n = len(x); e = np.ones(n)
-        if t > a: e[:int(X * SR)] = np.linspace(0, 1, int(X * SR))
-        else: e[:int(.4 * SR)] = np.linspace(0, 1, int(.4 * SR))
-        if t + d < b: e[-int(X * SR):] = np.linspace(1, 0, int(X * SR))
-        add(amb, t, x * e, g); t += d
-bed(GE['g_cold'], GS['g_black'], room)
-bed(L0(2) - .2, GS['g_title'], lambda d: wind(d))
-bed(CB if CORTE else GE['g_title'], GS['g_trovao'], lambda d: room(d, .6))
-bed(GS['g_trovao'] + 1.4, GS['g_carro'] + 4.0, lambda d: wind(d) + birds(d))
-bed(GS['g_carro'] + 4.0, GE['g_porta'], lambda d: wind(d, .8))
-bed(GE['g_porta'], L0(165) - .1, room)
-for k, t0 in enumerate(np.arange(GE['g_porta'] + 8, L0(165) - 3, 9.5)): add(amb, t0, growl(1.8, .8 + .1 * (k % 4)), .05)   # zumbis la fora, ao longe
-bed(L0(165) - .1, DUR, lambda d: wind(d) + birds(d))
-add(amb, L0(165), siren(GS['g_fim'] + 1.0 - L0(165)), .05)
+# ================= ambiente (pelo cenario de cada corte) =================
+CUTS = [(e[0], e[2].split(' ')[1] if ' ' in e[2] else '') for e in EV if e[1] == 'corte']
+def tipo(p, t):
+    if not p: return 'ext'
+    if p.startswith('l4_'): return 'pos' if t > GE['g_chuva'] - 2.5 else 'nublado'
+    if p.startswith('l3_'): return 'noite' if t >= GS['g_noite'] - .5 else 'tarde'
+    if any(k in p for k in ('_quarto', '_sala', '_coz', '_casaze', '_int', '_merc')): return 'dentro'
+    if 'acude' in p or p.startswith('c3_') or 'est' in p[3:6]: return 'vento'
+    return 'ext'
+KR = 100   # envelopes a 100 Hz
+TIPOS = ['ext', 'dentro', 'vento', 'tarde', 'noite', 'nublado', 'pos']
+ENV = {k: np.zeros(int(DUR * KR) + KR, np.float32) for k in TIPOS}
+for i, (t, p) in enumerate(CUTS):
+    t1 = CUTS[i + 1][0] if i + 1 < len(CUTS) else DUR; ENV[tipo(p, t)][int(t * KR):int(t1 * KR)] = 1
+ENV['ext'][:int(GS['g_cold'] * KR + TITLE_AT * KR)] *= .5
+sm = np.ones(30) / 30
+for k in TIPOS: ENV[k] = np.convolve(ENV[k], sm, 'same')
+def bed(name, s, g=1.0):   # ambiente continuo, em pedacos de 20 s com cruzamento, multiplicado pelo envelope do tipo
+    t, Xf = 0.0, .25
+    while t < DUR:
+        d = min(20, DUR - t); i0, i1 = int(t * KR), int((t + d + Xf) * KR)
+        e = ENV[name][i0:i1]
+        if e.max() < 1e-3: t += d; continue
+        x = s(d + Xf); n = len(x); w = np.ones(n)
+        if t > 0: w[:int(Xf * SR)] = np.linspace(0, 1, int(Xf * SR))
+        if t + d < DUR: w[-int(Xf * SR):] = np.linspace(1, 0, int(Xf * SR))
+        ee = np.interp(np.arange(n) / SR * KR, np.arange(len(e)), e)
+        add(amb, t, x * w * ee, g); t += d
+bed('ext', lambda d: wind(d) + cigarra(d, rng.uniform(0, 6)))
+bed('dentro', lambda d: wind(d, .35) + cigarra(d, rng.uniform(0, 6)) * .25)
+bed('vento', lambda d: wind(d, 2.6) + cigarra(d) * .3)
+bed('tarde', lambda d: wind(d, .7) + cigarra(d) * .35 + crickets(d) * .15)
+bed('noite', lambda d: crickets(d) * .55 + wind(d, .5))
+bed('nublado', lambda d: wind(d, 1.8))
+bed('pos', lambda d: passarinhos(d) + wind(d, .5), 1.3)
+# a chuva: intensidade que segue a tela (parte5.js: .18 na fala 154 ate a forte do g_chuva, que para)
+RK = [(GS['g_gotas'] + GD['g_gotas'] * .6, 0), (L0(154) - .2, .25), (L0(155), .45), (L0(156), .6), (GS['g_chuva'], .55), (GS['g_chuva'] + 3.5, 1.0),
+      (GS['g_chuva'] + 6.5, 1.0), (GS['g_chuva'] + 9.8, 0.0), (L0(157) + 1.2, 0)]
+t, k = RK[0][0], 0
+while t < RK[-1][0]:
+    d = min(20, RK[-1][0] - t + .5); x = chuva(d, k); tt = t + np.arange(len(x)) / SR
+    add(amb, t, x * np.interp(tt, [a for a, _ in RK], [b for _, b in RK]), 1.0); t += d; k += 1
 
 # ================= mistura: a musica abaixa embaixo da voz =================
 k = int(.12 * SR); ve = np.convolve(np.abs(voice), np.ones(k) / k, mode='same'); duck = 1 - .55 * np.clip(ve / .05, 0, 1)
-duck = np.convolve(duck, np.ones(int(.2 * SR)) / int(.2 * SR), mode='same')
-mix = voice * 1.0 + mus * .21 * duck + fx * .5 + amb * .6
+duck = np.convolve(duck, np.ones(int(.2 * SR)) / int(.2 * SR), mode='same').astype(np.float32)
+GM, GF, GA = float(os.environ.get('GM', .21)), float(os.environ.get('GF', .5)), float(os.environ.get('GA', .6))
+fin = np.clip((DUR - np.arange(N) / SR) / 4.0, 0, 1).astype(np.float32)   # o fim: tudo some devagar nos ultimos 4 s
+mix = voice * 1.0 + (mus * GM * duck + fx * GF + amb * GA) * fin
 i0, i1 = int(A0 * SR), int(A1 * SR); out = mix[i0:i1]
-if os.environ.get('STEMS'):   # conferencia: cada parte da mistura separada (voz, trilha, efeitos, ambiente)
-    for nm, x in (('voz', voice), ('trilha', mus * .21 * duck), ('efeitos', fx * .5), ('ambiente', amb * .6)): sf.write(f'audio/stem_{nm}.wav', x[i0:i1].astype(np.float32), SR)
+if os.environ.get('STEMS'):   # conferencia e Short: cada parte da mistura separada (voz, trilha, efeitos, ambiente)
+    for nm, x in (('voz', voice), ('trilha', mus * GM * duck), ('efeitos', fx * GF), ('ambiente', amb * GA)): sf.write(f'audio/stem_{nm}.wav', x[i0:i1].astype(np.float32), SR)
 pk = np.max(np.abs(out)); print('pico antes do limite %.2f' % pk); out = out / pk * .89 if pk > .89 else out
 name = 'audio/mix_final.wav' if len(sys.argv) <= 2 else 'audio/mix_trecho.wav'
 sf.write(name, out, SR, subtype='PCM_16'); print(name, '%.2f s' % ((i1 - i0) / SR))
-if CORTE and len(sys.argv) <= 2:   # versao publicada: tira o trecho do corte, com um cruzamento de 15 ms
-    a, b, f = int(CA * SR), int(CB * SR), int(.015 * SR); r = np.linspace(1, 0, f)
-    cut = np.concatenate([out[:a - f], out[a - f:a] * r + out[b:b + f] * (1 - r), out[b + f:]])
-    sf.write('audio/mix_corte.wav', cut, SR, subtype='PCM_16'); print('audio/mix_corte.wav', '%.2f s' % (len(cut) / SR))

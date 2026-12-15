@@ -1,4 +1,4 @@
-// Lista os eventos visuais do episodio (onomatopeias, carimbos de dia, cortes de plano) com o instante no tempo do episodio.
+// Lista os eventos visuais do episodio (onomatopeias, folhinhas de dia, cortes de plano) com o instante no tempo do episodio.
 // Uso: node tools/eventos.js [fps=12] [inicio] [fim] -> audio/eventos.json (base para sincronizar os efeitos no audio.py)
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 (async () => {
@@ -9,7 +9,7 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
   const ev = await pg.evaluate(([fps, a0, a1]) => {
     const dt = 1 / fps, E = [], END = a1 ? +a1 : DUR; let now = 0, last = '';
     const _pop = pop; pop = function (lt, x, y, txt, o) { if (lt >= 0 && lt < dt) E.push([+now.toFixed(3), 'pop', txt]); return _pop.apply(this, arguments) };
-    const _ds = dayStamp; dayStamp = function (lt, d, num, sub) { if (lt >= 0 && lt < dt) E.push([+now.toFixed(3), 'dia', num + ' ' + sub]); return _ds.apply(this, arguments) };
+    const _dc = dayCard; dayCard = function (lt, d, num, o) { if (lt >= 0 && lt < dt) E.push([+now.toFixed(3), 'dia', String(num)]); return _dc.apply(this, arguments) };
     for (let t = a0; t < END; t += dt) { now = t; const m = tmap(t); let k, p;
       if (m.g) { const L = GSH[m.g.id] || [[0, {}]]; let i = 0; while (i < L.length - 1 && m.lt >= L[i + 1][0]) i++; k = m.g.id + '#' + i; p = L[i][1].p }
       else { const S = shotAt(m.T); k = 'S' + SHOTS.indexOf(S); p = S.p }
