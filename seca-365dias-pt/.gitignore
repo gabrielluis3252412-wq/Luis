@@ -1,0 +1,7 @@
+frames/
+frames_v1/
+frames_short/
+out/
+audio/*.wav
+__pycache__/
+story.html

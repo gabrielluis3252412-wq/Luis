@@ -6,8 +6,27 @@ nordestino.
 
 ## Estado
 
-**Etapa 1, feita:** roteiro e falas para o ElevenLabs. **Próxima etapa:** o usuário grava as vozes e manda os MP3. Só
-então começa a animação.
+**Etapa 1, feita:** roteiro e falas para o ElevenLabs.
+
+**Etapa 2, vozes (em andamento).** Os arquivos ficam em `audio/vozes/`:
+
+| Arquivo | Voz no ElevenLabs | Situação |
+|---|---|---|
+| `1_narrador.mp3` | Will - Slow, Confident and Distant (eleven v4) | recebido, 21 de 21 falas |
+| `2_gabriel.mp3` | Will - Deep, Smooth and Affectionate (eleven v4) | recebido, 58 de 58 falas |
+| `3_dona_lucia.mp3` | | falta |
+| `4_seu_ze_parte1.mp3` e `4_seu_ze_parte2.mp3` | voz "1" (eleven v4) | recebidos, 20 + 30 = 50 de 50 falas |
+| `5_antonio.mp3` | | falta |
+| `6_reporter.mp3` | | falta |
+| `7_morador.mp3` | | falta |
+| `8_comerciante.mp3` | | falta |
+
+Conferido com o Whisper alinhado ao roteiro: nenhuma fala faltando e pelo menos 150 ms de silêncio entre as falas
+(dá para cortar uma por uma). O narrador e o Gabriel são duas versões da voz Will com timbres muito parecidos
+(distância de MFCC 20; as duas partes do Seu Zé dão 12). O usuário foi avisado. O Seu Zé novo tem tom alto (cerca de
+275 Hz), como o do supermercado, mas é outra voz (distância 78).
+
+A animação só começa quando todas as vozes chegarem.
 
 ## Arquivos
 
