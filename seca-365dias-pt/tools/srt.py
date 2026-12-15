@@ -1,5 +1,5 @@
 # Legendas (.srt) para o YouTube no tempo do episodio (voz + pausas sem narracao).
-# Uso: python3 tools/srt.py -> out/supermercado-100dias_pt-BR.srt e out/supermercado-100dias_en.srt
+# Uso: python3 tools/srt.py -> out/seca-365dias_pt-BR.srt e out/seca-365dias_en.srt
 # O portugues sai das palavras com tempo (CAPW do engine/data.js); o ingles, de legendas_en.json (uma frase por fala),
 # com o tempo de cada pedaco igual ao do pedaco em portugues quando os dois tem o mesmo numero de pedacos.
 import json, os, re
@@ -9,7 +9,8 @@ J = lambda k: json.loads(re.search(r'^const ' + k + r'=(.*);$', S, re.M).group(1
 GAPS, LINES, CAPW = J('GAPS'), J('LINES'), J('CAPW')
 EN = json.load(open(os.path.join(D, 'legendas_en.json'))); assert len(EN) == len(LINES)
 def tau(T, after=False): return T + sum(d for a, d, _ in GAPS if a < T or (after and a == T))
-GS = {g: tau(a) for a, d, g in GAPS}
+GS, _o = {}, 0
+for a, d, g in GAPS: GS[g] = a + _o; _o += d   # mesma ordem do motor
 def ts(t): ms = int(round(t * 1000)); return f'{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}'
 def split2(txt, n=42):   # no maximo duas linhas
     if len(txt) <= n: return txt
@@ -38,12 +39,14 @@ def chunks_en(txt, k, mx=84):   # frase em ingles -> k pedacos (se der) respeita
         parts[j:j + 2] = [parts[j] + ' ' + parts[j + 1]]
     return parts
 cues = {'pt-BR': [], 'en': []}
-def put(n, off=None):
+def put(n, Tf=None, win=None):
     a, b = LINES[n][0], LINES[n][1]
+    if win: a, b = max(a, win[0]), min(b, win[1])
     ws = [w for w in CAPW if w[1] >= a - .05 and w[2] <= b + .05]
+    if not ws: return
     pt = chunks_pt(ws)
     en = chunks_en(EN[n], len(pt))
-    T = (lambda t, after=False: GS['g_beijo'] + .2 + (t - .3)) if off else tau
+    T = Tf or tau
     for t0, t1, txt in pt: cues['pt-BR'].append([T(t0, True), T(t1), txt])
     # tempo de cada pedaco em ingles: a mesma fracao do texto em portugues, medida nas palavras com tempo
     cum, c = [], 0
@@ -57,7 +60,14 @@ def put(n, off=None):
     for x in en: tt.append((at(acc / tot), at((acc + len(x) + 1) / tot))); acc += len(x) + 1
     for (t0, t1), txt in zip(tt, en): cues['en'].append([T(t0, True), T(t1), txt])
 for n in range(len(LINES)): put(n)
-for n in (0, 1): put(n, off=1)   # o jantar (g_beijo) repete as duas primeiras falas
+# previa (engine/abertura.js): os cortes com 'voz' repetem falas do episodio
+AB = open(os.path.join(D, 'engine', 'abertura.js')).read(); TA = float(re.search(r'const TITLE_AT = ([\d.]+)', AB).group(1))
+CO = [(float(x), r, l) for x, r, l in re.findall(r"^\s*\[([\d.]+),\s*\{ ref: ([^,]+),(.*)$", AB, re.M)]
+for i, (x, r, l) in enumerate(CO):
+    m = re.search(r'LT\((\d+)\) - ([\d.]+)', r)
+    if not m or 'voz: 1' not in l: continue
+    n = int(m.group(1)); src = LINES[n][0] - float(m.group(2)); dur = (CO[i + 1][0] if i + 1 < len(CO) else TA) - x
+    put(n, lambda t, after=False, x=x, src=src: GS['g_cold'] + x + (t - src), (src, src + dur))
 os.makedirs(os.path.join(D, 'out'), exist_ok=True)
 CP = os.path.join(D, 'corte.json')   # trecho tirado da versao publicada (ver o corte.json)
 CORTE = json.load(open(CP)) if os.path.exists(CP) else None
@@ -68,6 +78,6 @@ for lang, cc in cues.items():
     if CORTE:
         ca, cb = CORTE['quadros'][0] / CORTE['fps'], CORTE['quadros'][1] / CORTE['fps']
         cc[:] = [[a, min(b, ca), t] if a < ca else [a - (cb - ca), b - (cb - ca), t] for a, b, t in cc if not ca <= a < cb]
-    with open(os.path.join(D, 'out', f'supermercado-100dias_{lang}.srt'), 'w') as f:
+    with open(os.path.join(D, 'out', f'seca-365dias_{lang}.srt'), 'w') as f:
         for i, (a, b, t) in enumerate(cc, 1): f.write(f'{i}\n{ts(a)} --> {ts(b)}\n{split2(t)}\n\n')
     print('ok', lang, len(cc), 'legendas, ultima em', ts(cc[-1][1]))
