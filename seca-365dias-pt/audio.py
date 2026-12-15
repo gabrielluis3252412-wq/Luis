@@ -296,7 +296,7 @@ while t < RK[-1][0]:
 # ================= mistura: a musica abaixa embaixo da voz =================
 k = int(.12 * SR); ve = np.convolve(np.abs(voice), np.ones(k) / k, mode='same'); duck = 1 - .55 * np.clip(ve / .05, 0, 1)
 duck = np.convolve(duck, np.ones(int(.2 * SR)) / int(.2 * SR), mode='same').astype(np.float32)
-GM, GF, GA = float(os.environ.get('GM', .21)), float(os.environ.get('GF', .5)), float(os.environ.get('GA', .6))
+GM, GF, GA = float(os.environ.get('GM', .33)), float(os.environ.get('GF', .62)), float(os.environ.get('GA', .6))   # trilha 15 LU e efeitos 8 LU abaixo da voz, como no supermercado
 fin = np.clip((DUR - np.arange(N) / SR) / 4.0, 0, 1).astype(np.float32)   # o fim: tudo some devagar nos ultimos 4 s
 mix = voice * 1.0 + (mus * GM * duck + fx * GF + amb * GA) * fin
 i0, i1 = int(A0 * SR), int(A1 * SR); out = mix[i0:i1]
