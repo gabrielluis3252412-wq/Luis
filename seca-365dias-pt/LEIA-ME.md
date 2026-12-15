@@ -72,7 +72,9 @@ Vozes (todas em `audio/vozes/`, conferidas com o Whisper pelo `tools/conferir_vo
     tem "SIGA PARA MAIS!". Som: `/opt/zv/bin/python tools/kwai_audio.py` → `audio/kwai.wav`, com a trilha cruzando em
     0,3 s nos cortes. Quadros: `NODE_PATH=$(npm root -g) SH_JS=engine/kwai.js SH_DIR=frames_kwai node tools/short.js 4 60`
     (17.740 quadros, uns 45 min, uns 5 GB). Prévia: `SH_JS=engine/kwai.js node tools/short_prev.js saida.jpg 0.6 30 ...`.
-    O ffmpeg é o do Short com `-crf 20 -maxrate 9M -bufsize 18M -level 4.2` → `out/seca-365dias_kwai.mp4`.
+    O ffmpeg é o do Short com `-crf 20 -maxrate 9M -bufsize 18M -level 4.2` → `out/seca-365dias_kwai.mp4`
+    (144 MB). O loudnorm sozinho deu −14,7 LUFS; o som publicado leva mais `volume=1dB` e o limitador do
+    `codificar.sh` (−14,0), trocado no MP4 com `-c copy`.
 
 ## Problemas já resolvidos
 
