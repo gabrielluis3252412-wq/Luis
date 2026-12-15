@@ -67,7 +67,7 @@ S(LT(150) - .15, { p: 'l3_banco', dof: 1, cam: CAM('l3_banco', [GBN[0], GBN[1], 
 S(LT(151) - .15, { p: 'l3_ext', cam: CAM('l3_ext', [14.3, 14.3, 1.0, 1.55, 0, 0], [14.3, 14.3, 1.0, 1.4, 0, 0]),
   actors: (lt, T) => [bancoZe(T, { ex: T > wtt('São', 593.5) - .2 ? 'smile' : 'neutral', q: T > wtt('São', 593.5) - .2 ? UP(.4) : {}, p: T > wtt('Já', 592.4) ? SIT({ b: [-12, -6], f: TG(60, -150) }) : undefined }), bancoGb(T, { ex: 'smile', A: { autoTalk: 0 } })] });
 // a noite cai (o ceu escurece e aparecem as estrelas)
-GSH.g_noite = [[0, { p: 'l3_ceu', cam: CAM('l3_ceu', [-30, -40, 18, 1.24, 0, 30], [-30, -40, 18, 1.3, 0, 10]), post: (lt) => { const k = clamp(lt / 2.6); POR(1 - k)(lt); fill('#0c1430', .72 * eio(k));
+GSH.g_noite = [[0, { p: 'l3_ceu', cam: CAM('l3_ceu', [-30, -40, 18, 1.24, 0, 30], [-30, -40, 18, 1.3, 0, 10]), post: (lt) => { const k = clamp(lt / 2.6); POR((1 - k) * (1 - k))(lt); fill('#0c1430', .72 * Math.sqrt(eio(k)));
   X.save(); X.fillStyle = '#fff'; for (let i = 0; i < 70; i++) { X.globalAlpha = clamp((k - .4) * 2) * (.4 + .6 * hsh(i * 3.1)) * (.75 + .25 * Math.sin(CLK * 3 + i)); X.beginPath(); X.arc(hsh(i * 7.7) * W, hsh(i * 1.9) * H * .6, 1.5 + hsh(i) * 2, 0, 7); X.fill() } X.restore() }, fout: .5 }]];
 
 // ---------- DIA 365: a primeira chuva ----------

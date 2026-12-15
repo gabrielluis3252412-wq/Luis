@@ -1,18 +1,13 @@
-// ===================== SHORT VERTICAL (9:16, 1080x1920), 3a versao =====================
+// ===================== SHORT VERTICAL (9:16, 1080x1920): 365 Dias Sem Chuva =====================
 // Carregado so por tools/short.js, depois do episodio. O quadro do episodio e desenhado em alta (story.html?h=...) e
-// recortado na vertical acompanhando os personagens; por cima entram a edicao do Short (zooms rapidos, tremor,
-// congelamento, rebobinar, linhas de velocidade), as legendas grandes e a cartela final.
-// 3a versao (pedido do usuario: gancho forte, mais movimento, humor e ritmo; ~70 s):
-//  - gancho: o Itham amarrado gritando "GUSTAVO! VOCE ENLOUQUECEU?!", congelamento com disco arranhado
-//    ("COMO ELE VEIO PARAR AQUI?") e rebobinar ate o beijo do comeco;
-//  - a historia em cortes curtos: o beijo, o ataque, a risada do Gustavo, os cem dias, a torrada queimada, de volta ao
-//    Itham amarrado, o Seu Ze, o corredor ("TIRA, TIRA!"), "MINUTOS DEPOIS..." e o final em suspense na porta do banheiro;
-//  - gestos novos so do Short (Gustavo mais dramatico): risada com a mao na boca e a outra na cintura, "Calma" com as
-//    maos, maos no rosto no "xuxuzinho", estalar os dedos antes do corredor e bater a poeira das maos no "Pronto".
+// recortado na vertical acompanhando os personagens; por cima entram a edicao do Short (zooms rapidos nas piadas,
+// tremor, linhas de velocidade), o titulo fixo em cima, o dia da seca de cada trecho, as legendas grandes e a cartela.
+// Roteiro do Short (~86 s): as piadas do Seu Ze dia a dia da seca, do primeiro dia (o "forno") ate a vespera do
+// ano completo, quando ele pede a chuva a Sao Pedro; termina na pergunta "SERA QUE A CHUVA VEM?" (sem revelar o final).
 // SH_EDL: lista de edicao no tempo do EPISODIO (tau, o mesmo do frames/ e do audio/mix_final.wav), numa linha so
 // (o tools/short_audio.py le com regex): ["c", a, b] trecho; ["frz", tau, dur] congelado; ["rew", de, ate, dur]
 // rebobinar; ["card", dur] cartela final.
-const SH_EDL = [["c", 586.70, 589.42], ["frz", 589.40, 0.6], ["rew", 589.40, 4.75, 1.0], ["c", 4.75, 12.80], ["c", 108.33, 115.36], ["c", 181.42, 185.18], ["c", 190.75, 192.25], ["c", 229.32, 233.35], ["c", 233.52, 234.68], ["c", 243.95, 248.62], ["c", 251.70, 252.35], ["c", 252.84, 256.20], ["c", 290.85, 298.45], ["c", 589.52, 591.00], ["c", 594.02, 595.72], ["c", 598.95, 601.42], ["c", 609.24, 612.02], ["c", 620.82, 623.20], ["c", 625.20, 630.55], ["c", 630.60, 632.40], ["c", 632.42, 635.85], ["c", 642.55, 643.78], ["c", 643.86, 644.90], ["card", 2.3]];
+const SH_EDL = [["c", 69.56, 85.11], ["c", 109.2, 115.67], ["c", 157.79, 166.09], ["c", 286.1, 292.86], ["c", 352.69, 363.52], ["c", 450.85, 459.26], ["c", 584.54, 594.5], ["c", 702.35, 712.11], ["c", 737.28, 744.67], ["card", 2.6]];
 const VW = 1080, VH = 1920, CW = H * 9 / 16;   // CW: largura do recorte no quadro logico 1920x1080
 const SVC = document.createElement('canvas'); SVC.width = VW; SVC.height = VH; const SVX = SVC.getContext('2d');
 const SVT = document.createElement('canvas'); SVT.width = VW; SVT.height = VH; const SVTX = SVT.getContext('2d');   // copia do quadro (efeitos que releem a imagem)
@@ -25,10 +20,10 @@ const tauVoice = T => tinv(T);   // tempo da voz -> episodio (para marcar zooms 
 
 // ---------------- edicao: zooms rapidos, empurroes lentos e tremor ----------------
 // zoom rapido (crash zoom) no instante de uma palavra (tempo da voz): [T, zoom, tremor, clarao]
-const SH_CRASH = [[472.84, 1.30, 1, 1], [5.20, 1.22, .8, 0], [78.32, 1.18, .6, 0], [82.26, 1.32, 1, 1], [194.08, 1.12, 1, 1], [205.04, 1.18, .6, 0],
-  [245.29, 1.25, .8, 0], [478.54, 1.25, .9, 0], [483.48, 1.22, .7, 0], [505.41, 1.18, 1, 0], [506.77, 1.34, 1.2, 1], [509.57, 1.06, .8, 0], [513.04, 1.18, .6, 0]];
+const SH_CRASH = [[44.88, 1.25, .9, 1], [50.28, 1.18, .7, 0], [78.11, 1.25, 1, 1], [119.07, 1.22, .8, 0], [221.79, 1.25, .9, 1], [286.02, 1.18, .7, 0],
+  [358.92, 1.2, .7, 0], [364.86, 1.25, .9, 1], [464.89, 1.3, 1, 1], [470.78, 1.18, .7, 0], [564.6, 1.15, .6, 0], [566.63, 1.25, .9, 1], [593.72, 1.15, .6, 0]];
 // empurrao lento por trecho (indice do SH_EDL): [zoom no comeco, zoom no fim]
-const SH_PUSH = { 0: [1, 1.05], 3: [1, 1.08], 5: [1, 1.06], 6: [1.15, 1.2], 7: [1, 1.15], 11: [1.25, 1.42], 12: [1, 1.05], 13: [1.05, 1.12], 15: [1.15, 1.3], 16: [1, 1.2], 20: [1, 1.14], 21: [1, 1.08], 22: [1.08, 1.12] };
+const SH_PUSH = { 0: [1, 1.06], 1: [1, 1.08], 2: [1, 1.06], 3: [1, 1.05], 4: [1, 1.08], 5: [1, 1.06], 6: [1, 1.1], 7: [1, 1.06], 8: [1, 1.12] };
 let SH_CR = null;   // crash zooms convertidos para tau
 function shEdit(item, tau) {   // zoom extra, tremor e clarao do Short no instante tau de um trecho
   if (!SH_CR) SH_CR = SH_CRASH.map(([T, z, s, f]) => [tauVoice(T), z, s, f]);
@@ -39,19 +34,13 @@ function shEdit(item, tau) {   // zoom extra, tremor e clarao do Short no instan
   return { z, sh, fl, lines };
 }
 
-// ---------------- gestos do Gustavo so do Short (tempo da voz) ----------------
-const SH_GEST = [
-  [145.42, 146.50, T => ({ over: 'f', f: TG(30, -106), b: TG(-34, -16), tilt: -9 })],                                                  // risada: mao na boca, outra na cintura
-  [474.00, 474.47, T => ({ b: TG(48, -40 + 9 * Math.sin(T * 19)), f: TG(58, -44 - 9 * Math.sin(T * 19)) })],                 // "Calma": maos batendo no ar
-  [474.47, 475.30, T => ({ over: 'both', b: TG(-4, -104), f: TG(16, -106), tilt: 11 })],                                    // "meu xuxuzinho": maos no rosto
-  [494.55, 496.25, T => ({ b: TG(44, -62 + 4 * Math.sin(T * 26)), f: TG(38, -58 - 4 * Math.sin(T * 26)) })],   // esfrega as maos / estala os dedos
-  [510.45, 511.45, T => ({ over: 'both', b: TG(26 + 13 * Math.sin(T * 21), -58), f: TG(38 - 13 * Math.sin(T * 21), -62) })]   // bate a poeira das maos
-];
+// ---------------- gestos so do Short (tempo da voz): [de, ate, personagem, T => pose] ----------------
+const SH_GEST = [];
 const _shGaze = gazeActs;
-gazeActs = function (S, acts, T) {   // depois do olhar entre personagens: aplica o gesto do Short no Gustavo
+gazeActs = function (S, acts, T) {   // depois do olhar entre personagens: aplica o gesto do Short
   _shGaze(S, acts, T); if (!SHORT || T == null || INGAP) return;
-  for (const [t0, t1, fn] of SH_GEST) { const w = clamp((T - t0) / .14) * clamp((t1 - T) / .16); if (w <= 0) continue;
-    for (const a of acts) if (a && a.ch == 'gustavo' && a.pose) a.pose = mixPose(a.pose, { ...a.pose, ...fn(T), _ch: 'gustavo' }, eio(w)) }
+  for (const [t0, t1, ch, fn] of SH_GEST) { const w = clamp((T - t0) / .14) * clamp((t1 - T) / .16); if (w <= 0) continue;
+    for (const a of acts) if (a && a.ch == ch && a.pose) a.pose = mixPose(a.pose, { ...a.pose, ...fn(T), _ch: ch }, eio(w)) }
 };
 
 // ---------------- enquadramento vertical: para onde olhar ----------------
@@ -66,13 +55,9 @@ function shotFor(tau) {   // o plano que o F() desenharia em tau (inclusive os p
   const S = shotAt(m.T); return { S, lt: m.T - S.t0, d: S.t1 - S.t0, T: m.T, g: null, id: S.t0 };
 }
 // enquadramento manual (tau): [de, ate, x logico do centro (ou funcao de tau, ou 'fit' = quadro inteiro), y da cabeca]
-// - o beijo (os pes ficam longe da cabeca inclinada), o Seu Ze no balcao, a torrada, o Itham no "pao queimado",
-//   o "MINUTOS DEPOIS..." (a placa e o Itham amarrado, com o Gustavo entrando pela esquerda)
-const SH_FOCUS = [[4.75, 9.62, tau => lerp(760, 990, clamp((tau - 4.75) / 4.8)), 650], [9.62, 12.9, 1450, 560], [229.3, 233.4, 1010, 480],
-  [294.58, 295.88, 960, 540], [295.88, 298.5, tau => lerp(840, 740, clamp((tau - 295.9) / 2.5)), 520], [630.58, 632.40, tau => lerp(960, 840, clamp((tau - 630.6) / 1.8)), 420],
-  [642.5, 644.92, { w: [-9.0, 19.9, 1.05] }]];   // { w: ponto 3D }: segue a porta do banheiro enquanto a camera do episodio desliza
-// reacao: neste trecho do audio, mostra outro instante do episodio (o Itham preocupado no "agora somos so nos dois!")
-const SH_VIS = [[635.0, 635.86, 618.25]];
+const SH_FOCUS = [];
+// reacao: neste trecho do audio, mostra outro instante do episodio [de, ate, tau mostrado]
+const SH_VIS = [];
 const visTau = tau => { for (const [a, b, s] of SH_VIS) if (tau >= a && tau < b) return s + tau - a; return tau };
 function focusAt(tau) {
   CLK = tau; const sf = shotFor(tau), S = sf.S, u = sf.lt / sf.d; INGAP = sf.g;
@@ -87,7 +72,7 @@ function focusAt(tau) {
     let px, py, s; if (a.sc) { px = a.sc[0]; py = a.sc[1]; s = a.s || 1 } else { [px, py] = proj(S.p, a.at[0], a.at[1], a.z || 0); s = pxm(S.p, a.at[0], a.at[1]) * 1.75 / 285 }
     if (a.rot) px += .65 * (255 * s - (a.rotY || 0)) * Math.sin(a.rot * D2R);   // deitado/girando: puxa para a cabeca
     const x = (px - cam.x) * k + W / 2, hy = (py - 227 * s * (a.k || 1) * (a.ch ? 1 : .4) - cam.y) * k + H / 2; if (x < W * .08 || x > W * .92) continue;
-    const C = CHARS[a.ch] || {}, w = clamp(s * (a.k || 1) * cam.z, .3, 3) * (a.ch == 'itham' ? 1.6 : 1) * (C.zombie ? .9 : 1) * (1 + 3 * (a.tk || 0));
+    const C = CHARS[a.ch] || {}, w = clamp(s * (a.k || 1) * cam.z, .3, 3) * (a.ch == 'gabriel' || a.ch == 'ze' ? 1.4 : 1) * (C.zombie ? .9 : 1) * (1 + 3 * (a.tk || 0));
     it.push([x, w, 110 * s * (a.k || 1) * k, hy]);   // [x, peso, diametro da cabeca na tela, y da cabeca]
   }
   INGAP = null;
@@ -106,7 +91,7 @@ function shTauAt(t) {   // tempo do Short -> {item, tau} (tau null: cartela)
   return { it, lt, tau: null };
 }
 // rebobinar: pedacos curtos de cenas do episodio tocando de tras para frente, cada vez mais para o comeco
-const REW_AT = [588.6, 548, 470, 412, 346, 297.2, 247.2, 234.2, 183.5, 113.2, 68, 34, 8.2];
+const REW_AT = [0];   // (sem rebobinar neste Short)
 function rewTau(it, lt) { const u = clamp(lt / it.d), n = REW_AT.length, k = Math.min(n - 1, Math.floor(u * n)), v = u * n - k;
   return k == n - 1 ? lerp(REW_AT[k], it.e[2], v) : REW_AT[k] - v * 1.4 }
 function shPrepare(fps) {   // trilha do recorte para todos os quadros, suavizada dentro de cada plano (corte seco entre planos e entre trechos)
@@ -138,13 +123,26 @@ function vcaps(T) {   // legendas grandes no meio-baixo (fora da area dos botoes
 function vtext(s, x, y, o = {}) { SVX.save(); SVX.font = `${o.w || 900} ${o.size || 60}px ${o.font || 'Montserrat'}`; SVX.textAlign = o.align || 'center'; SVX.textBaseline = 'middle'; SVX.globalAlpha = o.a ?? 1;
   if ('letterSpacing' in SVX) SVX.letterSpacing = (o.ls || 0) + 'px'; if (o.stroke) { SVX.lineWidth = o.stroke; SVX.strokeStyle = '#000'; SVX.lineJoin = 'round'; SVX.strokeText(s, x, y) } SVX.fillStyle = o.col || '#fff'; SVX.fillText(s, x, y); SVX.restore() }
 // identificacao dos personagens no terco de cima (tempo da voz)
-const TAGS = [[0.15, 2.6, 'GUSTAVO', 'O AMIGO APAIXONADO', '#ff6fa8', '#ffc2dc'], [5.1, 7.9, 'ITHAM', 'SÓ QUERIA COMPRAR RAÇÃO', '#3a8dde', '#b8dcff'], [189.85, 192.6, 'SEU ZÉ', 'O DONO DO MERCADO', '#3fae5a', '#c4f0cf']];
+const TAGS = [[39.45, 42.4, 'SEU ZÉ', 'O VIZINHO QUE NÃO AGUENTA O CALOR', '#3fae5a', '#c4f0cf'], [45.75, 48.4, 'GABRIEL', 'SÓ QUER SOBREVIVER À SECA', '#3a8dde', '#b8dcff'],
+  [360.05, 362.6, 'ANTÔNIO', 'O AGRICULTOR DE LAGOA NOVA', '#c98a3a', '#f3d9b0']];
 function nameTag(T) {
   for (const [t0, t1, n1, n2, c1, c2] of TAGS) {
     const lt = T - t0; if (lt < 0 || T >= t1) continue; const a = clamp(lt / .3) * clamp((t1 - T) / .3), w = 640 * eout(lt / .5);
     SVX.save(); SVX.globalAlpha = a; SVX.fillStyle = 'rgba(0,0,0,.6)'; SVX.fillRect(80, 300, w, 150); SVX.fillStyle = c1; SVX.fillRect(80, 300, 12, 150); SVX.restore();
     vtext(n1, 122, 352, { size: 74, font: 'Anton', w: 400, align: 'left', ls: 3, a }); vtext(n2, 124, 414, { size: 30, font: 'Inter', w: 700, align: 'left', ls: 6, col: c2, a });
   }
+}
+const SH_DAYS = [1, 7, 15, 60, 90, 150, 240, 330, 364];   // dia da seca de cada trecho do SH_EDL
+function header(it, lt) {   // titulo fixo em cima + o dia do trecho (entra com pulo no comeco de cada trecho)
+  SVX.save(); SVX.fillStyle = 'rgba(0,0,0,.35)'; SVX.fillRect(0, 108, VW, 92); SVX.restore();
+  SVX.save(); SVX.font = '400 66px Anton'; SVX.textBaseline = 'middle'; if ('letterSpacing' in SVX) SVX.letterSpacing = '3px';
+  const a1 = '365 DIAS ', a2 = 'SEM CHUVA', w1 = SVX.measureText(a1).width, w2 = SVX.measureText(a2).width; SVX.restore();
+  vtext(a1, VW / 2 - (w1 + w2) / 2, 156, { size: 66, font: 'Anton', w: 400, align: 'left', ls: 3, stroke: 10 });
+  vtext(a2, VW / 2 - (w1 + w2) / 2 + w1, 156, { size: 66, font: 'Anton', w: 400, align: 'left', ls: 3, col: '#ffd83a', stroke: 10 });
+  const d = SH_DAYS[it.i]; if (d == null) return; const p = back(clamp(lt / .3)), s = .5 + .5 * p, txt = 'DIA ' + d;
+  SVX.save(); SVX.translate(VW / 2, 262); SVX.rotate(-.04); SVX.scale(s, s); SVX.font = '400 58px Anton'; const w = SVX.measureText(txt).width + 70;
+  SVX.fillStyle = '#d9342b'; SVX.beginPath(); SVX.roundRect(-w / 2, -42, w, 84, 16); SVX.fill(); SVX.lineWidth = 6; SVX.strokeStyle = '#fff'; SVX.stroke(); SVX.restore();
+  SVX.save(); SVX.translate(VW / 2, 262); SVX.rotate(-.04); SVX.scale(s, s); vtext(txt, 0, 2, { size: 58, font: 'Anton', w: 400, ls: 4 }); SVX.restore();
 }
 function bigText(l1, l2, y, a, p, o = {}) {   // titulo em duas linhas (Anton, contorno grosso), entra com pulo
   SVX.save(); SVX.translate(VW / 2 + (o.jx || 0), y + (o.jy || 0)); SVX.rotate(o.rot ?? -.03); const s = .6 + .4 * back(p); SVX.scale(s, s);
@@ -186,7 +184,7 @@ function vhs(lt, k) {   // efeito de fita rebobinando: linhas, faixas deslocadas
 function endCard(lt) {   // cartela final: o ultimo quadro escurecido + a pergunta + convite para o episodio completo
   const L = SHL[SHL.length - 2], tau = L.e[2] - .02; F(visTau(tau)); vframe(SH_FX[Math.max(0, Math.round((L.t0 + L.d) * SH_FPS) - 1)] || { x: W / 2 }, null);
   const a = clamp(lt / .25); SVX.save(); SVX.globalAlpha = .72 * a; SVX.fillStyle = '#000'; SVX.fillRect(0, 0, VW, VH); SVX.restore();
-  bigText('SERÁ QUE O ITHAM', 'SOBREVIVE?', 820, a, clamp(lt / .35), { s1: 104, s2: 160 });
+  bigText('SERÁ QUE A', 'CHUVA VEM?', 820, a, clamp(lt / .35), { s1: 110, s2: 160 });
   vtext('ASSISTA AO EPISÓDIO COMPLETO', VW / 2, 1100, { size: 42, a: clamp((lt - .35) / .25), stroke: 10 });
   vtext('NO CANAL', VW / 2, 1170, { size: 40, col: '#e8dccb', a: clamp((lt - .45) / .25), stroke: 8 });
 }
@@ -196,7 +194,7 @@ function drawShort(k, fps) {
   else if (it.k == 'c') {
     F(r.vis); const ed = shEdit(it, r.tau), m = tmap(r.tau); vframe(SH_FX[k] || { x: W / 2 }, ed); speedLines(ed.lines * .9, it.i);
     if (ed.fl > 0) { SVX.save(); SVX.globalAlpha = ed.fl; SVX.fillStyle = '#fff'; SVX.fillRect(0, 0, VW, VH); SVX.restore() }
-    if (!m.g) { nameTag(m.T); vcaps(m.T) }
+    header(it, r.lt); if (!m.g) { nameTag(m.T); vcaps(m.T) }
   } else if (it.k == 'frz') {   // congelado: cor lavada, zoom lento e a pergunta
     F(r.tau); const f = SH_FX[k] || SH_FX[Math.round(it.t0 * fps) - 1] || { x: W / 2 }, p = clamp(r.lt / it.d);
     vframe(f, { z: 1.3 * (1 + .04 * p), sh: Math.max(0, .9 - r.lt * 5) }); const img = shCopy(); SVX.save(); SVX.filter = 'saturate(.25) contrast(1.1)'; SVX.drawImage(img, 0, 0); SVX.restore(); SVX.filter = 'none';

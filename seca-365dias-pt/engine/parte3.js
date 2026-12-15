@@ -122,7 +122,7 @@ S(LT(93) - .15, { p: 'l2_poco', dof: 1, cam: CAM('l2_poco', [GP[0], GP[1], 1.5, 
 S(LT(94) - .15, { p: 'l2_pococlose', cam: dolly(() => camOn('l2_pococlose', .6, -1.2, 1.4, 1.3), () => camOn('l2_pococlose', .6, -1.2, 1.4, 1.42)),
   actors: (lt, T) => frontY([anto(T, { ex: 'sorrow', p: T > wtt('Por', 392.9) ? POSE.idle() : POSE.shrug() }), GB(GP, T, { dir: 1, turn: .4, ex: 'worried' })]) });
 // casa: Dona Lucia percebe a preocupacao; a mao da mae (pausa g_mao) e fala 98
-const GM2 = [501.0, -.45], LM2 = [501.9, .95];
+const GM2 = [501.0, -.45], LM2 = [501.9, .95], LM3 = [501.58, .46];   // LM3: ela chega perto para dar a mao
 GSH.g_casa180 = [[0, { p: 'l2_int', cam: CAM('l2_int', [500.8, .4, 1.0, 1.3, 0, 0], [500.8, .4, 1.0, 1.4, 0, 0]),
   actors: (lt, T) => [gbBanco(T, { at: GM2, ex: 'worried', p: SIT({ over: 'f', b: TG(12, -44, -1), f: TG(10, -94, 1) }), A: { autoTalk: 0 } }), WK('l2_int', 'lucia', [[498.8, 1.8], LM2], lt, 0, 1.0, T, { ex: 'worried', sdir: 1 })] }]];
 S(LT(95) - .15, { p: 'l2_int2', dof: 1, cam: CAM('l2_int2', [LM2[0], LM2[1], 1.4, 1.8, 0, 0], [LM2[0], LM2[1], 1.4, 1.95, 0, 0]),
@@ -132,11 +132,13 @@ S(LT(96) - .15, { p: 'l2_int', dof: 1, cam: CAM('l2_int', [GM2[0], GM2[1], 1.1, 
 S(LT(97) - .15, { p: 'l2_int2', cam: CAM('l2_int2', [501.4, .3, 1.2, 1.5, 0, 0], [501.4, .3, 1.2, 1.62, 0, 0]),
   actors: (lt, T) => [LC(LM2, T, { dir: -1, turn: .5, ex: 'moved' }), gbBanco(T, { at: GM2, ex: 'sad', dir: 1, turn: .3 })] });
 // a mao: ela estende a mao, ele segura (close)
-GSH.g_mao = [[0, { p: 'l2_int', dof: 1, cam: CAM('l2_int', [501.4, .3, .85, 2.3, 0, 0], [501.4, .3, .85, 2.5, 0, 0]),
-  actors: (lt, T) => { const k = clamp((lt - .3) / .8); return [LC(LM2, T, { dir: -1, turn: .4, ex: 'moved', p: { b: [-12, -6], f: TG(lerp(20, 70, k), lerp(-20, -40, k)) }, A: { autoTalk: 0 } }),
-    gbBanco(T, { at: GM2, ex: 'moved', dir: 1, turn: .45, p: SIT({ b: TG(30, -60), f: TG(lerp(40, 90, k), lerp(-60, -64, k)) }), A: { autoTalk: 0 } })] } }]];
-S(LT(98) - .15, { p: 'l2_int', dof: 1, cam: CAM('l2_int', [501.2, .1, 1.1, 1.85, 0, 0], [501.2, .1, 1.1, 2.0, 0, 0]),
-  actors: (lt, T) => [LC(LM2, T, { dir: -1, turn: .45, ex: 'moved', p: { b: [-12, -6], f: TG(70, -40) }, q: { tears: .5 } }), gbBanco(T, { at: GM2, ex: 'determined', dir: 1, turn: .5, p: SIT({ b: TG(30, -60), f: TG(90, -64) }) })] });
+GSH.g_mao = [[0, { p: 'l2_int', dof: 1, cam: CAM('l2_int', [501.3, .05, 1.0, 1.5, 0, 0], [501.3, .05, 1.0, 1.66, 0, 0]),
+  actors: (lt, T) => { const k = clamp((lt - .65) / .5), k2 = clamp((lt - .85) / .5);
+    const lu = lt < .65 ? WK('l2_int', 'lucia', [LM2, LM3], lt, 0, .65, T, { ex: 'moved', sdir: -1 })
+      : LC(LM3, T, { dir: -1, turn: .4, ex: 'moved', p: { b: [-12, -6], f: TG(lerp(10, 70, eio(k)), lerp(-10, -40, eio(k))) }, A: { autoTalk: 0 } });
+    return [lu, gbBanco(T, { at: GM2, ex: k2 > .6 ? 'moved' : 'sad', dir: 1, turn: .45, p: SIT({ b: TG(30, -60), f: TG(lerp(40, 90, eio(k2)), lerp(-60, -64, eio(k2))) }), A: { autoTalk: 0 } })] } }]];
+S(LT(98) - .15, { p: 'l2_int', dof: 1, cam: CAM('l2_int', [501.15, -.15, 1.24, 1.95, 0, 0], [501.15, -.15, 1.24, 2.1, 0, 0]),
+  actors: (lt, T) => [LC(LM3, T, { dir: -1, turn: .45, ex: 'moved', p: { b: [-12, -6], f: TG(70, -40) }, q: { tears: .5 } }), gbBanco(T, { at: GM2, ex: 'determined', dir: 1, turn: .5, p: SIT({ b: TG(30, -60), f: TG(90, -64) }) })] });
 GSH.g_fim180 = [[0, { p: 'l2_int', cam: CAM('l2_int', [500.8, 1.0, 1.1, 1.5, 0, 0], [500.8, 1.0, 1.1, 1.2, 0, 0]),
-  actors: (lt, T) => [LC(LM2, T, { dir: -1, turn: .45, ex: 'moved', p: { b: [-12, -6], f: TG(70, -40) }, A: { autoTalk: 0 } }), gbBanco(T, { at: GM2, ex: 'moved', dir: 1, turn: .5, p: SIT({ b: TG(30, -60), f: TG(90, -64) }), A: { autoTalk: 0 } })],
+  actors: (lt, T) => [LC(LM3, T, { dir: -1, turn: .45, ex: 'moved', p: { b: [-12, -6], f: TG(70, -40) }, A: { autoTalk: 0 } }), gbBanco(T, { at: GM2, ex: 'moved', dir: 1, turn: .5, p: SIT({ b: TG(30, -60), f: TG(90, -64) }), A: { autoTalk: 0 } })],
   over: fumaca('l2_int'), fout: .6 }]];

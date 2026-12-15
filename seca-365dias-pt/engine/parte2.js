@@ -27,7 +27,7 @@ S(LT(35) - .15, { p: 'c1_sala2', cam: CAM('c1_sala2', [499.1, 1.6, 1.3, 1.65, 0,
   actors: (lt, T) => [GB(GSA, T, { dir: 1, turn: .5, ex: 'moved' }), LC([499.6, 1.6], T, { dir: -1, turn: .5, ex: 'moved', p: { b: [-12, -6], f: TG(84, -128) } })] });
 // calcada: Seu Ze sentado olhando a rua (pausa g_calc30), falas 36 a 40
 const CAMZ2 = (k0, k1 = k0) => CAM('c2_ze', ZK(k0), ZK(k1));   // closes da calcada um pouco mais abertos (como no Dia 1)
-const GZ2 = [5.2, 8.1], GCURB = [5.35, 7.45];
+const GZ2 = [5.2, 8.1], GZR2 = [5.42, 7.54], GCURB = [5.35, 7.45];
 const zeSit2 = (T, o = {}) => ZE(ZSIT, T, { dir: -1, turn: .5, ex: 'hot', ...o, p: o.p || SIT(o.fan === 0 ? {} : abana(CLK, o.fan ?? .8)) });
 GSH.g_calc30 = [[0, { p: 'c2_rua', cam: CAM('c2_rua', [3.0, 8.8, 1.2, 1.35, 0, 0], [4.5, 8.8, 1.2, 1.5, 0, 0]),
   actors: (lt, T) => [zeSit2(T, { ex: 'tired', A: { autoTalk: 0 } }), WK('c2_rua', 'gabriel', [[-1.0, 8.7], GZ2], lt, 0, 1.2, T, { ex: 'sad', sdir: 1 })], post: POEIRA(.5) }]];
@@ -35,8 +35,8 @@ const TELE = wtt('televisão', 157.6);
 S(LT(36) - .15, { p: 'c2_ze', cam: CAMZ2([5.7, 8.7, 1.1, 1.35, 30, 0], [5.7, 8.7, 1.1, 1.48, 0, 0]),
   actors: (lt, T) => [zeSit2(T, { ex: T > TELE - .3 ? 'shock' : 'smile', fan: T > wtt('melancia', 155.6) - .2 ? 0 : .8, p: T > wtt('melancia', 155.6) - .2 ? SIT({ b: TG(-60, -90), f: TG(60, -96) }) : undefined }),
     GB(GZ2, T, { dir: 1, turn: .4, ex: 'sad' })], post: POEIRA(.4) });
-S(LT(37) - .1, { p: 'c2_zerev', dof: 1, cam: CAM('c2_zerev', [GZ2[0], GZ2[1], 1.5, 1.95, 0, 0], [GZ2[0], GZ2[1], 1.5, 2.1, 0, 0]),
-  actors: (lt, T) => [GB(GZ2, T, { dir: 1, turn: .6, ex: 'deadpan' })], post: POEIRA(.35) });
+S(LT(37) - .1, { p: 'c2_zerev', dof: 1, cam: CAM('c2_zerev', [GZR2[0], GZR2[1], 1.58, 1.25, 0, 0], [GZR2[0], GZR2[1], 1.58, 1.36, 0, 0]),
+  actors: (lt, T) => [GB(GZR2, T, { dir: 1, turn: .6, ex: 'deadpan' })], post: POEIRA(.35) });
 S(LT(38) - .15, { p: 'c2_ze', dof: 1, cam: CAMZ2([ZSIT[0], ZSIT[1], 1.2, 1.9, 0, 0], [ZSIT[0], ZSIT[1], 1.2, 2.1, 0, 0]),
   actors: (lt, T) => [zeSit2(T, { ex: 'sad', fan: 0, p: SIT({ b: TG(10, -40), f: TG(24, -44) }) })], post: POEIRA(.35) });
 GSH.g_senta = [[0, { p: 'c2_ze', cam: CAMZ2([5.8, 8.3, .8, 1.4, 0, 0], [5.8, 8.3, .8, 1.55, 0, 0]),
@@ -76,8 +76,8 @@ S(LT(41) - .15, { p: 'c2_praca', cam: CAM('c2_praca', [1004, -3, 1.6, 1.14, 0, 0
   actors: (lt, T) => [pipaArr('c2_praca', 1), ...filaActs('c2_praca', T, { dirF: 1 })], post: (lt) => { dustFX(CLK, .4); buzina(lt, .2) } });
 S(wtt('Dezenas', 178.3) - .25, { p: 'c2_fila', cam: CAM('c2_fila', [999.5, -1.2, 1.2, 1.12, 120, 0], [999.5, -1.2, 1.2, 1.28, 0, 0]),
   actors: (lt, T) => [...filaActs('c2_fila', T, { dirF: 1 }), GB(GFI, T, { dir: 1, turn: .4, ex: 'tired', hold: 'balde', A: { autoTalk: 0 } }), ZE(ZFI, T, { dir: 1, turn: .4, ex: 'hot', hold: 'balde', A: { autoTalk: 0 } })], post: POEIRA(.35) });
-S(LT(42) - .15, { p: 'c2_filarev', cam: CAM('c2_filarev', [ZFI[0], ZFI[1], 1.3, 1.5, 60, 0], [ZFI[0], ZFI[1], 1.3, 1.65, 30, 0]),
-  actors: (lt, T) => [SPR('c2_filarev', 'pipa', [1006.5, -8.6]), ...filaActs('c2_filarev', T, { dirF: 1 }), GB(GFI, T, { dir: -1, turn: .5, ex: 'tired', hold: 'balde' }),
+S(LT(42) - .15, { p: 'c2_filarev', cam: CAM('c2_filarev', [ZFI[0], ZFI[1], 1.3, 1.5, 60, 0], [ZFI[0], ZFI[1], 1.3, 1.65, 30, 0]),   // sem o fim da fila (ficaria entre a camera e o Ze)
+  actors: (lt, T) => [SPR('c2_filarev', 'pipa', [1006.5, -8.6]), ...filaActs('c2_filarev', T, { dirF: 1, skip: [8, 9, 10, 11, 12, 13, 14] }), GB(GFI, T, { dir: -1, turn: .5, ex: 'tired', hold: 'balde' }),
     ZE(ZFI, T, { dir: 1, turn: .6, ex: T > wtt('dinheiro', 186.0) - .3 ? 'shock' : 'annoyed', p: POSE.point(), q: { b: [-12, -6] }, hold: null, holdB: 'balde' })], post: POEIRA(.3) });
 S(LT(43) - .15, { p: 'c2_fila', dof: 1, cam: CAM('c2_fila', [GFI[0], GFI[1], 1.55, 2.0, 0, 0], [GFI[0], GFI[1], 1.55, 2.12, 0, 0]),
   actors: (lt, T) => [...filaActs('c2_fila', T, { skip: [] }), GB(GFI, T, { dir: 1, turn: .55, ex: 'tired', hold: 'balde' }), ZE(ZFI, T, { dir: 1, turn: .4, ex: 'hot', hold: 'balde' })], post: POEIRA(.3) });
@@ -125,17 +125,17 @@ S(LT(53) - .15, { p: 'c2_acude', cam: CAM('c2_acude', [1501, 0, 0, 1.6, 0, 0], [
 GSH.g_vento60 = [[0, { p: 'c2_acudechao', cam: CAM('c2_acudechao', [1503.2, 1.6, .5, 1.3, 0, 0], [1503.2, 1.6, .5, 1.45, 0, 0]), post: POEIRA(1.0, 1.6), fout: .4 }]];
 
 // ---------- DIA 90: o mercadinho, a decisao, o cafe do Seu Ze ----------
-const CMR = [650.7, 1.85], GMR = [649.75, .05];
+const CMR = [652.15, 1.75], GMR = [649.75, .05];
 const merc = (n, T, o = {}) => [P('comerciante', CMR, T, { dir: -1, turn: .4, ex: o.cex || 'tired', p: o.cp || POSE.idle(), A: { front: n == 'c2_merc2' } }),
   GB(GMR, T, { dir: 1, turn: o.gturn ?? -.15, ex: o.gex || 'worried', p: o.gp || POSE.idle(), A: { front: n == 'c2_merc' } })];
 dayShot(90, { p: 'c2_merc', cam: CAM('c2_merc', [649, 3.5, 1.5, 1.1, 0, 0], [649, 3.5, 1.5, 1.18, 0, 0]), actors: (lt, T) => [P('comerciante', CMR, T, { dir: -1, turn: .4, ex: 'tired', A: { autoTalk: 0 } })] });
 S(LT(54) - .15, { p: 'c2_merc', cam: CAM('c2_merc', [647.6, 3.6, 1.4, 1.55, -100, 0], [652.6, 3.6, 1.4, 1.55, 100, 0]),
   actors: (lt, T) => [P('comerciante', [652.4, 3.0], T, { dir: 1, turn: .2, ex: 'tired', p: { b: [-12, -6], f: TG(70, -130) }, A: { autoTalk: 0 } })] });
-S(LT(55) - .15, { p: 'c2_merc', cam: CAM('c2_merc', [649.8, 1.2, 1.3, 1.25, 0, 0], [649.8, 1.2, 1.3, 1.36, 0, 0]), actors: (lt, T) => merc('c2_merc', T, { gex: 'confused', gp: POSE.point() }) });
+S(LT(55) - .15, { p: 'c2_merc', cam: CAM('c2_merc', [650.85, 1.0, 1.3, 1.2, 0, 0], [650.85, 1.0, 1.3, 1.3, 0, 0]), actors: (lt, T) => merc('c2_merc', T, { gex: 'confused', gp: POSE.point() }) });
 S(LT(56) - .15, { p: 'c2_merc', dof: 1, cam: CAM('c2_merc', [CMR[0], CMR[1], 1.45, 1.95, 60, 0], [CMR[0], CMR[1], 1.45, 2.15, 40, 0]),
   actors: (lt, T) => merc('c2_merc', T, { cex: 'tired', cp: T > wtt('plantação', 244.0) ? POSE.shrug() : POSE.explain(CLK) }) });
 S(LT(57) - .15, { p: 'c2_merc2', dof: 1, cam: CAM('c2_merc2', [GMR[0], GMR[1], 1.5, 1.8, 0, 0], [GMR[0], GMR[1], 1.5, 1.95, 0, 0]), actors: (lt, T) => merc('c2_merc2', T, { gturn: .7, gex: 'worried' }) });
-S(LT(58) - .15, { p: 'c2_merc', dof: 1, cam: CAM('c2_merc', [649.7, 1.3, 1.45, 1.6, 0, 0], [649.7, 1.3, 1.45, 1.85, 0, 0]),
+S(LT(58) - .15, { p: 'c2_merc', dof: 1, cam: CAM('c2_merc', [650.9, 1.0, 1.4, 1.42, 0, 0], [650.9, 1.0, 1.4, 1.6, 0, 0]),
   actors: (lt, T) => merc('c2_merc', T, { cex: 'whisper', cp: { b: [-12, -6], f: TG(40, -120) }, gex: T > wtt('Lagoa', 252.6) ? 'hope' : 'worried' }).map(a => a.ch == 'comerciante' ? { ...a, pose: { ...a.pose, lean: 14 } } : a) });
 // casa: Gabriel conta para a mae (falas 59 a 63)
 const LFG = [510.2, 3.4], GKC = [507.0, 1.7];

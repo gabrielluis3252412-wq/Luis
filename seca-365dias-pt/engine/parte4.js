@@ -38,27 +38,28 @@ S(wtt('casas', 432.4) - .35, { p: 'c3_rua', cam: CAM('c3_rua', [-1.6, 9.0, 1.4, 
   actors: (lt, T) => [GB([-2.6, 8.0], T, { dir: 1, turn: -.3, ex: 'sad', q: { look: [.7, -.2] }, A: { autoTalk: 0 } }), ZE([-3.8, 7.6], T, { dir: 1, turn: .2, ex: 'sorrow', A: { autoTalk: 0 } })], post: VENTO(.8) });
 // dentro da casa: o quadro da familia na parede (quadroF em 499.3, 4.56, 2.1); Seu Ze fica na porta da rua (493.95, 1.0)
 const QF = [499.3, 3.92], ZPT = [494.7, 1.05];
+const SALA_OCC = occDepth('c3_sala', [[497.35, 499.85, -.1, 1.1, 0, 1.0]]);   // sofa com lencol: cobre quem passa atras dele
 const tiraQuadro = (n, k) => { if (k <= 0) return; X.save(); X.globalAlpha = k;   // tira o quadro: fica a marca limpa na parede empoeirada
   onQuad(n, [499.05, 4.535, 2.3], [499.55, 4.535, 2.3], [499.05, 4.535, 1.9], 50, 40, (g, w, h) => { g.fillStyle = '#efe6c8'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(120,100,70,.5)'; g.lineWidth = 2; g.strokeRect(1, 1, w - 2, h - 2) }); X.restore() };
 const PEGA = 2.0;   // instante (na pausa g_foto) em que ele tira a foto da parede
-GSH.g_foto = [[0, { p: 'c3_sala', cam: CAM('c3_sala', [498.0, 3.0, 1.2, 1.12, 0, 0], [499.0, 3.4, 1.4, 1.35, 0, 0]),
+GSH.g_foto = [[0, { p: 'c3_sala', occ: SALA_OCC, cam: CAM('c3_sala', [498.0, 3.0, 1.2, 1.12, 0, 0], [499.0, 3.4, 1.4, 1.35, 0, 0]),
   under: (lt) => tiraQuadro('c3_sala', clamp((lt - PEGA) / .2)),
   actors: (lt, T) => [lt < 1.5 ? WK('c3_sala', 'gabriel', [[494.9, 1.1], [497.2, 2.6], QF], lt, 0, 1.5, T, { ex: 'sad', sdir: 1 }) :
     GB(QF, T, { dir: 1, ex: 'moved', p: lt < PEGA ? { over: 'both', b: TG(10, -250, -1), f: TG(26, -250, 1), back: 1 } : { over: 'both', b: TG(-2, -104, -1), f: TG(28, -110, 1), hold: 'foto', back: lt < PEGA + .5 ? 1 : 0 }, turn: lt < PEGA + .5 ? 0 : .5, A: { autoTalk: 0 } })] }],
-  [2.7, { p: 'c3_sala', dof: 1, cam: CAM('c3_sala', [QF[0], QF[1], 1.5, 2.1, 0, 0], [QF[0], QF[1], 1.5, 2.3, 0, 0]), under: (lt) => tiraQuadro('c3_sala', 1),
+  [2.7, { p: 'c3_sala', occ: SALA_OCC, dof: 1, cam: CAM('c3_sala', [QF[0], QF[1], 1.5, 2.1, 0, 0], [QF[0], QF[1], 1.5, 2.3, 0, 0]), under: (lt) => tiraQuadro('c3_sala', 1),
     actors: (lt, T) => [GB(QF, T, { dir: -1, turn: .55, ex: 'moved', hold: 'foto', p: { over: 'both', b: TG(-2, -104, -1), f: TG(28, -110, 1) }, q: { look: [.3, .6], tears: .3 }, A: { autoTalk: 0 } })] }]];
 const fotoNaMao = (T, o = {}) => GB(QF, T, { dir: -1, turn: .55, ex: 'moved', hold: 'foto', p: { over: 'both', b: TG(-2, -104, -1), f: TG(28, -110, 1) }, q: { look: [.3, .6] }, ...o });
-S(LT(106) - .15, { p: 'c3_sala', cam: CAM('c3_sala', [496.6, 2.4, 1.3, 1.08, 0, 0], [496.6, 2.4, 1.3, 1.16, 0, 0]), under: (lt) => tiraQuadro('c3_sala', 1),
+S(LT(106) - .15, { p: 'c3_sala', occ: SALA_OCC, cam: CAM('c3_sala', [496.6, 2.4, 1.3, 1.08, 0, 0], [496.6, 2.4, 1.3, 1.16, 0, 0]), under: (lt) => tiraQuadro('c3_sala', 1),
   actors: (lt, T) => [ZE(ZPT, T, { dir: 1, turn: .4, ex: 'worried', p: { b: [-12, -6], f: TG(40, -150) } }), fotoNaMao(T, { ex: 'sad' })], post: VENTO(.25) });
-S(LT(107) - .15, { p: 'c3_sala', dof: 1, cam: CAM('c3_sala', [QF[0], QF[1], 1.5, 2.25, 0, 0], [QF[0], QF[1], 1.5, 2.4, 0, 0]), under: (lt) => tiraQuadro('c3_sala', 1),
+S(LT(107) - .15, { p: 'c3_sala', occ: SALA_OCC, dof: 1, cam: CAM('c3_sala', [QF[0], QF[1], 1.5, 2.25, 0, 0], [QF[0], QF[1], 1.5, 2.4, 0, 0]), under: (lt) => tiraQuadro('c3_sala', 1),
   actors: (lt, T) => [fotoNaMao(T, { ex: 'moved', q: { look: [-.6, 0], tears: .5 } })],
   post: (lt) => photoInsert(lt - .55, LE(107) - LT(107) + .1, { sepia: 1, caption: 'eu, a mãe e o meu pai' }) });
-S(LT(108) - .15, { p: 'c3_sala', dof: 1, cam: CAM('c3_sala', [ZPT[0], ZPT[1], 1.5, 2.0, 0, 0], [ZPT[0], ZPT[1], 1.5, 2.15, 0, 0]),
+S(LT(108) - .15, { p: 'c3_sala', occ: SALA_OCC, dof: 1, cam: CAM('c3_sala', [ZPT[0], ZPT[1], 1.5, 2.0, 0, 0], [ZPT[0], ZPT[1], 1.5, 2.15, 0, 0]),
   actors: (lt, T) => [ZE(ZPT, T, { dir: 1, turn: .5, ex: T > wtt('Tem', 440.5) - .2 ? 'sorrow' : 'smile', p: { b: [-12, -6], f: TG(50, -90) } })], post: VENTO(.25) });
-S(wtt('Tem', 440.5) - .2, { p: 'c3_sala', dof: 1, cam: CAM('c3_sala', [QF[0], QF[1], 1.5, 2.0, 0, 0], [QF[0], QF[1], 1.5, 2.12, 0, 0]), under: (lt) => tiraQuadro('c3_sala', 1),
+S(wtt('Tem', 440.5) - .2, { p: 'c3_sala', occ: SALA_OCC, dof: 1, cam: CAM('c3_sala', [QF[0], QF[1], 1.5, 2.0, 0, 0], [QF[0], QF[1], 1.5, 2.12, 0, 0]), under: (lt) => tiraQuadro('c3_sala', 1),
   actors: (lt, T) => [fotoNaMao(T, { ex: 'moved', A: { autoTalk: 0 } })] });
 // pausa g_guarda: ele guarda a foto no bolso da camisa, com cuidado
-GSH.g_guarda = [[0, { p: 'c3_sala', dof: 1, cam: CAM('c3_sala', [QF[0], QF[1], 1.3, 1.9, 0, 0], [QF[0], QF[1], 1.3, 1.75, 0, 0]), under: (lt) => tiraQuadro('c3_sala', 1),
+GSH.g_guarda = [[0, { p: 'c3_sala', occ: SALA_OCC, dof: 1, cam: CAM('c3_sala', [QF[0], QF[1], 1.3, 1.9, 0, 0], [QF[0], QF[1], 1.3, 1.75, 0, 0]), under: (lt) => tiraQuadro('c3_sala', 1),
   actors: (lt, T) => [GB(QF, T, { dir: -1, turn: .5, ex: lt > 1.0 ? 'determined' : 'moved', hold: lt < 1.0 ? 'foto' : null,
     p: lt < 1.0 ? { over: 'both', b: TG(-4, -140, -1), f: TG(lerp(30, 6, clamp(lt / 1.0)), lerp(-150, -118, clamp(lt / 1.0)), 1) } : POSE.chest(), A: { autoTalk: 0 } })], fout: .4 }]];
 
@@ -107,7 +108,7 @@ S(LT(117) - .15, { p: 'l2_int', cam: CAM('l2_int', [501.9, .3, 1.2, 1.45, 0, 0],
   actors: (lt, T) => [ZE(ZIN, T, { dir: -1, turn: .45, ex: 'angry', hold: 'caneca', p: T > wtt('Uma', 470.1) - .2 ? POSE.explain(CLK) : POSE.shrug() }),
     GB([GMZ[0], GMZ[1] + .2], T, { dir: 1, turn: .4, ex: 'annoyed', hold: 'caneca' })] });
 // pausa g_senta240: Gabriel ri; Seu Ze senta no banco e fica serio
-GSH.g_senta240 = [[0, { p: 'l2_int', cam: CAM('l2_int', [501.6, .1, 1.1, 1.5, 0, 0], [501.6, .1, 1.0, 1.4, 0, 0]), under: folL('l2_int', 240),
+GSH.g_senta240 = [[0, { p: 'l2_int', cam: CAM('l2_int', [501.5, -.3, 1.32, 1.4, 0, 0], [501.5, -.3, 1.26, 1.3, 0, 0]), under: folL('l2_int', 240),
   actors: (lt, T) => [GB([GMZ[0], GMZ[1] + .2], T, { dir: 1, turn: .4, hold: 'caneca', q: riso(lt, clamp(1.2 - lt)), ex: lt > 1.2 ? 'smile' : 'laugh', A: { autoTalk: 0 } }),
     lt < 1.0 ? WK('l2_int', 'ze', [ZIN, ZBC], lt, 0, 1.0, T, { ex: 'tired', sdir: -1 }) : ZE(ZBC, T, { dir: -1, turn: .4, ex: 'sorrow', p: SIT({ over: 'both', b: TG(10, -60, -1), f: TG(20, -64, 1) }), A: { autoTalk: 0 } })] }]];
 const zeSerio = (T, o = {}) => ZE(ZBC, T, { dir: -1, turn: .4, ex: 'sorrow', ...o, p: o.p || SIT({ over: 'both', b: TG(10, -60, -1), f: TG(20, -64, 1) }) });

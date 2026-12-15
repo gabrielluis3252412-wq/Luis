@@ -62,7 +62,7 @@ S(LT(7) - .15, { p: 'c1_sala', dof: 1, cam: CAM('c1_sala', [GTV[0], GTV[1], 1.5,
   actors: (lt, T) => [GB(GTV, T, { dir: 1, turn: .5, ex: T > wtt('economizar', 37.9) - .4 ? 'determined' : 'worried' }), LC(LTV, T, { dir: -1, turn: .35, ex: 'worried', hold: 'pano' })] });
 
 // ---------- rua: Seu Ze na calcada se abanando com o papelao (falas 8 a 12) ----------
-const ZCH = [6.5, 8.95], ZSIT = [6.5, 8.78], GZE = [5.2, 8.1], GDOOR = [-1.6, 9.6];
+const ZCH = [6.5, 8.95], ZSIT = [6.5, 8.78], GZE = [5.2, 8.1], GZER = [5.42, 7.54], GDOOR = [-1.6, 9.6];
 const zeSit = (T, o = {}) => ZE(ZSIT, T, { dir: -1, turn: .5, ex: 'hot', ...o, p: o.p || SIT(o.fan === 0 ? {} : abana(CLK, o.fan ?? 1)), q: { ...(o.q || {}) } });
 const zeHot = (n) => (lt, T) => { const p = proj(n, ZSIT[0] + .3, ZSIT[1], 1.55); hotMarks(...scrP(p), CLK, .8, 1) };
 function scrP(p) { const m = X.getTransform(); return [m.a * p[0] + m.c * p[1] + m.e, m.b * p[0] + m.d * p[1] + m.f] }
@@ -73,15 +73,15 @@ GSH.g_rua1 = [[0, { p: 'c1_rua', cam: CAM('c1_rua', [2.5, 9.3, 1.2, 1.25, 0, 0],
 const ZK = (k) => [k[0], k[1], k[2] + .12, Math.max(1.05, k[3] * .86), k[4], k[5]], CAMZ = (k0, k1 = k0) => CAM('c1_ze', ZK(k0), ZK(k1));
 const ZC = (z, dx = 0, dy = 0) => camOn('c1_ze', ZSIT[0] - .4, ZSIT[1], 1.2, z * .9, dx, dy);
 S(LT(8) - .15, { p: 'c1_ze', cam: dolly(() => ZC(1.5, 120, 0), () => ZC(1.85, 80, -20)), actors: (lt, T) => [zeSit(T, { q: { sweat: 1 } })], over: zeHot('c1_ze'), post: CALOR(.3) });
-S(LT(9) - .15, { p: 'c1_zerev', dof: 1, cam: CAM('c1_zerev', [GZE[0], GZE[1], 1.5, 1.9, 0, 0], [GZE[0], GZE[1], 1.5, 2.05, -20, 0]),
-  actors: (lt, T) => [GB(GZE, T, { dir: 1, turn: .6, ex: 'smile', p: { b: [-12, -6], f: TG(40, -80) } })], post: CALOR(.2) });
+S(LT(9) - .15, { p: 'c1_zerev', dof: 1, cam: CAM('c1_zerev', [GZER[0], GZER[1], 1.58, 1.2, 0, 0], [GZER[0], GZER[1], 1.58, 1.3, -20, 0]),
+  actors: (lt, T) => [GB(GZER, T, { dir: 1, turn: .6, ex: 'smile', p: { b: [-12, -6], f: TG(40, -80) } })], post: CALOR(.2) });
 S(LT(10) - .15, { p: 'c1_ze', cam: CAMZ([5.85, 8.5, 1.1, 1.3, 0, 0], [5.85, 8.5, 1.1, 1.38, 20, 0]),
   actors: (lt, T) => { const nada = T < wtt('Ô', 49.4) - .1; return [zeSit(T, { ex: nada ? 'annoyed' : 'hot', fan: nada ? 0 : 1.4, p: nada ? SIT(POSE.shrug()) : undefined, q: { sweat: 1 } }), GB(GZE, T, { dir: 1, turn: .4, ex: 'smile' })] },
   over: zeHot('c1_ze'), post: CALOR(.3) });
 S(wtt('chuvada', 52.5) - .5, { p: 'c1_ze', dof: 1, cam: CAMZ([ZSIT[0], ZSIT[1], 1.3, 2.1, 0, 0], [ZSIT[0], ZSIT[1], 1.3, 2.3, 0, 10]),
   actors: (lt, T) => [zeSit(T, { ex: 'angry', fan: 2, q: { sweat: 1 } })], over: zeHot('c1_ze'), post: CALOR(.3) });
-GSH.g_ri10 = [[0, { p: 'c1_zerev', dof: 1, cam: CAM('c1_zerev', [GZE[0], GZE[1], 1.5, 2.0, -10, 0], [GZE[0], GZE[1], 1.5, 2.1, -10, 0]),
-  actors: (lt, T) => [GB(GZE, T, { dir: 1, turn: .6, q: riso(lt), A: { autoTalk: 0 } })], post: CALOR(.2) }]];
+GSH.g_ri10 = [[0, { p: 'c1_zerev', dof: 1, cam: CAM('c1_zerev', [GZER[0], GZER[1], 1.58, 1.3, -10, 0], [GZER[0], GZER[1], 1.58, 1.38, -10, 0]),
+  actors: (lt, T) => [GB(GZER, T, { dir: 1, turn: .6, q: riso(lt), A: { autoTalk: 0 } })], post: CALOR(.2) }]];
 S(LT(11) - .15, { p: 'c1_rua', cam: CAM('c1_rua', [5.6, 8.8, 1.1, 1.9, 0, 0], [5.6, 8.8, 1.1, 2.02, -30, 0]),
   actors: (lt, T) => [zeSit(T, { q: { sweat: 1 } }), GB(GZE, T, { dir: 1, turn: .35, ex: 'smile', p: POSE.stop() })], post: CALOR(.25) });
 const CHUR = wtt('churrasqueira', 63.4);
@@ -103,20 +103,20 @@ S(wtt('marcavam', 68.1) - .2, { p: 'c1_rua', cam: CAM('c1_rua', [8, 6, 1.2, 1.12
 const zeFan = (T, o = {}) => zeSit(T, { fan: 0, p: SIT({ b: TG(22, -38), f: TG(40, -44), hold: 'ventilador' }), ...o });
 GSH.g_anda7 = [[0, { p: 'c1_rua', cam: CAM('c1_rua', [2.0, 9.0, 1.2, 1.4, 0, 0], [4.0, 9.0, 1.2, 1.55, 0, 0]),
   actors: (lt, T) => [zeFan(T, { ex: 'annoyed', A: { autoTalk: 0 } }), WK('c1_rua', 'gabriel', [[-1.2, 8.8], GZE], lt, 0, 1.5, T, { ex: 'hot', sdir: 1 })], post: CALOR(.45) }]];
-S(LT(14) - .15, { p: 'c1_zerev', cam: CAM('c1_zerev', [GZE[0], GZE[1], 1.4, 1.6, 30, 0], [GZE[0], GZE[1], 1.4, 1.75, 0, 0]),
-  actors: (lt, T) => [GB(GZE, T, { dir: 1, turn: .55, ex: 'confused', p: { b: [-12, -6], f: TG(50, -60) } })], post: CALOR(.4) });
+S(LT(14) - .15, { p: 'c1_zerev', cam: CAM('c1_zerev', [GZER[0], GZER[1], 1.55, 1.06, 30, 0], [GZER[0], GZER[1], 1.55, 1.16, 0, 0]),
+  actors: (lt, T) => [GB(GZER, T, { dir: 1, turn: .55, ex: 'confused', p: { b: [-12, -6], f: TG(50, -60) } })], post: CALOR(.4) });
 S(LT(15) - .15, { p: 'c1_ze', dof: 1, cam: CAMZ([ZSIT[0], ZSIT[1], .9, 1.9, 0, 0], [ZSIT[0], ZSIT[1], 1.0, 2.15, 0, 0]),
   actors: (lt, T) => [zeFan(T, { ex: 'annoyed', q: { look: [-.2, .6], sweat: 1 } })], over: zeHot('c1_ze'), post: CALOR(.4) });
-S(LT(16) - .1, { p: 'c1_zerev', dof: 1, cam: CAM('c1_zerev', [GZE[0], GZE[1], 1.5, 2.15, 0, 0], [GZE[0], GZE[1], 1.5, 2.3, 0, 0]),
-  actors: (lt, T) => [GB(GZE, T, { dir: 1, turn: .6, ex: 'confused', q: { tilt: 8 } })], post: CALOR(.4) });
+S(LT(16) - .1, { p: 'c1_zerev', dof: 1, cam: CAM('c1_zerev', [GZER[0], GZER[1], 1.58, 1.3, 0, 0], [GZER[0], GZER[1], 1.58, 1.42, 0, 0]),
+  actors: (lt, T) => [GB(GZER, T, { dir: 1, turn: .6, ex: 'confused', q: { tilt: 8 } })], post: CALOR(.4) });
 const DESIST = wtt('desistiu', 77.9);
 S(LT(17) - .15, { p: 'c1_ze', cam: CAMZ([5.85, 8.5, 1.1, 1.45, 0, 0], [5.85, 8.5, 1.1, 1.55, 0, 0]),
   actors: (lt, T) => [zeFan(T, { ex: T > DESIST - .2 ? 'sad' : 'annoyed', q: { sweat: 1 } }), GB(GZE, T, { dir: 1, turn: .4, ex: T > DESIST + .3 ? 'smile' : 'confused' })], post: CALOR(.4) });
 GSH.g_vent = [[0, { p: 'c1_ze', dof: 1, cam: CAMZ([ZSIT[0] - .1, ZSIT[1], .75, 2.5, 0, 0], [ZSIT[0] - .1, ZSIT[1], .75, 2.65, 0, 0]),
   actors: (lt, T) => [zeFan(T, { ex: 'annoyed', q: { look: [-.1, .7] }, A: { autoTalk: 0 } }), GB([5.25, 8.55], T, { dir: 1, turn: .3, ex: 'confused', p: POSE.chin(), q: { lean: 18, look: [.4, .6] }, A: { autoTalk: 0 } })],
   post: CALOR(.3) }]];
-S(LT(18) - .15, { p: 'c1_zerev', dof: 1, cam: CAM('c1_zerev', [GZE[0], GZE[1], 1.4, 1.85, 20, 0], [GZE[0], GZE[1], 1.4, 2.0, 0, 0]),
-  actors: (lt, T) => [GB([5.25, 8.55], T, { dir: 1, turn: .55, ex: 'confused', p: POSE.point(), q: { lean: 10 } })], post: CALOR(.4) });
+S(LT(18) - .15, { p: 'c1_zerev', dof: 1, cam: CAM('c1_zerev', [GZER[0], GZER[1], 1.55, 1.12, 20, 0], [GZER[0], GZER[1], 1.55, 1.22, 0, 0]),
+  actors: (lt, T) => [GB(GZER, T, { dir: 1, turn: .55, ex: 'confused', p: POSE.point(), q: { lean: 10 } })], post: CALOR(.4) });
 const APER = wtt('aperreado', 85.2);
 S(LT(19) - .15, { p: 'c1_ze', cam: CAMZ([5.85, 8.5, 1.1, 1.3, 40, 0], [5.85, 8.5, 1.1, 1.42, 0, 0]),
   actors: (lt, T) => [zeFan(T, { ex: T > APER - .3 ? 'angry' : 'annoyed', p: T > wtt('calor', 82.6) && T < APER - .5 ? SIT({ b: TG(22, -38), f: TG(60, -150), hold: 'ventilador' }) : undefined, q: { sweat: 1 } }),
