@@ -50,8 +50,10 @@ Vozes (todas em `audio/vozes/`, conferidas com o Whisper pelo `tools/conferir_vo
    `audio.py`. Níveis: trilha 15 LU e efeitos 8 LU abaixo da voz (`GM=.33`, `GF=.62`, `GA=.6`), como no supermercado.
 7. **Render:** `NODE_PATH=$(npm root -g) node render.js 4 60 1440` → `frames/` (49.643 quadros, uns 19 GB, cerca de
    2 h com 4 processos). Rode com `setsid nohup` para passar do limite de 2 h das tarefas em segundo plano.
-8. **MP4:** `bash tools/codificar.sh` → `out/seca-365dias_2k.mp4` e `out/seca-365dias_1080p.mp4` (−14 LUFS, os dois
-   abaixo de 400 MB).
+8. **MP4:** `bash tools/codificar.sh` → `out/seca-365dias_2k.mp4` (353 MB) e `out/seca-365dias_1080p.mp4` (280 MB),
+   os dois em −14,1 LUFS, cerca de 1h15 com 4 núcleos. O ganho depois do loudnorm é `GANHO=3.6` (com 1,5 o som ficou
+   em −15,3 LUFS). Para mudar só o som, refaça o `out/som_publicado.m4a` e troque a faixa com
+   `ffmpeg -i video.mp4 -i out/som_publicado.m4a -map 0:v -map 1:a -c copy`, sem codificar o vídeo de novo.
 9. **Legendas:** `python3 tools/srt.py` → `out/seca-365dias_pt-BR.srt` e `out/seca-365dias_en.srt` (o inglês vem de
    `legendas_en.json`, uma frase por fala; as falas da prévia também entram).
 10. **Short** (1:26, as piadas do Seu Zé dia a dia, do "forno" do Dia 1 ao pedido a São Pedro do Dia 364; termina em
@@ -60,7 +62,8 @@ Vozes (todas em `audio/vozes/`, conferidas com o Whisper pelo `tools/conferir_vo
     `/opt/zv/bin/python tools/short_audio.py` → `audio/short.wav` (trovão longe na cartela),
     `NODE_PATH=$(npm root -g) node tools/short.js 4 60` → `frames_short/`, e o ffmpeg:
     `-framerate 60 -i frames_short/%05d.jpg -i audio/short.wav -c:v libx264 -preset slow -crf 18 -refs 4
-    -pix_fmt yuv420p -af "loudnorm=I=-14:TP=-1.5" -c:a aac -b:a 192k -ar 48000` → `out/seca-365dias_short.mp4`.
+    -pix_fmt yuv420p -af "loudnorm=I=-14:TP=-1.5" -c:a aac -b:a 192k -ar 48000` → `out/seca-365dias_short.mp4`
+    (58 MB, −14,1 LUFS; o render dos quadros leva uns 13 min).
 11. **Capas:** `NODE_PATH=$(npm root -g) node tools/capa.js` (o açude seco com o barco encalhado, o Gabriel suando e o
     Seu Zé em choque, tudo mais quente; "365 DIAS / SEM CHUVA") → `out/` e `docs/capa*.jpg`.
 

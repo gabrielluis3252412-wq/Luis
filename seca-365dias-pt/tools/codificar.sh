@@ -11,7 +11,7 @@ TMP=$(mktemp -d)
 
 # som: -14 LUFS (o loudnorm sozinho fica abaixo porque a mistura e dinamica; o ganho e o limitador completam)
 ffmpeg -y -v error -i audio/mix_final.wav \
-  -af "loudnorm=I=-14:TP=-1.5,volume=${GANHO:-1.5}dB,alimiter=limit=0.84:level=false:attack=2:release=80" \
+  -af "loudnorm=I=-14:TP=-1.5,volume=${GANHO:-3.6}dB,alimiter=limit=0.84:level=false:attack=2:release=80" \
   -c:a aac -b:a 192k -ar 48000 -ac 2 out/som_publicado.m4a
 ffmpeg -nostats -i out/som_publicado.m4a -af ebur128=peak=true -f null - 2>&1 | grep -E "^\s+(I|Peak):"
 
