@@ -64,12 +64,16 @@ Vozes (todas em `audio/vozes/`, conferidas com o Whisper pelo `tools/conferir_vo
     `-framerate 60 -i frames_short/%05d.jpg -i audio/short.wav -c:v libx264 -preset slow -crf 18 -refs 4
     -pix_fmt yuv420p -af "loudnorm=I=-14:TP=-1.5" -c:a aac -b:a 192k -ar 48000` → `out/seca-365dias_short.mp4`
     (58 MB, −14,1 LUFS; o render dos quadros leva uns 13 min).
-11. **Capas** "DIA 1 x 1 ANO DEPOIS": `NODE_PATH=$(npm root -g) node tools/capa.js` → `out/` e `docs/capa*.jpg`. Mostra a
-    mesma vista da rua de Santa Esperança (a câmera do `c1_rua` e a do `c3_rua` é a mesma) dos dois lados do corte
-    diagonal: no Dia 1, árvores verdes, carro e céu azul; um ano depois, árvores secas, janelas tapadas, lixo e tudo
-    laranja de sol. O Gabriel aparece sorrindo de um lado e, do outro, derretendo de calor (`hot`), com gotas de suor
-    grandes, barba por fazer e poeira só na capa. O laranja e o sol vão no `under` (antes do boneco), para o rosto não
-    ficar lavado. A versão vertical põe um lado em cima do outro.
+11. **Capas** "DIA 1 x 1 ANO DEPOIS", em 2D: `NODE_PATH=$(npm root -g) node tools/capa.js` → `out/` e `docs/capa*.jpg`.
+    O fundo é desenhado no próprio script, em cores chapadas com contorno escuro: o mesmo rio do sertão dos dois lados
+    do corte diagonal.
+    - **Dia 1:** céu azul com nuvens, morros e árvores verdes, rio azul com ondinhas, peixe pulando, barco boiando,
+      capim, flores e taboas.
+    - **Um ano depois:** céu laranja, sol forte, ar tremendo, árvores secas e mandacaru, leito rachado, o barco encalhado
+      e um esqueleto de peixe.
+    - **Personagens:** são os do motor (`drawChar`). O Gabriel e o Seu Zé ficam na beira, felizes no Dia 1 (o Zé rindo
+      de braços abertos) e tristes e suados um ano depois (o Zé chorando), com gotas de suor grandes desenhadas por cima.
+    - **Vertical:** um lado em cima do outro.
 12. **Versão do Kwai** (4:56, vertical, a história inteira em menos de 5 minutos): é o mesmo motor do Short com outra lista
     de edição, `engine/kwai.js`. Tem 23 trechos com cortes nos silêncios entre as falas. Abre com o grito da fila do
     Dia 45 (o gancho da prévia) e vai do Dia 1 até a chuva do Dia 365. O selo do dia só pula quando o dia muda e o fim
