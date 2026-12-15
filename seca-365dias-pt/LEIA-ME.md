@@ -66,6 +66,13 @@ Vozes (todas em `audio/vozes/`, conferidas com o Whisper pelo `tools/conferir_vo
     (58 MB, −14,1 LUFS; o render dos quadros leva uns 13 min).
 11. **Capas:** `NODE_PATH=$(npm root -g) node tools/capa.js` (o açude seco com o barco encalhado, o Gabriel suando e o
     Seu Zé em choque, tudo mais quente; "365 DIAS / SEM CHUVA") → `out/` e `docs/capa*.jpg`.
+12. **Versão do Kwai** (4:56, vertical, a história inteira em menos de 5 minutos): é o mesmo motor do Short com outra lista
+    de edição, `engine/kwai.js`. Tem 23 trechos com cortes nos silêncios entre as falas. Abre com o grito da fila do
+    Dia 45 (o gancho da prévia) e vai do Dia 1 até a chuva do Dia 365. O selo do dia só pula quando o dia muda e o fim
+    tem "SIGA PARA MAIS!". Som: `/opt/zv/bin/python tools/kwai_audio.py` → `audio/kwai.wav`, com a trilha cruzando em
+    0,3 s nos cortes. Quadros: `NODE_PATH=$(npm root -g) SH_JS=engine/kwai.js SH_DIR=frames_kwai node tools/short.js 4 60`
+    (17.740 quadros, uns 45 min, uns 5 GB). Prévia: `SH_JS=engine/kwai.js node tools/short_prev.js saida.jpg 0.6 30 ...`.
+    O ffmpeg é o do Short com `-crf 20 -maxrate 9M -bufsize 18M -level 4.2` → `out/seca-365dias_kwai.mp4`.
 
 ## Problemas já resolvidos
 

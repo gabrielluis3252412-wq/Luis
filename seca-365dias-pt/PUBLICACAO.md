@@ -92,3 +92,27 @@ Um ano inteiro sem chuva no interior da Paraíba... e o Seu Zé reclamando de tu
 ```
 
 - Fixe um comentário com uma pergunta, por exemplo: "Quem sofreu mais com a seca: o Gabriel ou o Seu Zé? 👇".
+
+## Versão do Kwai (`seca-365dias_kwai.mp4`, 4:56, vertical)
+
+- É a história inteira em menos de 5 minutos, na vertical (1080x1920, 60 fps, −14 LUFS), com o título "365 DIAS SEM
+  CHUVA" fixo em cima, o dia da seca em vermelho e legendas grandes com a palavra falada em amarelo.
+  - Abre com o grito da fila do caminhão-pipa ("Ei! Desse jeito essa água não vai dar para todo mundo, não!").
+  - Segue do Dia 1 até a chuva do Dia 365, com as piadas do Seu Zé.
+  - Termina no escurecer final, com "GOSTOU DA HISTÓRIA? / SIGA PARA MAIS!".
+- **Capa:** escolha o quadro do Seu Zé ou use a capa vertical (`seca-365dias_capa_vertical.png`), se o app deixar
+  escolher uma imagem.
+- **Legenda do post** (o Kwai mostra só o começo, então a frase forte vem primeiro):
+
+```
+Um ano inteiro sem chuva no sertão da Paraíba ☀️💧 E o Seu Zé reclamando de tudo 😂
+
+Gabriel, Dona Lúcia e Seu Zé tentando sobreviver a 365 dias de seca... será que a chuva vem?
+
+Comenta aí: você aguentaria? 👇
+
+#nordeste #seca #sertão #paraíba #humor #animação #história #kwai
+```
+
+- Responda os primeiros comentários e fixe um com uma pergunta, por exemplo: "Quem sofreu mais com a seca: o Gabriel
+  ou o Seu Zé? 👇".
