@@ -33,7 +33,7 @@ def no_line(fn):
     return w
 
 # ------------------------------------------------------------------ materiais especiais
-def crack_mat(name, col, line=(.42, .26, .15), scale=.9, width=.04, rough=.95, fine=True, spec=.2, col2=None):
+def crack_mat(name, col, line=(.42, .26, .15), scale=.9, width=.04, rough=.95, fine=True, spec=.08, col2=None):
     """terra rachada: Voronoi (distancia ate a borda) deformado por ruido; duas escalas de rachadura"""
     if name in toon.TM: return toon.TM[name]
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; n = nt.nodes; l = nt.links
@@ -276,14 +276,14 @@ def juazeiro(x, y, s=1., est=1):
 
 def cerca_varas(x0, x1, y, h=1.3, falta=0., rot=0.):
     """cerca de varas (pau a pique), 'falta' = fracao final ainda sem varas (so as estacas)"""
-    vm = M('vara', (.66, .52, .36), .9); n = int(abs(x1 - x0) / .16)
+    vm = M('vara', (.66, .52, .36), .9); n = int(abs(x1 - x0) / .3)
     c, s_ = math.cos(rot), math.sin(rot)
     for k in range(n + 1):
         t = k / n; xx = x0 + (x1 - x0) * t
         P = lambda dx, dy: (x0 + (dx - x0) * c - dy * s_, y + (dx - x0) * s_ + dy * c)
         if t > 1 - falta and k % 6: continue
         hh = h * R.uniform(.85, 1.1) if k % 6 else h * 1.15; px, py = P(xx, 0)
-        cyl((px, py, hh / 2), .04 if k % 6 else .07, hh, vm, 6, (R.uniform(-.04, .04), R.uniform(-.04, .04), 0), name='vara')
+        (cyl if k % 6 == 0 else thin(cyl))((px, py, hh / 2), .05 if k % 6 else .08, hh, vm, 6, (R.uniform(-.04, .04), R.uniform(-.04, .04), 0), name='vara')
     for z in (.35, .9):
         L = abs(x1 - x0) * (1 - falta * .0); mx_, my_ = (x0 + (x0 + (x1 - x0) * (1 - falta)) ) / 2, 0
         a = x0; b = x0 + (x1 - x0) * (1 - falta)
@@ -318,7 +318,7 @@ def galao(x, y, z=0., col=(.3, .6, .95), s=1., rot=0.):
     gm = M('galao%.2f' % sum(col), col, .4, .4); rbox((x, y, z + .28 * s), (.3 * s, .22 * s, .56 * s), gm, .05, (0, 0, rot), name='galao')
     cyl((x, y, z + .6 * s), .06 * s, .08 * s, M('tampa', (.95, .3, .25), .5), 10, name='tampa')
 
-def serra(y=320, x0=-500, x1=500, h=(40, 75), col=(.62, .58, .72), col2=(.72, .66, .76), seed=3):
+def serra(y=320, x0=-500, x1=500, h=(40, 75), col=(.34, .3, .48), col2=(.45, .4, .58), seed=3):
     """morros ao fundo (sem contorno): duas camadas, a de tras mais clara"""
     import random as _r
     rr = _r.Random(seed); prev = blib.CUR['c']; blib.CUR['c'] = bpy.data.collections['noline']
@@ -385,3 +385,20 @@ def rede(p1, p2, sag=.9, w=.9, c1=(.95, .3, .3), c2=(.98, .82, .25)):
     o = poly(verts, faces, rm, 'rede', smooth=True); s_ = o.modifiers.new('sol', 'SOLIDIFY'); s_.thickness = .02
     for p in (p1, p2): cyl(p, .03, .08, metal, 8)
 
+
+# ------------------------------------------------------------------ chao onde se pisa (calcada, alpendre, degraus)
+WALK = ('calcada', 'pisoAlp', 'escadaria')
+def export_ground(camnames):
+    """grava plates/ground.json: {camera: [[x0,x1,y0,y1,topo], ...]} (tools/ground_js.py monta o engine/ground.js)"""
+    import json
+    from mathutils import Vector
+    bpy.context.view_layer.update(); B = []
+    for o in bpy.context.scene.objects:
+        if o.type != 'MESH' or o.name.split('.')[0] not in WALK: continue
+        bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
+        z1 = max(v.z for v in bb)
+        if z1 < .05 or z1 > 1.5: continue
+        B.append([round(min(v.x for v in bb), 3), round(max(v.x for v in bb), 3), round(min(v.y for v in bb), 3), round(max(v.y for v in bb), 3), round(z1, 3)])
+    p = os.path.join(blib.OUT, 'ground.json'); G = json.load(open(p)) if os.path.exists(p) else {}
+    for c in camnames: G[c] = B
+    json.dump(G, open(p, 'w'))

@@ -23,19 +23,19 @@ D = math.radians; P2 = math.pi / 2
 MOLHADO = LG == 4
 
 CAMS_DEF = {
-    'chegada': ('povo', (-26, -24, 2.0), (-2, 4, 1.6), 24, {}),             # chegada: placa, caminho e o povoado ao fundo
-    'poco':    ('povo', (-7.5, -8.5, 1.7), (0, 1.0, 1.0), 26, {'fg': ['poco_fg']}),   # poco com gente em volta
+    'chegada': ('povo', (-17, -17.5, 1.8), (0, 5, 1.5), 26, {}),             # chegada: placa, caminho e o povoado ao fundo
+    'poco':    ('povo', (-4.6, -6.4, 1.65), (.4, 1.6, 1.1), 30, {'fg': ['poco_fg']}),   # poco com gente em volta
     'pococlose': ('povo', (1.6, -2.4, 1.25), (-.2, .4, .9), 34, {'fg': ['poco_fg']}),
-    'pocodent': ('povo', (.05, -.05, 2.6), (0, .02, -9), 30, {}),           # olhando para dentro do poco (a corda descendo)
+    'pocodent': ('povo', (.0, .78, 1.9), (0, 1.04, -9), 30, {}),         # dentro da boca do poco, olhando a agua la embaixo (a corda e desenhada no motor)
     'praca':   ('povo', (9, -9, 1.65), (-4, 6, 1.6), 24, {'sp': {'carroca': ('carroca',)}}),   # terreiro: familia indo embora
     'ext':     ('povo', (10.5, 9.0, 1.5), (14.5, 15.6, 1.3), 26, {}),       # casa da familia: alpendre e banco
     'banco':   ('povo', (13.8, 11.3, 1.15), (14.4, 15.0, .95), 34, {}),     # banco do alpendre (close)
     'porta':   ('povo', (17.2, 10.2, 1.5), (13.4, 14.8, 1.4), 30, {}),      # porta da casa (Dona Lucia na porta)
     'ceu':     ('povo', (12.5, 12.8, 1.0), (-30, -40, 18), 22, {}),         # baixo, olhando o ceu e o horizonte
-    'alto':    ('povo', (24, 34, 26), (-1, 0, 0), 30, {}),                  # do alto: o povoado inteiro (afastamento final)
+    'alto':    ('povo', (34, -30, 15), (4, 10, 0), 28, {}),                 # do alto e de longe: o povoado inteiro e o ceu (afastamento final)
     'roca':    ('roca', (292, -9, 1.7), (302, 6, 1.0), 26, {}),
     'cerca':   ('roca', (303.6, -3.6, 1.3), (300.0, 2.4, .9), 30, {}),
-    'rega':    ('roca', (296.8, -1.6, 1.0), (301.5, 3.5, .5), 30, {}),
+    'rega':    ('roca', (293.8, 2.7, 1.05), (299.5, 4.6, .45), 30, {}),    # dentro da roca, entre as fileiras (a cerca fica atras)
     'int':     ('int', (502.5, -2.6, 1.5), (500.6, 3.0, 1.1), 26, {}),
     'int2':    ('int', (498.2, 2.4, 1.55), (503.0, -2.6, 1.3), 26, {}),
     'estlong': ('est', (1000, -30, 1.7), (1001, 40, 2.6), 26, {}),         # estrada vindo para a camera
@@ -55,7 +55,7 @@ print('LG', LG, 'cameras', want, flush=True)
 if MOLHADO:
     chaoM = soil_mat('chaoMolhado', (.62, .42, .3), (.56, .37, .26), rough=.45, spec=.5)
 else:
-    chaoM = crack_mat('chaoLG%d' % LG, *({1: ((.88, .68, .46), (.66, .48, .32)), 2: ((.9, .72, .5), (.6, .42, .27)), 3: ((.9, .72, .5), (.6, .42, .27))}[LG]), .7, .025, col2=(.84, .64, .42))
+    chaoM = crack_mat('chaoLG%d' % LG, *({1: ((.8, .54, .32), (.55, .33, .2)), 2: ((.84, .58, .36), (.54, .32, .19)), 3: ((.84, .58, .36), (.54, .32, .19))}[LG]), .7, .03, col2=(.74, .49, .29), spec=.05)
 cal = M('cal', (.97, .95, .9), .9)
 TAIPA = [((.97, .95, .9), (.25, .5, .85), (.85, .4, .3)), ((.98, .85, .55), (.3, .6, .4), (.6, .35, .7)), ((.95, .7, .6), (.98, .95, .9), (.25, .5, .85)),
          ((.75, .88, .8), (.85, .4, .3), (.98, .82, .3)), ((.97, .95, .9), (.9, .55, .2), (.3, .6, .4))]
@@ -96,8 +96,10 @@ def poco(x, y, nivel):
     cyl((x, y, -nivel), .8, .02, M('aguaPoco', (.15, .35, .5), .08, .9), 32, name='aguaPoco')
     for dx in (-1.25, 1.25): cyl((x + dx, y, 1.3), .1, 2.6, woodD, 8, name='esteioP')
     cyl((x, y, 2.5), .07, 2.7, woodD, 8, (0, P2, 0), name='travessa'); cyl((x, y, 2.38), .18, .1, metal, 18, (0, P2, 0), name='roldana')
+    prev = blib.CUR['c']; into('baldepoco')   # corda e balde numa colecao propria: no plano de dentro do poco o motor desenha a corda descendo
     no_line(cyl)((x, y - .17, 2.38 - 1.0), .015, 2.0, M('corda', (.85, .72, .5), .9), 5, name='corda')
     balde(x + .0, y - .17, 1.05, (.55, .55, .58), s=.9)
+    blib.CUR['c'] = prev
     rbox((x + 2.4, y + .6, .3), (1.6, .6, .6), concrete, .04, name='cocho'); box((x + 2.4, y + .6, .55), (1.4, .45, .02), M('aguaCocho', (.3, .55, .75), .1, .8) if LG == 1 or MOLHADO else M('cochoSeco', (.6, .56, .5), .9), 0)
 
 def carroca(x, y, rot=0.):
@@ -117,14 +119,14 @@ def carroca(x, y, rot=0.):
 # ---------------------------------------------------------------- POVOADO
 def build_povo():
     into('set')
-    chao(0, 20, 220, 220, chaoM, 0, 'terreiro')
+    chao(-275, 20, 850, 1400, chaoM, 0, 'terreiro')
     if MOLHADO:   # pocas d'agua da chuva
         for k in range(16):
             cyl((R.uniform(-14, 22), R.uniform(-12, 18), .01), R.uniform(.4, 1.3), .01, M('poca', (.5, .6, .7), .05, .9), 24, name='poca').scale = (1, R.uniform(.5, .9), 1)
     nivel = {1: 3.0, 2: 6.5, 3: 8.5, 4: 8.0}[LG]
     into('poco_fg'); poco(0, 1.0, nivel); into('set')
     # casas em volta do terreiro
-    spots = [(-12, 8, D(10)), (-5, 12, 0), (5, 13, D(-5)), (-16, -2, D(70)), (20, 0, D(-80)), (-9, 20, 0), (8, 24, D(-10))]
+    spots = [(-10, 7.5, D(12)), (-3.2, 10, 0), (4.2, 10.5, D(-6)), (-13, -1.5, D(70)), (17.5, 2, D(-80)), (-8, 18, 0), (6, 20, D(-10))]
     for k, (x, y, r) in enumerate(spots):
         c = TAIPA[k % 5]; fech = (LG >= 2 and k in (3, 5)) or (LG == 4 and k == 3)
         place(casa_taipa(R.choice([5.5, 6, 6.5]), 5, 2.6, c[0], c[1], c[2], janelas=1, fechada=fech), (x, y, 0), r)
@@ -139,34 +141,38 @@ def build_povo():
     rbox((-1, 26.5, 7.6), (.9, .5, 1.2), cm, .02, name='sineira'); box((-1, 26.45, 8.5), (.12, .1, .9), ct, 0); box((-1, 26.45, 8.7), (.5, .1, .12), ct, 0)
     # juazeiro grande (fica verde quase ate o fim), mandacarus, cerca, pedras
     juazeiro(-7, 2.5, 1.15, {1: 1, 2: 2, 3: 3, 4: 4}[LG])
-    for x, y, h in ((-20, 6, 3.4), (24, 8, 2.8), (-14, -12, 3.0), (27, -6, 3.6), (-24, 22, 3.2), (6, -16, 2.6)): mandacaru(x, y, h)
+    for x, y, h in ((-20, 6, 3.4), (24, 8, 2.8), (-21, -10, 3.0), (27, -6, 3.6), (-24, 22, 3.2), (6, -16, 2.6)): mandacaru(x, y, h)
     for x, y in ((-18, -8), (22, 22), (-26, 14), (30, 14)): pau_seco(x, y, R.uniform(3.5, 5))
     for k in range(6): xique(R.uniform(-25, 30), R.uniform(-18, -10))
     cerca_varas(-30, -14, -6, 1.3); cerca_varas(20, 34, -4, 1.3)
     for k in range(10): sph((R.uniform(-25, 30), R.uniform(-15, 25), 0), R.uniform(.2, .5), M('pedraL', (.72, .68, .62), .9), 1, (1, 1, .55), name='pedra')
     # placa na entrada (camera da chegada)
-    cyl((-17.5, -14, .9), .07, 1.8, woodD, 8); rbox((-17.5, -14, 1.8), (1.7, .08, .55), woodL, .02, (0, 0, D(-35)), 'placa')
-    text3d('LAGOA NOVA', (-17.5 - .03, -14.06, 1.8), .26, (P2, 0, D(-35)), M('placaT', (.15, .12, .1), .6), .005)
+    cyl((-12.5, -12.2, .9), .07, 1.8, woodD, 8); rbox((-12.5, -12.2, 1.8), (1.7, .08, .55), woodL, .02, (0, 0, D(-35)), 'placa')
+    text3d('LAGOA NOVA', (-12.5 - .03, -12.26, 1.8), .26, (P2, 0, D(-35)), M('placaT', (.15, .12, .1), .6), .005)
+    # cisternas de placa (brancas, redondas) ao lado das casas
+    for x, y in ((-14.5, 5.5), (8.5, 13.5)):
+        cyl((x, y, .7), 1.5, 1.4, M('cisterna', (.96, .95, .92), .8), 32, name='cisterna'); cyl((x, y, 1.45), 1.55, .1, M('cisternaT', (.85, .84, .8), .8), 32, r2=1.2)
+        box((x, y - 1.0, 1.52), (.5, .5, .06), M('tampaC', (.3, .5, .85), .6), 0)
     for k in range(5): balde(R.uniform(1.6, 2.8), R.uniform(-1.6, -.8), 0, [(.2, .5, .92), (.95, .35, .3), (.98, .8, .2)][k % 3], LG == 1 or MOLHADO, .95) if LG <= 2 or MOLHADO else None
     # roca ao fundo e serra
     for r in range(4):
         for c in range(26):
             x = -40 + c * 1.1; y = 40 + r * 1.3; hh = R.uniform(.5, 1.1) * (1 if LG == 1 else .7)
-            cyl((x, y, hh / 2), .05, hh, M('ro%d' % LG, (.45, .6, .3) if LG == 1 else (.8, .68, .4), .9), 5, name='rocinha')
+            thin(cyl)((x, y, hh / 2), .05, hh, M('ro%d' % LG, (.45, .6, .3) if LG == 1 else (.8, .68, .4), .9), 5, name='rocinha')
     serra(230, -500, 500, (38, 66), col=(.62, .58, .72) if LG != 3 else (.75, .52, .55), col2=(.74, .66, .76) if LG != 3 else (.88, .62, .58))
     into('carroca'); carroca(3.5, -4.5, D(180)); into('set')
 
 # ---------------------------------------------------------------- ROCA DO ANTONIO
 def build_roca():
     into('set')
-    chao(300, 20, 220, 200, chaoM, 0, 'roca')
+    chao(300, 20, 300, 400, chaoM, 0, 'roca')
     for r in range(7):
         for c in range(20):
             x = 292 + c * .75 + R.uniform(-.06, .06); y = 1.2 + r * 1.0
             if LG == 1: hh = R.uniform(.45, .8); cl = (.35, .62, .3) if R.random() < .8 else (.6, .62, .3)
             else: hh = R.uniform(.3, .55); cl = (.72, .62, .35) if R.random() < .7 else (.5, .55, .3)
-            for k in range(3):
-                a = k / 3 * 6.28 + R.uniform(0, 1); sph((x + math.cos(a) * .12, y + math.sin(a) * .12, hh * .6), .16 * (hh / .6), M('pe%.2f' % cl[0], cl, .9), 1, (1, 1, .7), name='feijao')
+            if c % 2: continue
+            thin(sph)((x, y, hh * .55), .3 * (hh / .6), M('pe%.2f' % cl[0], cl, .9), 2, (1, .8, .62), name='feijao')
     for r in range(8): box((299.5, 1.2 + r * 1.0, .02), (15.5, .35, .04), M('leira', (.7, .5, .32), .95), 0, name='leira')
     # cerca de varas pela metade (Dia 150) e o monte de varas
     cerca_varas(296.0, 304.5, .0, 1.3, falta=.45 if LG == 1 else 0.)
@@ -225,9 +231,9 @@ def build_int():
 # ---------------------------------------------------------------- ESTRADA DE TERRA (x 1000)
 def build_est():
     into('set')
-    chao(1000, 50, 400, 300, crack_mat('caatinga', (.86, .68, .46), (.62, .44, .28), .8, .02, col2=(.8, .6, .4)), -.04, 'caatinga')
+    chao(1000, 50, 800, 1400, crack_mat('caatinga', (.8, .54, .32), (.55, .33, .2), .8, .025, col2=(.74, .49, .29), spec=.05), -.04, 'caatinga')
     # estrada que vem do fundo fazendo curva (faixa de terra clara com trilhas de roda)
-    est = soil_mat('estrada', (.95, .8, .58), (.9, .74, .52)); pts = []
+    est = soil_mat('estrada', (.88, .66, .44), (.84, .6, .4)); pts = []
     for i in range(41):
         t = i / 40; y = -40 + t * 160; x = 1000 + math.sin(t * 3.2) * 6 * t + t * 4; pts.append((x, y))
     verts, faces = [], []
@@ -235,10 +241,10 @@ def build_est():
         w = 3.4; verts += [(x - w, y, 0), (x + w, y, 0)]
         if i: faces.append((2 * i - 2, 2 * i - 1, 2 * i + 1, 2 * i))
     poly(verts, faces, est, 'estrada', (0, 0, .005))
-    for i in range(0, 40, 2):
+    for i in range(0, 40):
         for dx in (-1.0, 1.0):
             (x, y), (x2, y2) = pts[i], pts[i + 1]
-            box(((x + x2) / 2 + dx, (y + y2) / 2, .012), (.35, math.dist((x, y), (x2, y2)), .01), M('trilha', (.84, .66, .45), .95), 0, (0, 0, -math.atan2(x2 - x, y2 - y)), 'trilha')
+            no_line(box)(((x + x2) / 2 + dx, (y + y2) / 2, .012), (.35, math.dist((x, y), (x2, y2)) + .05, .01), M('trilha', (.78, .56, .36), .95), 0, (0, 0, -math.atan2(x2 - x, y2 - y)), 'trilha')
     for k in range(40):
         y = R.uniform(-20, 110); side = R.choice((-1, 1)); x = 1000 + side * R.uniform(6, 30)
         if abs(y - 0) < 8 and abs(x - 1000) < 9: continue
@@ -277,7 +283,8 @@ blib.EXPO['v'] = float(os.environ.get('EXPO', {1: -.55, 2: -.6, 3: -.35, 4: -.1}
 for nm in want:
     lug, eye, tgt, lens, ex = CAMS_DEF[nm]
     cam('l%d_%s' % (LG, nm), eye, tgt, lens, fg=ex.get('fg'))
-    CAMS[-1]['hide'] = ('carroca',)
+    CAMS[-1]['hide'] = ('carroca', 'baldepoco') if nm == 'pocodent' else ('carroca',)
     if ex.get('sp'): CAMS[-1]['sprites'] = ex['sp']
     if lug == 'int': CAMS[-1]['expo'] = float(os.environ.get('EXPOI', {1: -.2, 2: -.25, 3: -.1, 4: .1}[LG]))
+export_ground([C['name'] for C in CAMS])
 render_toon(None)

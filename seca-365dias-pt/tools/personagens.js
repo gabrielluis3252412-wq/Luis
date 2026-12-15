@@ -1,4 +1,4 @@
-// Folha de referencia dos personagens de "100 dias no supermercado" (Itham, Gustavo, Seu Ze, Bob, agente, infectado)
+// Folha de referencia dos personagens de "365 dias sem chuva" (Gabriel, Dona Lucia, Seu Ze, Antonio e figurantes)
 // NODE_PATH=$(npm root -g) node tools/personagens.js [saida.png]   (padrao: docs/personagens.png)
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const D = path.resolve(__dirname, '..'), OUT = process.argv[2] || D + '/docs/personagens.png';
@@ -8,7 +8,7 @@ const page = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:Anton;src:url(file://${D}/fonts/anton.woff2)}
 body{margin:0}</style></head><body><canvas id="c" width="${W}" height="${Hh}"></canvas>
 <script>window.TNOW = .3</script>
-${['rig', 'rig2', 'rig3', 'rig4'].map(n => `<script src="file://${D}/engine/${n}.js"></script>`).join('\n')}
+${['rig', 'rig2', 'rig3', 'rig4', 'rig5'].map(n => `<script src="file://${D}/engine/${n}.js"></script>`).join('\n')}
 <script>
 async function sheet() {
   await document.fonts.load('900 40px Montserrat'); await document.fonts.load('40px Anton');
@@ -21,35 +21,29 @@ async function sheet() {
   const hum = (ch, x, y, s, o = {}, t = .3) => { c.save(); c.translate(x, y); if (o.dir == -1) c.scale(-s, s); else c.scale(s, s); drawChar(c, ch, Object.assign(P0(), o), t, {}); c.restore() };
   const dog = (x, y, s, o = {}, t = .3, dir = 1) => { c.save(); c.translate(x, y); c.scale(s * dir, s); drawDog(c, dogPose(o), t, {}); c.restore() };
   c.font = '92px Anton'; c.fillStyle = '#fff'; c.fillText('PERSONAGENS', 60, 110);
-  txt('VOCÊ SOBREVIVERIA 100 DIAS EM UM SUPERMERCADO COM SEU AMIGO APAIXONADO POR VOCÊ?', 640, 104, 30, '#ffd23f', 'left');
-  // linha 1: os quatro principais em pose de apresentacao
-  const cols = [['itham', '#2fa59655', 'ITHAM', 'protagonista · sarcástico e impaciente'], ['gustavo', '#b97ad855', 'GUSTAVO', 'apaixonado · dramático e teatral'],
-                ['seuze', '#3f8f5555', 'SEU ZÉ', 'dono do mercado · rabugento e sensato'], ['bob', '#d9a05b55', 'BOB', 'o cachorro do Itham · leal e desconfiado']];
+  txt('365 DIAS SEM CHUVA — SOBREVIVENDO NO NORDESTE', 640, 104, 34, '#ffd23f', 'left');
+  // linha 1: os quatro principais
+  const cols = [['gabriel', '#2fa59655', 'GABRIEL', 'protagonista · mesmo visual do Itham', { ex: 'hope', hold: 'baldeAzulCheio', f: [8, 40] }],
+                ['lucia', '#e8738a55', 'DONA LÚCIA', 'a mãe · firme e carinhosa', { ex: 'smile', hold: 'pano', f: [26, 8] }],
+                ['ze', '#86b7dc55', 'SEU ZÉ', 'o vizinho · exagerado e engraçado', { ex: 'hot', hold: 'papelao', f: T(30, -150, -1) }],
+                ['antonio', '#b0683a55', 'ANTÔNIO', 'agricultor de Lagoa Nova · sério', { ex: 'stern', hold: 'enxada', f: [20, 30] }]];
   const PW = 600, PH = 760, Y = 150;
-  cols.forEach(([ch, col, name, sub], i) => {
+  cols.forEach(([ch, col, name, sub, o], i) => {
     const x = 40 + i * (PW + 20); panel(x, Y, PW, PH, col); floor(x + 40, Y + 560, PW - 80);
-    if (ch == 'bob') { dog(x + PW / 2 - 10, Y + 560, 2.2, { ex: 'happy', wag: 1, front: .3 }) }
-    else hum(ch, x + PW / 2, Y + 560, 1.55, { ex: ch == 'itham' ? 'annoyed' : ch == 'gustavo' ? 'love' : 'stern', turn: .15,
-      f: ch == 'gustavo' ? T(40, -150, -1) : ch == 'seuze' ? [20, 30] : [10, 12], b: ch == 'gustavo' ? T(-26, -128, 1) : [-10, -12], tilt: ch == 'gustavo' ? -8 : 0 });
+    hum(ch, x + PW / 2, Y + 560, 1.55, Object.assign({ turn: .15, b: [-10, -12] }, o));
     txt(name, x + PW / 2, Y + 640, 64, '#fff', 'center', 'Anton', '400'); txt(sub, x + PW / 2, Y + 690, 24, '#dfe7f2');
   });
-  // linha 2: expressoes (cabecas) e coadjuvantes
+  // linha 2: expressoes (cabecas) e figurantes
   const Y2 = 940, H2 = 470;
-  panel(40, Y2, 1660, H2, '#ffffff22'); txt('EXPRESSÕES', 870, Y2 + 52, 34, '#ffd23f');
-  const heads = [['itham', 'deadpan', 'olhando p/ câmera'], ['itham', 'shock', 'susto'], ['itham', 'angry', 'bravo'],
-                 ['gustavo', 'wink', 'piscadinha'], ['gustavo', 'swoon', 'suspiro'], ['gustavo', 'cry', 'drama'], ['gustavo', 'evil', 'plano'],
-                 ['seuze', 'grin', 'gargalhada'], ['seuze', 'angry', 'furioso']];
+  panel(40, Y2, 1500, H2, '#ffffff22'); txt('EXPRESSÕES', 790, Y2 + 52, 34, '#ffd23f');
+  const heads = [['gabriel', 'shock', 'susto'], ['gabriel', 'sad', 'triste'], ['gabriel', 'laugh', 'rindo'], ['lucia', 'worried', 'preocupada'],
+                 ['lucia', 'moved', 'emocionada'], ['ze', 'laugh', 'gargalhada'], ['ze', 'angry', 'indignado'], ['antonio', 'worried', 'preocupado']];
   heads.forEach(([ch, ex, lab], i) => { const x = 130 + i * 178; c.save(); c.beginPath(); c.rect(x - 89, Y2 + 70, 178, 280); c.clip(); c.translate(x, Y2 + 570); c.scale(1.3, 1.3);
     drawChar(c, ch, Object.assign(P0(), { ex, turn: 0, mouth: ex == 'shock' || ex == 'angry' ? .5 : 0 }), .3, { noShadow: 1 }); c.restore();
     txt(lab, x, Y2 + 400, 20) });
-  // Bob: expressoes + coadjuvantes
-  panel(1720, Y2, 800, H2, '#ffffff22'); txt('BOB  ·  AGENTE  ·  INFECTADO', 2120, Y2 + 52, 30, '#ffd23f');
-  dog(1830, Y2 + 225, .9, { ex: 'alert', bark: 1, wag: .2 }); txt('latindo', 1840, Y2 + 255, 21);
-  dog(2030, Y2 + 225, .9, { ex: 'happy', sit: 1, wag: 1 }); txt('sentado', 2030, Y2 + 255, 21);
-  dog(1830, Y2 + 425, .9, { ex: 'sleep', lie: 1, wag: 0 }); txt('dormindo', 1840, Y2 + 458, 21);
-  dog(2030, Y2 + 425, .9, { ex: 'suspicious', wag: 0 }); txt('desconfiado', 2040, Y2 + 458, 21);
-  hum('agente', 2250, Y2 + 440, .95, { ex: 'stern', turn: -.2, mask: 0 }); txt('agente', 2250, Y2 + 462, 21);
-  hum('zombie', 2420, Y2 + 440, .95, { ex: 'zombie', turn: -.3, f: [70, 10], b: [60, 10] }); txt('infectado', 2420, Y2 + 462, 21);
+  panel(1560, Y2, 960, H2, '#ffffff22'); txt('FIGURANTES', 2040, Y2 + 52, 30, '#ffd23f');
+  const ext = [['comerciante', 'comerciante'], ['reporter', 'repórter'], ['morador', 'morador'], ['mor2', ''], ['mor3', ''], ['mor4', ''], ['mor7', ''], ['kid1', ''], ['kid2', '']];
+  ext.forEach(([ch, lab], i) => { const x = 1620 + i * 102; hum(ch, x, Y2 + 380, .62, { ex: i == 2 ? 'angry' : 'neutral', turn: .2, mouth: i == 2 ? .5 : 0, hold: ['', '', '', 'galaoCheio', 'balde', 'baldeAzul', 'enxada', '', 'copo'][i] || null }); if (lab) txt(lab, x, Y2 + 430, 19) });
   window.DONE = 1;
 }
 sheet().catch(e => { document.title = 'ERR ' + e.message; console.log(e.stack) });

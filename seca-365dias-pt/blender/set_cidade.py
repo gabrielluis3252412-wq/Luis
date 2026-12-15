@@ -26,7 +26,7 @@ P2 = math.pi / 2; D = math.radians
 # cameras: nome -> (lugar, olho, alvo, lente, extras). O prefixo do estagio (c1_, c2_, c3_) entra no nome do arquivo.
 CAMS_DEF = {
     'ceu':     ('rua', (-3, 3.2, 1.5), (1, 20, 13), 22, {}),                  # olhando o ceu por cima dos telhados (a camera "desce")
-    'alto':    ('rua', (-46, -30, 17), (14, 16, 1), 26, {}),               # do alto: rua e casa do Gabriel
+    'alto':    ('rua', (-24, 3.5, 13), (2, 9.5, 1.2), 26, {}),               # do alto: rua e casa do Gabriel
     'rua':     ('rua', (-9, 2.6, 1.65), (5, 9.6, 2.1), 24, {'sp': {'carsom': ('carsom',)}}),   # rua: casa do Gabriel e a igreja no fim
     'ze':      ('rua', (6.4, 4.4, 1.3), (6.6, 10.2, 1.05), 30, {}),          # calcada do Seu Ze, de frente
     'zerev':   ('rua', (4.6, 8.9, 1.45), (9.0, -1, 1.7), 26, {}),            # da calcada do Seu Ze para o outro lado (farmacia)
@@ -43,7 +43,7 @@ CAMS_DEF = {
     'praca':   ('praca', (994, -14, 2.6), (1003, 14, 3.2), 24, {'sp': {'pipa': ('pipa',)}}),
     'fila':    ('praca', (1002.5, -6.2, 1.5), (996, 2.6, 1.2), 28, {'sp': {'pipa': ('pipa',)}}),
     'filarev': ('praca', (991.0, 3.4, 1.7), (1006, -2.0, 1.3), 24, {'sp': {'pipa': ('pipa',)}}),
-    'feira':   ('praca', (1019.5, -5.8, 1.45), (1022.5, 1.0, 1.1), 30, {}),
+    'feira':   ('praca', (1023.9, -2.9, 1.35), (1022.9, 1.2, 1.0), 30, {}),   # a banca de frente, as casas da praca atras
     'acude':   ('acude', (1488, -30, 7.0), (1502, 20, -1.0), 24, {}),
     'acude2':  ('acude', (1497, -12.5, 1.5), (1505, 0, .6), 26, {}),
     'acudechao': ('acude', (1500.5, -8.0, .32), (1503.2, 2.0, .6), 20, {}),
@@ -66,7 +66,7 @@ CORES = [((.33, .78, .76), (.98, .55, .2), (.95, .32, .3)), ((1, .8, .3), (.2, .
 def build_rua():
     into('set')
     chao(7, 4, 140, 8, pedra, 0, 'rua')                               # paralelepipedo
-    chao(7, 4, 700, 700, terra, -.06, 'terreno')
+    chao(-80, 4, 1040, 2400, terra, -.06, 'terreno')                 # termina antes dos outros lugares (x > 440): sem sobrepor chao
     chao(-25, 40, 7, 60, terra, -.02, 'ruaterra')                     # rua de terra que sai para o fundo
     for x in range(-60, 75, 3):
         if CID >= 2 and R.random() < .5: sph((x + R.uniform(-1, 1), R.uniform(.5, 7.5), -.02), R.uniform(.4, 1.0), M('poeira', (.9, .74, .52), .95), 1, (1, .6, .04), name='poeira')
@@ -122,6 +122,8 @@ def build_rua():
     for x, y in ((-9, 8.6), (19, 8.7), (36, -.7), (-18, -.8), (52, 8.7)): arvore(x, y, 4.6)
     # serra e casas distantes no fundo (rua de terra)
     serra(260, -400, 400, (34, 60))
+    with grp() as G: serra(420, -500, 500, (40, 70), seed=7)
+    place(G.objs, (0, 0, 0), -P2)                                     # serra tambem do lado do fim da rua
     for k in range(6):
         c = CORES[k]; place(casa_ne(6, 3.0, c[0], c[1], c[2], c[2], orn=k % 3, nwin=1, caixa=True, ch=.1), (-25 + (k % 2) * 14 - 7, 30 + k * 9, 0), -P2 if k % 2 else P2)
     # outros quarteiroes (vistos do alto) e a caatinga em volta da cidade
@@ -310,7 +312,7 @@ def build_merc():
 def build_praca():
     into('set')
     chao(1000, 0, 120, 120, terra, -.06, 'terreno')
-    chao(1003, 4, 34, 24, M('pracaP', (.92, .9, .86), .9, col2=(.8, .78, .74), pattern='checker', scale=1.1), 0, 'praca')
+    chao(1003, 5.25, 34, 21.5, M('pracaP', (.84, .78, .68), .9, col2=(.76, .7, .6), pattern='checker', scale=1.1), 0, 'praca')   # sem encostar na rua (y -6)
     chao(1003, -9, 60, 6, pedra, .0, 'ruaP')
     ig = M('igreja', (.98, .97, .93), .8); igt = M('igrejaT', (.98, .78, .25), .7)
     rbox((1003, 22, 5), (9, 8, 10), ig, .03, name='igreja')
@@ -422,10 +424,10 @@ def build_roca():
             x = 1985 + c * .9 + R.uniform(-.1, .1); y = -2 + r * 1.3
             seco_ = R.random() < .75
             sc = (.85, .72, .4) if seco_ else (.6, .62, .3)
-            hh = R.uniform(1.4, 2.0); cyl((x, y, hh / 2), .03, hh, M('caule%d' % seco_, sc, .9), 6, (R.uniform(-.12, .12), R.uniform(-.12, .12), 0), name='milho')
+            hh = R.uniform(1.4, 2.0); thin(cyl)((x, y, hh / 2), .03, hh, M('caule%d' % seco_, sc, .9), 6, (R.uniform(-.12, .12), R.uniform(-.12, .12), 0), name='milho')
             for k in range(3):
                 a = R.uniform(0, 6.28); z = hh * (.35 + k * .2)
-                o = cyl((x + math.cos(a) * .25, y + math.sin(a) * .25, z - .12), .02, .6, M('folhaM%d' % seco_, sc, .9), 4, (math.cos(a) * 1.2, math.sin(a) * 1.2 + .4, a), name='folhaM')
+                o = thin(cyl)((x + math.cos(a) * .25, y + math.sin(a) * .25, z - .12), .02, .6, M('folhaM%d' % seco_, sc, .9), 4, (math.cos(a) * 1.2, math.sin(a) * 1.2 + .4, a), name='folhaM')
     cerca_arame([(1982, -4.5), (1990, -4.5), (1998, -4.5), (2006, -4.5), (2014, -4.5)])
     place(casa_ne(6, 3.0, (.98, .9, .7), (.85, .45, .35), (.3, .55, .8), (.3, .55, .8), orn=0, nwin=1, ch=.1), (2016, 22, 0), D(-20))
     for x, y in ((1975, 15), (2030, 8), (2025, 30)): pau_seco(x, y, 4.2)
@@ -460,4 +462,5 @@ for nm in want:
     CAMS[-1]['hide'] = hide
     if ex.get('sp'): CAMS[-1]['sprites'] = ex['sp']
     if lug in ('casa', 'casaze', 'merc'): CAMS[-1]['expo'] = float(os.environ.get('EXPOI', -.15))
+export_ground([C['name'] for C in CAMS])
 render_toon(None)
