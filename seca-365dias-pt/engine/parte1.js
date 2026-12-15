@@ -25,7 +25,7 @@ GSH.g_acorda = [
 S(LT(1) - .22, { p: 'c1_ceu', handheld: .3, cam: (lt) => [1500 + lt * 20, 520 - lt * 10, 1.55 + lt * .03], post: (lt) => { sunGlare(W * .68, H * .2, 1); heatFX(CLK, .3) } });
 const QW = (z, dx = 0, dy = 0) => camOn('c1_quarto', QWIN[0], QWIN[1], 1.55, z, dx, dy);
 S(wtt('Pelo', 11.7) - .2, { p: 'c1_quarto', dof: 1, cam: dolly(() => QW(2.1, -60, 20), () => QW(2.35, -40, 10)),
-  actors: (lt, T) => [fanSpr('c1_quarto', .6), GB(QWIN, T, { dir: -1, turn: .55, ex: T > wtt('chuvinha', 13.4) - .3 ? 'hope' : 'tired', q: UP(.6), p: { b: [-12, -6], f: TG(40, -100) } })],
+  actors: (lt, T) => [GB(QWIN, T, { dir: -1, turn: .55, ex: T > wtt('chuvinha', 13.4) - .3 ? 'hope' : 'tired', q: UP(.6), p: { b: [-12, -6], f: TG(40, -100) } })],
   post: (lt) => { X.save(); X.globalCompositeOperation = 'lighter'; const g = X.createRadialGradient(W * .75, H * .3, 0, W * .75, H * .3, W * .5); g.addColorStop(0, 'rgba(255,236,170,.32)'); g.addColorStop(1, 'rgba(255,236,170,0)'); X.fillStyle = g; X.fillRect(0, 0, W, H); X.restore() } });
 
 // ---------- sala: o telejornal (falas 2 a 7) ----------
@@ -62,28 +62,30 @@ S(LT(7) - .15, { p: 'c1_sala', dof: 1, cam: CAM('c1_sala', [GTV[0], GTV[1], 1.5,
   actors: (lt, T) => [GB(GTV, T, { dir: 1, turn: .5, ex: T > wtt('economizar', 37.9) - .4 ? 'determined' : 'worried' }), LC(LTV, T, { dir: -1, turn: .35, ex: 'worried', hold: 'pano' })] });
 
 // ---------- rua: Seu Ze na calcada se abanando com o papelao (falas 8 a 12) ----------
-const ZCH = [6.5, 8.95], ZSIT = [6.2, 8.82], GZE = [5.0, 8.55], GDOOR = [-1.6, 9.6];
-const zeSit = (T, o = {}) => ZE(ZSIT, T, { dir: -1, turn: .5, ex: 'hot', p: SIT(o.fan === 0 ? {} : abana(CLK, o.fan ?? 1)), ...o, q: { ...(o.q || {}) } });
+const ZCH = [6.5, 8.95], ZSIT = [6.5, 8.78], GZE = [5.2, 8.1], GDOOR = [-1.6, 9.6];
+const zeSit = (T, o = {}) => ZE(ZSIT, T, { dir: -1, turn: .5, ex: 'hot', ...o, p: o.p || SIT(o.fan === 0 ? {} : abana(CLK, o.fan ?? 1)), q: { ...(o.q || {}) } });
 const zeHot = (n) => (lt, T) => { const p = proj(n, ZSIT[0] + .3, ZSIT[1], 1.55); hotMarks(...scrP(p), CLK, .8, 1) };
 function scrP(p) { const m = X.getTransform(); return [m.a * p[0] + m.c * p[1] + m.e, m.b * p[0] + m.d * p[1] + m.f] }
 GSH.g_rua1 = [[0, { p: 'c1_rua', cam: CAM('c1_rua', [2.5, 9.3, 1.2, 1.25, 0, 0], [3.5, 9.3, 1.2, 1.4, 0, 0]),
   actors: (lt, T) => [...WALKERS('c1_rua', T, RUA_GENTE.slice(2)), zeSit(T, { A: { autoTalk: 0 } }), WK('c1_rua', 'gabriel', [GDOOR, [-1.4, 8.9], [3.0, 8.6], GZE], lt, .2, 2.2, T, { ex: 'neutral', sdir: 1 })],
   post: CALOR(.25) }]];
-const ZC = (z, dx = 0, dy = 0) => camOn('c1_ze', ZSIT[0] - .4, ZSIT[1], 1.1, z, dx, dy);
+// os closes da calcada abrem um pouco (o chapeu do Seu Ze nao pode ser cortado)
+const ZK = (k) => [k[0], k[1], k[2] + .12, Math.max(1.05, k[3] * .86), k[4], k[5]], CAMZ = (k0, k1 = k0) => CAM('c1_ze', ZK(k0), ZK(k1));
+const ZC = (z, dx = 0, dy = 0) => camOn('c1_ze', ZSIT[0] - .4, ZSIT[1], 1.2, z * .9, dx, dy);
 S(LT(8) - .15, { p: 'c1_ze', cam: dolly(() => ZC(1.5, 120, 0), () => ZC(1.85, 80, -20)), actors: (lt, T) => [zeSit(T, { q: { sweat: 1 } })], over: zeHot('c1_ze'), post: CALOR(.3) });
 S(LT(9) - .15, { p: 'c1_zerev', dof: 1, cam: CAM('c1_zerev', [GZE[0], GZE[1], 1.5, 1.9, 0, 0], [GZE[0], GZE[1], 1.5, 2.05, -20, 0]),
   actors: (lt, T) => [GB(GZE, T, { dir: 1, turn: .6, ex: 'smile', p: { b: [-12, -6], f: TG(40, -80) } })], post: CALOR(.2) });
-S(LT(10) - .15, { p: 'c1_ze', cam: CAM('c1_ze', [5.6, 8.7, 1.1, 1.3, 0, 0], [5.6, 8.7, 1.1, 1.38, 20, 0]),
+S(LT(10) - .15, { p: 'c1_ze', cam: CAMZ([5.85, 8.5, 1.1, 1.3, 0, 0], [5.85, 8.5, 1.1, 1.38, 20, 0]),
   actors: (lt, T) => { const nada = T < wtt('Ô', 49.4) - .1; return [zeSit(T, { ex: nada ? 'annoyed' : 'hot', fan: nada ? 0 : 1.4, p: nada ? SIT(POSE.shrug()) : undefined, q: { sweat: 1 } }), GB(GZE, T, { dir: 1, turn: .4, ex: 'smile' })] },
   over: zeHot('c1_ze'), post: CALOR(.3) });
-S(wtt('chuvada', 52.5) - .5, { p: 'c1_ze', dof: 1, cam: CAM('c1_ze', [ZSIT[0], ZSIT[1], 1.3, 2.1, 0, 0], [ZSIT[0], ZSIT[1], 1.3, 2.3, 0, 10]),
+S(wtt('chuvada', 52.5) - .5, { p: 'c1_ze', dof: 1, cam: CAMZ([ZSIT[0], ZSIT[1], 1.3, 2.1, 0, 0], [ZSIT[0], ZSIT[1], 1.3, 2.3, 0, 10]),
   actors: (lt, T) => [zeSit(T, { ex: 'angry', fan: 2, q: { sweat: 1 } })], over: zeHot('c1_ze'), post: CALOR(.3) });
 GSH.g_ri10 = [[0, { p: 'c1_zerev', dof: 1, cam: CAM('c1_zerev', [GZE[0], GZE[1], 1.5, 2.0, -10, 0], [GZE[0], GZE[1], 1.5, 2.1, -10, 0]),
   actors: (lt, T) => [GB(GZE, T, { dir: 1, turn: .6, q: riso(lt), A: { autoTalk: 0 } })], post: CALOR(.2) }]];
 S(LT(11) - .15, { p: 'c1_rua', cam: CAM('c1_rua', [5.6, 8.8, 1.1, 1.9, 0, 0], [5.6, 8.8, 1.1, 2.02, -30, 0]),
   actors: (lt, T) => [zeSit(T, { q: { sweat: 1 } }), GB(GZE, T, { dir: 1, turn: .35, ex: 'smile', p: POSE.stop() })], post: CALOR(.25) });
 const CHUR = wtt('churrasqueira', 63.4);
-S(LT(12) - .15, { p: 'c1_ze', dof: 1, cam: CAM('c1_ze', [ZSIT[0], ZSIT[1], 1.2, 1.75, 40, 0], [ZSIT[0], ZSIT[1], 1.2, 2.0, 20, 0]),
+S(LT(12) - .15, { p: 'c1_ze', dof: 1, cam: CAMZ([ZSIT[0], ZSIT[1], 1.2, 1.75, 40, 0], [ZSIT[0], ZSIT[1], 1.2, 2.0, 20, 0]),
   actors: (lt, T) => [zeSit(T, { ex: T > CHUR - .3 ? 'shock' : 'annoyed', fan: T > CHUR - .3 ? 2.2 : 1, q: { sweat: 1 } })], over: zeHot('c1_ze'),
   post: (lt, T) => { heatFX(CLK, .3 + .3 * clamp((T - CHUR) / .3)); if (T > CHUR) pop(T - CHUR, W * .62, H * .26, 'FSSSS!', { col: '#ff7a1f' }) } });
 GSH.g_fim1 = [[0, { p: 'c1_rua', cam: CAM('c1_rua', [3.5, 9.0, 1.2, 1.55, 0, 0], [3.0, 9.0, 1.2, 1.3, 0, 0]),
@@ -92,7 +94,7 @@ GSH.g_fim1 = [[0, { p: 'c1_rua', cam: CAM('c1_rua', [3.5, 9.0, 1.2, 1.55, 0, 0],
 
 // ---------- DIA 7: o termometro, o calor e o ventilador do Seu Ze (falas 13 a 21) ----------
 dayShot(7, { p: 'c1_termo', cam: CAM('c1_termo', [13.2, -.7, 3.2, 1.15, 0, 60], [13.2, -.7, 3.2, 1.3, 0, 40]), post: (lt) => heatFX(CLK, .5) });
-const termoGlow = (lt) => { const p = scrP(proj('c1_termo', 13.2, -.59, 3.25)); X.save(); X.globalCompositeOperation = 'lighter'; const g = X.createRadialGradient(p[0], p[1], 0, p[0], p[1], 220); g.addColorStop(0, `rgba(255,110,40,${.35 + .1 * Math.sin(CLK * 6)})`); g.addColorStop(1, 'rgba(255,110,40,0)'); X.fillStyle = g; X.fillRect(p[0] - 220, p[1] - 220, 440, 440); X.restore() };
+const termoGlow = (lt) => { const p = scrP(proj('c1_termo', 13.2, -.59, 3.25)); X.save(); X.setTransform(1, 0, 0, 1, 0, 0); X.globalCompositeOperation = 'lighter'; const g = X.createRadialGradient(p[0], p[1], 0, p[0], p[1], 220); g.addColorStop(0, `rgba(255,110,40,${.35 + .1 * Math.sin(CLK * 6)})`); g.addColorStop(1, 'rgba(255,110,40,0)'); X.fillStyle = g; X.fillRect(p[0] - 220, p[1] - 220, 440, 440); X.restore() };
 S(LT(13) - .15, { p: 'c1_termo', cam: CAM('c1_termo', [13.2, -.7, 3.25, 1.6, 0, 0], [13.2, -.7, 3.25, 2.4, 0, 0]), over: termoGlow, post: (lt) => heatFX(CLK, .55) });
 const GENTE7 = [['mor1', 11, .2, 'hot', 'papelao', (t) => abana(t)], ['mor6', 16.5, -.4, 'hot', null, (t) => POSE.handsHead()], ['mor3', 2.5, 9.1, 'hot', 'papelao', (t) => abana(t + 1)], ['mor4', 19.5, 9.0, 'tired', null, null]];
 S(wtt('marcavam', 68.1) - .2, { p: 'c1_rua', cam: CAM('c1_rua', [8, 6, 1.2, 1.12, 0, 0], [8, 6, 1.2, 1.2, 40, 0]),
@@ -103,23 +105,23 @@ GSH.g_anda7 = [[0, { p: 'c1_rua', cam: CAM('c1_rua', [2.0, 9.0, 1.2, 1.4, 0, 0],
   actors: (lt, T) => [zeFan(T, { ex: 'annoyed', A: { autoTalk: 0 } }), WK('c1_rua', 'gabriel', [[-1.2, 8.8], GZE], lt, 0, 1.5, T, { ex: 'hot', sdir: 1 })], post: CALOR(.45) }]];
 S(LT(14) - .15, { p: 'c1_zerev', cam: CAM('c1_zerev', [GZE[0], GZE[1], 1.4, 1.6, 30, 0], [GZE[0], GZE[1], 1.4, 1.75, 0, 0]),
   actors: (lt, T) => [GB(GZE, T, { dir: 1, turn: .55, ex: 'confused', p: { b: [-12, -6], f: TG(50, -60) } })], post: CALOR(.4) });
-S(LT(15) - .15, { p: 'c1_ze', dof: 1, cam: CAM('c1_ze', [ZSIT[0], ZSIT[1], .9, 1.9, 0, 0], [ZSIT[0], ZSIT[1], 1.0, 2.15, 0, 0]),
+S(LT(15) - .15, { p: 'c1_ze', dof: 1, cam: CAMZ([ZSIT[0], ZSIT[1], .9, 1.9, 0, 0], [ZSIT[0], ZSIT[1], 1.0, 2.15, 0, 0]),
   actors: (lt, T) => [zeFan(T, { ex: 'annoyed', q: { look: [-.2, .6], sweat: 1 } })], over: zeHot('c1_ze'), post: CALOR(.4) });
 S(LT(16) - .1, { p: 'c1_zerev', dof: 1, cam: CAM('c1_zerev', [GZE[0], GZE[1], 1.5, 2.15, 0, 0], [GZE[0], GZE[1], 1.5, 2.3, 0, 0]),
   actors: (lt, T) => [GB(GZE, T, { dir: 1, turn: .6, ex: 'confused', q: { tilt: 8 } })], post: CALOR(.4) });
 const DESIST = wtt('desistiu', 77.9);
-S(LT(17) - .15, { p: 'c1_ze', cam: CAM('c1_ze', [5.6, 8.7, 1.1, 1.45, 0, 0], [5.6, 8.7, 1.1, 1.55, 0, 0]),
+S(LT(17) - .15, { p: 'c1_ze', cam: CAMZ([5.85, 8.5, 1.1, 1.45, 0, 0], [5.85, 8.5, 1.1, 1.55, 0, 0]),
   actors: (lt, T) => [zeFan(T, { ex: T > DESIST - .2 ? 'sad' : 'annoyed', q: { sweat: 1 } }), GB(GZE, T, { dir: 1, turn: .4, ex: T > DESIST + .3 ? 'smile' : 'confused' })], post: CALOR(.4) });
-GSH.g_vent = [[0, { p: 'c1_ze', dof: 1, cam: CAM('c1_ze', [ZSIT[0] - .1, ZSIT[1], .75, 2.5, 0, 0], [ZSIT[0] - .1, ZSIT[1], .75, 2.65, 0, 0]),
+GSH.g_vent = [[0, { p: 'c1_ze', dof: 1, cam: CAMZ([ZSIT[0] - .1, ZSIT[1], .75, 2.5, 0, 0], [ZSIT[0] - .1, ZSIT[1], .75, 2.65, 0, 0]),
   actors: (lt, T) => [zeFan(T, { ex: 'annoyed', q: { look: [-.1, .7] }, A: { autoTalk: 0 } }), GB([5.25, 8.55], T, { dir: 1, turn: .3, ex: 'confused', p: POSE.chin(), q: { lean: 18, look: [.4, .6] }, A: { autoTalk: 0 } })],
   post: CALOR(.3) }]];
 S(LT(18) - .15, { p: 'c1_zerev', dof: 1, cam: CAM('c1_zerev', [GZE[0], GZE[1], 1.4, 1.85, 20, 0], [GZE[0], GZE[1], 1.4, 2.0, 0, 0]),
   actors: (lt, T) => [GB([5.25, 8.55], T, { dir: 1, turn: .55, ex: 'confused', p: POSE.point(), q: { lean: 10 } })], post: CALOR(.4) });
 const APER = wtt('aperreado', 85.2);
-S(LT(19) - .15, { p: 'c1_ze', cam: CAM('c1_ze', [5.7, 8.7, 1.1, 1.3, 40, 0], [5.7, 8.7, 1.1, 1.42, 0, 0]),
+S(LT(19) - .15, { p: 'c1_ze', cam: CAMZ([5.85, 8.5, 1.1, 1.3, 40, 0], [5.85, 8.5, 1.1, 1.42, 0, 0]),
   actors: (lt, T) => [zeFan(T, { ex: T > APER - .3 ? 'angry' : 'annoyed', p: T > wtt('calor', 82.6) && T < APER - .5 ? SIT({ b: TG(22, -38), f: TG(60, -150), hold: 'ventilador' }) : undefined, q: { sweat: 1 } }),
     GB(GZE, T, { dir: 1, turn: .4, ex: T > APER ? 'laugh' : 'smile', q: T > APER ? riso(T - APER, .5) : {} })], post: CALOR(.4) });
-GSH.g_riem = [[0, { p: 'c1_ze', cam: CAM('c1_ze', [5.7, 8.7, 1.1, 1.42, 0, 0], [5.7, 8.7, 1.1, 1.3, 0, 0]),
+GSH.g_riem = [[0, { p: 'c1_ze', cam: CAMZ([5.85, 8.5, 1.1, 1.42, 0, 0], [5.85, 8.5, 1.1, 1.3, 0, 0]),
   actors: (lt, T) => [zeFan(T, { q: riso(lt + .4), A: { autoTalk: 0 } }), GB(GZE, T, { dir: 1, turn: .45, q: riso(lt), A: { autoTalk: 0 } })], post: CALOR(.35), fout: .3 }]];
 // casa: Dona Lucia sobe na escada e olha a caixa d'agua; o nivel esta baixo (pausa g_caixa) e falas 20 e 21
 const LESC = [540.55, 1.3], GQUI = [538.2, .4];
@@ -167,15 +169,15 @@ const ESPIR = wtt('espirrar', 119.4);
 S(LT(28) - .15, { p: 'c1_coz', dof: 1, cam: CAM('c1_coz', [511.2, 2.0, 1.35, 1.95, -30, 0], [511.2, 2.0, 1.35, 2.2, -30, 0]),
   actors: (lt, T) => { const banho = T > wtt('copo', 117.9) - .2 && T < ESPIR - .3;
     return [zeDoor(T, { ex: banho ? 'deadpan' : T > ESPIR ? 'shock' : 'sad', p: banho ? { b: [-12, -6], f: TG(30, -190), hold: 'caneca' } : { b: [-12, -6], f: TG(40, -70), hold: 'caneca' }, q: T > ESPIR && T < ESPIR + .4 ? { squash: -.6, tilt: -12 } : {} })] },
-  over: (lt, T) => { if (T > wtt('copo', 117.9) - .2 && T < ESPIR - .3) { const p = scrP(proj('c1_coz', 511.2, 2.0, 1.95)); X.save(); X.strokeStyle = '#7cc4ff'; X.lineWidth = 5; for (let i = 0; i < 5; i++) { const u = ((CLK * 2 + i / 5) % 1); X.globalAlpha = 1 - u; X.beginPath(); X.moveTo(p[0] - 20 + i * 10, p[1] + u * 120); X.lineTo(p[0] - 20 + i * 10, p[1] + u * 120 + 14); X.stroke() } X.restore() } } });
+  over: (lt, T) => { if (T > wtt('copo', 117.9) - .2 && T < ESPIR - .3) { const p = scrP(proj('c1_coz', 511.2, 2.0, 1.95)); X.save(); X.setTransform(1, 0, 0, 1, 0, 0); X.strokeStyle = '#7cc4ff'; X.lineWidth = 5; for (let i = 0; i < 5; i++) { const u = ((CLK * 2 + i / 5) % 1); X.globalAlpha = 1 - u; X.beginPath(); X.moveTo(p[0] - 20 + i * 10, p[1] + u * 120); X.lineTo(p[0] - 20 + i * 10, p[1] + u * 120 + 14); X.stroke() } X.restore() } } });
 GSH.g_copo = [[0, { p: 'c1_coz', cam: CAM('c1_coz', [510.6, 2.1, 1.1, 1.75, 0, 0], [510.6, 2.1, 1.1, 1.9, 0, 0]),
   actors: (lt, T) => { const k = clamp((lt - .3) / 1.2); return [LC([510.4, 2.1], T, { dir: 1, turn: .3, ex: 'smile', p: { b: [-12, -6], f: TG(60, -60), hold: 'galaoCheio' }, q: { lean: 6 }, A: { autoTalk: 0 } }),
     zeDoor(T, { ex: k > .5 ? 'happy' : 'sad', p: { b: [-12, -6], f: TG(50, -60), hold: 'caneca' }, A: { autoTalk: 0 } })] },
-  over: (lt) => { const k = clamp((lt - .3) / 1.2); if (k > 0 && k < 1) { const p = scrP(proj('c1_coz', 510.85, 2.05, 1.05)); X.save(); X.strokeStyle = '#7cc4ff'; X.lineWidth = 7; X.beginPath(); X.moveTo(p[0], p[1]); X.lineTo(p[0] + 8, p[1] + 50); X.stroke(); X.restore() } } }]];
+  over: (lt) => { const k = clamp((lt - .3) / 1.2); if (k > 0 && k < 1) { const p = scrP(proj('c1_coz', 510.85, 2.05, 1.05)); X.save(); X.setTransform(1, 0, 0, 1, 0, 0); X.strokeStyle = '#7cc4ff'; X.lineWidth = 7; X.beginPath(); X.moveTo(p[0], p[1]); X.lineTo(p[0] + 8, p[1] + 50); X.stroke(); X.restore() } } }]];
 const BOLSO = wtt('bolso', 130.2);
 S(LT(29) - .15, { p: 'c1_coz', cam: CAM('c1_coz', [510.8, 2.0, 1.2, 1.6, 0, 0], [510.8, 2.0, 1.2, 1.75, 30, 0]),
   actors: (lt, T) => [zeDoor(T, { ex: T < wtt('Porque', 124.6) ? 'happy' : T > BOLSO - .8 ? 'sad' : 'neutral', p: T < wtt('Porque', 124.6) ? { over: 'both', b: TG(4, -100), f: TG(10, -104), hold: 'canecaCafe' } : T > BOLSO - .8 ? { b: TG(-30, -20), f: TG(30, -18) } : { b: [-12, -6], f: TG(40, -70), hold: 'caneca' } }),
     LC([510.3, 2.2], T, { dir: 1, turn: .35, ex: 'smile' })],
-  over: (lt, T) => { if (T > BOLSO - .7) { const p = scrP(proj('c1_coz', 511.2, 2.0, .85)); X.save(); X.fillStyle = '#e9e1cf'; outl(4); for (const s of [-1, 1]) { X.beginPath(); X.ellipse(p[0] + s * 46, p[1] + 10, 16, 22, 0, 0, 7); X.fill(); X.stroke() } X.restore() } } });
+  over: (lt, T) => { if (T > BOLSO - .7) { const p = scrP(proj('c1_coz', 511.2, 2.0, .85)); X.save(); X.setTransform(1, 0, 0, 1, 0, 0); X.fillStyle = '#e9e1cf'; outl(4); for (const s of [-1, 1]) { X.beginPath(); X.ellipse(p[0] + s * 46, p[1] + 10, 16, 22, 0, 0, 7); X.fill(); X.stroke() } X.restore() } } });
 GSH.g_fim15 = [[0, { p: 'c1_coz', cam: CAM('c1_coz', [509, 2, 1.2, 1.3, 0, 0], [509, 2, 1.2, 1.18, 0, 0]),
   actors: (lt, T) => [baldes('c1_coz'), LC([510.3, 2.2], T, { dir: 1, turn: .35, q: riso(lt, .5), A: { autoTalk: 0 } }), zeDoor(T, { ex: 'smile', A: { autoTalk: 0 } })], fout: .3 }]];

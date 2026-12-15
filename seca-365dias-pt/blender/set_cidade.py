@@ -29,7 +29,7 @@ CAMS_DEF = {
     'alto':    ('rua', (-24, 3.5, 13), (2, 9.5, 1.2), 26, {}),               # do alto: rua e casa do Gabriel
     'rua':     ('rua', (-9, 2.6, 1.65), (5, 9.6, 2.1), 24, {'sp': {'carsom': ('carsom',)}}),   # rua: casa do Gabriel e a igreja no fim
     'ze':      ('rua', (6.4, 4.4, 1.3), (6.6, 10.2, 1.05), 30, {}),          # calcada do Seu Ze, de frente
-    'zerev':   ('rua', (4.6, 8.9, 1.45), (9.0, -1, 1.7), 26, {}),            # da calcada do Seu Ze para o outro lado (farmacia)
+    'zerev':   ('rua', (4.3, 9.7, 1.42), (6.8, 3.2, 1.3), 30, {}),           # junto da fachada, para o outro lado (farmacia); Gabriel em (5.2, 8.1)
     'termo':   ('rua', (8.8, 4.4, 1.6), (13.2, -.9, 2.9), 36, {}),           # termometro da farmacia
     'rua2':    ('rua', (22, 3.0, 1.7), (2, 8.5, 1.8), 24, {}),               # rua vista do outro lado (lojas)
     'sala':    ('casa', (498.6, -3.2, 1.55), (497.6, 4.0, 1.2), 26, {}),     # sala: TV, rede, porta da rua
@@ -121,6 +121,7 @@ def build_rua():
     # arvores na calcada
     for x, y in ((-9, 8.6), (19, 8.7), (36, -.7), (-18, -.8), (52, 8.7)): arvore(x, y, 4.6)
     # serra e casas distantes no fundo (rua de terra)
+    # cuidado: a serra girada atravessa x 420..540 (o quintal da casa); a camera do quintal so pode ser renderizada sem a rua
     serra(260, -400, 400, (34, 60))
     with grp() as G: serra(420, -500, 500, (40, 70), seed=7)
     place(G.objs, (0, 0, 0), -P2)                                     # serra tambem do lado do fim da rua
@@ -232,9 +233,17 @@ def build_casa():
     rbox((518.4, -.4, .45), (.45, .45, .04), wood, .01, name='cadeiraQ'); rbox((518.4, -.62, .75), (.45, .04, .6), wood, .01)
     rbox((518.4, -.4, .5), (.4, .4, .08), M('roupa', (.4, .6, .9), .9), .03)
     rbox((521.6, 3.0, 1.9), (.4, .02, .52), white, .005, name='folhinhaQ'); box((521.6, 2.99, 2.06), (.4, .01, .17), M('folhaT', (.9, .25, .2), .6), 0)
-    into('fan')   # ventilador velho (sprite: chacoalha)
-    cyl((521.3, .2, .02), .22, .04, M('fanb', (.3, .55, .85), .5), 16); cyl((521.3, .2, .55), .025, 1.0, metal, 8); rbox((521.3, .2, 1.1), (.18, .26, .2), M('fanb', (.3, .55, .85), .5), .05)
-    cyl((521.3, .02, 1.1), .3, .04, metal, 24, (P2, 0, 0), name='grade'); cyl((521.3, -.0, 1.1), .26, .015, M('pa', (.95, .95, .95), .4), 3, (P2, 0, 0), name='pas')
+    into('fan')   # ventilador velho (sprite: chacoalha): pe, motor, grade redonda e tres pas azuis
+    fb = M('fanb', (.3, .55, .85), .5); pa = M('pa', (.62, .84, .98), .4)
+    cyl((521.3, .2, .025), .2, .05, fb, 20); cyl((521.3, .2, .55), .022, 1.0, metal, 8)
+    sph((521.3, .36, 1.1), .12, fb, 2, (1, 1.5, 1), name='motor')
+    cyl((521.3, .2, 1.1), .045, .1, white, 16, (P2, 0, 0), name='cubo')
+    for k in range(3):
+        a = k * 2.094 + .3
+        o = sph((521.3 + math.cos(a) * .14, .19, 1.1 + math.sin(a) * .14), .13, pa, 2, (1, .12, .5), name='pas'); o.rotation_euler = (0, -a, 0)
+    for yy in (.08, .3): cyl((521.3, yy, 1.1), .3, .02, metal, 32, (P2, 0, 0), cap=False, name='grade')
+    for k in range(8):
+        a = k * .785; box((521.3 + math.cos(a) * .15, .08, 1.1 + math.sin(a) * .15), (.3, .01, .01), metal, 0, (0, -a, 0), name='raio')
     into('set')
     area((521, -2.6, 2.2), (D(90), 0, 0), 120, (1, .97, .92), 6, 2, 'fillQ')
     box((522.4, 8, 2), (8, .2, 4), M('fora2', (.98, .82, .55), .85), 0, name='fora')

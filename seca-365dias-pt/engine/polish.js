@@ -6,9 +6,27 @@
 //   push: s  -> empurrao lento (eio) de s segundos a partir de T, em vez do zoom rapido
 //   sh        -> tremor que decai (0..1)      fl -> flash branco (0..1)      ln -> linhas de velocidade (0..1)
 //   hold: s   -> tempo maximo segurando o zoom (o padrao vai ate o fim da fala + .2 s)
-const PUNCH = [
-  // preenchido em seca_punch.js (depois de conferir as falas)
-]; CLK = sv;
+const PUNCH = (typeof PUNCH_SECA != 'undefined' ? PUNCH_SECA : [   // PUNCH_SECA fica no fim de parte5.js
+]).map(([T, who, z, o]) => ({ T, who, z, ...o }));
+
+const PU_A = .12, PU_R = .4, PU_RP = .6;   // subida do zoom rapido, soltura do rapido e do empurrao
+function puInit(p) {   // plano, fim da fala e fim do zoom (calculados uma vez, depois que os planos existem)
+  if (p.S) return; p.S = shotAt(p.T);
+  const ln = LINES.find(l => p.T >= l[0] - .05 && p.T <= l[1] + .05), le = ln ? ln[1] : p.T + 1;
+  p.he = p.push ? Math.min(le + .25, p.T + p.push + (p.hold ?? 2.5)) : Math.min(le + .2, p.T + (p.hold ?? 2.4));
+  const r = p.push ? PU_RP : PU_R;
+  if (p.S.t1 < p.he + r + .5) p.he = p.S.t1 + 1;   // o plano acaba logo: segura o zoom ate o corte (nada de afastar e cortar)
+  p.t0 = p.push ? p.T : p.T - PU_A; p.t1 = p.he + r;
+}
+function puEnv(p, T) {   // 0..1 (o rapido passa um pouco de 1 na chegada)
+  if (T < p.t0 || T > p.t1) return 0;
+  const up = p.push ? eio(clamp((T - p.T) / p.push)) : backOut(clamp((T - p.t0) / PU_A));
+  return T <= p.he ? up : up * (1 - eio(clamp((T - p.he) / (p.push ? PU_RP : PU_R))));
+}
+function puFocus(p) {   // cabeca de quem fala, no instante da palavra (coordenadas do cenario); fica fixa durante o zoom
+  if (p.f !== undefined) return p.f; p.f = null; if (!p.who) return null;
+  const S = p.S, lt = p.T - S.t0, sv = CLK;
+  const A = S.actors ? S.actors(lt, p.T, lt / (S.t1 - S.t0)).filter(Boolean) : []; CLK = sv;
   const a = A.find(a => a.ch == p.who && (a.alpha ?? 1) > .3 && (a.at || a.sc)); if (!a) return null;
   let px, py, s; if (a.sc) { px = a.sc[0]; py = a.sc[1]; s = a.s || 1 } else { [px, py] = proj(S.p, a.at[0], a.at[1], a.z || 0); s = pxm(S.p, a.at[0], a.at[1]) * 1.75 / 285 }
   return p.f = [px, py - 227 * s * (a.k || 1)];

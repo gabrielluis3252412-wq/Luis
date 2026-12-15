@@ -44,7 +44,7 @@ CAMS_DEF = {
     'estplaca': ('est', (1003.5, 36, 1.6), (996.5, 48, 1.6), 28, {}),
 }
 STAGE_CAMS = {1: ['chegada', 'poco', 'pococlose', 'ext', 'roca', 'cerca', 'rega', 'int', 'int2', 'estlong', 'estlado', 'estbaixo', 'estplaca'],
-              2: ['poco', 'pococlose', 'pocodent', 'praca', 'ext', 'roca', 'rega', 'int', 'int2', 'ceu', 'banco'],
+              2: ['poco', 'pococlose', 'pocodent', 'praca', 'ext', 'roca', 'cerca', 'rega', 'int', 'int2', 'ceu', 'banco'],
               3: ['ext', 'banco', 'ceu'],
               4: ['ext', 'banco', 'porta', 'ceu', 'alto', 'praca']}
 want = [c[4:] if c[:3] == 'l%d_' % LG else c for c in ARGV] or STAGE_CAMS[LG]

@@ -15,7 +15,7 @@ const MID = (a, b, k = .5) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
 // sentado numa cadeira ou banco de ~45 cm (a pose de sentar do motor deixa o quadril a ~32 cm)
 const SIT = (o = {}) => ({ ...CHAIR_SIT, air: 22, ...o });
 // Seu Ze se abanando com o papelao (a mao balanca e o papelao gira no proprio desenho)
-const abana = (lt, k = 1) => ({ f: TG(54 + 6 * Math.sin(lt * 13) * k, -112 + 8 * Math.sin(lt * 13 + 1) * k, -1), hold: 'papelao' });
+const abana = (lt, k = 1) => ({ f: TG(74 + 6 * Math.sin(lt * 13) * k, -104 + 8 * Math.sin(lt * 13 + 1) * k, -1), hold: 'papelao' });
 // risada (sem som de risada: os ombros sacodem, olhos fechados, boca aberta)
 function riso(lt, k = 1) {
   return { ex: 'laugh', squash: .28 * Math.sin(lt * 21) * k, tilt: (-5 + 3 * Math.sin(lt * 9)) * k, headY: 3.5 * Math.sin(lt * 21) * k, mouth: (.45 + .35 * Math.abs(Math.sin(lt * 15))) * k, lean: -4 * k };

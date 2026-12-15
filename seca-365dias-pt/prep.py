@@ -54,7 +54,7 @@ for gid, anc, d in GJ:
     else: c = (L[n][5] + L[n + 1][4]) / 2 if n + 1 < len(L) else DURA
     GAPS.append([round(c, 3), d, gid])
 GAPS.sort(key=lambda g: g[0])
-cams = {os.path.basename(f)[:-5]: json.load(open(f)) for f in glob.glob('plates/*.json')}
+cams = {os.path.basename(f)[:-5]: json.load(open(f)) for f in glob.glob('plates/*.json') if not f.endswith('ground.json')}
 DUR = round(DURA + sum(g[1] for g in GAPS), 3)
 J = lambda x: json.dumps(x, ensure_ascii=False)
 open('engine/data.js', 'w').write('const ENV=' + J(ENV) + ';\nconst WORDS=' + J(WORDS) + ';\nconst CAPW=' + J(CAPW) + ';\nconst LINES=' + J(LINES)

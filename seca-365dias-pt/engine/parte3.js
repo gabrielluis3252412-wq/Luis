@@ -77,7 +77,7 @@ S(LT(84) - .15, { p: 'l1_roca', cam: CAM('l1_roca', [296, 2, 1.0, 1.25, 0, 0], [
     WK('l1_roca', 'gabriel', [[292.5, .8], [297.5, 2.3]], lt, 0, 4.0, T, { ex: 'tired', wp: { hold: 'baldeCheio', holdB: 'baldeCheio', lean: 6 }, sp: { hold: 'baldeCheio', holdB: 'baldeCheio' }, sdir: 1 })], post: CALOR(.3) });
 const LFL = [499.3, 2.05];
 const luFogao = (T, o = {}) => LC(LFL, T, { dir: -1, turn: .4, ex: 'neutral', hold: 'colher', p: { b: [-12, -6], f: TG(60, -40) }, ...o });
-const fumaca = (n) => (lt) => { const p = scrP(proj(n, 498.6, 2.75, 1.25)); X.save(); for (let i = 0; i < 6; i++) { const u = ((CLK * .35 + i / 6) % 1); X.globalAlpha = .35 * (1 - u); X.fillStyle = '#f2efe8'; X.beginPath(); X.arc(p[0] + Math.sin(CLK + i) * 20 * u, p[1] - u * 240, 18 + u * 40, 0, 7); X.fill() } X.restore() };
+const fumaca = (n) => (lt) => { const p = scrP(proj(n, 498.6, 2.75, 1.25)); X.save(); X.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < 6; i++) { const u = ((CLK * .35 + i / 6) % 1); X.globalAlpha = .35 * (1 - u); X.fillStyle = '#f2efe8'; X.beginPath(); X.arc(p[0] + Math.sin(CLK + i) * 20 * u, p[1] - u * 240, 18 + u * 40, 0, 7); X.fill() } X.restore() };
 S(wtt('comida', 351.6) - .3, { p: 'l1_int', cam: CAM('l1_int', [499, 2.4, 1.2, 1.5, 0, 0], [499, 2.4, 1.2, 1.62, 0, 0]), actors: (lt, T) => [luFogao(T, { A: { autoTalk: 0 } })], over: fumaca('l1_int') });
 // a cerca pela metade
 const zeCerca = (T, o = {}) => ZE(ZCE, T, { dir: -1, turn: .4, ex: 'neutral', p: POSE.chin(), ...o });
@@ -92,7 +92,7 @@ GSH.g_ri150 = [[0, { p: 'l1_rega', dof: 1, cam: CAM('l1_rega', [297.6, 3.4, 1.4,
   actors: (lt, T) => [GB([297.6, 3.4], T, { dir: -1, turn: .55, q: riso(lt), hold: 'balde', A: { autoTalk: 0 } })], post: CALOR(.2) }]];
 // noite em casa: o fogao a lenha, a mesa
 const GMS = [501.0, -.45], LMS = [500.4, 1.05];
-const gbBanco = (T, o = {}) => GB(o.at || GMS, T, { dir: 1, turn: .5, ex: 'smile', p: SIT({ b: TG(30, -60), f: TG(50, -66) }), ...o });
+const gbBanco = (T, o = {}) => GB(o.at || GMS, T, { dir: 1, turn: .5, ex: 'smile', ...o, p: o.p || SIT({ b: TG(30, -60), f: TG(50, -66) }) });
 S(LT(89) - .15, { p: 'l1_int', cam: CAM('l1_int', [500.6, .6, 1.0, 1.4, 0, 0], [500.6, .6, 1.0, 1.52, 0, 0]),
   actors: (lt, T) => [gbBanco(T, { ex: 'relief' }), luFogao(T)], over: fumaca('l1_int') });
 S(LT(90) - .15, { p: 'l1_int2', dof: 1, cam: CAM('l1_int2', [LMS[0], LMS[1], 1.4, 1.7, 0, 0], [LMS[0], LMS[1], 1.4, 1.85, 0, 0]),
@@ -110,7 +110,7 @@ S(LT(91) - .15, { p: 'l2_poco', cam: CAM('l2_poco', [0, .8, 1.0, 1.18, 0, 0], [0
 // dentro do poco: a corda desce e desce (desenhada; a agua esta la no fundo)
 function cordaPoco(n, lt, d, prof) {
   const top = scrP(proj(n, 0, .83, 2.3)), k = eio(clamp(lt / d)), bot = scrP(proj(n, 0, .9, -lerp(.5, prof, k)));
-  X.save(); X.strokeStyle = '#d9b77f'; X.lineWidth = 9; X.beginPath(); X.moveTo(top[0], top[1]); X.lineTo(bot[0], bot[1]); X.stroke(); X.strokeStyle = INK; X.lineWidth = 2; X.stroke();
+  X.save(); X.setTransform(1, 0, 0, 1, 0, 0); X.strokeStyle = '#d9b77f'; X.lineWidth = 9; X.beginPath(); X.moveTo(top[0], top[1]); X.lineTo(bot[0], bot[1]); X.stroke(); X.strokeStyle = INK; X.lineWidth = 2; X.stroke();
   const s = clamp(1.4 - k * .9, .3, 1.4); X.translate(bot[0], bot[1]); X.scale(s, s); outl(5); X.fillStyle = '#9aa0a6'; X.beginPath(); X.moveTo(-40, 0); X.lineTo(40, 0); X.lineTo(30, 56); X.lineTo(-30, 56); X.closePath(); X.fill(); X.stroke(); X.restore();
 }
 GSH.g_corda = [[0, { p: 'l2_pocodent', handheld: .2, cam: CAM('l2_pocodent', [0, 1.0, -3, 1.05, 0, 0], [0, 1.0, -3, 1.25, 0, 0]), over: (lt) => cordaPoco('l2_pocodent', lt, 2.0, 6.0) }]];
