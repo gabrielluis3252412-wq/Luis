@@ -1,0 +1,690 @@
+[
+[
+0,
+"maranhao",
+"CENA 1 — O ATAQUE DOS ANIMAIS",
+"ATAQUEM! ESSES HUMANOS, MEUS AMIGOS! NÃO TENHAM PIEDADE!",
+0.3,
+5.16
+],
+[
+1,
+"itham",
+"CENA 1 — O ATAQUE DOS ANIMAIS",
+"VAMOS, HOMENS! NÃO PODEMOS DEIXAR ESSES ANIMAIS NOS VENCEREM! VAMOS!",
+5.46,
+10.06
+],
+[
+2,
+"narr",
+"CENA 1 — O ATAQUE DOS ANIMAIS",
+"Mas como tudo isso começou? Precisamos voltar algumas horas no tempo...",
+10.51,
+15.41
+],
+[
+3,
+"narr",
+"CENA 2 — O MOTIVO DA REVOLTA",
+"Tudo começou quando Itham acordou e percebeu que havia esquecido de colocar a comida de seu gato, Maranhão.",
+15.81,
+22.49
+],
+[
+4,
+"maranhao",
+"CENA 2 — O MOTIVO DA REVOLTA",
+"MIAAAU! CADÊ MINHA COMIDA?!",
+22.94,
+25.62
+],
+[
+5,
+"narr",
+"CENA 2 — O MOTIVO DA REVOLTA",
+"Maranhão olhou para o pote vazio. Seus olhos ficaram vermelhos de raiva. Ele apertou as patas e começou a ficar cada vez mais irritado.",
+26.07,
+35.39
+],
+[
+6,
+"maranhao",
+"CENA 2 — O MOTIVO DA REVOLTA",
+"COMO ASSIM?! EU FICO O DIA INTEIRO ESPERANDO E ESSE HUMANO NÃO COLOCA MINHA COMIDA?!",
+35.84,
+41.87
+],
+[
+7,
+"itham",
+"CENA 2 — O MOTIVO DA REVOLTA",
+"Calma, Maranhão! Eu esqueci! Já vou colocar!",
+42.17,
+45.14
+],
+[
+8,
+"maranhao",
+"CENA 2 — O MOTIVO DA REVOLTA",
+"ESQUECEU?! ISSO É UMA FALTA DE RESPEITO! OS HUMANOS VÃO PAGAR POR ISSO!",
+45.44,
+51.13
+],
+[
+9,
+"narr",
+"CENA 2 — O MOTIVO DA REVOLTA",
+"Naquele momento, Maranhão decidiu que não aceitaria mais ser tratado daquela maneira. Ele fugiu de casa e começou a planejar sua vingança.",
+51.58,
+60.61
+],
+[
+10,
+"narr",
+"CENA 3 — A PRIMEIRA ALIADA",
+"Maranhão foi até a casa de um vizinho e encontrou Júlia, uma cobra que também estava cansada de ser ignorada.",
+61.01,
+67.89
+],
+[
+11,
+"maranhao",
+"CENA 3 — A PRIMEIRA ALIADA",
+"Júlia! Precisamos conversar. Os humanos estão abusando da nossa paciência!",
+68.34,
+74.08
+],
+[
+12,
+"julia",
+"CENA 3 — A PRIMEIRA ALIADA",
+"O que aconteceu agora?",
+74.38,
+75.85
+],
+[
+13,
+"maranhao",
+"CENA 3 — A PRIMEIRA ALIADA",
+"Eles acham que podem fazer o que quiserem conosco! Está na hora de mudar isso!",
+76.15,
+81.68
+],
+[
+14,
+"julia",
+"CENA 3 — A PRIMEIRA ALIADA",
+"Você tem razão! Mas o que pretende fazer?",
+81.98,
+84.94
+],
+[
+15,
+"maranhao",
+"CENA 3 — A PRIMEIRA ALIADA",
+"Vamos reunir os animais e tomar o controle da cidade!",
+85.24,
+89.13
+],
+[
+16,
+"narr",
+"CENA 3 — A PRIMEIRA ALIADA",
+"Júlia concordou em ajudar Maranhão. Mas, antes de sair, acabou ficando presa dentro de um cômodo.",
+89.58,
+95.95
+],
+[
+17,
+"julia",
+"CENA 3 — A PRIMEIRA ALIADA",
+"SOCORRO! ALGUÉM ME TIRA DAQUI!",
+96.4,
+98.65
+],
+[
+18,
+"maranhao",
+"CENA 3 — A PRIMEIRA ALIADA",
+"Como você conseguiu ficar presa?",
+98.95,
+101.49
+],
+[
+19,
+"julia",
+"CENA 3 — A PRIMEIRA ALIADA",
+"A chave está em cima do sofá!",
+101.79,
+103.82
+],
+[
+20,
+"narr",
+"CENA 3 — A PRIMEIRA ALIADA",
+"Maranhão pegou a chave e libertou Júlia. Agora, os dois estavam prontos para começar a revolta.",
+104.27,
+110.99
+],
+[
+21,
+"narr",
+"CENA 4 — SEU ZÉ E A COBRA",
+"Enquanto isso, Itham estava fechando sua loja com Seu Zé.",
+111.39,
+115.19
+],
+[
+22,
+"itham",
+"CENA 4 — SEU ZÉ E A COBRA",
+"Pronto, Seu Zé! Acho que terminamos por hoje.",
+115.64,
+118.3
+],
+[
+23,
+"ze",
+"CENA 4 — SEU ZÉ E A COBRA",
+"Finalmente! Vou ali no banheiro rapidinho.",
+118.6,
+121.66
+],
+[
+24,
+"narr",
+"CENA 4 — SEU ZÉ E A COBRA",
+"Seu Zé foi até o banheiro, mas acabou encontrando uma surpresa inesperada.",
+122.11,
+126.78
+],
+[
+25,
+"ze",
+"CENA 4 — SEU ZÉ E A COBRA",
+"AI! UMA COBRA MORDEU MINHA BUNDA! AI, AI, AI! SOCORRO!",
+127.23,
+132.01
+],
+[
+26,
+"itham",
+"CENA 4 — SEU ZÉ E A COBRA",
+"O QUE FOI, SEU ZÉ?!",
+132.31,
+133.67
+],
+[
+27,
+"ze",
+"CENA 4 — SEU ZÉ E A COBRA",
+"FOI MINHA COBRA! ELA ME MORDEU!",
+133.97,
+136.39
+],
+[
+28,
+"itham",
+"CENA 4 — SEU ZÉ E A COBRA",
+"COMO ASSIM?! É A SUA PRÓPRIA COBRA!",
+136.69,
+139.5
+],
+[
+29,
+"narr",
+"CENA 4 — SEU ZÉ E A COBRA",
+"Enquanto Seu Zé reclamava da mordida, a cobra aproveitou a confusão para fugir sem que eles percebessem.",
+139.95,
+146.35
+],
+[
+30,
+"narr",
+"CENA 5 — O EXÉRCITO DE MARANHÃO",
+"Maranhão continuou reunindo animais para seu exército. Dessa vez, conseguiu a ajuda de um enorme elefante, uma onça, um papagaio e também da cobra de Seu Zé, que havia fugido.",
+146.75,
+158.15
+],
+[
+31,
+"maranhao",
+"CENA 5 — O EXÉRCITO DE MARANHÃO",
+"Meus amigos! Chegou a hora de mostrar aos humanos que não somos brinquedos!",
+158.6,
+163.98
+],
+[
+32,
+"elefante",
+"CENA 5 — O EXÉRCITO DE MARANHÃO",
+"E O QUE VAMOS FAZER PRIMEIRO?",
+164.28,
+166.21
+],
+[
+33,
+"maranhao",
+"CENA 5 — O EXÉRCITO DE MARANHÃO",
+"Vamos invadir a prefeitura e capturar o prefeito!",
+166.51,
+170.19
+],
+[
+34,
+"papagaio",
+"CENA 5 — O EXÉRCITO DE MARANHÃO",
+"CAPTURAR O PREFEITO! CAPTURAR O PREFEITO!",
+170.49,
+173.37
+],
+[
+35,
+"narr",
+"CENA 5 — O EXÉRCITO DE MARANHÃO",
+"O grupo invadiu a prefeitura e conseguiu capturar o prefeito, deixando toda a cidade em pânico.",
+173.82,
+179.97
+],
+[
+36,
+"narr",
+"CENA 6 — O PLANO DE MARANHÃO",
+"Maranhão obrigou o prefeito a escrever um comunicado com as novas regras da cidade, onde os animais seriam os responsáveis pelo governo.",
+180.37,
+188.92
+],
+[
+37,
+"maranhao",
+"CENA 6 — O PLANO DE MARANHÃO",
+"Escreva tudo o que eu mandar! A partir de hoje, os animais terão o controle!",
+189.37,
+194.84
+],
+[
+38,
+"prefeito",
+"CENA 6 — O PLANO DE MARANHÃO",
+"Por favor! Não faça isso!",
+195.14,
+197.44
+],
+[
+39,
+"maranhao",
+"CENA 6 — O PLANO DE MARANHÃO",
+"FIQUE QUIETO E ESCREVA!",
+197.74,
+199.64
+],
+[
+40,
+"narr",
+"CENA 6 — O PLANO DE MARANHÃO",
+"Depois, o comunicado foi transmitido em um enorme telão para toda a cidade.",
+200.09,
+204.74
+],
+[
+41,
+"itham",
+"CENA 6 — O PLANO DE MARANHÃO",
+"O QUÊ?! OS ANIMAIS TOMARAM A PREFEITURA?!",
+205.19,
+208.31
+],
+[
+42,
+"ze",
+"CENA 6 — O PLANO DE MARANHÃO",
+"Eu sabia que aquela cobra ia dar problema!",
+208.61,
+211.15
+],
+[
+43,
+"narr",
+"CENA 6 — O PLANO DE MARANHÃO",
+"Itham percebeu que precisava fazer alguma coisa. Mesmo com Seu Zé ainda machucado, os dois começaram a reunir os moradores para enfrentar o exército de Maranhão.",
+211.6,
+221.51
+],
+[
+44,
+"narr",
+"CENA 7 — A BATALHA FINAL",
+"Em pouco tempo, Itham conseguiu reunir vários moradores da cidade. Até Gustavo apareceu para ajudar.",
+221.91,
+227.88
+],
+[
+45,
+"gustavo",
+"CENA 7 — A BATALHA FINAL",
+"Então é verdade que os animais estão tentando dominar a cidade?!",
+228.33,
+231.9
+],
+[
+46,
+"itham",
+"CENA 7 — A BATALHA FINAL",
+"É verdade! E precisamos impedir Maranhão antes que seja tarde!",
+232.2,
+236.15
+],
+[
+47,
+"gustavo",
+"CENA 7 — A BATALHA FINAL",
+"Ai, você fica tão lindo preocupado, meu xuxu! Hahaha!",
+236.45,
+240.52
+],
+[
+48,
+"itham",
+"CENA 7 — A BATALHA FINAL",
+"GUSTAVO! NÃO COMEÇA! NÃO É HORA PARA ISSO!",
+240.82,
+244.07
+],
+[
+49,
+"gustavo",
+"CENA 7 — A BATALHA FINAL",
+"Ai, que grosseria! Só estava fazendo um elogio!",
+244.37,
+247.91
+],
+[
+50,
+"itham",
+"CENA 7 — A BATALHA FINAL",
+"E PARA DE ME CHAMAR DE MEU XUXU!",
+248.21,
+250.03
+],
+[
+51,
+"gustavo",
+"CENA 7 — A BATALHA FINAL",
+"Tá bom, tá bom! Não precisa ficar tão nervosinho! Mas é claro que vou ajudar você!",
+250.33,
+255.89
+],
+[
+52,
+"itham",
+"CENA 7 — A BATALHA FINAL",
+"Finalmente! Vamos logo!",
+256.19,
+258.26
+],
+[
+53,
+"gustavo",
+"CENA 7 — A BATALHA FINAL",
+"Como quiser, meu xuxu!",
+258.56,
+260.01
+],
+[
+54,
+"itham",
+"CENA 7 — A BATALHA FINAL",
+"GUSTAVO!",
+260.31,
+260.79
+],
+[
+55,
+"narr",
+"CENA 7 — A BATALHA FINAL",
+"Os moradores partiram para enfrentar os animais. A batalha começou, e todos tentavam impedir que Maranhão dominasse a cidade.",
+261.24,
+269.17
+],
+[
+56,
+"papagaio",
+"CENA 7 — A BATALHA FINAL",
+"ELEFANTE, ATAQUE PELA ESQUERDA!",
+269.62,
+271.96
+],
+[
+57,
+"narr",
+"CENA 7 — A BATALHA FINAL",
+"Mas o papagaio estava olhando para o lado errado, e o elefante acabou correndo na direção de seus próprios aliados.",
+272.41,
+278.92
+],
+[
+58,
+"itham",
+"CENA 7 — A BATALHA FINAL",
+"QUE CONFUSÃO É ESSA?!",
+279.37,
+280.7
+],
+[
+59,
+"gustavo",
+"CENA 7 — A BATALHA FINAL",
+"ITHAM! CUIDADO COM A ONÇA! Ai, meu xuxu, não posso deixar acontecer nada com você!",
+281.0,
+286.62
+],
+[
+60,
+"itham",
+"CENA 7 — A BATALHA FINAL",
+"EU ESTOU VENDO! E CUIDA DA SUA PARTE!",
+286.92,
+289.61
+],
+[
+61,
+"gustavo",
+"CENA 7 — A BATALHA FINAL",
+"Nossa! Você fica tão lindo dando ordens!",
+289.91,
+293.77
+],
+[
+62,
+"itham",
+"CENA 7 — A BATALHA FINAL",
+"GUSTAVO! EU JURO QUE DEPOIS DESSA BATALHA EU VOU TE CALAR!",
+294.07,
+298.06
+],
+[
+63,
+"gustavo",
+"CENA 7 — A BATALHA FINAL",
+"Hahaha! Está vendo? Ele fica até mais animado quando fala comigo!",
+298.36,
+302.6
+],
+[
+64,
+"narr",
+"CENA 7 — A BATALHA FINAL",
+"Enquanto isso, Seu Zé acabou encontrando a cobra que havia mordido sua bunda.",
+303.05,
+307.67
+],
+[
+65,
+"ze",
+"CENA 7 — A BATALHA FINAL",
+"OLHA ELA AÍ! FOI ESSA COBRA QUE ME MORDEU!",
+308.12,
+310.9
+],
+[
+66,
+"narr",
+"CENA 7 — A BATALHA FINAL",
+"A confusão continuou até Itham perceber que talvez existisse uma maneira de acabar com tudo aquilo sem precisar continuar lutando.",
+311.35,
+320.3
+],
+[
+67,
+"itham",
+"CENA 7 — A BATALHA FINAL",
+"MARANHÃO! ESPERE! PODEMOS CHEGAR A UM ACORDO!",
+320.75,
+323.91
+],
+[
+68,
+"maranhao",
+"CENA 7 — A BATALHA FINAL",
+"UM ACORDO?! DEPOIS DE TUDO QUE OS HUMANOS FIZERAM?!",
+324.21,
+327.96
+],
+[
+69,
+"itham",
+"CENA 7 — A BATALHA FINAL",
+"Eu entendo sua raiva! Mas podemos resolver isso! Os animais terão comida, cuidados e respeito!",
+328.26,
+335.09
+],
+[
+70,
+"maranhao",
+"CENA 7 — A BATALHA FINAL",
+"E COMO VOU SABER QUE VOCÊ NÃO ESTÁ MENTINDO?",
+335.39,
+338.43
+],
+[
+71,
+"itham",
+"CENA 7 — A BATALHA FINAL",
+"Você terá comida todos os dias, petiscos e uma cama nova! E os outros animais também terão seus direitos respeitados!",
+338.73,
+346.81
+],
+[
+72,
+"narr",
+"CENA 7 — A BATALHA FINAL",
+"Maranhão ficou pensativo. Depois de alguns segundos, finalmente decidiu aceitar a proposta.",
+347.26,
+353.55
+],
+[
+73,
+"maranhao",
+"CENA 7 — A BATALHA FINAL",
+"MUITO BEM! VAMOS ENCERRAR ESSA BATALHA!",
+354.0,
+357.52
+],
+[
+74,
+"narr",
+"CENA 8 — UM NOVO ACORDO",
+"Depois da confusão, o prefeito prometeu criar novas regras para proteger os animais e garantir que eles fossem tratados com respeito.",
+357.97,
+366.72
+],
+[
+75,
+"prefeito",
+"CENA 8 — UM NOVO ACORDO",
+"A partir de hoje, teremos regras para proteger todos os animais da cidade!",
+367.17,
+371.9
+],
+[
+76,
+"julia",
+"CENA 8 — UM NOVO ACORDO",
+"E eu não vou mais ficar presa naquele cômodo, né?!",
+372.2,
+375.06
+],
+[
+77,
+"itham",
+"CENA 8 — UM NOVO ACORDO",
+"Claro que não, Júlia!",
+375.36,
+376.92
+],
+[
+78,
+"ze",
+"CENA 8 — UM NOVO ACORDO",
+"E AQUELA COBRA? QUEM VAI ME PROTEGER DELA?!",
+377.22,
+379.68
+],
+[
+79,
+"itham",
+"CENA 8 — UM NOVO ACORDO",
+"Seu Zé, acho que ela só estava tentando reclamar de alguma coisa!",
+379.98,
+383.47
+],
+[
+80,
+"ze",
+"CENA 8 — UM NOVO ACORDO",
+"RECLAMAR?! ELA MORDEU MINHA BUNDA!",
+383.77,
+386.06
+],
+[
+81,
+"gustavo",
+"CENA 8 — UM NOVO ACORDO",
+"Hahaha! Essa cidade nunca mais será a mesma!",
+386.36,
+389.31
+],
+[
+82,
+"narr",
+"CENA 8 — UM NOVO ACORDO",
+"Maranhão finalmente recebeu sua comida, sua cama nova e muitos petiscos. Júlia também ganhou mais liberdade, e os outros animais passaram a ser tratados com mais respeito.",
+389.76,
+401.08
+],
+[
+83,
+"papagaio",
+"CENA 8 — UM NOVO ACORDO",
+"AGORA VAMOS CONQUISTAR O MUNDO!",
+401.53,
+404.1
+],
+[
+84,
+"maranhao",
+"CENA 8 — UM NOVO ACORDO",
+"CALMA, PAPAGAIO! ISSO FICA PARA AMANHÃ!",
+404.4,
+407.76
+],
+[
+85,
+"narr",
+"CENA 8 — UM NOVO ACORDO",
+"E assim, a cidade finalmente encontrou uma maneira de viver em paz com os animais... pelo menos por enquanto.",
+408.21,
+414.91
+]
+]
