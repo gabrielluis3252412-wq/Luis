@@ -1,7 +1,7 @@
 # Como Sobreviver a uma Cidade Onde os Animais Decidem se Vingar dos Humanos?
 
-Roteiro em português do Brasil, feito a partir do texto do usuário (`roteiro_original.txt`) e do pedido de produção
-(`pedido_animacao.txt`). **Este arquivo é a base de tudo:** as falas daqui vão para o ElevenLabs
+Roteiro em português do Brasil, feito a partir do texto do usuário (`roteiro_original.txt`, a versão corrigida) e do
+pedido de produção (`pedido_animacao.txt`). **Este arquivo é a base de tudo:** as falas daqui vão para o ElevenLabs
 (`vozes_elevenlabs.md`, gerado por `python3 tools/vozes.py`) e, depois, para a montagem da voz. Se mudar uma fala aqui,
 gere o `vozes_elevenlabs.md` de novo.
 
@@ -13,27 +13,27 @@ gere o `vozes_elevenlabs.md` de novo.
 
 ## O que mudou em relação ao texto original
 
-1. **Todas as falas do texto original estão aqui**, na mesma ordem e com as mesmas palavras, inclusive as risadas
-   ("Hahaha!"), as maiúsculas dos gritos e as onomatopeias ("PAAAAAAH!", "MÉÉÉÉ!", "HMMMM..."). Nenhuma fala nova e
-   nenhuma narração nova: o próprio texto já tem narrador em todas as cenas.
-2. **A única linha que não é fala** ("Gustavo chega com seu jeito extravagante, gesticulando e fazendo poses.") virou
-   descrição de cena (`>`).
-3. **A Júlia é a cabra do Seu Zé.** O texto diz que a Júlia mora na casa do vizinho, que o dono dela a deixa presa e
-   que ela foi atrás do dono, o Seu Zé, no trabalho; logo depois, a cabra do Seu Zé morde ele no banheiro. Por isso a
-   fala "Cabra: MÉÉÉÉ!" está na voz da Júlia, e o Seu Zé, no final, pergunta por que "minha cabra me atacou".
-4. **As descrições de tela vêm do pedido de produção:** a abertura épica (só na cena 1), os olhos vermelhos e o fogo do
+1. **Todas as falas da versão corrigida estão aqui**, na mesma ordem e com as mesmas palavras, inclusive as maiúsculas
+   dos gritos, o "MIAAAU!" e os "Hahaha!" do Gustavo. Nenhuma fala nova e nenhuma narração nova.
+2. **Uma palavra trocada, a pedido do usuário:** a Júlia é a cobra do Seu Zé. Na cena 3, o narrador dizia "encontrou
+   Júlia, uma cadela que também estava cansada de ser ignorada"; agora diz "uma cobra". Não existe cadela na história.
+3. **O animal do Seu Zé é uma cobra**, como diz a versão corrigida em todas as falas. O pedido de produção falava em
+   cabra ("Não transforme a cabra em cobra"), mas foi escrito para a primeira versão: vale a cobra.
+4. **O final é o da versão corrigida:** "CALMA, PAPAGAIO! ISSO FICA PARA AMANHÃ!" e depois o narrador. A orientação do
+   pedido para o final continua: surpresa no rosto do Maranhão e, em seguida, uma reação cansada e engraçada.
+5. **As descrições de tela vêm do pedido de produção:** a abertura épica (só na cena 1), os olhos vermelhos e o fogo do
    Maranhão (só na revolta), a chave em cima do sofá, a invasão caótica da prefeitura, o telão, o Gustavo
-   extravagante e o final com a tigela cheia, a cama nova e os petiscos. O que não está no texto (onde a cabra morde,
-   o caderno, a bengala do Seu Zé) é só sugestão visual, sem fala nova; pode mudar na animação.
+   extravagante e a tigela cheia, a cama nova e os petiscos. O que o texto não diz (a cobra saindo do vaso sanitário,
+   a porta que se fecha sozinha, a vassoura do Seu Zé) é só sugestão visual, sem fala nova; pode mudar na animação.
 
 <!-- INICIO DO ROTEIRO -->
 
-## CENA 1 — A ABERTURA
+## CENA 1 — O ATAQUE DOS ANIMAIS
 
 > **Tela (exclusiva desta cena):** a praça da prefeitura em guerra, no fim da tarde, com vento, poeira e luz dramática
 > de contraluz. A composição se inspira no confronto entre Thragg e Battle Beast, de Invencível, só no enquadramento:
-> personagens, roupas e elementos são todos desta história. Maranhão, em cima da cabeça do elefante, com a onça e o
-> papagaio ao lado e o exército atrás, ergue a pata e comanda o ataque.
+> personagens, roupas e elementos são todos desta história. Maranhão, em cima da cabeça do elefante, com a onça, o
+> papagaio e a Júlia ao lado e o exército atrás, ergue a pata e comanda o ataque.
 
 **MARANHÃO** _(grito de comando, épico e dramático)_: ATAQUEM! ESSES HUMANOS, MEUS AMIGOS! NÃO TENHAM PIEDADE!
 
@@ -51,190 +51,146 @@ gere o `vozes_elevenlabs.md` de novo.
 > A imagem rebobina, entra o título e depois "ALGUMAS HORAS ANTES", com a casa do Itham de manhã. Daqui em diante, nada
 > de batalha épica: é comédia e sobrevivência.
 
-## CENA 2 — TUDO COMEÇOU COM UMA TIGELA VAZIA
+## CENA 2 — O MOTIVO DA REVOLTA
 
-> **Casa do Itham, manhã.** Itham pega o Maranhão no colo, esfrega o rosto no pelo dele e aperta as bochechas. O gato
-> tenta escapar, de cara fechada.
+> **Casa do Itham, manhã.** Itham acorda descabelado, vê o pote vazio no canto da cozinha e faz cara de "ih".
 
-**ITHAM** _(voz melosa, de quem fala com bichinho)_: Ain, Maranhão! Quem é minha bolinha de pelos? Sim, é você!
+**NARRADOR**: Tudo começou quando Itham acordou e percebeu que havia esquecido de colocar a comida de seu gato, Maranhão.
 
-**MARANHÃO** _(irritado, sufocado no abraço, para si mesmo)_: Meu Deus! Já chega! Eu não aguento mais esse doido!
+> Maranhão entra na cozinha, para na frente do pote e olha para o Itham.
 
-> Itham põe o gato no chão, pega a mochila e as chaves e vai até a porta.
+**MARANHÃO** _(miado bravo, depois cobrando)_: MIAAAU! CADÊ MINHA COMIDA?!
 
-**ITHAM** _(animado, apressado, já saindo)_: Agora vou indo, minha bola de pelos! Preciso trabalhar. Até mais!
+> Close no rosto do Maranhão. Os olhos ficam vermelhos, com um brilho intenso; ele fecha as patas com força, o corpo
+> fica tenso e o pelo se arrepia. Atrás dele, um fogo começa a crescer.
 
-> A porta bate. A câmera desce até a tigela do Maranhão, no canto da cozinha.
+**NARRADOR**: Maranhão olhou para o pote vazio. Seus olhos ficaram vermelhos de raiva. Ele apertou as patas e começou a ficar cada vez mais irritado.
 
-**NARRADOR**: Mas Itham havia esquecido uma coisa muito importante: a tigela de Maranhão estava completamente vazia!
+> O fogo cresce e ilumina a cozinha inteira (exagerado e engraçado).
 
-> Maranhão olha a tigela e empurra com a pata: vazia. Close no rosto dele. Os olhos ficam vermelhos, com um brilho
-> intenso; ele fecha as patas com força, o corpo fica tenso e o pelo se arrepia. Atrás dele, uma explosão de fogo cresce
-> e ilumina a cozinha inteira (exagerada e engraçada). Ele vira para a porta, furioso.
+**MARANHÃO** _(furioso, indignado)_: COMO ASSIM?! EU FICO O DIA INTEIRO ESPERANDO E ESSE HUMANO NÃO COLOCA MINHA COMIDA?!
 
-**MARANHÃO** _(furioso, gritando para a porta)_: O QUÊ?! DE NOVO?! CHEGA! VOCÊ ME PAGA, ITHAM! VAI PAGAR POR TODOS ESSES DIAS QUE ME DEIXOU COM FOME!
+> Itham, assustado com o fogo, corre atrás do saco de ração.
 
-> O fogo apaga e os olhos voltam ao normal: o vermelho é só neste momento. Maranhão anda de um lado para o outro, como
-> um vilão planejando.
+**ITHAM** _(sem graça, apressado)_: Calma, Maranhão! Eu esqueci! Já vou colocar!
 
-**NARRADOR**: Naquele momento, Maranhão decidiu que era hora de se vingar. Mas ele não queria apenas se vingar de Itham... queria fazer todos os humanos pagarem!
+> Maranhão vira para a porta com cara de fúria.
 
-**MARANHÃO** _(maquiavélico, esfregando as patas, risada de vilão no fim)_: Vou começar minha vingança! Mas primeiro preciso de ajuda... Já sei quem vou chamar! Hahaha!
+**MARANHÃO** _(furioso, jurando vingança)_: ESQUECEU?! ISSO É UMA FALTA DE RESPEITO! OS HUMANOS VÃO PAGAR POR ISSO!
 
-## CENA 3 — A FORMAÇÃO DO EXÉRCITO
+> O fogo apaga e os olhos voltam ao normal: o vermelho é só neste momento. Quando o Itham volta com a ração, a portinha
+> do gato ainda balança.
 
-**NARRADOR**: Maranhão saiu de casa e foi até a casa do vizinho para encontrar sua amiga, Júlia.
+**NARRADOR**: Naquele momento, Maranhão decidiu que não aceitaria mais ser tratado daquela maneira. Ele fugiu de casa e começou a planejar sua vingança.
 
-> **Quintal do vizinho (a casa do Seu Zé).** Júlia, a cabra, está presa por uma corrente com cadeado. Maranhão pula o
-> muro.
+## CENA 3 — A PRIMEIRA ALIADA
 
-**JÚLIA** _(simpática, curiosa)_: Oi, Maranhão! O que foi?
+> **Casa do vizinho (o Seu Zé).** Maranhão entra pela janela. Júlia, a cobra, está enrolada no braço do sofá, entediada.
 
-**MARANHÃO** _(conspirador, depois empolgado)_: Preciso da sua ajuda para fazer um plano de vingança! Vou dominar toda essa cidade!
+**NARRADOR**: Maranhão foi até a casa de um vizinho e encontrou Júlia, uma cobra que também estava cansada de ser ignorada.
 
-**JÚLIA** _(espantada)_: O QUÊ?! Dominar a cidade?!
+**MARANHÃO** _(sério, conspirador)_: Júlia! Precisamos conversar. Os humanos estão abusando da nossa paciência!
 
-**MARANHÃO** _(discurso dramático)_: Sim! Esses humanos merecem pagar por tudo que fizeram conosco!
+**JÚLIA** _(desconfiada, levantando a cabeça)_: O que aconteceu agora?
 
-> Júlia se empolga, pula e bate os cascos no chão.
+**MARANHÃO** _(discurso dramático)_: Eles acham que podem fazer o que quiserem conosco! Está na hora de mudar isso!
 
-**JÚLIA** _(empolgada, depois revoltada e engraçada, puxando a corrente)_: Eu vou ajudar! Também preciso me vingar do meu dono. Ele sempre me deixa presa! Já estou cheia disso!
+**JÚLIA** _(empolgada, se desenrolando)_: Você tem razão! Mas o que pretende fazer?
 
-**MARANHÃO** _(interessado, olhando o cadeado)_: Excelente! E por acaso você sabe onde está a chave?
+**MARANHÃO** _(grandioso)_: Vamos reunir os animais e tomar o controle da cidade!
 
-> Júlia aponta com a cabeça para a janela. Close: a chave do cadeado está em cima do sofá.
+> Júlia se empolga, sai rastejando rápido e entra num cômodo. A porta bate atrás dela e tranca.
 
-**JÚLIA** _(apontando, animada)_: Está ali em cima do sofá!
+**NARRADOR**: Júlia concordou em ajudar Maranhão. Mas, antes de sair, acabou ficando presa dentro de um cômodo.
 
-**MARANHÃO** _(risada de vilão)_: Hahaha! Então vamos começar!
+**JÚLIA** _(de dentro do cômodo, desesperada e engraçada)_: SOCORRO! ALGUÉM ME TIRA DAQUI!
 
-> Maranhão entra pela janela, pega a chave com a boca e solta a Júlia.
+> Maranhão olha a porta e passa a pata no rosto.
 
-**NARRADOR**: E assim os dois começaram a colocar seu plano em prática. Enquanto Maranhão procurava outros animais para formar seu exército, Júlia foi atrás de seu dono, Seu Zé, que estava trabalhando.
+**MARANHÃO** _(incrédulo, sem paciência)_: Como você conseguiu ficar presa?
 
-## CENA 4 — O ATAQUE DE SEU ZÉ
+**JÚLIA** _(de dentro do cômodo)_: A chave está em cima do sofá!
 
-> **A loja onde Itham e Seu Zé trabalham, fim do dia.** Itham se espreguiça; Seu Zé arruma o balcão.
+> Close: a chave em cima do sofá.
 
-**ITHAM** _(aliviado, se espreguiçando)_: Aí, finalmente o trabalho terminou, Seu Zé!
+**NARRADOR**: Maranhão pegou a chave e libertou Júlia. Agora, os dois estavam prontos para começar a revolta.
 
-**SEU ZÉ** _(cansado e bem-humorado, rindo no fim)_: O dia hoje foi puxado, hein, Itham? Hahaha!
+## CENA 4 — SEU ZÉ E A COBRA
 
-**ITHAM** _(animado)_: Foi mesmo! Estou doido para chegar em casa!
+> **A loja do Itham, fim do dia.**
 
-**SEU ZÉ** _(tranquilo)_: Agora só precisamos fechar a loja. Mas antes vou ao banheiro rapidinho.
+**NARRADOR**: Enquanto isso, Itham estava fechando sua loja com Seu Zé.
 
-> Seu Zé entra no banheiro dos fundos assobiando: tudo normal. Nas sombras, atrás da porta, aparece um par de chifres.
+> Itham abaixa a porta de enrolar até a metade; Seu Zé guarda a vassoura.
 
-**NARRADOR** _(suspense cômico)_: Seu Zé foi até o banheiro, sem imaginar que uma surpresa nada agradável estava esperando por ele.
+**ITHAM** _(aliviado)_: Pronto, Seu Zé! Acho que terminamos por hoje.
 
-> Itham olha o relógio e bate o pé; de repente arregala os olhos e bate na testa.
+**SEU ZÉ** _(cansado, apressado)_: Finalmente! Vou ali no banheiro rapidinho.
 
-**ITHAM** _(aflito, gritando para o banheiro)_: Vamos logo, Seu Zé! Acabei de me lembrar que esqueci de dar comida ao meu gato!
+> Seu Zé entra no banheiro dos fundos assobiando: tudo normal. Dentro do vaso sanitário, a água se mexe.
 
-**SEU ZÉ** _(de dentro do banheiro, voz abafada, fazendo força)_: Espera só mais um pouco! Estou quase...
+**NARRADOR** _(suspense cômico)_: Seu Zé foi até o banheiro, mas acabou encontrando uma surpresa inesperada.
 
-> Silêncio. Corte rápido para dentro do banheiro: a Júlia sai das sombras e morde o traseiro do Seu Zé.
+> Corte rápido: a Júlia sai do vaso e morde a bunda do Seu Zé. Ele pula até o teto.
 
-**SEU ZÉ** _(berro agudo e desesperado)_: AAAAAH! SOCORRO!
+**SEU ZÉ** _(berro agudo, desesperado, pulando)_: AI! UMA COBRA MORDEU MINHA BUNDA! AI, AI, AI! SOCORRO!
 
-**ITHAM** _(assustado)_: O QUE FOI?!
+**ITHAM** _(assustado, correndo até a porta)_: O QUE FOI, SEU ZÉ?!
 
-**SEU ZÉ** _(pulando de dor)_: UMA CABRA ME MORDEU! AI, AI, AI! SOCORRO!
+**SEU ZÉ** _(indignado, apontando o vaso)_: FOI MINHA COBRA! ELA ME MORDEU!
 
-**ITHAM** _(heroico, correndo)_: CALMA, SEU ZÉ! VOU TE SALVAR!
+**ITHAM** _(incrédulo)_: COMO ASSIM?! É A SUA PRÓPRIA COBRA!
 
-> Itham abre a porta de um chute. Seu Zé está no chão, e a cabra continua pendurada nele pelos dentes. Itham aperta os
-> olhos.
+> Enquanto os dois discutem, a Júlia escorrega pelo ralo da pia e some.
 
-**NARRADOR**: Itham correu para ajudar Seu Zé, mas percebeu algo estranho: aquela cabra não era um animal qualquer. Era justamente a cabra de Seu Zé!
+**NARRADOR**: Enquanto Seu Zé reclamava da mordida, a cobra aproveitou a confusão para fugir sem que eles percebessem.
 
-**ITHAM** _(incrédulo, apontando)_: ESPERA... ESSA NÃO É A SUA CABRA?!
-
-**SEU ZÉ** _(indignado e magoado, dramático)_: É ELA MESMA! TRAIDORA! EU TE DEI COMIDA, ÁGUA E UM LUGAR PARA DORMIR!
-
-> Júlia solta, olha para ele com desdém e mastiga um pedaço da calça dele.
-
-**ITHAM** _(desconfiado, mais baixo)_: Acho que os animais estão ficando malucos...
-
-> Itham levanta o Seu Zé; a cabra escapa pela janelinha do banheiro, com o pedaço de calça na boca, e corre pela rua.
-
-**NARRADOR**: Enquanto Itham ajudava Seu Zé a se levantar, a cabra aproveitou a confusão para fugir e encontrar Maranhão.
-
-## CENA 5 — A INVASÃO DA PREFEITURA
-
-**NARRADOR**: Enquanto isso, Maranhão já havia conseguido reunir reforços para seu plano. Um enorme elefante, uma onça-pintada e um papagaio estavam prontos para ajudá-lo.
+## CENA 5 — O EXÉRCITO DE MARANHÃO
 
 > **Um beco atrás da praça.** Cada animal entra do seu jeito: o elefante enorme, fazendo o chão tremer; a onça,
-> elegante e ameaçadora; o papagaio, pousando de qualquer jeito num poste. A Júlia chega correndo com o pedaço de calça.
+> elegante e ameaçadora; o papagaio, pousando de qualquer jeito num poste; a Júlia, saindo de um bueiro.
+
+**NARRADOR**: Maranhão continuou reunindo animais para seu exército. Dessa vez, conseguiu a ajuda de um enorme elefante, uma onça, um papagaio e também da cobra de Seu Zé, que havia fugido.
+
 > Maranhão sobe num caixote, como um general.
 
-**MARANHÃO** _(general fazendo discurso)_: Meus amigos! Nossa primeira missão é capturar o prefeito! Precisamos assumir o controle desta cidade!
+**MARANHÃO** _(general fazendo discurso)_: Meus amigos! Chegou a hora de mostrar aos humanos que não somos brinquedos!
 
-**PAPAGAIO** _(esganiçado, batendo as asas, eufórico)_: FORA HUMANOS! VIVA OS ANIMAIS!
+**ELEFANTE** _(voz enorme, grave e lenta)_: E O QUE VAMOS FAZER PRIMEIRO?
 
-**MARANHÃO** _(satisfeito)_: Muito bem! Gostei desse entusiasmo!
+**MARANHÃO** _(decidido, apontando a prefeitura)_: Vamos invadir a prefeitura e capturar o prefeito!
+
+**PAPAGAIO** _(esganiçado, batendo as asas, repetindo)_: CAPTURAR O PREFEITO! CAPTURAR O PREFEITO!
 
 > **Prefeitura.** A invasão é caótica: o elefante entala na porta e arranca o batente, papéis voam, funcionários correm,
-> um se esconde debaixo da mesa e outro sobe no armário.
+> um se esconde debaixo da mesa e outro sobe no armário. No gabinete, o prefeito derruba o café e é cercado pela onça.
 
-**NARRADOR**: Pouco depois, os animais invadiram a prefeitura. Os funcionários ficaram desesperados ao ver aquele grupo entrando no prédio.
-
-> **Gabinete do prefeito.** Ele derruba o café no colo.
-
-**PREFEITO** _(assustado, levantando da cadeira)_: MAS O QUE ESTÁ ACONTECENDO AQUI?!
-
-**MARANHÃO** _(educado e cínico, pulando na cadeira do prefeito)_: Boa tarde, senhor prefeito! A partir de agora, esta cidade está sob nova administração!
-
-**PREFEITO** _(nervoso, rindo de nervoso)_: VOCÊS SÓ PODEM ESTAR DE BRINCADEIRA!
-
-> O elefante enfia a cabeça pela porta arrebentada e ergue a tromba.
-
-**ELEFANTE** _(barrito poderoso)_: PAAAAAAH!
-
-> O vento do barrito joga o prefeito contra a parede, e a onça cerca ele.
-
-**NARRADOR**: Com a ajuda do elefante e da onça, os animais conseguiram prender o prefeito.
-
-**MARANHÃO** _(mandão)_: Amarrem esse humano! Temos muito trabalho pela frente!
-
-**PREFEITO** _(desesperado, amarrado na cadeira)_: VOCÊS NÃO PODEM FAZER ISSO! EU SOU O PREFEITO!
-
-**MARANHÃO** _(triunfante, risada de vilão)_: E agora você é nosso prisioneiro! Hahaha!
+**NARRADOR**: O grupo invadiu a prefeitura e conseguiu capturar o prefeito, deixando toda a cidade em pânico.
 
 ## CENA 6 — O PLANO DE MARANHÃO
 
-**NARRADOR**: Mas Maranhão ainda não estava satisfeito. Ele tinha um plano muito maior.
+> **Gabinete do prefeito.** O prefeito sentado diante de uma câmera, com o papel e a caneta na mão; Maranhão em cima da
+> mesa, o elefante e a onça atrás.
 
-**MARANHÃO** _(dando ordem)_: Papagaio! Ligue aquele telão!
+**NARRADOR**: Maranhão obrigou o prefeito a escrever um comunicado com as novas regras da cidade, onde os animais seriam os responsáveis pelo governo.
 
-**PAPAGAIO** _(repetindo, mexendo a cabeça)_: LIGANDO! LIGANDO!
+**MARANHÃO** _(autoritário, andando na mesa)_: Escreva tudo o que eu mandar! A partir de hoje, os animais terão o controle!
 
-> O papagaio bica os botões do painel. A câmera liga e acende a luz de "AO VIVO".
+**PREFEITO** _(assustado, implorando)_: Por favor! Não faça isso!
 
-**NARRADOR**: Maranhão mandou colocar o prefeito diante de uma câmera e entregou a ele um enorme caderno.
+**MARANHÃO** _(grito de mandão, bem na cara dele)_: FIQUE QUIETO E ESCREVA!
 
-**MARANHÃO** _(autoritário, batendo no caderno)_: Agora você vai escrever tudo o que pretende fazer para transformar esta cidade em um lugar governado pelos animais!
+> O papagaio bica os botões do painel; a câmera acende a luz de "AO VIVO". A imagem aparece no telão da praça.
 
-**PREFEITO** _(teimoso, virando o rosto)_: MAS EU NÃO VOU ESCREVER NADA!
+**NARRADOR**: Depois, o comunicado foi transmitido em um enorme telão para toda a cidade.
 
-**MARANHÃO** _(ameaçador, olhando para a câmera)_: Então vamos deixar bem claro para todos quem está no comando!
+> **Praça.** Itham ampara o Seu Zé, que manca. Os dois olham para o telão.
 
-> Maranhão pula na frente da câmera, com o elefante e a onça atrás. A imagem aparece no telão da praça.
+**ITHAM** _(chocado)_: O QUÊ?! OS ANIMAIS TOMARAM A PREFEITURA?!
 
-**NARRADOR**: Enquanto isso, Itham e Seu Zé, ainda tentando entender o que estava acontecendo, conseguiram ver a transmissão pelo telão da cidade.
+**SEU ZÉ** _(bravo, esfregando a bunda)_: Eu sabia que aquela cobra ia dar problema!
 
-> **Praça.** Itham segura o Seu Zé, que manca com uma vassoura de bengala. Os dois olham para o telão.
-
-**ITHAM** _(chocado)_: NÃO ACREDITO! MARANHÃO ESTÁ POR TRÁS DISSO?!
-
-**SEU ZÉ** _(bravo, apontando para o telão)_: EU SABIA! ESSE GATO NÃO PRESTA!
-
-**ITHAM** _(preocupado, decidido)_: Precisamos fazer alguma coisa! Se ele continuar assim, toda a cidade estará em perigo!
-
-**SEU ZÉ** _(choramingando, mancando)_: Mas eu ainda estou machucado! Não consigo nem andar direito!
-
-**ITHAM** _(decidido)_: Então vamos reunir os moradores! Precisamos de ajuda!
+**NARRADOR**: Itham percebeu que precisava fazer alguma coisa. Mesmo com Seu Zé ainda machucado, os dois começaram a reunir os moradores para enfrentar o exército de Maranhão.
 
 ## CENA 7 — A BATALHA FINAL
 
@@ -262,26 +218,19 @@ gere o `vozes_elevenlabs.md` de novo.
 
 **ITHAM** _(explodindo)_: GUSTAVO!
 
-**NARRADOR**: Os humanos seguiram até a prefeitura, onde encontraram Maranhão e seu exército de animais.
+> **Escadaria da prefeitura**, o mesmo lugar da abertura, agora em estilo de comédia.
 
-> **Escadaria da prefeitura**, o mesmo lugar da abertura, agora em estilo de comédia. Maranhão no alto da escada.
+**NARRADOR**: Os moradores partiram para enfrentar os animais. A batalha começou, e todos tentavam impedir que Maranhão dominasse a cidade.
 
-**MARANHÃO** _(irônico, olhando de cima)_: ORA, ORA! VEJAM QUEM APARECEU! MEU ANTIGO DONO!
+**PAPAGAIO** _(ordem esganiçada, todo confiante)_: ELEFANTE, ATAQUE PELA ESQUERDA!
 
-**ITHAM** _(firme, gritando)_: MARANHÃO! CHEGA DESSA LOUCURA! VOCÊ NÃO PODE DOMINAR A CIDADE!
+> O papagaio aponta com a asa para o lado errado. O elefante, pesado, dispara e atropela a onça e os outros animais.
 
-**MARANHÃO** _(magoado e furioso)_: VOCÊ TEVE VÁRIAS OPORTUNIDADES DE ME TRATAR BEM, ITHAM! AGORA É TARDE!
+**NARRADOR**: Mas o papagaio estava olhando para o lado errado, e o elefante acabou correndo na direção de seus próprios aliados.
 
-**ITHAM** _(se defendendo, sem graça)_: EU SÓ ESQUECI SUA COMIDA UMA VEZ!
+**ITHAM** _(espantado)_: QUE CONFUSÃO É ESSA?!
 
-**MARANHÃO** _(indignado)_: UMA VEZ?! E TODAS AS OUTRAS VEZES?!
-
-**PAPAGAIO** _(provocando, pulando no ombro do elefante)_: ELE MERECE! ELE MERECE!
-
-**NARRADOR**: E então começou uma enorme confusão! Os animais avançaram, os moradores tentaram se defender e Gustavo ajudou Itham a impedir que o exército de Maranhão tomasse a cidade.
-
-> Confusão: o elefante, pesado, derruba uma barricada de carrinhos; moradores se defendem com vassouras e panelas; a
-> onça salta entre os carros.
+> A onça escapa do elefante e salta direto na direção do Itham.
 
 **GUSTAVO** _(gritando, aflito e meloso ao mesmo tempo)_: ITHAM! CUIDADO COM A ONÇA! Ai, meu xuxu, não posso deixar acontecer nada com você!
 
@@ -295,89 +244,73 @@ gere o `vozes_elevenlabs.md` de novo.
 
 **GUSTAVO** _(rindo, para os moradores)_: Hahaha! Está vendo? Ele fica até mais animado quando fala comigo!
 
-> Seu Zé, mancando com a vassoura, abre caminho no meio da confusão.
+> Seu Zé, mancando com a vassoura, vê a Júlia enrolada num poste, mostrando a língua para ele.
 
-**SEU ZÉ** _(decidido, bravo)_: SAIAM DA MINHA FRENTE! PRECISO RESOLVER UM PROBLEMA COM MINHA CABRA!
+**NARRADOR**: Enquanto isso, Seu Zé acabou encontrando a cobra que havia mordido sua bunda.
 
-> A Júlia aparece em cima de um carro e provoca o Seu Zé.
+**SEU ZÉ** _(furioso, apontando com a vassoura)_: OLHA ELA AÍ! FOI ESSA COBRA QUE ME MORDEU!
 
-**JÚLIA** _(berro de cabra, provocando)_: MÉÉÉÉ!
+> Seu Zé corre atrás dela; a Júlia escorrega para outro poste e ele tropeça e cai sentado, bem em cima do machucado.
 
-**SEU ZÉ** _(ameaçando com a vassoura)_: VOCÊ NÃO PERDE POR ESPERAR!
+**NARRADOR**: A confusão continuou até Itham perceber que talvez existisse uma maneira de acabar com tudo aquilo sem precisar continuar lutando.
 
-> Seu Zé corre atrás dela; a cabra pula para outro carro e ele cai sentado, bem em cima do machucado.
+> Itham sobe a escadaria até ficar cara a cara com o Maranhão.
 
-**NARRADOR**: O elefante tentava bloquear a entrada, a onça protegia Maranhão e o papagaio não parava de gritar ordens completamente erradas.
+**ITHAM** _(gritando, mãos para o alto)_: MARANHÃO! ESPERE! PODEMOS CHEGAR A UM ACORDO!
 
-**PAPAGAIO** _(confuso e desesperado, girando no ar)_: RECUAR! AVANÇAR! NÃO, ESPERA! TODO MUNDO CORRE!
+**MARANHÃO** _(indignado)_: UM ACORDO?! DEPOIS DE TUDO QUE OS HUMANOS FIZERAM?!
 
-> Os animais trombam uns nos outros, cada um obedecendo a uma ordem diferente.
+**ITHAM** _(calmo, sincero)_: Eu entendo sua raiva! Mas podemos resolver isso! Os animais terão comida, cuidados e respeito!
 
-**MARANHÃO** _(furioso, descabelado)_: SEUS INCOMPETENTES! NÃO DEIXEM ESSES HUMANOS CHEGAREM ATÉ MIM!
+**MARANHÃO** _(desconfiado, apertando os olhos)_: E COMO VOU SABER QUE VOCÊ NÃO ESTÁ MENTINDO?
 
-> Itham chega ao alto da escada, cara a cara com o Maranhão.
-
-**ITHAM** _(gritando, apontando a cidade)_: MARANHÃO! ACABOU! OLHE AO SEU REDOR! VOCÊ ESTÁ DESTRUINDO A CIDADE!
-
-**MARANHÃO** _(dramático, quase chorando)_: E VOCÊ DESTRUIU MINHA CONFIANÇA QUANDO ME DEIXOU COM AQUELA TIGELA VAZIA!
-
-**ITHAM** _(desesperado, prometendo)_: TUDO BEM! EU PROMETO QUE NUNCA MAIS VOU ESQUECER SUA COMIDA!
-
-**MARANHÃO** _(desconfiado, interessado)_: HMMMM... E VAI ME DAR PETISCOS TAMBÉM?
-
-**ITHAM** _(rápido)_: SIM! ATÉ OS MAIS CAROS!
-
-**MARANHÃO** _(negociando)_: E UMA CAMINHA NOVA?
-
-**ITHAM** _(rápido)_: TAMBÉM!
+**ITHAM** _(prometendo, contando nos dedos)_: Você terá comida todos os dias, petiscos e uma cama nova! E os outros animais também terão seus direitos respeitados!
 
 > Close no Maranhão, coçando o queixo. Em volta, todo mundo fica parado esperando a resposta.
 
-**NARRADOR**: Maranhão ficou pensativo por alguns segundos. Afinal, talvez aquela fosse uma boa oportunidade de conseguir tudo o que sempre quis.
+**NARRADOR**: Maranhão ficou pensativo. Depois de alguns segundos, finalmente decidiu aceitar a proposta.
 
-**MARANHÃO** _(decidido, erguendo a pata)_: HMMMM... PAREM O ATAQUE!
+**MARANHÃO** _(decidido, erguendo a pata)_: MUITO BEM! VAMOS ENCERRAR ESSA BATALHA!
 
-> Os animais param de repente, uns trombando nos outros. Os moradores desamarram o prefeito.
+> Os animais param de repente, uns trombando nos outros.
 
-**NARRADOR**: Os animais finalmente pararam, e os moradores conseguiram libertar o prefeito. A cidade estava salva... pelo menos por enquanto.
+## CENA 8 — UM NOVO ACORDO
 
-## CENA 8 — O FINAL
+> **Escadaria da prefeitura.** O prefeito, despenteado, com um documento enorme, cercado pelos animais e pelos moradores.
 
-**NARRADOR**: Depois de toda aquela confusão, os animais fizeram um acordo com os humanos. Eles queriam comida, liberdade e um tratamento melhor.
+**NARRADOR**: Depois da confusão, o prefeito prometeu criar novas regras para proteger os animais e garantir que eles fossem tratados com respeito.
 
-> **Escadaria da prefeitura.** O prefeito, despenteado, segura um documento enorme, cercado pelos animais e pelos
-> moradores.
+**PREFEITO** _(solene, de discurso)_: A partir de hoje, teremos regras para proteger todos os animais da cidade!
 
-**PREFEITO** _(solene, de discurso)_: Muito bem! Vamos criar novas regras para proteger os animais desta cidade!
+**JÚLIA** _(enrolada no corrimão, desconfiada)_: E eu não vou mais ficar presa naquele cômodo, né?!
 
-**JÚLIA** _(firme, satisfeita)_: E ninguém mais vai nos deixar presos sem motivo!
+**ITHAM** _(sorrindo)_: Claro que não, Júlia!
 
-**SEU ZÉ** _(indignado, sentado numa almofada)_: TUDO BEM! MAS ALGUÉM PODE ME EXPLICAR POR QUE MINHA CABRA ME ATACOU?!
+> Seu Zé se esconde atrás do Gustavo, de olho na Júlia.
 
-**ITHAM** _(sem graça, sorriso de lado)_: Acho que ela também tinha algumas reclamações...
+**SEU ZÉ** _(com medo, indignado)_: E AQUELA COBRA? QUEM VAI ME PROTEGER DELA?!
+
+**ITHAM** _(conciliador, sem graça)_: Seu Zé, acho que ela só estava tentando reclamar de alguma coisa!
+
+**SEU ZÉ** _(indignado, segurando a bunda)_: RECLAMAR?! ELA MORDEU MINHA BUNDA!
 
 **GUSTAVO** _(rindo, abraçando o Itham pelo ombro)_: Hahaha! Essa cidade nunca mais será a mesma!
 
-> **Casa do Itham, noite.** A tigela cheia, a cama nova e uma montanha de petiscos.
+> **Casa do Itham.** A tigela cheia, a cama nova e uma montanha de petiscos. Maranhão se espreguiça na cama nova.
 
-**NARRADOR**: E assim os humanos conseguiram impedir o domínio dos animais. Maranhão voltou para casa com uma tigela cheia de comida, uma cama nova e uma enorme quantidade de petiscos.
-
-**MARANHÃO** _(satisfeito, de barriga cheia, se espreguiçando)_: Hahaha! No final, consegui tudo o que queria!
-
-> Ele deita na cama nova. As luzes apagam; só a luz da lua entra pela janela.
-
-**NARRADOR** _(baixo, suspense)_: Mas, naquela mesma noite, enquanto todos dormiam...
+**NARRADOR**: Maranhão finalmente recebeu sua comida, sua cama nova e muitos petiscos. Júlia também ganhou mais liberdade, e os outros animais passaram a ser tratados com mais respeito.
 
 > O papagaio entra pela janela, agitado.
 
-**PAPAGAIO** _(agitado, sussurro gritado)_: MARANHÃO! MARANHÃO! VOCÊ ESQUECEU DE UMA COISA!
-
-**MARANHÃO** _(acordando assustado)_: O QUÊ?!
-
-**PAPAGAIO** _(empolgadíssimo)_: AINDA TEMOS QUE DOMINAR O MUNDO!
+**PAPAGAIO** _(empolgadíssimo)_: AGORA VAMOS CONQUISTAR O MUNDO!
 
 > Maranhão arregala os olhos (surpresa); depois as pálpebras caem, cansadas.
 
-**MARANHÃO** _(cansado, bocejando, mal-humorado e engraçado)_: ...AMANHÃ A GENTE RESOLVE ISSO. AGORA EU QUERO DORMIR!
+**MARANHÃO** _(surpreso e depois cansado, com preguiça)_: CALMA, PAPAGAIO! ISSO FICA PARA AMANHÃ!
 
-> Ele puxa o cobertor por cima da cabeça. O papagaio fica parado, sem graça. Tela preta: **FIM**.
+> Ele se enrola na cama nova e puxa o cobertor por cima da cabeça. O papagaio fica parado, sem graça. A câmera se
+> afasta pela janela e mostra a cidade em paz.
+
+**NARRADOR** _(calmo, encerrando, com um toque de humor)_: E assim, a cidade finalmente encontrou uma maneira de viver em paz com os animais... pelo menos por enquanto.
+
+> Tela preta: **FIM**.

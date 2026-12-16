@@ -18,15 +18,15 @@ Itham, Gustavo e Seu Zé são os mesmos do supermercado: use as mesmas vozes de 
 
 | Arquivo | Personagem | Voz sugerida |
 |---|---|---|
-| `1_narrador.mp3` | Narrador | Will - Slow, Confident and Distant, a mesma do supermercado e da seca. |
+| `1_narrador_parte1.mp3` e `1_narrador_parte2.mp3` | Narrador (o texto passa de 2.500 caracteres e foi dividido em 2 partes) | Will - Slow, Confident and Distant, a mesma do supermercado e da seca. |
 | `2_itham.mp3` | Itham | A mesma do supermercado (Will - Slow, Confident and Distant, igual ao narrador, como você escolheu lá). Aqui ele grita muito: estabilidade um pouco mais baixa que a do narrador. |
-| `3_maranhao.mp3` | Maranhão, o gato | **A voz mais importante.** Masculina, teatral, de vilão de comédia: mandão, dramático, metido a general, que passa do grito de fúria ao cochicho conspirador e à preguiça do final. Tem que ser bem diferente da Will, da Kaique e da Sergio. |
+| `3_maranhao.mp3` | Maranhão, o gato | **A voz mais importante.** Masculina, teatral, de vilão de comédia: mandão, dramático, metido a general, que passa do grito de fúria ao discurso de líder e à preguiça do final. Tem que ser bem diferente da Will, da Kaique e da Sergio. |
 | `4_gustavo.mp3` | Gustavo | Kaique, estabilidade 31%, igual ao supermercado (com 50% ele saiu calmo demais). |
 | `5_seu_ze.mp3` | Seu Zé | Sergio, igual ao supermercado. (O Seu Zé da seca, com a voz "1", é outro personagem.) |
-| `6_julia.mp3` | Júlia, a cabra do Seu Zé | Feminina jovem, animada, decidida e um pouco atrevida. Inclui o "MÉÉÉÉ!" da batalha. A Raquel (Dona Lúcia) é madura demais para ela. |
+| `6_julia.mp3` | Júlia, a cobra do Seu Zé | Feminina jovem, animada e um pouco atrevida. Se achar uma voz levemente sibilante, combina com a cobra, mas sem exagero: ela precisa ser entendida. |
 | `7_papagaio.mp3` | Papagaio | Aguda, rápida, esganiçada e exagerada. Na mixagem eu subo um pouco o tom, sem deixar robótica, para soar mais como papagaio. |
-| `8_prefeito.mp3` | Prefeito | Masculina madura, pomposa, de político, que vira desespero. Pode ser uma voz que você já usou e que não aparece aqui (Fernando Borges, Diego, Davi). |
-| `9_elefante.mp3` | Elefante (1 fala: "PAAAAAAH!") | Grave e forte, qualquer voz masculina. Eu misturo com um barrito de elefante de verdade. |
+| `8_prefeito.mp3` | Prefeito | Masculina madura, de político, assustada. Pode ser uma voz que você já usou e que não aparece aqui (Fernando Borges, Diego, Davi). |
+| `9_elefante.mp3` | Elefante (1 fala) | Bem grave, lenta e pesada, de gigante bonzinho. Outra voz que você já tem e que não aparece aqui (Fernando Borges, Diego ou Davi, diferente da do prefeito). Eu junto um barrito de elefante na mixagem. |
 
 A onça-pintada, os funcionários da prefeitura e os moradores não têm fala: os rugidos, gritos e a multidão entram
 como efeitos.
@@ -36,27 +36,26 @@ como efeitos.
 - Para o Maranhão, o Gustavo, o papagaio e a Júlia, use a **estabilidade mais baixa** (mais emoção e variação) e o
   **estilo mais alto**.
 - Para o narrador, use a estabilidade mais alta (voz mais constante).
-- Itham, Seu Zé e o prefeito ficam no meio-termo.
+- Itham, Seu Zé, o prefeito e o elefante ficam no meio-termo.
 
 **Cuidados:**
 
-- **Gritos em maiúsculas:** quase metade das falas é grito, como no texto original. Se a voz soletrar alguma palavra
-  (ex.: "U-M-A" em vez de "uma"), gere essa fala de novo escrita em minúsculas, deixando o ponto de exclamação.
-- **Onomatopeias:** ouça "PAAAAAAH!" (elefante), "MÉÉÉÉ!" (Júlia), "AAAAAH! SOCORRO!" (Seu Zé) e os dois
-  "HMMMM..." do Maranhão. Se a voz cortar ou falar esquisito, gere só essa fala de novo.
-- **Risadas:** os "Hahaha!" fazem parte das falas no original (Maranhão, Seu Zé e Gustavo). Se a voz ler "rá rá rá"
-  de um jeito robótico, gere de novo; nos modelos que aceitam marcações (como o Eleven v3), dá para trocar o "Hahaha!"
-  por `[laughs]` ou, no Maranhão, `[evil laugh]`.
+- **Gritos em maiúsculas:** mais da metade das falas é grito, como no texto. Se a voz soletrar alguma palavra (ex.:
+  "U-M" em vez de "um"), gere essa fala de novo escrita em minúsculas, deixando o ponto de exclamação.
+- **"MIAAAU! CADÊ MINHA COMIDA?!"** (Maranhão): ouça se o miado sai natural. Se sair esquisito, gere só essa fala de
+  novo; se precisar, eu junto um miado de gato de verdade na mixagem.
+- **Risadas:** os três "Hahaha!" são do Gustavo e fazem parte das falas. Se a voz ler "rá rá rá" de um jeito
+  robótico, gere de novo; nos modelos que aceitam marcações (como o Eleven v3), dá para trocar o "Hahaha!" por
+  `[laughs]`.
 - **"Itham"** sai como "Ethan", como no supermercado: é a pronúncia certa.
-- **"Meu xuxu"** (Gustavo, 3 vezes e mais 1 do Itham): confira se sai "xuxu", e não "chuchú" com acento estranho.
-- **Banheiro:** "Espera só mais um pouco! Estou quase..." (Seu Zé) é dita de dentro do banheiro. Grave normal: eu abafo
-  a voz na mixagem.
-- **As falas do Maranhão que não são grito**, apesar das maiúsculas:
-  - "HMMMM... E VAI ME DAR PETISCOS TAMBÉM?" e "E UMA CAMINHA NOVA?" são de quem negocia, desconfiado e interessado.
-  - "...AMANHÃ A GENTE RESOLVE ISSO. AGORA EU QUERO DORMIR!" é a última fala do episódio: cansada, bocejando, de mau
-    humor. Se sair gritada, gere de novo em minúsculas (ou com `[tired]` ou `[yawns]` no Eleven v3) e mande como
-    `3_maranhao_extra1.mp3`.
-- **Narrador:** "Mas, naquela mesma noite, enquanto todos dormiam..." pede voz baixa, de suspense.
+- **"Meu xuxu"** (Gustavo, 3 vezes, e o Itham, 1 vez): confira se sai "xuxu".
+- **Falas de dentro de um lugar fechado:** "SOCORRO! ALGUÉM ME TIRA DAQUI!" e "A chave está em cima do sofá!" (Júlia,
+  presa no cômodo). Grave normal: eu abafo a voz na mixagem.
+- **A última fala do Maranhão**, "CALMA, PAPAGAIO! ISSO FICA PARA AMANHÃ!", não é um grito de raiva: é de quem leva um
+  susto e depois fica com preguiça. Se sair gritada demais, gere de novo em minúsculas (ou com `[tired]` no Eleven v3)
+  e mande como `3_maranhao_extra1.mp3`.
+- **Narrador:** a última frase ("...pelo menos por enquanto.") fecha o episódio. Calma, com um sorriso na voz; se sair
+  corrida, gere de novo e mande como `1_narrador_extra1.mp3`.
 
 ## Efeitos que o ElevenLabs faz melhor que eu (opcional)
 
@@ -65,16 +64,16 @@ inglês, que o gerador entende melhor):
 
 | Arquivo | Texto para o gerador de efeitos |
 |---|---|
+| `gato_miado_bravo.mp3` | angry cat meowing loudly, demanding food |
 | `elefante_barrito.mp3` | huge elephant trumpeting loudly, powerful and close |
-| `cabra_berro.mp3` | angry goat bleating loudly, cartoon comedy |
+| `elefante_correndo.mp3` | elephant stampeding, heavy footsteps shaking the ground |
+| `cobra_sibilo.mp3` | snake hissing, cartoon comedy |
 | `onca_rugido.mp3` | jaguar growling and roaring, aggressive |
 | `papagaio_asas.mp3` | parrot squawking loudly and flapping wings |
-| `gato_bravo.mp3` | angry cat hissing and growling |
 | `fogo_explosao.mp3` | sudden burst of fire whooshing and roaring flames, cartoon |
 | `voo_impacto.mp3` | fast cinematic whoosh flying through the air with wind, then a deep impact boom |
 | `funcionarios_panico.mp3` | office workers screaming and running in panic, papers flying, chairs falling |
 | `batalha_comica.mp3` | chaotic comedy battle in a town square, crowd shouting, animals roaring, pots banging |
-| `gato_ronco.mp3` | cat snoring softly and purring |
 
 Sem esses arquivos, eu faço os efeitos na mixagem, como nos episódios anteriores.
 
@@ -86,54 +85,56 @@ O texto desta voz é longo e foi dividido em 2 partes. Gere cada parte separadam
 ```
 Mas como tudo isso começou? Precisamos voltar algumas horas no tempo...
 
-Mas Itham havia esquecido uma coisa muito importante: a tigela de Maranhão estava completamente vazia!
+Tudo começou quando Itham acordou e percebeu que havia esquecido de colocar a comida de seu gato, Maranhão.
 
-Naquele momento, Maranhão decidiu que era hora de se vingar. Mas ele não queria apenas se vingar de Itham... queria fazer todos os humanos pagarem!
+Maranhão olhou para o pote vazio. Seus olhos ficaram vermelhos de raiva. Ele apertou as patas e começou a ficar cada vez mais irritado.
 
-Maranhão saiu de casa e foi até a casa do vizinho para encontrar sua amiga, Júlia.
+Naquele momento, Maranhão decidiu que não aceitaria mais ser tratado daquela maneira. Ele fugiu de casa e começou a planejar sua vingança.
 
-E assim os dois começaram a colocar seu plano em prática. Enquanto Maranhão procurava outros animais para formar seu exército, Júlia foi atrás de seu dono, Seu Zé, que estava trabalhando.
+Maranhão foi até a casa de um vizinho e encontrou Júlia, uma cobra que também estava cansada de ser ignorada.
 
-Seu Zé foi até o banheiro, sem imaginar que uma surpresa nada agradável estava esperando por ele.
+Júlia concordou em ajudar Maranhão. Mas, antes de sair, acabou ficando presa dentro de um cômodo.
 
-Itham correu para ajudar Seu Zé, mas percebeu algo estranho: aquela cabra não era um animal qualquer. Era justamente a cabra de Seu Zé!
+Maranhão pegou a chave e libertou Júlia. Agora, os dois estavam prontos para começar a revolta.
 
-Enquanto Itham ajudava Seu Zé a se levantar, a cabra aproveitou a confusão para fugir e encontrar Maranhão.
+Enquanto isso, Itham estava fechando sua loja com Seu Zé.
 
-Enquanto isso, Maranhão já havia conseguido reunir reforços para seu plano. Um enorme elefante, uma onça-pintada e um papagaio estavam prontos para ajudá-lo.
+Seu Zé foi até o banheiro, mas acabou encontrando uma surpresa inesperada.
 
-Pouco depois, os animais invadiram a prefeitura. Os funcionários ficaram desesperados ao ver aquele grupo entrando no prédio.
+Enquanto Seu Zé reclamava da mordida, a cobra aproveitou a confusão para fugir sem que eles percebessem.
 
-Com a ajuda do elefante e da onça, os animais conseguiram prender o prefeito.
+Maranhão continuou reunindo animais para seu exército. Dessa vez, conseguiu a ajuda de um enorme elefante, uma onça, um papagaio e também da cobra de Seu Zé, que havia fugido.
 
-Mas Maranhão ainda não estava satisfeito. Ele tinha um plano muito maior.
+O grupo invadiu a prefeitura e conseguiu capturar o prefeito, deixando toda a cidade em pânico.
+
+Maranhão obrigou o prefeito a escrever um comunicado com as novas regras da cidade, onde os animais seriam os responsáveis pelo governo.
 ```
 
 
 ## Narrador (parte 2 de 2): `1_narrador_parte2.mp3`
 
 ```
-Maranhão mandou colocar o prefeito diante de uma câmera e entregou a ele um enorme caderno.
+Depois, o comunicado foi transmitido em um enorme telão para toda a cidade.
 
-Enquanto isso, Itham e Seu Zé, ainda tentando entender o que estava acontecendo, conseguiram ver a transmissão pelo telão da cidade.
+Itham percebeu que precisava fazer alguma coisa. Mesmo com Seu Zé ainda machucado, os dois começaram a reunir os moradores para enfrentar o exército de Maranhão.
 
 Em pouco tempo, Itham conseguiu reunir vários moradores da cidade. Até Gustavo apareceu para ajudar.
 
-Os humanos seguiram até a prefeitura, onde encontraram Maranhão e seu exército de animais.
+Os moradores partiram para enfrentar os animais. A batalha começou, e todos tentavam impedir que Maranhão dominasse a cidade.
 
-E então começou uma enorme confusão! Os animais avançaram, os moradores tentaram se defender e Gustavo ajudou Itham a impedir que o exército de Maranhão tomasse a cidade.
+Mas o papagaio estava olhando para o lado errado, e o elefante acabou correndo na direção de seus próprios aliados.
 
-O elefante tentava bloquear a entrada, a onça protegia Maranhão e o papagaio não parava de gritar ordens completamente erradas.
+Enquanto isso, Seu Zé acabou encontrando a cobra que havia mordido sua bunda.
 
-Maranhão ficou pensativo por alguns segundos. Afinal, talvez aquela fosse uma boa oportunidade de conseguir tudo o que sempre quis.
+A confusão continuou até Itham perceber que talvez existisse uma maneira de acabar com tudo aquilo sem precisar continuar lutando.
 
-Os animais finalmente pararam, e os moradores conseguiram libertar o prefeito. A cidade estava salva... pelo menos por enquanto.
+Maranhão ficou pensativo. Depois de alguns segundos, finalmente decidiu aceitar a proposta.
 
-Depois de toda aquela confusão, os animais fizeram um acordo com os humanos. Eles queriam comida, liberdade e um tratamento melhor.
+Depois da confusão, o prefeito prometeu criar novas regras para proteger os animais e garantir que eles fossem tratados com respeito.
 
-E assim os humanos conseguiram impedir o domínio dos animais. Maranhão voltou para casa com uma tigela cheia de comida, uma cama nova e uma enorme quantidade de petiscos.
+Maranhão finalmente recebeu sua comida, sua cama nova e muitos petiscos. Júlia também ganhou mais liberdade, e os outros animais passaram a ser tratados com mais respeito.
 
-Mas, naquela mesma noite, enquanto todos dormiam...
+E assim, a cidade finalmente encontrou uma maneira de viver em paz com os animais... pelo menos por enquanto.
 ```
 
 
@@ -142,29 +143,15 @@ Mas, naquela mesma noite, enquanto todos dormiam...
 ```
 VAMOS, HOMENS! NÃO PODEMOS DEIXAR ESSES ANIMAIS NOS VENCEREM! VAMOS!
 
-Ain, Maranhão! Quem é minha bolinha de pelos? Sim, é você!
+Calma, Maranhão! Eu esqueci! Já vou colocar!
 
-Agora vou indo, minha bola de pelos! Preciso trabalhar. Até mais!
+Pronto, Seu Zé! Acho que terminamos por hoje.
 
-Aí, finalmente o trabalho terminou, Seu Zé!
+O QUE FOI, SEU ZÉ?!
 
-Foi mesmo! Estou doido para chegar em casa!
+COMO ASSIM?! É A SUA PRÓPRIA COBRA!
 
-Vamos logo, Seu Zé! Acabei de me lembrar que esqueci de dar comida ao meu gato!
-
-O QUE FOI?!
-
-CALMA, SEU ZÉ! VOU TE SALVAR!
-
-ESPERA... ESSA NÃO É A SUA CABRA?!
-
-Acho que os animais estão ficando malucos...
-
-NÃO ACREDITO! MARANHÃO ESTÁ POR TRÁS DISSO?!
-
-Precisamos fazer alguma coisa! Se ele continuar assim, toda a cidade estará em perigo!
-
-Então vamos reunir os moradores! Precisamos de ajuda!
+O QUÊ?! OS ANIMAIS TOMARAM A PREFEITURA?!
 
 É verdade! E precisamos impedir Maranhão antes que seja tarde!
 
@@ -176,23 +163,21 @@ Finalmente! Vamos logo!
 
 GUSTAVO!
 
-MARANHÃO! CHEGA DESSA LOUCURA! VOCÊ NÃO PODE DOMINAR A CIDADE!
-
-EU SÓ ESQUECI SUA COMIDA UMA VEZ!
+QUE CONFUSÃO É ESSA?!
 
 EU ESTOU VENDO! E CUIDA DA SUA PARTE!
 
 GUSTAVO! EU JURO QUE DEPOIS DESSA BATALHA EU VOU TE CALAR!
 
-MARANHÃO! ACABOU! OLHE AO SEU REDOR! VOCÊ ESTÁ DESTRUINDO A CIDADE!
+MARANHÃO! ESPERE! PODEMOS CHEGAR A UM ACORDO!
 
-TUDO BEM! EU PROMETO QUE NUNCA MAIS VOU ESQUECER SUA COMIDA!
+Eu entendo sua raiva! Mas podemos resolver isso! Os animais terão comida, cuidados e respeito!
 
-SIM! ATÉ OS MAIS CAROS!
+Você terá comida todos os dias, petiscos e uma cama nova! E os outros animais também terão seus direitos respeitados!
 
-TAMBÉM!
+Claro que não, Júlia!
 
-Acho que ela também tinha algumas reclamações...
+Seu Zé, acho que ela só estava tentando reclamar de alguma coisa!
 ```
 
 
@@ -201,57 +186,35 @@ Acho que ela também tinha algumas reclamações...
 ```
 ATAQUEM! ESSES HUMANOS, MEUS AMIGOS! NÃO TENHAM PIEDADE!
 
-Meu Deus! Já chega! Eu não aguento mais esse doido!
+MIAAAU! CADÊ MINHA COMIDA?!
 
-O QUÊ?! DE NOVO?! CHEGA! VOCÊ ME PAGA, ITHAM! VAI PAGAR POR TODOS ESSES DIAS QUE ME DEIXOU COM FOME!
+COMO ASSIM?! EU FICO O DIA INTEIRO ESPERANDO E ESSE HUMANO NÃO COLOCA MINHA COMIDA?!
 
-Vou começar minha vingança! Mas primeiro preciso de ajuda... Já sei quem vou chamar! Hahaha!
+ESQUECEU?! ISSO É UMA FALTA DE RESPEITO! OS HUMANOS VÃO PAGAR POR ISSO!
 
-Preciso da sua ajuda para fazer um plano de vingança! Vou dominar toda essa cidade!
+Júlia! Precisamos conversar. Os humanos estão abusando da nossa paciência!
 
-Sim! Esses humanos merecem pagar por tudo que fizeram conosco!
+Eles acham que podem fazer o que quiserem conosco! Está na hora de mudar isso!
 
-Excelente! E por acaso você sabe onde está a chave?
+Vamos reunir os animais e tomar o controle da cidade!
 
-Hahaha! Então vamos começar!
+Como você conseguiu ficar presa?
 
-Meus amigos! Nossa primeira missão é capturar o prefeito! Precisamos assumir o controle desta cidade!
+Meus amigos! Chegou a hora de mostrar aos humanos que não somos brinquedos!
 
-Muito bem! Gostei desse entusiasmo!
+Vamos invadir a prefeitura e capturar o prefeito!
 
-Boa tarde, senhor prefeito! A partir de agora, esta cidade está sob nova administração!
+Escreva tudo o que eu mandar! A partir de hoje, os animais terão o controle!
 
-Amarrem esse humano! Temos muito trabalho pela frente!
+FIQUE QUIETO E ESCREVA!
 
-E agora você é nosso prisioneiro! Hahaha!
+UM ACORDO?! DEPOIS DE TUDO QUE OS HUMANOS FIZERAM?!
 
-Papagaio! Ligue aquele telão!
+E COMO VOU SABER QUE VOCÊ NÃO ESTÁ MENTINDO?
 
-Agora você vai escrever tudo o que pretende fazer para transformar esta cidade em um lugar governado pelos animais!
+MUITO BEM! VAMOS ENCERRAR ESSA BATALHA!
 
-Então vamos deixar bem claro para todos quem está no comando!
-
-ORA, ORA! VEJAM QUEM APARECEU! MEU ANTIGO DONO!
-
-VOCÊ TEVE VÁRIAS OPORTUNIDADES DE ME TRATAR BEM, ITHAM! AGORA É TARDE!
-
-UMA VEZ?! E TODAS AS OUTRAS VEZES?!
-
-SEUS INCOMPETENTES! NÃO DEIXEM ESSES HUMANOS CHEGAREM ATÉ MIM!
-
-E VOCÊ DESTRUIU MINHA CONFIANÇA QUANDO ME DEIXOU COM AQUELA TIGELA VAZIA!
-
-HMMMM... E VAI ME DAR PETISCOS TAMBÉM?
-
-E UMA CAMINHA NOVA?
-
-HMMMM... PAREM O ATAQUE!
-
-Hahaha! No final, consegui tudo o que queria!
-
-O QUÊ?!
-
-...AMANHÃ A GENTE RESOLVE ISSO. AGORA EU QUERO DORMIR!
+CALMA, PAPAGAIO! ISSO FICA PARA AMANHÃ!
 ```
 
 
@@ -281,81 +244,59 @@ Hahaha! Essa cidade nunca mais será a mesma!
 ## Seu Zé: `5_seu_ze.mp3`
 
 ```
-O dia hoje foi puxado, hein, Itham? Hahaha!
+Finalmente! Vou ali no banheiro rapidinho.
 
-Agora só precisamos fechar a loja. Mas antes vou ao banheiro rapidinho.
+AI! UMA COBRA MORDEU MINHA BUNDA! AI, AI, AI! SOCORRO!
 
-Espera só mais um pouco! Estou quase...
+FOI MINHA COBRA! ELA ME MORDEU!
 
-AAAAAH! SOCORRO!
+Eu sabia que aquela cobra ia dar problema!
 
-UMA CABRA ME MORDEU! AI, AI, AI! SOCORRO!
+OLHA ELA AÍ! FOI ESSA COBRA QUE ME MORDEU!
 
-É ELA MESMA! TRAIDORA! EU TE DEI COMIDA, ÁGUA E UM LUGAR PARA DORMIR!
+E AQUELA COBRA? QUEM VAI ME PROTEGER DELA?!
 
-EU SABIA! ESSE GATO NÃO PRESTA!
-
-Mas eu ainda estou machucado! Não consigo nem andar direito!
-
-SAIAM DA MINHA FRENTE! PRECISO RESOLVER UM PROBLEMA COM MINHA CABRA!
-
-VOCÊ NÃO PERDE POR ESPERAR!
-
-TUDO BEM! MAS ALGUÉM PODE ME EXPLICAR POR QUE MINHA CABRA ME ATACOU?!
+RECLAMAR?! ELA MORDEU MINHA BUNDA!
 ```
 
 
 ## Júlia: `6_julia.mp3`
 
 ```
-Oi, Maranhão! O que foi?
+O que aconteceu agora?
 
-O QUÊ?! Dominar a cidade?!
+Você tem razão! Mas o que pretende fazer?
 
-Eu vou ajudar! Também preciso me vingar do meu dono. Ele sempre me deixa presa! Já estou cheia disso!
+SOCORRO! ALGUÉM ME TIRA DAQUI!
 
-Está ali em cima do sofá!
+A chave está em cima do sofá!
 
-MÉÉÉÉ!
-
-E ninguém mais vai nos deixar presos sem motivo!
+E eu não vou mais ficar presa naquele cômodo, né?!
 ```
 
 
 ## Papagaio: `7_papagaio.mp3`
 
 ```
-FORA HUMANOS! VIVA OS ANIMAIS!
+CAPTURAR O PREFEITO! CAPTURAR O PREFEITO!
 
-LIGANDO! LIGANDO!
+ELEFANTE, ATAQUE PELA ESQUERDA!
 
-ELE MERECE! ELE MERECE!
-
-RECUAR! AVANÇAR! NÃO, ESPERA! TODO MUNDO CORRE!
-
-MARANHÃO! MARANHÃO! VOCÊ ESQUECEU DE UMA COISA!
-
-AINDA TEMOS QUE DOMINAR O MUNDO!
+AGORA VAMOS CONQUISTAR O MUNDO!
 ```
 
 
 ## Prefeito: `8_prefeito.mp3`
 
 ```
-MAS O QUE ESTÁ ACONTECENDO AQUI?!
+Por favor! Não faça isso!
 
-VOCÊS SÓ PODEM ESTAR DE BRINCADEIRA!
-
-VOCÊS NÃO PODEM FAZER ISSO! EU SOU O PREFEITO!
-
-MAS EU NÃO VOU ESCREVER NADA!
-
-Muito bem! Vamos criar novas regras para proteger os animais desta cidade!
+A partir de hoje, teremos regras para proteger todos os animais da cidade!
 ```
 
 
 ## Elefante: `9_elefante.mp3`
 
 ```
-PAAAAAAH!
+E O QUE VAMOS FAZER PRIMEIRO?
 ```

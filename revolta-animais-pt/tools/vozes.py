@@ -14,7 +14,7 @@ VOZES = {
     'MARANHÃO': ('3_maranhao', 'maranhao'),      # o gato
     'GUSTAVO': ('4_gustavo', 'gustavo'),
     'SEU ZÉ': ('5_seu_ze', 'ze'),
-    'JÚLIA': ('6_julia', 'julia'),               # a cabra do Seu Zé (inclui o "MÉÉÉÉ!" da batalha)
+    'JÚLIA': ('6_julia', 'julia'),               # a cobra do Seu Zé
     'PAPAGAIO': ('7_papagaio', 'papagaio'),
     'PREFEITO': ('8_prefeito', 'prefeito'),
     'ELEFANTE': ('9_elefante', 'elefante'),
