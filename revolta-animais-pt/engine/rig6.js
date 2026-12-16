@@ -333,7 +333,7 @@ function drawSnake(c, p, t, o = {}) {
     } });
   const e = P[n - 1], d = P[n - 2]; let ang = Math.atan2(e[1] - d[1], e[0] - d[0]);
   if (q.headAng != null) ang = q.headAng; else { const tgt = q.dirHead ?? (Math.abs(ang) > Math.PI / 2 ? Math.sign(ang || 1) * Math.PI : 0); ang = lerp(ang, tgt, .72) }   // a cabeca tende a ficar na horizontal
-  snakeHead(c, q, t, e[0] + 4, e[1] - 4, ang);
+  if (!q.noHead) snakeHead(c, q, t, e[0] + 4, e[1] - 4, ang);
 }
 
 // ================================================================ ELEFANTE
@@ -474,7 +474,7 @@ function drawPap(c, p, t, o = {}) {
   if (!o.noShadow && !fly) { c.save(); c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(0, 1, 22, 5, 0, 0, 7); c.fill(); c.restore() }
   c.translate(0, -(q.hop || 0) - (q.air || 0)); c.rotate(((q.lean || 0) + (fly ? 58 : 0)) * D2R);
   // asa de la (aparece batendo)
-  if (q.flap || fly) { c.save(); c.translate(-2, -50); papWing(c, lerp(-150, -20, (fl + 1) / 2), 1, true); c.restore() }
+  if (q.flap || fly) { c.save(); c.translate(-2, -50); papWing(c, lerp(fly ? -150 : -92, -20, (fl + 1) / 2), 1, true); c.restore() }
   // rabo
   const TL = fly ? [[-6, -10], [-16, 14], [-20, 40], [-10, 42], [-2, 14]] : [[-4, -20], [-20, -14], [-40, -9], [-40, -2], [-10, -5]];
   aBlob(c, TL, PAP.body, 3.8, .15, (g) => { g.fillStyle = PAP.blue; if (fly) { g.fillRect(-30, 24, 40, 30); g.fillStyle = PAP.red; g.fillRect(-30, 34, 40, 20) } else { g.fillRect(-48, -30, 22, 40); g.fillStyle = PAP.red; g.fillRect(-52, -30, 12, 40) } });
@@ -500,7 +500,7 @@ function drawPap(c, p, t, o = {}) {
   // asa de ca: dobrada, batendo, ou apontando (point: a asa estica para a frente como um braco)
   c.save(); c.translate(-2, q.point ? -42 : -48);
   if (q.point) { c.scale(1, 1); c.save(); c.rotate(lerp(10, -78, q.point) * D2R); c.scale(.72, 1); papWing(c, 0, q.point * .5, false); c.restore() }
-  else if (q.flap || fly) papWing(c, lerp(-160, -10, (Math.sin(t * 26 + .4) + 1) / 2), 1, false);
+  else if (q.flap || fly) papWing(c, lerp(fly ? -160 : -96, -10, (Math.sin(t * 26 + .4) + 1) / 2), 1, false);
   else papWing(c, 14 + (q.wing || 0), 0, false);
   c.restore();
   c.restore();
@@ -525,7 +525,7 @@ function ANI(n, kind, at, p, o = {}) {
   const z = o.z ?? (o.sc ? 0 : groundZ(n, at[0], at[1]));
   const a = { ch: null, ani: kind, key, at, z, front: o.front, sc: o.sc, s: o.s, headH: ANI_HEAD[kind] * (o.k || 1) * (q.mode == 'up' ? 1.05 : 1), draw: () => {
     const pr = o.sc || proj(n, at[0], at[1], z), s = (o.s || pxm(n, at[0], at[1]) * 1.75 / 285) * (o.k || 1);
-    X.save(); X.translate(pr[0], pr[1]); if (o.rot) X.rotate(o.rot * D2R); X.scale(s * (o.dir || 1), s);
+    X.save(); if (o.clipFn) o.clipFn(pr, s); X.translate(pr[0], pr[1]); if (o.rot) X.rotate(o.rot * D2R); X.scale(s * (o.dir || 1), s);
     if (o.alpha != null) X.globalAlpha = o.alpha;
     ANI_DRAW[kind](X, q, CLK, { seed: sd, noShadow: o.noShadow });
     X.restore();

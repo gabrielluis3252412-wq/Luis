@@ -73,6 +73,13 @@ drawProp2 = function (c, kind, t, side) {
   if (kind == 'panela') {   // panela de bater (moradora)
     c.save(); c.fillStyle = '#9aa7b8'; c.beginPath(); c.ellipse(0, -10, 26, 18, 0, 0, 7); c.fill(); c.stroke(); c.strokeStyle = INK; c.lineWidth = 7; c.beginPath(); c.moveTo(20, -14); c.lineTo(52, -28); c.stroke(); c.strokeStyle = '#3a3438'; c.lineWidth = 3.5; c.stroke(); c.restore(); return true;
   }
+  if (kind == 'jornal') {   // jornal aberto (Seu Ze no banheiro): folha cinza-clara com manchete e colunas
+    c.save(); c.rotate(-.08); c.fillStyle = '#f4f1e8'; c.beginPath(); c.roundRect(-58, -78, 116, 82, 3); c.fill(); c.stroke();
+    c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -78); c.lineTo(0, 4); c.stroke();
+    c.fillStyle = '#3a3a44'; c.fillRect(-50, -70, 42, 9); c.fillRect(8, -70, 42, 9); c.fillStyle = '#9fb4d6'; c.fillRect(-50, -56, 20, 16);
+    c.strokeStyle = '#8a8a94'; c.lineWidth = 2.2; for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(-26, -52 + i * 9); c.lineTo(-8, -52 + i * 9); c.moveTo(8, -54 + i * 10); c.lineTo(50, -54 + i * 10); c.stroke() }
+    c.restore(); return true;
+  }
   if (kind == 'leque') {   // leque do Gustavo (roxo com bolinhas)
     c.save(); c.rotate(-.5 + Math.sin(t * 14) * .25); c.fillStyle = '#c86ff0'; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 46, -2.6, -.5); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = '#ffe3f6'; for (let i = 0; i < 5; i++) { const an = -2.4 + i * .45; c.beginPath(); c.arc(Math.cos(an) * 32, Math.sin(an) * 32, 4, 0, 7); c.fill() } c.restore(); return true;

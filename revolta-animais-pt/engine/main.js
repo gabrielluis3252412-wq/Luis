@@ -389,7 +389,7 @@ function drawShot(S, lt, T, d) {
     const acts = S.actors ? S.actors(lt, T, u).filter(Boolean) : [];
     if (S.actors) { smoothActs(S, acts, lt, T, d); gazeActs(S, acts, T) }
     for (const a of acts) if (a.z == null && a.at && !a.sc) a.z = groundZ(S.p, a.at[0], a.at[1]);   // pes sobre calcada/degraus
-    acts.forEach(a => { a._w = a.sc ? (a.sc[1] - 5000) * -1 : proj(S.p, a.at[0], a.at[1])[2] }); acts.sort((a, b) => b._w - a._w);
+    acts.forEach(a => { a._w = a.zw != null ? a.zw : a.sc ? (a.sc[1] - 5000) * -1 : proj(S.p, a.at[0], a.at[1])[2] }); acts.sort((a, b) => b._w - a._w);
     const drawA = a => { if (a.clip) { X.save(); X.beginPath(); a.clip(); X.clip() } drawA0(a); if (a.clip) X.restore() };
     const drawA0 = a => { if (a.draw) { a.draw(); return } if (a.rot) { const p = a.sc || proj(S.p, a.at[0], a.at[1], a.z || 0); X.save(); X.translate(p[0], p[1] - (a.rotY || 0)); X.rotate(a.rot * D2R); X.translate(-p[0], -p[1] + (a.rotY || 0)); drawActor(S.p, a, CLK, a.lit || L); X.restore() } else drawActor(S.p, a, CLK, a.lit || L) };
     const OB = S.occ && S.occ.boxes;
