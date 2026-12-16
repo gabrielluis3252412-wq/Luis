@@ -40,6 +40,8 @@ CAMS_DEF = {
     'pr_telao': ('praca', (-3.5, -7, 1.55), (-17, 4.5, 4.4), 24, {}),      # por tras do Itham e do Seu Ze, o telao
     'pr_rev':   ('praca', (2, 12.5, 2.5), (0, -20, 1.3), 24, {}),          # da escadaria para a praca (moradores, predios)
     'pr_porta': ('praca', (2.6, 10.6, 2.2), (0, 16, 2.4), 26, {}),         # a porta da prefeitura (o elefante chegando)
+    'pr_grp':   ('praca', (-3.0, 5.6, 1.5), (-7.4, 11.0, 1.3), 28, {}),   # final: o grupo ao pe da escadaria, o corrimao dourado da esquerda
+    'pr_cor':   ('praca', (-6.5, 10.1, 1.85), (-8.45, 12.4, 1.6), 30, {}), # final: a Julia enrolada no corrimao dourado (de perto)
     # prefeitura por dentro
     'pf_porta': ('hall', (101.4, 2.6, 1.45), (100, 10, 1.9), 26, {'fg': ['portaA'], 'hide': ('portaB',)}),
     'pf_porta2': ('hall', (101.4, 2.6, 1.45), (100, 10, 1.9), 26, {'fg': ['portaB'], 'hide': ('portaA',)}),
