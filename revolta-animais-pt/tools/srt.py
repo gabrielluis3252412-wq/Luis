@@ -1,5 +1,5 @@
 # Legendas (.srt) para o YouTube no tempo do episodio (voz + pausas sem narracao).
-# Uso: python3 tools/srt.py -> out/seca-365dias_pt-BR.srt e out/seca-365dias_en.srt
+# Uso: python3 tools/srt.py -> out/revolta-animais_pt-BR.srt e out/revolta-animais_en.srt
 # O portugues sai das palavras com tempo (CAPW do engine/data.js); o ingles, de legendas_en.json (uma frase por fala),
 # com o tempo de cada pedaco igual ao do pedaco em portugues quando os dois tem o mesmo numero de pedacos.
 import json, os, re
@@ -60,14 +60,6 @@ def put(n, Tf=None, win=None):
     for x in en: tt.append((at(acc / tot), at((acc + len(x) + 1) / tot))); acc += len(x) + 1
     for (t0, t1), txt in zip(tt, en): cues['en'].append([T(t0, True), T(t1), txt])
 for n in range(len(LINES)): put(n)
-# previa (engine/abertura.js): os cortes com 'voz' repetem falas do episodio
-AB = open(os.path.join(D, 'engine', 'abertura.js')).read(); TA = float(re.search(r'const TITLE_AT = ([\d.]+)', AB).group(1))
-CO = [(float(x), r, l) for x, r, l in re.findall(r"^\s*\[([\d.]+),\s*\{ ref: ([^,]+),(.*)$", AB, re.M)]
-for i, (x, r, l) in enumerate(CO):
-    m = re.search(r'LT\((\d+)\) - ([\d.]+)', r)
-    if not m or 'voz: 1' not in l: continue
-    n = int(m.group(1)); src = LINES[n][0] - float(m.group(2)); dur = (CO[i + 1][0] if i + 1 < len(CO) else TA) - x
-    put(n, lambda t, after=False, x=x, src=src: GS['g_cold'] + x + (t - src), (src, src + dur))
 os.makedirs(os.path.join(D, 'out'), exist_ok=True)
 CP = os.path.join(D, 'corte.json')   # trecho tirado da versao publicada (ver o corte.json)
 CORTE = json.load(open(CP)) if os.path.exists(CP) else None
@@ -78,6 +70,6 @@ for lang, cc in cues.items():
     if CORTE:
         ca, cb = CORTE['quadros'][0] / CORTE['fps'], CORTE['quadros'][1] / CORTE['fps']
         cc[:] = [[a, min(b, ca), t] if a < ca else [a - (cb - ca), b - (cb - ca), t] for a, b, t in cc if not ca <= a < cb]
-    with open(os.path.join(D, 'out', f'seca-365dias_{lang}.srt'), 'w') as f:
+    with open(os.path.join(D, 'out', f'revolta-animais_{lang}.srt'), 'w') as f:
         for i, (a, b, t) in enumerate(cc, 1): f.write(f'{i}\n{ts(a)} --> {ts(b)}\n{split2(t)}\n\n')
     print('ok', lang, len(cc), 'legendas, ultima em', ts(cc[-1][1]))

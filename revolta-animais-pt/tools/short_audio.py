@@ -1,14 +1,13 @@
 # Audio do Short vertical (tools/short.js + engine/short.js): monta o som pela mesma lista de edicao (SH_EDL, no tempo
 # do episodio) a partir das partes separadas do audio.py (voz, trilha, efeitos e ambiente) e poe por cima os efeitos da
-# edicao do Short: "whoosh" e baque nos zooms rapidos das piadas, estalo quando o dia da seca troca, "whoosh" nas
-# etiquetas dos personagens e, na cartela final ("SERA QUE A CHUVA VEM?"), um trovao distante.
+# edicao do Short: "whoosh" e baque nos zooms rapidos das piadas, estalo a cada trecho, "whoosh" nas etiquetas dos
+# personagens e, na cartela final ("SERA QUE ELE VAI ACEITAR?"), o DUN DUN DUNNN de suspense.
 # Antes: STEMS=1 /opt/zv/bin/python audio.py   (gera audio/stem_voz.wav, stem_trilha.wav, stem_efeitos.wav, stem_ambiente.wav)
 # Uso:   /opt/zv/bin/python tools/short_audio.py   -> audio/short.wav (estereo, 44,1 kHz)
 import json, re, os, sys
 import numpy as np, soundfile as sf
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); sys.path.insert(0, 'tools')
 from sfx import *
-from sfx_ne import trovao
 
 src = open('engine/short.js').read()
 EDL = json.loads(re.search(r'^const SH_EDL = (.*);\s*$', src, re.M).group(1))
@@ -57,13 +56,13 @@ for T, z, s, f in CRASH:
     if ts is None: continue
     put(fx, ts - .16, whoosh(.2, up=True), .35 + .2 * s)
     if z >= 1.15: put(fx, ts - .02, hit(.7), .25 + .25 * (z - 1) / .35)
-# o dia da seca troca a cada trecho: estalo do selo
+# cada trecho novo: um estalo curto
 for x in items:
     if x['k'] == 'c' and x['i'] > 0: put(fx, x['t0'] + .03, pop(), .3)
 # identificacao dos personagens: "whoosh" curto quando a etiqueta entra
 for T in TAGS: put(fx, at_short(tau(T)), whoosh(.25), .22)
-# final: a cartela com a pergunta e um trovao longe (a chuva vem? sem mostrar)
-CARD = items[-1]['t0']; put(fx, CARD - .3, riser(.3), .25); add(fx, CARD + .05, trovao(4.0, 3), .5)
+# final: a cartela com a pergunta e o suspense (sem mostrar a resposta)
+CARD = items[-1]['t0']; put(fx, CARD - .3, riser(.3), .25); add(mus, CARD + .05, dundun(), 1.6)
 
 # ================= mistura =================
 out = voz * 1.0 + trilha * 1.3 + efe * 1.0 + amb * .9 + fx * .5 + mus * .21
