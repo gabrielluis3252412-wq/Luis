@@ -1,0 +1,20 @@
+PAPAGAIO - VOICE DESIGN (ElevenLabs)
+
+Como usar:
+1. ElevenLabs: Voices > Create a voice > Voice Design.
+2. Cole a DESCRIÇÃO abaixo no campo de descrição.
+3. Em "Text to preview", cole o TEXTO DE TESTE.
+4. Ouça as prévias, escolha uma e salve como "Papagaio Maranhão".
+5. Configurações: Stability baixa (25 a 35%), Style alto (60 a 75%). Modelo Eleven v3, ou v4 se não tiver v3.
+6. Para gerar a fala final, use o arquivo textos_elevenlabs/7_papagaio.txt e salve como 7_papagaio.mp3.
+
+--- DESCRIÇÃO (copie daqui) ---
+A loud, excited, high-pitched and slightly squawky male parrot-like character voice, young and energetic, speaking Brazilian Portuguese with a clear Brazilian accent. Fast, bouncy delivery, rolling into shouted commands, with sudden bursts of volume and a comically confused, panicky tone when giving the wrong orders. Expressive, theatrical, cartoonish, but still clearly understandable. Not robotic, not deep, not whispery.
+--- FIM DA DESCRIÇÃO ---
+
+--- TEXTO DE TESTE (copie daqui) ---
+CAPTURAR O PREFEITO! CAPTURAR O PREFEITO!
+--- FIM DO TEXTO DE TESTE ---
+
+Se a primeira prévia ficar grave demais ou sem graça, troque na descrição
+"high-pitched and slightly squawky" por "very high-pitched, shrill and cartoonish" e gere de novo.
