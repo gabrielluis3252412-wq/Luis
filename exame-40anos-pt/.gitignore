@@ -6,3 +6,4 @@ out/
 audio/*.wav
 __pycache__/
 story.html
+frames_vertical/
