@@ -61,7 +61,8 @@ legendas pt-BR e en; capas 16:9 e vertical; `PUBLICACAO.md` com título, descri�
    cartela "SERÁ QUE ELE VAI ACEITAR?". O enquadramento vertical segue também os bichos (o gato pesa mais).
    `/opt/zv/bin/python tools/short_audio.py` → `audio/short.wav`; `NODE_PATH=$(npm root -g) node tools/short.js 4 60`
    → `frames_short/`; prévia com `node tools/short_prev.js saida.jpg 1 4 8 ...`; o ffmpeg é o do LEIA-ME da seca
-   (`-af "loudnorm=I=-14:TP=-1.5"`) → `out/revolta-animais_short.mp4`.
+   (`-af "loudnorm=I=-14:TP=-1.5"`) → `out/revolta-animais_short.mp4`. O loudnorm sozinho deixou o Short em −15 LUFS: a faixa
+   foi trocada (`-map 0:v -c:v copy`) com `loudnorm=I=-14:TP=-1.5,volume=1.1dB,alimiter=limit=0.84` e ficou em −14,0.
 10. **Capas:** `NODE_PATH=$(npm root -g) node tools/capa.js` → `out/revolta-animais_capa.png` (1280x720) e
     `out/revolta-animais_capa_vertical.png` (1080x1920), com cópias em `docs/`. São desenhadas com o próprio motor
     (`drawShot` no cenário `ca_coz`): o Maranhão enorme, de olhos vermelhos e punho erguido, o fogo da raiva atrás e
