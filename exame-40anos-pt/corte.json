@@ -1,0 +1,2 @@
+{"quadros": [0, 390], "fps": 60,
+ "nota": "Trecho tirado do comeco da versao publicada (quadros [0, 390) de frames/, tempo do episodio 0-6,5 s): o flash-forward das fugas e o titulo na cozinha (a pausa g_open). Pedido do usuario: comecar ja no ponto em que a historia comeca e o Itham fala ('Meu Deussss!'). Usado por tools/srt.py e tools/codificar.sh. O Short nao muda (ja comecava nessa fala)."}
