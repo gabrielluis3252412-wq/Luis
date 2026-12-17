@@ -1,0 +1,338 @@
+[
+[
+0,
+"itham",
+"CENA 1 — O PIOR ANIVERSÁRIO",
+"Meu Deussss! Hoje completei 40 anos! Vou ter que fazer o exame de próstata!",
+0.3,
+6.5
+],
+[
+1,
+"sogro",
+"CENA 1 — O PIOR ANIVERSÁRIO",
+"Cuidado para não rebolar na hora! HAHAHAHA!",
+6.8,
+10.47
+],
+[
+2,
+"itham",
+"CENA 1 — O PIOR ANIVERSÁRIO",
+"NÃO! EU NÃO VOU!",
+10.77,
+12.18
+],
+[
+3,
+"narr",
+"CENA 1 — O PIOR ANIVERSÁRIO",
+"O telefone toca... era o médico!",
+12.63,
+14.96
+],
+[
+4,
+"medico",
+"CENA 1 — O PIOR ANIVERSÁRIO",
+"Oi, Itham! Hoje é o dia do seu exame! Estou muito ansioso! HAHAHAHA!",
+15.41,
+21.12
+],
+[
+5,
+"itham",
+"CENA 1 — O PIOR ANIVERSÁRIO",
+"ANIMADO PRA QUÊ, DESGRAÇADO?!",
+21.42,
+23.23
+],
+[
+6,
+"narr",
+"CENA 2 — A FUGA COMEÇA",
+"Itham desligou o telefone, pegou uma mochila, três pães e começou a fugir pela janela!",
+23.68,
+29.59
+],
+[
+7,
+"itham",
+"CENA 2 — A FUGA COMEÇA",
+"EU NÃO VOU SER CAPTURADO VIVO!",
+30.04,
+31.77
+],
+[
+8,
+"narr",
+"CENA 2 — A FUGA COMEÇA",
+"Mas, quando chegou à rua, um carro preto freou na sua frente!",
+32.22,
+36.36
+],
+[
+9,
+"medico",
+"CENA 2 — A FUGA COMEÇA",
+"BOM DIA, PACIENTE!",
+36.81,
+38.14
+],
+[
+10,
+"itham",
+"CENA 2 — A FUGA COMEÇA",
+"COMO VOCÊ ME ACHOU?!",
+38.44,
+39.67
+],
+[
+11,
+"medico",
+"CENA 2 — A FUGA COMEÇA",
+"EU TENHO SEUS DADOS NO SISTEMA!",
+39.97,
+41.73
+],
+[
+12,
+"itham",
+"CENA 2 — A FUGA COMEÇA",
+"AAAAAAAAH!",
+42.03,
+42.85
+],
+[
+13,
+"narr",
+"CENA 2 — A FUGA COMEÇA",
+"Itham saiu correndo, atravessou uma feira, derrubou uma barraca de melancias e roubou uma bicicleta!",
+43.3,
+49.7
+],
+[
+14,
+"feirante",
+"CENA 2 — A FUGA COMEÇA",
+"PEGA O LADRÃO!",
+50.15,
+51.42
+],
+[
+15,
+"itham",
+"CENA 2 — A FUGA COMEÇA",
+"EU NÃO TENHO TEMPO PRA EXPLICAR!",
+51.72,
+53.39
+],
+[
+16,
+"narr",
+"CENA 3 — A PERSEGUIÇÃO ABSURDA",
+"Itham pedalou tão rápido que acabou entrando dentro de um caminhão de mudanças!",
+53.84,
+58.79
+],
+[
+17,
+"itham",
+"CENA 3 — A PERSEGUIÇÃO ABSURDA",
+"FINALMENTE! ESTOU LIVRE!",
+59.24,
+61.45
+],
+[
+18,
+"narr",
+"CENA 3 — A PERSEGUIÇÃO ABSURDA",
+"Mas, quando abriu a porta do caminhão...",
+61.9,
+64.85
+],
+[
+19,
+"medico",
+"CENA 3 — A PERSEGUIÇÃO ABSURDA",
+"SURPRESAAAA!",
+65.3,
+66.76
+],
+[
+20,
+"itham",
+"CENA 3 — A PERSEGUIÇÃO ABSURDA",
+"ESSE HOMEM É UM DEMÔNIO!",
+67.06,
+68.51
+],
+[
+21,
+"narr",
+"CENA 3 — A PERSEGUIÇÃO ABSURDA",
+"Itham pulou do caminhão, caiu em cima de um carrinho de supermercado e desceu uma ladeira em velocidade absurda!",
+68.96,
+75.79
+],
+[
+22,
+"itham",
+"CENA 3 — A PERSEGUIÇÃO ABSURDA",
+"EU SÓ QUERIA COMEMORAR MEU ANIVERSÁRIO!",
+76.24,
+78.27
+],
+[
+23,
+"narr",
+"CENA 3 — A PERSEGUIÇÃO ABSURDA",
+"O carrinho bateu em uma piscina, Itham saiu voando e caiu dentro de um ônibus.",
+78.72,
+84.3
+],
+[
+24,
+"motorista",
+"CENA 3 — A PERSEGUIÇÃO ABSURDA",
+"PASSAGEM, SENHOR!",
+84.75,
+86.32
+],
+[
+25,
+"itham",
+"CENA 3 — A PERSEGUIÇÃO ABSURDA",
+"ME LEVA PRA QUALQUER LUGAR! ATÉ PRA OUTRO PAÍS!",
+86.62,
+89.57
+],
+[
+26,
+"narr",
+"CENA 4 — O EXAME FINALMENTE ACONTECE",
+"Depois de tanta fuga, Itham finalmente foi convencido a fazer o exame. Ele entrou no consultório, respirou fundo e tentou manter a coragem!",
+90.02,
+100.16
+],
+[
+27,
+"medico",
+"CENA 4 — O EXAME FINALMENTE ACONTECE",
+"Pode ficar tranquilo, Itham. Vou explicar tudo antes de começar!",
+100.61,
+104.68
+],
+[
+28,
+"itham",
+"CENA 4 — O EXAME FINALMENTE ACONTECE",
+"Tá bom... eu sou um homem de 40 anos! Eu consigo!",
+104.98,
+109.17
+],
+[
+29,
+"narr",
+"CENA 4 — O EXAME FINALMENTE ACONTECE",
+"Alguns instantes depois...",
+109.62,
+111.85
+],
+[
+30,
+"itham",
+"CENA 4 — O EXAME FINALMENTE ACONTECE",
+"MALDITOOOO! ISSO É PIOR DO QUE EU PENSAVAAAAAAA!",
+112.3,
+115.96
+],
+[
+31,
+"medico",
+"CENA 4 — O EXAME FINALMENTE ACONTECE",
+"CALMA, HOMEM! NÃO PRECISA DESESPERAR!",
+116.26,
+119.03
+],
+[
+32,
+"itham",
+"CENA 4 — O EXAME FINALMENTE ACONTECE",
+"EU QUERO MINHA MÃEEEE!",
+119.33,
+121.22
+],
+[
+33,
+"narr",
+"CENA 5 — O PLOT TWIST",
+"Itham finalmente saiu do consultório, cambaleando dramaticamente!",
+121.67,
+126.51
+],
+[
+34,
+"sogro",
+"CENA 5 — O PLOT TWIST",
+"E aí, fez o exame?",
+126.96,
+128.41
+],
+[
+35,
+"itham",
+"CENA 5 — O PLOT TWIST",
+"Fiz... e nunca mais quero completar aniversário!",
+128.71,
+132.33
+],
+[
+36,
+"sogro",
+"CENA 5 — O PLOT TWIST",
+"HAHAHAHA!",
+132.63,
+134.12
+],
+[
+37,
+"itham",
+"CENA 5 — O PLOT TWIST",
+"Tá rindo do quê?! Você também tem 40 anos!",
+134.42,
+137.19
+],
+[
+38,
+"sogro",
+"CENA 5 — O PLOT TWIST",
+"O QUÊ?!",
+137.49,
+138.11
+],
+[
+39,
+"itham",
+"CENA 5 — O PLOT TWIST",
+"E JÁ MARQUEI SUA CONSULTA!",
+138.41,
+140.01
+],
+[
+40,
+"sogro",
+"CENA 5 — O PLOT TWIST",
+"ITHAAAAAM!",
+140.31,
+141.21
+],
+[
+41,
+"narr",
+"CENA 5 — O PLOT TWIST",
+"E assim começou a segunda temporada: SOBREVIVENDO AO SOGRO NO CONSULTÓRIO!",
+141.66,
+147.34
+]
+]

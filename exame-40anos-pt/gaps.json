@@ -1,0 +1,13 @@
+[["g_open", 0, 6.4],
+ ["g_janela", "E6", 1.3],
+ ["g_feira", "E15", 1.4],
+ ["g_entra", "E16", 1.2],
+ ["g_abre", "E18", 1.1],
+ ["g_ladeira", "E22", 1.6],
+ ["g_cai", "E23", 1.0],
+ ["g_clinica", "E25", 1.8],
+ ["g_fecha", "E28", 2.2],
+ ["g_silencio", "E29", 1.5],
+ ["g_pausa", "E32", 3.0],
+ ["g_corre", "E40", 2.0],
+ ["g_fim", "end", 5.0]]

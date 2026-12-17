@@ -1,0 +1,73 @@
+PROMPT PARA CLAUDE — SHORT ANIMADO: SOBREVIVENDO AO EXAME DE PRÓSTATA
+
+Crie uma animação 2D extremamente engraçada, dinâmica e cinematográfica, baseada no roteiro abaixo.
+
+DURAÇÃO: aproximadamente 2 minutos.
+
+FORMATO: vertical 9:16, resolução 1080x1920.
+
+ESTILO VISUAL
+
+- Personagens em 2D, com expressões faciais extremamente exageradas.
+- Cenários detalhados, com aparência cinematográfica.
+- Animações fluidas, movimentos rápidos e muita ação.
+- Câmeras dinâmicas, zooms repentinos, movimentos de câmera e cortes rápidos.
+- Iluminação bonita e cenários bem trabalhados.
+- Humor absurdo, com reações exageradas e situações inesperadas.
+- Não deixe os personagens parados enquanto conversam. Utilize gestos, movimentos corporais, expressões e ações constantes.
+- Sincronização labial precisa com cada fala.
+- Cada acontecimento deve ter uma representação visual própria.
+
+REGRAS IMPORTANTES
+
+1. Não transforme a história em uma apresentação de imagens estáticas.
+2. Não repita a mesma animação em diferentes cenas.
+3. Cada acontecimento precisa gerar uma nova ação visual.
+4. As perseguições devem ser rápidas, caóticas e engraçadas.
+5. Não invente diálogos que alterem a história.
+6. Preserve todas as falas do roteiro.
+7. Divida a produção em pequenos blocos de aproximadamente 4 a 5 segundos.
+8. Mantenha a aparência dos personagens consistente em todas as cenas.
+9. Utilize efeitos sonoros cômicos, impactos, sons de surpresa e músicas de suspense nas perseguições.
+
+INSTRUÇÃO ESPECIAL — CENA DO EXAME
+
+ATENÇÃO: ESTA É A PIADA VISUAL MAIS IMPORTANTE DA ANIMAÇÃO!
+
+Quando chegar o momento do exame, NÃO MOSTRE O PROCEDIMENTO, NÃO MOSTRE O MÉDICO REALIZANDO O EXAME E NÃO MOSTRE NENHUMA IMAGEM EXPLÍCITA.
+
+Faça o seguinte:
+
+- Mostre Itham entrando no consultório com expressão de medo.
+- Mostre o médico fechando a porta.
+- A câmera deve permanecer DO LADO DE FORA, mostrando somente a porta fechada.
+- Coloque uma pequena placa na porta indicando que é o consultório.
+- De repente, ouça Itham gritando desesperadamente lá dentro:
+
+ITHAM: AAAAAAAI, DESGRAÇADOOOO! ISSO É PIOR DO QUE EU PENSAVAAAAAA!
+
+- A câmera dá um zoom rápido na porta.
+- Coloque efeitos sonoros engraçados e faça a porta tremer levemente.
+- O médico responde de dentro:
+
+DR. TJM RABEI: CALMA, HOMEM! NÃO PRECISA DESESPERAR!
+
+- Itham grita novamente:
+
+ITHAM: EU QUERO MINHA MÃEEEE!
+
+- Faça uma pausa cômica antes de mostrar Itham saindo do consultório.
+
+A graça está justamente em NÃO MOSTRAR O QUE ESTÁ ACONTECENDO LÁ DENTRO!
+
+(O roteiro completo que vinha a seguir no pedido é o mesmo de roteiro_original.txt.)
+
+OBJETIVO FINAL
+
+Entregue uma animação completa, com aproximadamente 2 minutos, que mantenha o espectador interessado do primeiro ao último segundo.
+
+A animação precisa parecer um desenho animado profissional, com acontecimentos inesperados, humor visual, perseguições cinematográficas e um final que faça o público querer assistir à próxima parte.
+
+---
+Decisão do usuário (no chat): na cena do exame vale a fala do ROTEIRO ("MALDITOOOO! ISSO É PIOR DO QUE EU PENSAVAAAAAAA!"),
+não a do pedido ("AAAAAAAI, DESGRAÇADOOOO!...").
