@@ -53,7 +53,10 @@ legendas pt-BR e en; capas 16:9 e vertical; `PUBLICACAO.md` com título, descri�
 6. **Render:** `NODE_PATH=$(npm root -g) setsid nohup node render.js 4 60 1440 > out/render.log 2>&1 &` → `frames/`
    (27.714 quadros, cerca de 1h10 com 4 processos).
 7. **MP4:** `bash tools/codificar.sh` → `out/revolta-animais_2k.mp4` (6 Mb/s, uns 360 MB) e
-   `out/revolta-animais_1080p.mp4` (3,5 Mb/s, uns 215 MB), os dois abaixo do limite de 400 MB do chat.
+   `out/revolta-animais_1080p.mp4` (3,5 Mb/s, uns 215 MB), os dois abaixo do limite de 400 MB do chat. Ficaram
+   com 358 MB e 214 MB, −13,8 LUFS. Se o container reiniciar no meio, os registros da 1ª passada continuam em
+   `/tmp/tmp.*/` (`2k-0.log`, `1080p-0.log` e os `.mbtree`): rode só a 2ª passada do `enc()` com `-passlogfile` apontando
+   para eles, sem refazer a 1ª.
 8. **Legendas:** `python3 tools/srt.py` → `out/revolta-animais_pt-BR.srt` e `out/revolta-animais_en.srt` (o inglês
    vem de `legendas_en.json`, uma frase por fala).
 9. **Short** (1:28): lista de edição `SH_EDL` em `engine/short.js`: o "MIAAAU! CADÊ MINHA COMIDA?!", o fogo, a
