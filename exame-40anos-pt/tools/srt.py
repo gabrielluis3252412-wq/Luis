@@ -1,5 +1,5 @@
 # Legendas (.srt) para o YouTube no tempo do episodio (voz + pausas sem narracao).
-# Uso: python3 tools/srt.py -> out/revolta-animais_pt-BR.srt e out/revolta-animais_en.srt
+# Uso: python3 tools/srt.py -> out/exame-40anos_pt-BR.srt e out/exame-40anos_en.srt
 # O portugues sai das palavras com tempo (CAPW do engine/data.js); o ingles, de legendas_en.json (uma frase por fala),
 # com o tempo de cada pedaco igual ao do pedaco em portugues quando os dois tem o mesmo numero de pedacos.
 import json, os, re
@@ -70,6 +70,6 @@ for lang, cc in cues.items():
     if CORTE:
         ca, cb = CORTE['quadros'][0] / CORTE['fps'], CORTE['quadros'][1] / CORTE['fps']
         cc[:] = [[a, min(b, ca), t] if a < ca else [a - (cb - ca), b - (cb - ca), t] for a, b, t in cc if not ca <= a < cb]
-    with open(os.path.join(D, 'out', f'revolta-animais_{lang}.srt'), 'w') as f:
+    with open(os.path.join(D, 'out', f'exame-40anos_{lang}.srt'), 'w') as f:
         for i, (a, b, t) in enumerate(cc, 1): f.write(f'{i}\n{ts(a)} --> {ts(b)}\n{split2(t)}\n\n')
     print('ok', lang, len(cc), 'legendas, ultima em', ts(cc[-1][1]))

@@ -250,7 +250,7 @@ def toon_car(x, y, col, rot=0, cname='car', scale=1.0):
     rbox(P(-2.12, 0, .4), (.1 * scale, 1.7 * scale, .16 * scale), metal, .03, (0, 0, rot), 'bumper'); rbox(P(2.12, 0, .4), (.1 * scale, 1.7 * scale, .16 * scale), metal, .03, (0, 0, rot), 'bumper')
     for dx in (-.35, .85): box(P(dx, -.91, .85), (.2 * scale, .04 * scale, .05 * scale), dark, 0, (0, 0, rot), 'dhandle')
     into('set')
-toon_car(100.3, 5.6, (.86, .52, .86), 0, 'car')          # parado na frente da casa do Itham (sprite 'car' na rd_casa)
+toon_car(100.6, 1.9, (.07, .07, .09), 0, 'car')          # carro PRETO do Dr. TJM Rabei, parado na frente da casa do Itham (sprite 'car' na rd_casa)
 toon_car(72, 5.6, (.86, .52, .86), 0, 'car2')            # na avenida
 def ambulance(x, y, cname='amb'):
     into(cname); wm = tmat('ambw', (.97, .97, .97), .5, .4); tire = tmat('tire', (.1, .1, .12), .8)

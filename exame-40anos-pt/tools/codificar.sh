@@ -1,8 +1,8 @@
 #!/bin/bash
 # Codifica o episodio a partir de frames/ e audio/mix_final.wav (episodio inteiro, sem cortes).
 # Uso: bash tools/codificar.sh   (so uma versao: SO=1080p bash tools/codificar.sh)
-#   -> out/revolta-animais_2k.mp4    (2560x1440, 60 fps, para o YouTube, uns 360 MB)
-#   -> out/revolta-animais_1080p.mp4 (1920x1080, 60 fps, abre no celular, uns 215 MB)
+#   -> out/exame-40anos_2k.mp4    (2560x1440, 60 fps, para o YouTube, uns 270 MB)
+#   -> out/exame-40anos_1080p.mp4 (1920x1080, 60 fps, abre no celular, uns 150 MB)
 # Antes: /opt/zv/bin/python audio.py (gera o audio/mix_final.wav). Os dois cabem no limite de 400 MB do chat.
 # Cada um em duas passadas de x264 (a 1a rapida, a 2a "slow"), os dois ao mesmo tempo: mais ou menos 1h30 com 4 nucleos.
 set -e
@@ -23,12 +23,12 @@ enc() {   # nome, filtro de escala (ou vazio), bitrate, maxrate, bufsize, opcoes
     -pass 1 -passlogfile "$TMP/$nm" -an -f null /dev/null
   ffmpeg -y -v error $IN -i out/som_publicado.m4a -filter_complex "$f[v]" -map "[v]" -map 1:a -c:v libx264 -preset slow \
     -b:v $br -maxrate $mx -bufsize $bf $ex -pix_fmt yuv420p -g 120 -pass 2 -passlogfile "$TMP/$nm" -c:a copy -shortest \
-    -movflags +faststart "out/revolta-animais_$nm.mp4"
-  echo "$nm pronto: $(ffprobe -v error -show_entries format=duration,size -of csv=p=0 out/revolta-animais_$nm.mp4)"
+    -movflags +faststart "out/exame-40anos_$nm.mp4"
+  echo "$nm pronto: $(ffprobe -v error -show_entries format=duration,size -of csv=p=0 out/exame-40anos_$nm.mp4)"
 }
 # 1080p no nivel 4.2 (o que os celulares aceitam): no maximo 4 quadros de referencia. O 2K e sempre nivel 5.1.
 SO=${SO:-"2k 1080p"}
-[[ $SO == *2k* ]] && enc 2k "" 6000k 14M 28M &
-[[ $SO == *1080p* ]] && enc 1080p "scale=1920:1080:flags=lanczos" 3500k 10M 20M "-refs 4 -level 4.2" &
+[[ $SO == *2k* ]] && enc 2k "" 12000k 24M 48M &
+[[ $SO == *1080p* ]] && enc 1080p "scale=1920:1080:flags=lanczos" 6500k 14M 28M "-refs 4 -level 4.2" &
 wait
 rm -rf "$TMP"

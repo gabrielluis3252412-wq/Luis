@@ -1,7 +1,7 @@
 # Audio do Short vertical (tools/short.js + engine/short.js): monta o som pela mesma lista de edicao (SH_EDL, no tempo
 # do episodio) a partir das partes separadas do audio.py (voz, trilha, efeitos e ambiente) e poe por cima os efeitos da
 # edicao do Short: "whoosh" e baque nos zooms rapidos das piadas, estalo a cada trecho, "whoosh" nas etiquetas dos
-# personagens e, na cartela final ("SERA QUE ELE VAI ACEITAR?"), o DUN DUN DUNNN de suspense.
+# personagens e, na cartela final ("O QUE ACONTECEU LA DENTRO?"), o DUN DUN DUNNN de suspense.
 # Antes: STEMS=1 /opt/zv/bin/python audio.py   (gera audio/stem_voz.wav, stem_trilha.wav, stem_efeitos.wav, stem_ambiente.wav)
 # Uso:   /opt/zv/bin/python tools/short_audio.py   -> audio/short.wav (estereo, 44,1 kHz)
 import json, re, os, sys

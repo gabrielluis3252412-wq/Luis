@@ -1,14 +1,14 @@
-// ===================== SHORT VERTICAL (9:16, 1080x1920): A Revolta dos Animais =====================
+// ===================== SHORT VERTICAL (9:16, 1080x1920): 40 Anos e uma Missao Impossivel =====================
 // Carregado so por tools/short.js, depois do episodio. O quadro do episodio e desenhado em alta (story.html?h=...) e
 // recortado na vertical acompanhando os personagens (humanos e bichos); por cima entram a edicao do Short (zooms rapidos
 // nas piadas, tremor), o titulo fixo em cima, as etiquetas dos personagens, as legendas grandes e a cartela.
-// Roteiro do Short (~87 s): o Maranhao sem comida e o fogo da raiva, a mordida no Seu Ze, o exercito dos bichos, o
-// Gustavo e o "meu xuxu", o papagaio que manda o elefante para o lado errado e o "ESPERE!" do Itham; termina na pergunta
-// do Maranhao ("E COMO VOU SABER QUE VOCE NAO ESTA MENTINDO?") e na cartela "SERA QUE ELE VAI ACEITAR?" (sem o final).
+// Roteiro do Short (~87 s): os 40 anos e o exame marcado, o telefonema do medico, a fuga pela janela, o carro preto, o
+// caminhao com a SURPRESA, o carrinho na ladeira e o onibus; termina na porta do consultorio ("MALDITOOOO!") e na
+// cartela "O QUE ACONTECEU LA DENTRO?" (sem o plot twist do sogro).
 // SH_EDL: lista de edicao no tempo do EPISODIO (tau, o mesmo do frames/ e do audio/mix_final.wav), numa linha so
 // (o tools/short_audio.py le com regex): ["c", a, b] trecho; ["frz", tau, dur] congelado; ["rew", de, ate, dur]
 // rebobinar; ["card", dur] cartela final.
-const SH_EDL = [["c", 37.79, 40.8], ["c", 50.55, 68.3], ["c", 148.95, 162.65], ["c", 182.65, 197.7], ["c", 267.5, 275.4], ["c", 279.3, 281.35], ["c", 289.6, 292.1], ["c", 302.05, 313.6], ["c", 356.6, 364.05], ["c", 371.25, 374.6], ["card", 3.2]];
+const SH_EDL = [["c", 6.55, 50.85], ["c", 62.79, 87.44], ["c", 91.57, 98.6], ["c", 127.47, 135.81], ["card", 3.0]];
 const VW = 1080, VH = 1920, CW = H * 9 / 16;   // CW: largura do recorte no quadro logico 1920x1080
 const SVC = document.createElement('canvas'); SVC.width = VW; SVC.height = VH; const SVX = SVC.getContext('2d');
 const SVT = document.createElement('canvas'); SVT.width = VW; SVT.height = VH; const SVTX = SVT.getContext('2d');   // copia do quadro (efeitos que releem a imagem)
@@ -21,9 +21,9 @@ const tauVoice = T => tinv(T);   // tempo da voz -> episodio (para marcar zooms 
 
 // ---------------- edicao: zooms rapidos, empurroes lentos e tremor ----------------
 // zoom rapido (crash zoom) no instante de uma palavra (tempo da voz): [T, zoom, tremor, clarao]
-const SH_CRASH = [[49.77, 1.2, .8, 0], [172.83, 1.18, .7, 0], [271.42, 1.18, .6, 0], [277.9, 1.22, .8, 1], [323.53, 1.15, .6, 0], [337.63, 1.2, .7, 0]];
+const SH_CRASH = [[10.96, 1.2, .7, 0], [22.42, 1.18, .6, 0], [37.49, 1.15, .4, 0], [42.03, 1.22, .8, 0], [65.3, 1.2, .7, 1], [68.0, 1.18, .6, 0], [112.3, 1.25, .9, 1]];
 // empurrao lento por trecho (indice do SH_EDL): [zoom no comeco, zoom no fim]
-const SH_PUSH = { 0: [1, 1.08], 1: [1, 1.06], 2: [1, 1.06], 3: [1, 1.06], 4: [1, 1.06], 5: [1, 1.08], 6: [1, 1.08], 7: [1, 1.06], 8: [1, 1.06], 9: [1, 1.12] };
+const SH_PUSH = { 0: [1, 1.04], 1: [1, 1.05], 2: [1, 1.08], 3: [1, 1.12] };
 let SH_CR = null;   // crash zooms convertidos para tau
 function shEdit(item, tau) {   // zoom extra, tremor e clarao do Short no instante tau de um trecho
   if (!SH_CR) SH_CR = SH_CRASH.map(([T, z, s, f]) => [tauVoice(T), z, s, f]);
@@ -55,7 +55,7 @@ function shotFor(tau) {   // o plano que o F() desenharia em tau (inclusive os p
   const S = shotAt(m.T); return { S, lt: m.T - S.t0, d: S.t1 - S.t0, T: m.T, g: null, id: S.t0 };
 }
 // enquadramento manual (tau): [de, ate, x logico do centro (ou funcao de tau, ou 'fit' = quadro inteiro), y da cabeca]
-const SH_FOCUS = [];
+const SH_FOCUS = [[127.3, 131.65, { w: [3.2, 5.95, 2.0] }], [131.65, 136, 'fit']];   // a porta do consultorio: a placa no terco de cima; no grito, o quadro inteiro (a porta tremendo)
 // reacao: neste trecho do audio, mostra outro instante do episodio [de, ate, tau mostrado]
 const SH_VIS = [];
 const visTau = tau => { for (const [a, b, s] of SH_VIS) if (tau >= a && tau < b) return s + tau - a; return tau };
@@ -72,7 +72,7 @@ function focusAt(tau) {
     let px, py, s; if (a.sc) { px = a.sc[0]; py = a.sc[1]; s = a.s || 1 } else { [px, py] = proj(S.p, a.at[0], a.at[1], a.z || 0); s = pxm(S.p, a.at[0], a.at[1]) * 1.75 / 285 }
     if (a.rot) px += .65 * (255 * s - (a.rotY || 0)) * Math.sin(a.rot * D2R);   // deitado/girando: puxa para a cabeca
     const x = (px - cam.x) * k + W / 2, hy = (py - (a.ani ? a.headH * s : 227 * s * (a.k || 1) * (a.ch ? 1 : .4)) - cam.y) * k + H / 2; if (x < W * .08 || x > W * .92) continue;
-    const C = CHARS[a.ch] || {}, AW = { cat: 1.6, snake: 1.1, onca: .9, pap: 1.0, ele: .8 }, w = clamp(s * (a.k || 1) * cam.z, .3, 3) * (a.ani ? AW[a.ani] : a.ch == 'itham' || a.ch == 'seuze' || a.ch == 'gustavo' ? 1.4 : 1) * (1 + 3 * (a.tk || 0));
+    const C = CHARS[a.ch] || {}, AW = { cat: 1.6, snake: 1.1, onca: .9, pap: 1.0, ele: .8 }, w = clamp(s * (a.k || 1) * cam.z, .3, 3) * (a.ani ? AW[a.ani] : a.ch == 'itham' || a.ch == 'sogro' || a.ch == 'medico' ? 1.4 : 1) * (1 + 3 * (a.tk || 0));
     it.push([x, w, (a.ani ? a.headH * (a.ani == 'ele' ? .3 : .6) : 110 * (a.k || 1)) * s * k, hy]);   // [x, peso, diametro da cabeca na tela, y da cabeca]
   }
   INGAP = null;
@@ -123,9 +123,8 @@ function vcaps(T) {   // legendas grandes no meio-baixo (fora da area dos botoes
 function vtext(s, x, y, o = {}) { SVX.save(); SVX.font = `${o.w || 900} ${o.size || 60}px ${o.font || 'Montserrat'}`; SVX.textAlign = o.align || 'center'; SVX.textBaseline = 'middle'; SVX.globalAlpha = o.a ?? 1;
   if ('letterSpacing' in SVX) SVX.letterSpacing = (o.ls || 0) + 'px'; if (o.stroke) { SVX.lineWidth = o.stroke; SVX.strokeStyle = '#000'; SVX.lineJoin = 'round'; SVX.strokeText(s, x, y) } SVX.fillStyle = o.col || '#fff'; SVX.fillText(s, x, y); SVX.restore() }
 // identificacao dos personagens no terco de cima (tempo da voz)
-const TAGS = [[22.94, 25.5, 'MARANHÃO', 'O GATO QUE QUER VINGANÇA', '#f08a24', '#ffd9b0'], [42.17, 44.9, 'ITHAM', 'ESQUECEU A COMIDA DO GATO', '#3a8dde', '#b8dcff'],
-  [127.3, 130.0, 'SEU ZÉ', 'MORDIDO PELA PRÓPRIA COBRA', '#3fae5a', '#c4f0cf'], [236.5, 239.3, 'GUSTAVO', 'APAIXONADO PELO ITHAM', '#9b59d0', '#e3c9f7'],
-  [269.7, 271.9, 'O PAPAGAIO', 'O GENERAL DAS ORDENS ERRADAS', '#d9342b', '#ffc9c4']];
+const TAGS = [[.5, 3.2, 'ITHAM', 'ACABOU DE FAZER 40 ANOS', '#3a8dde', '#b8dcff'], [6.9, 9.6, 'O SOGRO', 'NÃO PERDE UMA PIADA', '#f08a24', '#ffd9b0'],
+  [36.85, 39.4, 'O MÉDICO', 'ANSIOSO PELO EXAME', '#d9342b', '#ffc9c4']];
 function nameTag(T) {
   for (const [t0, t1, n1, n2, c1, c2] of TAGS) {
     const lt = T - t0; if (lt < 0 || T >= t1) continue; const a = clamp(lt / .3) * clamp((t1 - T) / .3), w = 640 * eout(lt / .5);
@@ -137,7 +136,7 @@ const SH_DAYS = [];   // (sem selo por trecho neste Short)
 function header(it, lt) {   // titulo fixo em cima + o dia do trecho (entra com pulo no comeco de cada trecho)
   SVX.save(); SVX.fillStyle = 'rgba(0,0,0,.35)'; SVX.fillRect(0, 108, VW, 92); SVX.restore();
   SVX.save(); SVX.font = '400 66px Anton'; SVX.textBaseline = 'middle'; if ('letterSpacing' in SVX) SVX.letterSpacing = '3px';
-  const a1 = 'A REVOLTA DOS ', a2 = 'ANIMAIS', w1 = SVX.measureText(a1).width, w2 = SVX.measureText(a2).width; SVX.restore();
+  const a1 = 'SOBREVIVA AO ', a2 = 'EXAME!', w1 = SVX.measureText(a1).width, w2 = SVX.measureText(a2).width; SVX.restore();
   vtext(a1, VW / 2 - (w1 + w2) / 2, 156, { size: 66, font: 'Anton', w: 400, align: 'left', ls: 3, stroke: 10 });
   vtext(a2, VW / 2 - (w1 + w2) / 2 + w1, 156, { size: 66, font: 'Anton', w: 400, align: 'left', ls: 3, col: '#ffd83a', stroke: 10 });
   const d = SH_DAYS[it.i]; if (d == null) return; const p = back(clamp(lt / .3)), s = .5 + .5 * p, txt = 'DIA ' + d;
@@ -185,7 +184,7 @@ function vhs(lt, k) {   // efeito de fita rebobinando: linhas, faixas deslocadas
 function endCard(lt) {   // cartela final: o ultimo quadro escurecido + a pergunta + convite para o episodio completo
   const L = SHL[SHL.length - 2], tau = L.e[2] - .02; F(visTau(tau)); vframe(SH_FX[Math.max(0, Math.round((L.t0 + L.d) * SH_FPS) - 1)] || { x: W / 2 }, null);
   const a = clamp(lt / .25); SVX.save(); SVX.globalAlpha = .72 * a; SVX.fillStyle = '#000'; SVX.fillRect(0, 0, VW, VH); SVX.restore();
-  bigText('SERÁ QUE ELE', 'VAI ACEITAR?', 820, a, clamp(lt / .35), { s1: 110, s2: 140 });
+  bigText('O QUE ACONTECEU', 'LÁ DENTRO?', 820, a, clamp(lt / .35), { s1: 110, s2: 140 });
   vtext('ASSISTA AO EPISÓDIO COMPLETO', VW / 2, 1100, { size: 42, a: clamp((lt - .35) / .25), stroke: 10 });
   vtext('NO CANAL', VW / 2, 1170, { size: 40, col: '#e8dccb', a: clamp((lt - .45) / .25), stroke: 8 });
 }

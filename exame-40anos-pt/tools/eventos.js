@@ -16,7 +16,11 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
       else { const S = shotAt(m.T); k = 'S' + SHOTS.indexOf(S); p = S.p }
       if (k != last) { E.push([+t.toFixed(3), 'corte', k + ' ' + (p || '')]); last = k }
       F(t) }
-    return E }, [fps, a0, a1]);
-  fs.writeFileSync(path.join(__dirname, '..', 'audio', 'eventos.json'), JSON.stringify(ev, null, 0).replace(/\],\[/g, '],\n['));
-  console.log(ev.length, 'eventos'); await b.close();
+    const NM = ['T_TOCA','T_PICK','T_HANG','T_PACK','T_BREAD','T_CAR','T_WIN','T_BUMP','T_BIKE','T_RAMP','T_IN','T_OPEN','T_JUMP','T_LAND','T_ROLL','T_HIT','T_FLY','T_WINB','T_CONV','T_ENT','T_RESP','T_COR','T_SHUT','T_EXIT','T_CAMB'];
+    const TM = {}; for (const k of NM) { try { TM[k] = eval(k) } catch (e) {} }
+    const PU = (typeof PUNCH_EP != 'undefined' ? PUNCH_EP : []).map(p => [+tinv(p[0]).toFixed(3), p[1], p[3] || {}]);
+    return { E, TM, PU } }, [fps, a0, a1]);
+  fs.writeFileSync(path.join(__dirname, '..', 'audio', 'eventos.json'), JSON.stringify(ev.E, null, 0).replace(/\],\[/g, '],\n['));
+  fs.writeFileSync(path.join(__dirname, '..', 'audio', 'tempos.json'), JSON.stringify({ T: ev.TM, punch: ev.PU }));
+  console.log(ev.E.length, 'eventos', ev.PU.length, 'zooms'); await b.close();
 })();
