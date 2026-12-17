@@ -65,7 +65,7 @@ o público dos EUA, com a tradução em português).
    inteiro para a porta tremendo aparecer) e na cartela "O QUE ACONTECEU LÁ DENTRO?". O plot twist fica só no episódio.
    `/opt/zv/bin/python tools/short_audio.py` → `audio/short.wav`; `NODE_PATH=$(npm root -g) node tools/short.js 4 60`
    → `frames_short/`; prévia com `node tools/short_prev.js saida.jpg 1 4 8 ...`; o ffmpeg é o do LEIA-ME da seca com
-   `-af "loudnorm=I=-14:TP=-1.5,volume=1.1dB,alimiter=limit=0.84"` → `out/exame-40anos_short.mp4`.
+   `-af "loudnorm=I=-14:TP=-1.5"` → `out/exame-40anos_short.mp4`. Com o ganho do revolta ficou alto (−12,6 LUFS): a faixa foi trocada (`-map 0:v -c:v copy`) com `loudnorm=I=-14:TP=-1.5,volume=0.9dB,alimiter=limit=0.84` e ficou em −14,1. O episódio ficou em −13,9 LUFS (2K com 269 MB e 1080p com 148 MB).
 10. **Capas:** `NODE_PATH=$(npm root -g) node tools/capa.js` → `out/exame-40anos_capa.png` (1280x720) e
     `out/exame-40anos_capa_vertical.png` (1080x1920), com cópias em `docs/`. Feitas com o próprio motor (`drawShot` no
     cenário `cl_porta`): o Itham enorme, de chapéu de festa, apavorado e chorando; a porta do CONSULTÓRIO no meio; o
