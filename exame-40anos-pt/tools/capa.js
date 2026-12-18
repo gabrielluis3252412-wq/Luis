@@ -16,6 +16,10 @@ const LAYOUTS = {
   short: { out: [1080, 1920], crop: [875, 0, 810, 1440], cam: [1200, 640, 1.0],
     it: [1060, 1880, 3.6], doc: [1450, 1180, 2.5],
     text: [['SOBREVIVA', 540, 150, 128, '#ffffff'], ['AO', 540, 285, 110, '#ffffff'], ['EXAME!', 540, 440, 175, '#ffd83a']] },
+  // capa do Short (1:27): so o Itham apavorado na frente da porta, com a pergunta do gancho
+  porta: { out: [1080, 1920], crop: [875, 0, 810, 1440], cam: [1200, 640, 1.0], file: 'exame-40anos_capa_short',
+    it: [1280, 1850, 3.5], doc: null,
+    text: [['O QUE ACONTECEU', 540, 120, 100, '#ffffff'], ['LÁ DENTRO?', 540, 285, 170, '#ffd83a']] },
 };
 const SO = process.env.SO;
 (async () => {
@@ -30,8 +34,8 @@ const SO = process.env.SO;
       CLK = 1.0; INGAP = null;
       const S = { p: 'cl_porta', handheld: 0, cam: L.cam,
         actors: () => [
-          { ...P('medico', [0, 0], 0, { dir: -1, ex: 'mania', p: { b: TG(-30, -150, 1), f: TG(40, -110, 1), over: 'f' }, hold: 'lingua', turn: -.35, look: [-.8, .1], q: { hat: 3 },
-            A: { sc: [L.doc[0], L.doc[1]], s: L.doc[2], noShadow: 1, noBlink: 1, autoTalk: 0 } }), zw: -10 },
+          ...(!L.doc ? [] : [{ ...P('medico', [0, 0], 0, { dir: -1, ex: 'mania', p: { b: TG(-30, -150, 1), f: TG(40, -110, 1), over: 'f' }, hold: 'lingua', turn: -.35, look: [-.8, .1], q: { hat: 3 },
+            A: { sc: [L.doc[0], L.doc[1]], s: L.doc[2], noShadow: 1, noBlink: 1, autoTalk: 0 } }), zw: -10 }]),
           { ...A('itham', [0, 0], pose({ b: TG(-78, -178), f: TG(78, -178), lb: [8, 0], lf: [-8, 0] }, { ex: 'scared', turn: .45, look: [.8, -.1], sweat: 1, mouth: .95, tears: 1, hat: 1 }), { T: 0, sc: [L.it[0], L.it[1]], s: L.it[2], dir: 1, autoTalk: 0, noBlink: 1, noSh: 1 }), zw: -20 }],
         post: () => {} };
       drawShot(S, 0, 0, 1);
@@ -48,7 +52,7 @@ const SO = process.env.SO;
       const o = document.createElement('canvas'); o.width = ow; o.height = oh; const ox = o.getContext('2d'); ox.imageSmoothingQuality = 'high'; ox.drawImage(cv, 0, 0, ow, oh);
       return o.toDataURL('image/png');
     }, [name, L]);
-    const f = name == 'long' ? 'exame-40anos_capa' : 'exame-40anos_capa_vertical';
+    const f = L.file || (name == 'long' ? 'exame-40anos_capa' : 'exame-40anos_capa_vertical');
     fs.writeFileSync(`${D}/out/${f}.png`, Buffer.from(url.split(',')[1], 'base64')); console.log('ok', f);
   }
   await b.close();
