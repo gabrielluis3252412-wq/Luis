@@ -104,12 +104,39 @@ As legendas só aparecem quando o espectador liga o CC; as falas já estão escr
   cartela "O QUE ACONTECEU LÁ DENTRO?". O plot twist do sogro fica só no episódio.
 - **Título do Short:** "He ran from his prostate exam on his 40th birthday 😱 #shorts". Outras opções: "The doctor
   was waiting INSIDE the truck 😂 #shorts" e "What happened behind that door? 😱 #shorts".
-- **Descrição do Short:**
+- **Descrição do Short (inglês):**
 
 ```
-He turned 40 and tried to escape his prostate exam... 😱 Watch the full episode to see what happened behind that door! #shorts #animation #comedy
+He turned 40 and tried to run from his prostate exam... 😱😂
+
+A black car, a watermelon stand, a stolen bike, a moving truck with a SURPRISE inside and a shopping cart down a hill. Nothing stops the doctor! But what happened behind that door? 🚪👀
+
+▶ Watch the full episode on the channel (link in the related video above) to find out. And wait until you meet his father-in-law! 😂
+
+🎬 Spoken in Portuguese. Turn on CC for English subtitles.
+💬 Would you have run away too? Tell us in the comments!
+🔔 Subscribe for more animated stories!
+
+#shorts #animation #comedy #funny #cartoon
 ```
 
+- **Descrição do Short (português, para a tradução no Studio):**
+
+```
+Ele fez 40 anos e tentou fugir do exame de próstata... 😱😂
+
+Um carro preto, uma barraca de melancias, uma bicicleta roubada, um caminhão de mudanças com uma SURPRESA e um carrinho de supermercado ladeira abaixo. Nada para o médico! Mas o que aconteceu atrás daquela porta? 🚪👀
+
+▶ Assista ao episódio completo no canal (o link está no vídeo relacionado) para descobrir. E espere para ver o sogro! 😂
+
+🎬 Falado em português. Ligue o CC para as legendas em inglês.
+💬 Você também fugiria? Conta nos comentários!
+🔔 Inscreva-se para ver as próximas histórias!
+
+#shorts #animação #comédia #humor
+```
+
+- **Tags do Short** (opcionais, 214 caracteres): `40th birthday, prostate exam, funny animation, cartoon comedy, running from the doctor, doctor chase, birthday gone wrong, animation, comedy, shorts, animação engraçada, 40 anos`
 - No Short, envie a capa vertical (`exame-40anos_capa_vertical.png`) se o app oferecer a opção de capa; se não,
   escolha um quadro com o Itham de chapéu de festa.
 
