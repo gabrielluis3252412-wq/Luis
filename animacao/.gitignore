@@ -1,0 +1,9 @@
+node_modules/
+cenarios3d/chaves/
+cenarios3d/libdistorce.so*
+__pycache__/
+audio/falas/
+audio/mix.wav
+partes/
+audio/vozes/
+*.mp4

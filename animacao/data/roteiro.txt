@@ -1,0 +1,84 @@
+CARD|SUA MULHER TE TRAIU NO APOCALIPSE DA NEVE...|TENTE SOBREVIVER!
+ITHAM|Por favor, abre essa porta! Vamos conversar, amor!
+JULIA|Não, seu imprestável! Eu já estou na companhia de alguém muito melhor, né, meu Luis?
+LUIS|Sim! Obrigado pela mulher, Itham! HAHAHA!
+ITHAM|Vocês vão pagar por isso! Eu prometo!
+LUIS|Só se conseguir sobreviver ao frio, corno!
+NARRADOR|O pobre Itham acabara de levar um chifre da própria mulher com seu melhor amigo de infância. Mas o pior não era isso... ele estava sozinho, sem abrigo e no meio de um apocalipse da neve!
+ITHAM|Aquela cobra me traiu! E agora estou sem nada! O que será de mim? Aquele traíra maldito... Eu devia ter desconfiado quando ele começou a chamar minha mulher de cunhada com muita alegria!
+NARRADOR|Depois de caminhar por algum tempo, Itham avistou um celeiro abandonado. Sem pensar duas vezes, correu para lá.
+ITHAM|Graças a Deus! Finalmente achei um abrigo! Mas comida vai fazer falta... Só tenho uma lata de sardinha e uma garrafa de água.
+ITHAM|Eu fiz tudo por você, Julia! Dividi minha comida, protegi você do frio e até deixei você escolher o lado da cama! E é assim que você me agradece?!
+NARRADOR|Mas o que Itham ainda não sabia era que aquele celeiro escondia uma descoberta que mudaria completamente sua sobrevivência.
+NARRADOR|Enquanto caminhava pelo celeiro, Itham acabou pisando em alguma coisa de ferro escondida debaixo do feno.
+ITHAM|Ai! Que porcaria é essa? Será que é uma armadilha para pegar ratos gigantes?
+NARRADOR|Ele começou a retirar o feno e encontrou uma enorme tampa de metal com uma alça.
+ITHAM|Espera aí... Isso é uma porta?!
+NARRADOR|Itham puxou a alça com força, mas a porta não se mexeu.
+ITHAM|Ah, não! Até essa porta está me rejeitando?!
+NARRADOR|Depois de algumas tentativas, ele conseguiu abrir a entrada e encontrou uma escada que descia para um bunker subterrâneo.
+ITHAM|MEU DEUS! Será que encontrei um esconderijo secreto?!
+NARRADOR|Itham desceu cuidadosamente e ficou completamente impressionado com o que encontrou.
+ITHAM|NÃO ACREDITO! TEM COMIDA AQUI!
+NARRADOR|O bunker estava cheio de prateleiras com alimentos enlatados, pacotes de arroz, feijão, macarrão, farinha, biscoitos, garrafas de água e até caixas de chocolate!
+ITHAM|TEM CHOCOLATE?! Eu retiro tudo que falei! Deus ainda me ama!
+NARRADOR|Mas não era só comida. O bunker também tinha uma cama, cobertores, um fogão, aquecedor, banheiro e até um pequeno gerador de energia.
+ITHAM|Isso aqui não é um bunker... É UM HOTEL CINCO ESTRELAS!
+ITHAM|Julia, você não sabe o que perdeu! Enquanto você está lá passando frio com aquele Luis, eu vou dormir em uma cama de verdade!
+NARRADOR|Itham começou a explorar o local e encontrou um pequeno rádio ligado a uma bateria.
+RADIO|Atenção! Atenção! Esta é uma transmissão de emergência!
+NARRADOR|Itham aumentou o volume imediatamente.
+CARD|FLASHBACK|O ALERTA NA TELEVISÃO
+JORNALISTA|Atenção, população! Uma tempestade de neve sem precedentes está atingindo diversas regiões do planeta. As temperaturas continuam despencando e os especialistas estimam que esse fenômeno possa durar pelo menos um ano!
+JORNALISTA|As autoridades recomendam que todos procurem abrigos seguros, armazenem alimentos e evitem sair de suas residências. Não sabemos quando essa situação irá terminar!
+ITHAM|Um ano inteiro?! Julia, precisamos comprar comida imediatamente!
+JULIA|Para de exagerar, Itham! Você acredita em qualquer coisa que aparece na televisão!
+ITHAM|Mas e se for verdade?!
+JULIA|Se você quiser tanto, compre sozinho! Eu vou sair com Luis.
+NARRADOR|Naquele momento, Itham ainda não imaginava que aquelas palavras mudariam completamente sua vida.
+CARD|DE VOLTA AO PRESENTE|
+ITHAM|UM ANO?! Eu vou ficar aqui dentro enquanto aquela mulher vai descobrir o que é passar necessidade!
+NARRADOR|Itham começou a organizar os alimentos nas prateleiras. Depois, encontrou um calendário e fez uma anotação.
+ITHAM|Muito bem... Hoje começa minha nova vida. Sem traição, sem discussão e principalmente sem dividir chocolate!
+NARRADOR|Ele preparou uma refeição quente, tomou um banho e finalmente conseguiu dormir em uma cama confortável.
+ITHAM|Ahhh... Que maravilha! Só falta uma televisão e uma piscina aquecida!
+NARRADOR|Mas, enquanto Itham aproveitava seu novo esconderijo, Julia e Luis estavam começando a enfrentar um pequeno problema...
+CARD|A PRIMEIRA SEMANA|
+JULIA|Luis, cadê a comida que você disse que tinha comprado?
+LUIS|Calma, mulher! Temos algumas coisas aqui.
+JULIA|Algumas coisas?! Só tem dois pacotes de biscoito e uma lata de milho!
+LUIS|Então vamos comer o milho hoje e guardar os biscoitos para amanhã.
+JULIA|E depois de amanhã?
+LUIS|Depois de amanhã a gente pensa!
+NARRADOR|Enquanto isso, a milhares de metros dali, Itham estava preparando um verdadeiro banquete.
+ITHAM|Hoje teremos arroz, feijão, carne enlatada e... SOBREMESA!
+NARRADOR|Ele abriu uma caixa de chocolate e pegou duas barras.
+ITHAM|Uma para mim... e outra para mim também!
+CARD|A VINGANÇA DE ITHAM|
+NARRADOR|Alguns dias depois, Itham teve uma ideia enquanto observava a comida organizada no bunker.
+ITHAM|Espera aí... Eu poderia ir até lá e mostrar tudo que encontrei. Mas não!
+ITHAM|Vou deixar os dois descobrirem sozinhos como é sobreviver sem comida!
+NARRADOR|Itham começou a rir sozinho, mas logo percebeu uma coisa.
+ITHAM|Peraí... Se eu sair daqui, posso morrer congelado. Melhor continuar minha vingança deitado!
+NARRADOR|E assim começou o plano de vingança mais preguiçoso da história.
+CARD|DUAS SEMANAS DEPOIS|
+JULIA|Luis! A comida acabou! Não temos mais nada!
+LUIS|Calma, Julia! Vou dar um jeito!
+JULIA|Você disse isso há três dias!
+LUIS|E estou tentando até agora!
+NARRADOR|Enquanto o casal discutia, Itham estava sentado confortavelmente no bunker assistindo a um filme.
+ITHAM|HAHAHA! Que filme bom!
+NARRADOR|De repente, ele pegou o rádio e ouviu uma transmissão inesperada.
+RADIO|Atenção! Atenção! A tempestade continua se intensificando. As temperaturas devem cair ainda mais nos próximos dias. Quem estiver em abrigos seguros deve permanecer protegido!
+ITHAM|MAIS FRIO?! HAHAHA! Ainda bem que encontrei esse bunker!
+NARRADOR|Itham olhou para a enorme quantidade de comida armazenada e percebeu que poderia sobreviver por muito tempo.
+ITHAM|Julia, espero que esteja aproveitando sua nova companhia!
+NARRADOR|Mas Itham ainda não sabia que alguém estava prestes a descobrir o celeiro...
+SFX|knock
+VOZ|Tem alguém aí dentro?!
+ITHAM|Ué... Quem é agora?!
+NARRADOR|Itham ficou em silêncio. Alguém havia encontrado seu esconderijo!
+VOZ|EU SEI QUE TEM ALGUÉM AÍ!
+ITHAM|Ah, não... Justo agora que eu ia tirar uma soneca?!
+NARRADOR|E o que aconteceu depois poderia colocar toda a sua sobrevivência em risco...
+CARD|FIM DO EPISÓDIO|
