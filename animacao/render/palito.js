@@ -118,7 +118,7 @@ function boneco(ctx, st, t, boca, vento = 0) {
   let hip = [0, -62], nk = [0, -110], bob = Math.sin(t * 2.4 + sem) * 1.1; const pes = [[-10, 0], [10, 0]]; let jd = [1, -1], semP = false;
   const and = act === 'anda' || act === 'corre';
   if (and) { const A = act === 'corre' ? 30 : 20, L = act === 'corre' ? 17 : 9; [0, Math.PI].forEach((ph, i) => { pes[i] = [Math.sin(f + ph) * A, -Math.max(0, Math.cos(f + ph)) * L]; }); bob = -Math.abs(Math.sin(f)) * (act === 'corre' ? 7 : 4); jd = [1, 1]; nk = [act === 'corre' ? 10 : 3, -110]; }
-  else if (act === 'senta') { hip = [0, -10]; nk = [-3, -58]; pes[0] = [40, -2]; pes[1] = [48, 0]; jd = [1, 1]; }
+  else if (act === 'senta') { hip = [0, -10]; nk = [-3, -58]; pes[0] = [40, -2]; pes[1] = [48, 0]; jd = [-1, -1]; }
   else if (act === 'cadeira') { hip = [0, -42]; nk = [0, -90]; pes[0] = [-9, 0]; pes[1] = [11, 0]; jd = [1, -1]; }
   else if (act === 'ajoelha') { hip = [0, -34]; nk = [10, -78]; pes[0] = [-26, 0]; pes[1] = [22, 0]; jd = [1, 1]; }
   else if (act === 'puxa') { hip = [-8, -40]; nk = [-20 + Math.sin(t * 9) * 3, -82]; pes[0] = [-26, 0]; pes[1] = [20, 0]; jd = [1, -1]; }

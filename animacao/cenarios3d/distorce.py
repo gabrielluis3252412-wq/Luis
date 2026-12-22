@@ -13,7 +13,7 @@ def servidor(pasta, W, H, inp, out):
     bg = np.zeros((H, W, 4), np.uint8); fg = np.zeros((H, W, 4), np.uint8); zo = np.zeros((H, W), np.float32)
     def chave(v, k):
         if (v, k) not in cache:
-            im = cv2.cvtColor(cv2.imread(f'{pasta}/{v}_{k}.jpg'), cv2.COLOR_BGR2RGB); z = np.load(f'{pasta}/{v}_{k}.npy').astype(np.float32); mz = cv2.erode(z, np.ones((7, 7), np.uint8)); z = np.where(mz < z*.97, -z, z).astype(np.float32); cache[v, k] = (im, np.ascontiguousarray(z)); ordem.append((v, k))
+            im = cv2.cvtColor(cv2.imread(f'{pasta}/{v}_{k}.jpg'), cv2.COLOR_BGR2RGB); z = np.load(f'{pasta}/{v}_{k}.npy').astype(np.float32); mz = cv2.erode(z, np.ones((7, 7), np.uint8)); z = np.where(mz < z*.988, -z, z).astype(np.float32); cache[v, k] = (im, np.ascontiguousarray(z)); ordem.append((v, k))
             while len(ordem) > 4: cache.pop(ordem.pop(0))
         elif ordem[-1] != (v, k): ordem.remove((v, k)); ordem.append((v, k))
         return cache[v, k]
